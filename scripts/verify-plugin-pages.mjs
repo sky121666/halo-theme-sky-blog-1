@@ -47,8 +47,8 @@ const checks = [
       "data-links-page",
       'data-plugin-links-contract="PluginLinks>=2.2.1"',
       "data-plugin-links-title",
-      "data-link-group-navigation",
-      "data-link-access-state",
+      "data-link-directory-index",
+      "data-link-index-status",
       "links-comments",
     ],
     match: "all",
@@ -523,7 +523,7 @@ async function addDiscoveredLinksGroupChecks() {
 
     const hasLinks = (group) => links.some((link) => link?.spec?.groupName === group?.metadata?.name);
     const populatedGroup = groups.find(hasLinks);
-    const emptyGroup = groups.find((group) => !hasLinks(group));
+    const emptyGroup = linksPage?.hasNext === false ? groups.find((group) => !hasLinks(group)) : null;
 
     if (populatedGroup?.metadata?.name) {
       const name = populatedGroup.metadata.name;
@@ -531,16 +531,18 @@ async function addDiscoveredLinksGroupChecks() {
         name: "Links Populated Group Route",
         plugin: "PluginLinks",
         path: `/links?group=${encodeURIComponent(name)}`,
-        markers: [`data-link-group-section="${name}"`, 'aria-current="page"'],
+        markers: ["data-link-index-group-nav", `data-link-group-section="${name}"`, 'aria-current="page"'],
         match: "all",
       });
     }
     if (emptyGroup?.metadata?.name) {
+      const name = emptyGroup.metadata.name;
       checks.push({
         name: "Links Empty Group Route",
         plugin: "PluginLinks",
-        path: `/links?group=${encodeURIComponent(emptyGroup.metadata.name)}`,
-        markers: ['data-links-empty-state="group-empty"', "该分组暂无友情链接"],
+        path: `/links?group=${encodeURIComponent(name)}`,
+        markers: [`data-link-group-filter="${name}"`, "该分组暂无友情链接"],
+        visibleParagraph: "data-link-index-empty-group",
         match: "all",
       });
     }
@@ -548,7 +550,8 @@ async function addDiscoveredLinksGroupChecks() {
       name: "Links Missing Group Route",
       plugin: "PluginLinks",
       path: "/links?group=theme-contract-missing-group",
-      markers: ['data-links-empty-state="group-missing"', "未找到该友链分组"],
+      markers: ['data-link-group-filter="all"', "未找到该分组，已显示全部站点。"],
+      visibleParagraph: 'data-links-empty-state="group-missing"',
       match: "all",
     });
   } catch {
@@ -651,11 +654,24 @@ function evaluateMarkers(html, check) {
   const markerGroupsOk = foundMarkerGroups.every((group) => group.length > 0);
   const commentMount = check.commentMount ? findCommentMount(html) : null;
   const commentMountOk = !check.commentMount || commentMount != null;
+  let visibleParagraphOk = true;
+  if (check.visibleParagraph) {
+    const attribute = new RegExp(`\\s${escapeRegExp(check.visibleParagraph)}(?=\\s|>)`);
+    visibleParagraphOk = Array.from(stripNonRenderedMarkup(html).matchAll(/<p\b[^>]*>/gi), ([tag]) => tag)
+      .some((tag) => attribute.test(tag) && !/\shidden(?=[\s=>])/i.test(tag));
+  }
 
   return {
-    foundMarkers: [...foundMarkers, ...foundMarkerGroups.flat(), ...(commentMount ? [`comment-mount:#${commentMount}`] : [])],
-    ok: baseMarkersOk && markerGroupsOk && commentMountOk,
-    error: commentMountOk ? "" : "comment container and official initialization are missing or mismatched",
+    foundMarkers: [
+      ...foundMarkers,
+      ...foundMarkerGroups.flat(),
+      ...(commentMount ? [`comment-mount:#${commentMount}`] : []),
+      ...(check.visibleParagraph && visibleParagraphOk ? [`visible:${check.visibleParagraph}`] : []),
+    ],
+    ok: baseMarkersOk && markerGroupsOk && commentMountOk && visibleParagraphOk,
+    error: !commentMountOk ? "comment container and official initialization are missing or mismatched"
+      : !visibleParagraphOk ? "expected directory notice is hidden or missing"
+      : "",
   };
 }
 

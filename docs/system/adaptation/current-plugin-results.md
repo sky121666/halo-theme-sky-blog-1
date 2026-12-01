@@ -1,4 +1,26 @@
-# 当前 Halo / 插件适配结果（版本核对：2026-11-01；模板补修：2026-11-06）
+# 当前 Halo / 插件适配结果
+
+## 2026-12-01 内嵌联系表单与受限阅读实测
+
+使用 `localhost:8090` 的 Halo 2.27.3 和主题 `3.0.2-qa.83`，发布两篇临时文章、一个现代联系表单和一条专用阅读口令。实际浏览器使用 1440px 和 390px 视口。
+
+- **内嵌联系表单 2.1.1**。桌面直接打开文章，手机从归档通过 Swup 进入。必填项为空时前台阻止提交。填写后官方接口返回 HTTP 201，页面显示成功回执。按回执在插件收件箱和提交详情核对，答案与实际填写内容一致。离开后返回只挂载一个表单。同轮测试表单未配置通知流程。 [官方投放文档](https://www.halo.run/docs/plugin-contact-form/publish-and-share)
+- **受限阅读 1.9.4**。口令模式中，匿名首访的页面响应仅显示公开部分和解锁入口。错误口令返回 HTTP 400 并显示重试提示。正确口令返回 HTTP 200，正文解锁，同一会话刷新后保持，新会话仍锁定。通过 Swup 后退会清理口令弹窗，前进时恢复待解锁入口。 [官方受限阅读文档](https://www.halo.run/docs/plugin-restricted-reading)
+- **回归与清理**。临时文章在线时深度读取得到 48 项通过，相关主题生命周期回归 7 项通过。仅补充验收记录。两个插件包的 SHA-256 核对一致。临时文章、表单、收件记录、口令和解锁记录均已清理。
+
+## 2026-12-01 官方插件边界核查
+
+在 `localhost:8090` 的 Halo **2.27.3** 开发实例上核查。根据应用市场信息和发行仓库识别 Halo 团队、Halo SIG 和凌霞软件的 30 个插件。30 个实装 JAR 的 SHA-256 全部相符，其中 19 个使用 GitHub 发布校验值，1 个使用 GitHub 官方发行包，10 个使用 Halo 应用市场同版本原包。应用市场原包仅流式读取用于计算校验值。核查前后实例中的全部 47 个 JAR 校验值相同，评论组件本地源码在干净的官方 `v3.5.1` 标签。 [Halo 主题插件接入文档](https://docs.halo.run/developer-guide/theme/plugin-integration)
+
+| 核对范围 | 实装版本 | 8090 验证范围 |
+| --- | --- | --- |
+| 内容与交互 | PluginLinks 2.5.0、PluginMoments 1.19.0、PluginPhotos 2.1.2、PluginLightGallery 1.2.1、PluginCommentWidget 3.5.1、PluginSearchWidget 1.8.0、plugin-docsme 1.10.2 | 友链分组、搜索、资料、公开动态、留言和申请验证码。已授权的识别与 RSS 发现接口均返回 200，测试站点返回名称、图标、描述及 2 个订阅地址。瞬间评论重复展开、搜索结果及文档树与正文目录通过。手机图库实测的是主题自身的 GLightbox，LightGallery 的发行包单独核对。 |
+| 正文组件 | shiki 1.5.2、plugin-katex 3.0.0、PluginContactForm 2.1.1、ai-assistant 3.1.0、editor-hyperlink-card 1.9.2、restricted-reading 1.9.4 | 实际文章中带语言标记的 Shiki 代码块正常着色。未指定语言的样本显示等宽纯文本。AI 摘要宿主及行内与块级卡片完成挂载。KaTeX 使用 8090 的官方资源与临时公式标记，文章和文档各渲染两种公式。双端悬浮联系表单开合、离页与返回单实例通过。文章内嵌联系表单及实际受限阅读正文宿主缺样本。 |
+| 订阅、索引与缓存 | PluginFeed 1.5.0、PluginSitemap 1.3.0、seo-tools 1.11.1、page-cache 1.6.0 | 首页和正文 HTML、页面缓存响应标记、主站/分类/作者 RSS、站点地图及 robots 声明。 |
+| 认证扩展 | plugin-social-login 1.7.0、plugin-oauth2 1.7.2、plugin-ldap-login 1.3.0 | 原生登录与注册表单和页面声明。外部身份服务和 LDAP 认证流程本轮未提交。 |
+| 编辑器、管理和存储 | mcp-server 1.4.1、ai-foundation 1.4.0、editor-emoji 1.1.0、data-studio 1.1.0、PluginS3ObjectStorage 1.17.0、PluginBytemd 1.10.0、hybrid-edit-block 1.7.0、alist-integration 1.2.0、backup-improved 1.6.0、app-store-integration 1.19.0 | 核对运行状态、发布包，以及主题源码中的入口和调用归属。这里的包校验不代表后台业务、模型调用、远端存储、备份及升级写入已经验收。 |
+
+**主题修正。** `verify-plugin-pages.mjs` 仍在查旧友链分组和访问状态标记，导致三个 HTTP 200 页面误报。探针已对齐当前目录，并要求空分组与无效分组的提示在 HTML 中可见。原页面的空态及回退已在真实浏览器核对。复跑 46 项通过、0 失败、2 项缺内嵌正文样本。14 个浏览器交互和 320/390px 文档目录完整操作链通过。主题业务模板和运行时代码本轮未发生变更。
 
 ## 2026-11-06 Shiki 迟到启动修复（最新批次）
 

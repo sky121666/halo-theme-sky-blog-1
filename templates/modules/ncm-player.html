@@ -4,6 +4,13 @@
   th:if="${pluginFinder.available('plugin-ncm')}"
   th:with="ncm=${theme.config?.plugins?.ncm}, ncmColorSource=${ncm?.color_source ?: 'theme'}"
 >
+  <style data-sky-ncm-layer>
+    /* Floating controls share the viewport without changing each other's position. */
+    body > ncm-mini-player[data-floating] {
+      --ncm-player-z-index: 60;
+    }
+  </style>
+
   <style
     th:if="${ncmColorSource == 'theme' or ncmColorSource == 'custom'}"
     th:with="light=${#strings.toString(ncm?.light_custom_color)}, dark=${#strings.toString(ncm?.dark_custom_color)}"

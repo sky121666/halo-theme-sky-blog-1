@@ -173,10 +173,15 @@ export function mountPluginPage(content, settings, signal, initial) {
     }));
   }
 
-  // Halo initializes the widget directly on the first document.
-  const disposeComments = !initial && content.dataset?.page === "links"
-    ? mountCommentWidgets(content, signal)
-    : undefined;
+  // The plugin's HTML parser executes its initializer on the first document.
+  let disposeComments = initial ? undefined : mountCommentWidgets(content, signal);
+  const momentsList = content.dataset?.page === "moments" ? content.querySelector("#moments-list") : null;
+  if (momentsList) {
+    document.addEventListener("sky:moments-list-refreshed", () => {
+      disposeComments?.();
+      disposeComments = mountCommentWidgets(momentsList, signal);
+    }, { signal });
+  }
 
   const syncRestrictedTheme = () => {
     const dark = document.documentElement.dataset.colorScheme === "dark";

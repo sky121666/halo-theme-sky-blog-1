@@ -18,10 +18,14 @@ const current = {
   cardSubtitle: "2023 / 剧情",
   favesCreateTime: "2024-03-17T18:27:16Z",
   favesRemark: "一段观后感",
+  favesScore: "5",
 };
 assert.deepEqual(normalizeDoubanItem(current), current);
-const { favesCreateTime, favesRemark, ...spec } = current;
-assert.deepEqual(normalizeDoubanItem({ spec, faves: { createTime: favesCreateTime, remark: favesRemark } }), current);
+const { favesCreateTime, favesRemark, favesScore, ...spec } = current;
+assert.deepEqual(normalizeDoubanItem({
+  spec,
+  faves: { createTime: favesCreateTime, remark: favesRemark, score: favesScore },
+}), current);
 assert.deepEqual(normalizeDoubanItem(null), { favesCreateTime: "", favesRemark: "" });
 assert.equal(normalizeDoubanItem({ name: "<img onerror=alert(1)>" }).name, "<img onerror=alert(1)>");
 

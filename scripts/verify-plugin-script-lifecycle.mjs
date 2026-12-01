@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isNcmPlayerStylesheet, preparePluginPage } from "../src/common/js/plugin-page.js";
+import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "../src/common/js/plugin-page.js";
 import { createPage } from "../src/common/js/page.js";
 
 function documentFrom(scripts) {
@@ -90,6 +90,74 @@ test("navigation loads only the declared NCM head resources with their settings"
   assert.equal(isNcmPlayerStylesheet(stylesheet(asset + "mini-player/theme.css?v=beta")), true);
   assert.equal(isNcmPlayerStylesheet(stylesheet("https://cdn.example" + asset + "mini-player/theme.css")), false);
   assert.equal(isNcmPlayerStylesheet(stylesheet(asset + "card.css")), false);
+});
+
+test("Swup and a refreshed moments list observe their own official comment hosts", (t) => {
+  const observation = [];
+  const pageDocument = Object.assign(new EventTarget(), {
+    body: {},
+    documentElement: { dataset: {} },
+    querySelectorAll: () => [],
+  });
+  const fixtures = {
+    window: new EventTarget(),
+    document: pageDocument,
+    location: new URL("https://halo.test/moments"),
+    MutationObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+    IntersectionObserver: class {
+      observe(host) { observation.push(host.id); }
+      disconnect() { observation.push("disconnect"); }
+    },
+  };
+  for (const [name, value] of Object.entries(fixtures)) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    t.after(() => {
+      if (before) Object.defineProperty(globalThis, name, before);
+      else delete globalThis[name];
+    });
+  }
+
+  const officialAsset = "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.5.1";
+  function declaration(name, { asset = officialAsset, hostName = name, suffix = "" } = {}) {
+    return {
+      previousElementSibling: { localName: "div", id: "comment-moment-halo-run-Moment-" + hostName },
+      textContent: `
+        import { init } from "${asset}";
+        init("#comment-moment-halo-run-Moment-${name}", {
+          group: "moment.halo.run", kind: "Moment", name: "${name}",
+        });
+        ${suffix}
+      `,
+    };
+  }
+  let scripts = [
+    declaration("first"),
+    declaration("external", { asset: "https://cdn.test" + officialAsset }),
+    declaration("wrong-subject", { hostName: "wrong-host" }),
+    declaration("extra-script", { suffix: "window.otherCode();" }),
+  ];
+  const list = { querySelectorAll: () => scripts };
+  const content = { ...list, dataset: { page: "moments" }, querySelector: () => list };
+  const settings = { assets: [], galleries: [], contacts: [] };
+  const controller = new AbortController();
+  const dispose = mountPluginPage(content, settings, controller.signal, false);
+  assert.deepEqual(observation, ["comment-moment-halo-run-Moment-first"]);
+
+  scripts = [declaration("new")];
+  pageDocument.dispatchEvent(new Event("sky:moments-list-refreshed"));
+  assert.deepEqual(observation, [
+    "comment-moment-halo-run-Moment-first", "disconnect", "comment-moment-halo-run-Moment-new",
+  ]);
+
+  controller.abort();
+  dispose();
+  pageDocument.dispatchEvent(new Event("sky:moments-list-refreshed"));
+  assert.equal(observation.at(-1), "disconnect");
+  assert.equal(observation.length, 4);
 });
 
 test("a page owns its modules' mount order and runs cleanup once in reverse order", () => {

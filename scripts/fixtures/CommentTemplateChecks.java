@@ -280,7 +280,7 @@ public class CommentTemplateChecks {
       for (Boolean theme : SWITCHES) {
         var ctx = context(mode, global, theme, true);
         ctx.setVariable("directoryLayout", "land");
-        ctx.setVariable("directorySpec", Map.of("overview", "modules/links/layouts/land", "preview", 6, "mastheadSearch", true));
+        ctx.setVariable("directorySpec", Map.of("overview", "modules/links/layouts/land", "preview", 8, "mastheadSearch", true));
         var links = render(engine, "links/content", "links-content", ctx);
         boolean visible = global && !Boolean.FALSE.equals(theme);
         String label = mode + " links global=" + global + ",theme=" + theme;
