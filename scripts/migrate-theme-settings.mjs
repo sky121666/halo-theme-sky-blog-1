@@ -67,6 +67,10 @@ function normalizeCurrentSettings(config) {
   normalizeDisplayModes(components.sidebar_overrides, ["display"]);
   normalizeDisplayModes(components.dock_suites, ["back_to_top"]);
   normalizeDisplayModes(components.dock_overrides, ["display", "back_to_top"]);
+  const directory = config.plugins?.links?.display_settings;
+  if (["modern", "celestial", "folio", "classic", "terrain", "fold"].includes(directory?.layout_mode)) {
+    directory.layout_mode = "land";
+  }
   return config;
 }
 

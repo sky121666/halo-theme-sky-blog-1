@@ -1,0 +1,52 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <section
+    th:fragment="directory(directorySpec)"
+    aria-label="友链目录"
+    data-links-view-panel="links"
+    th:hidden="${(currentView == 'friends' and showLinkFeeds) or currentView == 'apply'}"
+  >
+    <th:block th:replace="~{modules/links/directory-index :: index(
+      ~{${directorySpec['overview']} :: overview}, ${directorySpec['preview']})}" />
+    <th:block th:replace="~{modules/links/directory :: catalog}" />
+  </section>
+
+  <div th:fragment="search" th:if="${hasLinkCards}" id="links-directory-search" role="search" aria-label="友链目录" class="links-directory-search" data-link-search-control hidden>
+    <div class="input links-searchbox">
+      <span class="icon icon-[heroicons--magnifying-glass] size-4 shrink-0" aria-hidden="true"></span>
+      <input data-link-search type="search" class="min-w-0 grow" maxlength="120" aria-label="搜索站点名称或域名" placeholder="搜索站点" />
+      <button type="button" class="btn btn-ghost btn-sm btn-square links-search-reset" aria-label="清除搜索" data-link-search-reset hidden>
+        <span class="icon icon-[heroicons--x-mark] size-4" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <i th:fragment="groupMark(icon)" data-link-group-mark aria-hidden="true"
+    th:with="hasIcon=${icon != null and icon.length() <= 32768 and icon.matches('(?i)data:image/svg[+]xml(?:;charset=utf-8)?,%3csvg[^\x00-\x1f\x7f\x22\x3c\x3e\x5c]*%3e')}"
+    th:class="${hasIcon ? 'links-group-icon' : 'links-group-dot'}"
+    th:style="${hasIcon ? '--links-group-icon: url(&quot;' + icon + '&quot;)' : null}"></i>
+
+  <span th:fragment="identityMark(name, candidate)" class="logo" aria-hidden="true"
+    th:with="initial=${#strings.substring(name, 0, 1)},
+      hasLogo=${candidate != null and candidate.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*')}">
+    <span data-link-card-fallback class="fallback is-letter" th:text="${initial}"></span>
+    <img th:if="${hasLogo}" th:src="${candidate}" width="40" height="40" alt="" loading="lazy" decoding="async" class="opacity-0"
+      onload="if (this.naturalWidth > 1 && this.naturalHeight > 1) { this.classList.remove('opacity-0'); this.previousElementSibling.hidden = true } else { this.hidden = true }"
+      onerror="this.hidden = true" />
+  </span>
+
+  <template data-link-catalog th:fragment="catalog">
+    <div th:each="entry : ${populatedGroups}" th:data-catalog-group="${entry.metadata.name}"
+      th:data-catalog-label="${entry.spec.displayName}"
+      th:with="size=${#lists.size(entry.links)}, batch=50">
+      <!-- Bound each SpEL projection for large single-group directories. -->
+      <script type="application/json" th:inline="javascript"
+        th:each="part : ${#numbers.sequence(0, (size - 1) / batch)}"
+        th:with="start=${part * batch}, end=${start + batch < size ? start + batch : size},
+          rows=${entry.links.subList(start, end).![{metadata.name, spec.displayName, spec.url, spec.logo, spec.description,
+            #vars.showLinkStatus ? status?.verification?.access?.state?.name() : null,
+            #vars.showLinkStatus ? status?.verification?.access?.checkedAt?.toString() : null,
+            #vars.showLinkStatus ? status?.verification?.backlink?.state?.name() : null}]}">/*[[${rows}]]*/[]</script>
+    </div>
+  </template>
+</html>

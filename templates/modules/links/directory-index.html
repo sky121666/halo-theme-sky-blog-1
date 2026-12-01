@@ -1,0 +1,201 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <div th:fragment="index(overviewFragment, previewLimit)" data-link-directory-index
+    th:with="allGroups=${groups == null ? {} : groups},
+      publishedGroups=${allGroups.?[links != null and !#lists.isEmpty(links)]},
+      groupCount=${#lists.size(publishedGroups)},
+      activeGroup=${#strings.isEmpty(selectedGroup) ? null : allGroups.^[metadata.name == #vars.selectedGroup]},
+      activeLabel=${activeGroup?.spec?.displayName ?: (selectedGroup == 'ungrouped' ? '未分组' : selectedGroup)},
+      query=${param?.['q'] != null and !#lists.isEmpty(param['q']) ? #strings.trim(param['q'][0]) : ''},
+      listRequested=${param?.['directoryView'] != null and !#lists.isEmpty(param['directoryView']) and param['directoryView'][0] == 'list'},
+      requestedStatus=${showLinkStatus and param?.['directoryStatus'] != null and !#lists.isEmpty(param['directoryStatus']) ? #strings.trim(param['directoryStatus'][0]) : ''},
+      statusFilter=${#lists.contains({'accessible','checking','inaccessible','unknown'}, requestedStatus) ? requestedStatus : ''},
+      filtered=${!#strings.isEmpty(query) or !#strings.isEmpty(statusFilter)},
+      flat=${listRequested or activeGroup != null or groupCount == 1 or filtered},
+      pageInput=${param?.['directoryPage'] != null and !#lists.isEmpty(param['directoryPage']) ? (#strings.trim(param['directoryPage'][0]) ?: '') : ''},
+      pageSize=24,
+      previewSize=${groupCount > 10 and previewLimit > 3 ? 3 : previewLimit},
+      previewCeiling=${groupCount > 18 ? 4 : (groupCount > 10 ? 6 : previewLimit)},
+      previewCapacity=${previewLimit > previewCeiling ? previewCeiling : previewLimit},
+      shownGroups=${activeGroup == null ? publishedGroups : {activeGroup}},
+      scopeSize=${activeGroup == null ? totalSites : (activeGroup.links == null ? 0 : #lists.size(activeGroup.links))},
+      pageCount=${(scopeSize + pageSize - 1) / pageSize},
+      requestedPage=${pageInput.matches('[1-9][0-9]{0,5}') ? T(java.lang.Integer).parseInt(pageInput) : 1},
+      page=${pageCount > 0 and requestedPage > pageCount ? pageCount : requestedPage},
+      offset=${(page - 1) * pageSize}"
+    th:data-link-index-page-size="${pageSize}"
+    th:data-link-index-preview-size="${previewSize}"
+  >
+    <div th:if="${hasLinkCards}" class="links-index-toolbar" data-link-index-toolbar>
+      <nav th:if="${#lists.size(allGroups) > 1 or activeGroup != null}"
+        class="links-index-group-tabs" data-link-index-group-nav aria-label="友链分组">
+        <a th:href="@{/links}" data-link-group-filter="all" data-links-local-navigation data-no-swup
+          th:aria-current="${activeGroup == null ? 'page' : null}">全部 <small data-link-index-group-count th:text="${totalSites}"></small></a>
+        <th:block th:each="entry : ${allGroups}">
+          <a th:href="@{/links(group=${entry.metadata.name})}" th:data-link-group-filter="${entry.metadata.name}"
+            data-links-local-navigation data-no-swup th:aria-current="${entry == activeGroup ? 'page' : null}"
+            th:data-link-empty-group="${entry.links == null or #lists.isEmpty(entry.links)}">
+            <span class="truncate" th:text="${entry.spec.displayName ?: (entry.metadata.name == 'ungrouped' ? '未分组' : entry.metadata.name)}"></span>
+            <small data-link-index-group-count th:text="${entry.links == null ? 0 : #lists.size(entry.links)}"></small>
+          </a>
+        </th:block>
+      </nav>
+      <th:block th:if="${directorySpec?.['mastheadSearch'] != true}">
+        <th:block th:replace="~{modules/links/directory :: search}" />
+      </th:block>
+      <a class="btn btn-ghost btn-sm links-index-view-switch" data-no-swup
+        th:with="listView=${listRequested or (activeGroup == null and flat)},
+          nextView=${listView ? 'overview' : 'list'},
+          nextLabel=${listView ? (activeGroup == null ? '分组概览' : '分组目录') : '站点列表'}"
+        th:hidden="${activeGroup == null and (groupCount < 2 or !#strings.isEmpty(query))}"
+        th:href="@{/links(group=${activeGroup == null ? null : selectedGroup},
+          q=${activeGroup != null and !#strings.isEmpty(query) ? query : null},
+          directoryStatus=${activeGroup != null and !#strings.isEmpty(statusFilter) ? statusFilter : null},
+          directoryPage=${activeGroup != null and page > 1 ? page : null},
+          directoryView=${listView ? null : 'list'})}"
+        th:data-link-index-view="${nextView}"
+        th:aria-label="${nextLabel}">
+        <span class="icon-[heroicons--list-bullet] size-4" data-link-index-icon="list" aria-hidden="true" th:hidden="${listView}"></span>
+        <span class="icon-[heroicons--squares-2x2] size-4" data-link-index-icon="overview" aria-hidden="true" th:hidden="${!listView}"></span>
+        <span class="links-index-view-label" data-link-index-view-label th:text="${nextLabel}"></span>
+      </a>
+    </div>
+
+    <p data-links-filter-empty data-links-empty-state="group-missing" th:hidden="${selectedGroupExists}" class="links-directory-empty" role="status">
+      未找到该分组，已显示全部站点。
+    </p>
+
+    <header class="links-index-heading" data-link-index-header th:data-link-index-filtered="${filtered}" th:hidden="${!flat or (!hasLinkCards and activeGroup == null)}">
+      <div class="links-index-heading-title">
+        <h2 data-link-index-heading tabindex="-1"
+          th:text="${!#strings.isEmpty(query) ? '搜索结果' : (activeGroup == null ? '站点列表' : activeLabel)}">站点列表</h2>
+        <span class="links-index-range" data-link-index-range aria-live="polite"
+          th:text="${flat and !filtered ? scopeSize + ' 个站点' : ''}"></span>
+        <a class="links-index-return" th:href="@{/links}" data-link-index-return data-no-swup
+          th:hidden="${activeGroup == null or groupCount &lt; 2}">
+          <span class="icon-[heroicons--arrow-left] size-3" aria-hidden="true"></span><span class="links-index-return-label">全部分组</span>
+        </a>
+      </div>
+      <select th:if="${showLinkStatus and hasLinkCards}" class="select select-sm links-index-status-filter"
+        aria-label="筛选访问状态" data-link-index-status-filter>
+        <option value="">状态 · 全部</option>
+        <option value="accessible" th:selected="${statusFilter == 'accessible'}">可访问</option>
+        <option value="checking" th:selected="${statusFilter == 'checking'}">检测中</option>
+        <option value="inaccessible" th:selected="${statusFilter == 'inaccessible'}">暂不可访问</option>
+        <option value="unknown" th:selected="${statusFilter == 'unknown'}">暂无结果</option>
+      </select>
+    </header>
+
+    <div data-link-index-overview th:hidden="${flat}">
+      <th:block th:replace="${overviewFragment}" />
+    </div>
+
+    <div data-link-index-list th:hidden="${!flat}">
+      <div data-link-index-rows th:class="${activeGroup != null and !listRequested ? 'links-index-grid' : 'links-index-list'}"
+        th:data-link-index-all-groups="${activeGroup == null}">
+        <th:block th:if="${flat and !filtered and scopeSize > 0}">
+          <th:block th:each="entry, groupStat : ${shownGroups}"
+            th:with="groupLabel=${entry.spec.displayName ?: (entry.metadata.name == 'ungrouped' ? '未分组' : entry.metadata.name)},
+              before=${groupStat.first ? 0 : #aggregates.sum(shownGroups.subList(0, groupStat.index).![#lists.size(links)])},
+              start=${offset > before ? offset - before : 0},
+              end=${offset + pageSize - before < #lists.size(entry.links) ? offset + pageSize - before : #lists.size(entry.links)}">
+            <th:block th:if="${end > start}">
+              <th:block th:each="link : ${entry.links.subList(start, end)}">
+                <th:block th:replace="~{modules/links/directory-index :: site(${link}, ${groupLabel}, ${showLinkStatus})}" />
+              </th:block>
+            </th:block>
+          </th:block>
+        </th:block>
+      </div>
+      <p class="links-directory-empty" data-link-index-search-loading th:hidden="${!filtered or scopeSize == 0}" role="status">
+        <span class="loading loading-dots loading-sm" aria-hidden="true"></span> 正在筛选
+      </p>
+      <p class="links-directory-empty" data-link-index-empty-group th:hidden="${activeGroup == null or scopeSize != 0}">
+        该分组暂无友情链接
+      </p>
+      <div class="links-directory-empty" data-link-index-empty-search hidden>
+        <span>没有符合条件的站点</span>
+        <button type="button" class="btn btn-ghost btn-sm min-h-11" data-link-index-clear-search hidden>清除搜索</button>
+        <button type="button" class="btn btn-ghost btn-sm min-h-11" data-link-index-clear-status hidden>清除状态筛选</button>
+      </div>
+      <nav class="links-index-pages join" data-link-index-pages aria-label="目录分页"
+        th:hidden="${!flat or pageCount < 2 or filtered}">
+        <th:block th:if="${flat and pageCount > 1 and !filtered}">
+          <a th:if="${page > 2}" class="btn btn-ghost btn-sm join-item" data-no-swup
+            th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null})}"
+            data-link-index-page="1">首页</a>
+          <a th:if="${page > 1}" class="btn btn-ghost btn-sm join-item" rel="prev" data-no-swup
+            th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${page > 2 ? page - 1 : null})}"
+            th:data-link-index-page="${page - 1}">上一页</a>
+          <span class="links-index-page-position" th:text="${page + ' / ' + pageCount}"
+            th:aria-label="${'第 ' + page + ' 页，共 ' + pageCount + ' 页'}"></span>
+          <a th:if="${page < pageCount}" class="btn btn-ghost btn-sm join-item" rel="next" data-no-swup
+            th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${page + 1})}"
+            th:data-link-index-page="${page + 1}">下一页</a>
+          <a th:if="${page < pageCount - 1}" class="btn btn-ghost btn-sm join-item" data-no-swup
+            th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${pageCount})}"
+            th:data-link-index-page="${pageCount}">末页</a>
+        </th:block>
+      </nav>
+    </div>
+    <div class="links-directory-empty" data-links-empty data-links-empty-state="all-empty"
+      th:hidden="${hasLinkCards or activeGroup != null}">暂无友情链接</div>
+
+    <template data-link-index-site>
+      <th:block th:replace="~{modules/links/directory-index :: site(${null}, '', ${showLinkStatus})}" />
+    </template>
+  </div>
+
+  <th:block th:fragment="preview(entry, groupLabel, limit, showStatus)">
+    <th:block th:each="link : ${entry.links.subList(0, #lists.size(entry.links) > limit ? limit : #lists.size(entry.links))}">
+      <th:block th:replace="~{modules/links/directory-index :: site(${link}, ${groupLabel}, ${showStatus})}" />
+    </th:block>
+  </th:block>
+
+  <th:block th:fragment="groupMore">
+    <span class="links-group-more-label">查看全部</span>
+    <span class="links-group-more-arrow icon-[heroicons--arrow-right] size-3.5" aria-hidden="true"></span>
+  </th:block>
+
+  <article th:fragment="site(link, groupLabel, showStatus)" class="links-index-site sky-glow-card" data-glow-owner="personal"
+    data-glow-interaction="hover"
+    th:data-link-index-entry="${link?.metadata?.name}"
+    th:with="name=${#strings.trim(link?.spec?.displayName) ?: '未命名友链'},
+      url=${link?.spec?.url}, logo=${link?.spec?.logo}, description=${#strings.trim(link?.spec?.description?.replaceAll('<[^>]*>', ' '))},
+      safeUrl=${url != null and url.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*')},
+      safeLogo=${logo != null and logo.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*')},
+      state=${link?.status?.verification?.access?.state?.name()},
+      statusClass=${state == 'ACCESSIBLE' ? 'status-success' : (state == 'CHECKING' ? 'status-warning' : (state == 'INACCESSIBLE' ? 'status-error' : ''))},
+      statusLabel=${state == 'ACCESSIBLE' ? '可访问' : (state == 'CHECKING' ? '检测中' : (state == 'INACCESSIBLE' ? '暂不可访问' : '暂无结果'))}">
+    <a class="links-index-visit" data-link-index-visit th:href="${safeUrl ? url : null}" target="_blank" rel="noopener noreferrer">
+      <span class="links-index-emblem">
+        <span class="links-index-avatar" aria-hidden="true">
+          <span data-link-index-initial th:text="${name.substring(0, name.offsetByCodePoints(0, 1))}"></span>
+          <img th:src="${safeLogo ? logo : null}" th:hidden="${!safeLogo}" alt="" width="42" height="42"
+            loading="lazy" decoding="async" class="object-contain" data-link-index-logo
+            onload="const ready = this.naturalWidth > 1 &amp;&amp; this.naturalHeight > 1; this.hidden = !ready; this.toggleAttribute('data-loaded', ready); this.previousElementSibling.hidden = ready;"
+            onerror="this.hidden = true; this.removeAttribute('data-loaded'); this.previousElementSibling.hidden = false;" />
+        </span>
+        <span class="status links-index-status-dot" data-link-index-status th:hidden="${!showStatus or #strings.isEmpty(statusClass)}"
+          th:classappend="${statusClass}" th:title="${statusLabel}"><span class="sr-only" th:text="${statusLabel}"></span></span>
+      </span>
+      <span class="links-index-site-copy">
+        <strong class="links-index-site-title" data-link-index-name th:text="${name}"></strong>
+        <span class="links-index-site-desc" data-link-index-description th:text="${description}"
+          th:hidden="${#strings.isEmpty(description)}"></span>
+      </span>
+      <span class="links-index-site-meta" data-link-index-meta hidden></span>
+      <span class="links-index-site-group" data-link-index-site-group th:text="${groupLabel}"></span>
+    </a>
+    <span class="links-index-state" data-link-index-state-text th:data-link-index-state="${state}"
+      th:hidden="${!showStatus}" th:title="${statusLabel}">
+      <span th:classappend="${#strings.isEmpty(statusClass) ? 'sr-only' : null}" th:text="${statusLabel}"></span>
+      <span aria-hidden="true" data-link-index-state-dash th:hidden="${!#strings.isEmpty(statusClass)}">—</span>
+    </span>
+    <a class="links-index-info" data-link-directory-info data-no-swup th:data-link-index-info="${link?.metadata?.name}" th:data-link-detail-key="${link?.metadata?.name}"
+      th:href="${link != null} ? @{/links(link=${link.metadata.name})} : null"
+      th:aria-label="${'查看 ' + name + ' 的资料'}" title="站点资料">
+      <span class="icon-[heroicons--information-circle] size-4" aria-hidden="true"></span>
+    </a>
+  </article>
+</html>

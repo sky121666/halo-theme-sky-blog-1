@@ -1,5 +1,15 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
+<html th:lang="${#locale.toLanguageTag}" th:fragment="html"
+  th:with="requestedMode=${#strings.trim(theme.config?.['plugins']?.['links']?.['display_settings']?.['layout_mode'])},
+    registry=${({
+      'land': {'overview': 'modules/links/layouts/land', 'preview': 8, 'mastheadSearch': true},
+      'silk': {'overview': 'modules/links/layouts/silk', 'preview': 6, 'mastheadSearch': true},
+      'avatars': {'overview': 'modules/links/layouts/avatars', 'preview': 6},
+      'editorial': {'overview': 'modules/links/layouts/editorial', 'preview': 6, 'mastheadSearch': true},
+      'stars': {'overview': 'modules/links/layouts/stars', 'preview': 6}
+    })},
+    directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
+    directorySpec=${registry.get(directoryMode)}">
   <!-- ========================================== -->
   <!--        友情链接页面布局                     -->
   <!-- 路由：/links                               -->
@@ -23,8 +33,11 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/links.css?v={version}(version=${theme.spec.version})}" />
-
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" data-swup-page-style
+      th:href="@{/assets/css/links-catalog.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" data-swup-page-style data-links-layout-style
+      th:href="@{'/assets/css/links-' + ${directoryMode} + '.css'(v=${theme.spec.version})}" />
   </head>
 
   <body
@@ -40,8 +53,10 @@
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="links" class="mt-6 flex-1 md:mt-8">
-        <th:block th:replace="~{modules/component-settings :: sidebar('links', ${content})}" />
+      <main id="swup" data-page="links" data-page-entry="links"
+        th:data-page-entry-version="${theme.spec.version}" class="mt-6 flex-1 md:mt-8">
+        <th:block th:replace="~{modules/component-settings :: sidebar('links',
+          ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
       </main>
 
       <!-- 页脚 -->

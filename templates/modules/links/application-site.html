@@ -1,0 +1,34 @@
+<section xmlns:th="https://www.thymeleaf.org" th:fragment="details(siteName, siteLogo, siteEntries)"
+  class="v9-own-block" aria-labelledby="links-application-site-title" data-links-application-site
+  th:with="logoLink=${siteLogo != null and siteLogo.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*')}">
+  <div class="v9-ref-heading">
+    <h3 id="links-application-site-title" class="scroll-mt-24">本站资料</h3>
+    <th:block th:replace="~{modules/links/application-site :: copy(${siteEntries})}" />
+  </div>
+  <div class="v9-own">
+    <th:block th:replace="~{modules/links/directory :: identityMark(${!#strings.isEmpty(siteName) ? siteName : '本站'}, ${siteLogo})}"></th:block>
+    <div class="min-w-0 wrap-anywhere">
+      <strong th:text="${siteName}"></strong>
+    </div>
+  </div>
+  <dl class="v9-own-fields">
+    <th:block th:each="entry : ${siteEntries}" th:unless="${entry.label == '站点名称'}">
+      <dt th:text="${entry.label}"></dt>
+      <dd>
+        <a th:if="${entry.label == 'Logo' and logoLink}" th:href="${siteLogo}" class="link link-hover" target="_blank" rel="noopener noreferrer">查看图片 ↗</a>
+        <a th:if="${entry.label == '网址'}" th:href="${site.url}" class="link link-hover" target="_blank" rel="noopener noreferrer" th:text="${entry.value + ' ↗'}"></a>
+        <span th:unless="${entry.label == '网址' or (entry.label == 'Logo' and logoLink)}" th:text="${entry.value}"></span>
+      </dd>
+    </th:block>
+  </dl>
+</section>
+
+<span xmlns:th="https://www.thymeleaf.org" th:fragment="copy(siteEntries)" class="inline-flex"
+  th:with="siteCopyText=${#strings.listJoin(siteEntries.![#this['label'] + '：' + #this['value']], '&#10;')}"
+  th:if="${!#lists.isEmpty(siteEntries)}" data-apply-site-copy>
+  <button type="button" class="btn btn-ghost btn-sm v9-copy-site" aria-label="复制本站资料" th:data-links-copy="${siteCopyText}">
+    <span class="icon-[heroicons--clipboard-document] size-4" aria-hidden="true"></span>
+    <span data-apply-site-copy-label="复制">复制</span>
+  </button>
+  <span class="sr-only" role="status" data-apply-site-copy-status></span>
+</span>

@@ -1,3 +1,6 @@
+import org.springframework.integration.json.JsonPropertyAccessor;
+import java.time.LocalDateTime;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,6 +23,7 @@ import org.thymeleaf.templateresolver.FileTemplateResolver;
 public class TemplateDataChecks {
   public enum MediaType { PHOTO, VIDEO, AUDIO, POST }
   private static final SpringTemplateEngine ENGINE = engine();
+  private static final ObjectMapper MAPPER = new ObjectMapper();
   private static int checks;
   private static int failures;
 
@@ -43,8 +47,9 @@ public class TemplateDataChecks {
   private static String render(String html, Map<String, Object> variables) {
     var context = new Context();
     context.setVariables(variables);
-    context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
-      new ThymeleafEvaluationContext(new StaticApplicationContext(), null));
+    var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
+    evaluation.addPropertyAccessor(new JsonPropertyAccessor());
+    context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
     return ENGINE.process(html, context);
   }
 
@@ -374,6 +379,279 @@ public class TemplateDataChecks {
     }
   }
 
+  private static void linksCover(Path root) throws Exception {
+    record CoverCase(String label, Map<String, Object> config, String source) {}
+
+    var template = parse(root, "modules/links/content.html");
+    var header = template.selectFirst(".links-page-head");
+    var scene = template.selectFirst(".links-page-scene").parent();
+    var attachment = "/upload/cover.webp";
+    var sharedUrl = "https://fixture.test/cover?width=1200&format=webp";
+    var cases = new ArrayList<CoverCase>(List.of(
+      new CoverCase("missing pages", map(), ""),
+      new CoverCase("missing index", map("pages", map()), ""),
+      new CoverCase("missing banner", map("pages", map("index", map())), "")
+    ));
+    for (var media : List.of(
+      map("label", "uploaded attachment", "type", "image", "enabled", true, "value", attachment, "expected", attachment),
+      map("label", "existing URL", "type", "image", "enabled", true, "value", sharedUrl, "expected", sharedUrl),
+      map("label", "blank image", "type", "image", "enabled", true, "value", " ", "expected", ""),
+      map("label", "disabled banner", "type", "image", "enabled", false, "value", attachment, "expected", ""),
+      map("label", "effect banner", "type", "effect", "enabled", true, "value", attachment, "expected", ""),
+      map("label", "video with fragment", "type", "image", "enabled", true, "value", "/upload/cover.WEBM#t=2", "expected", "")
+    )) {
+      var background = map("enable_header", media.get("enabled"), "background_type", media.get("type"),
+        "background_image", media.get("value"));
+      cases.add(new CoverCase((String) media.get("label"),
+        map("pages", map("index", map("background_settings", background))), (String) media.get("expected")));
+    }
+    var missingImage = map("enable_header", true, "background_type", "image");
+    cases.add(new CoverCase("missing image", map("pages", map("index", map("background_settings", missingImage))), ""));
+    for (var sample : cases) {
+      for (Object config : new Object[] {sample.config(), MAPPER.valueToTree(sample.config())}) {
+        var document = Jsoup.parse(render(scene.outerHtml(), map("theme", map("config", config),
+          "displayCfg", map("cover_source", "home"))));
+        var cover = document.select(".links-hero-art");
+        check(sample.source().isEmpty() ? cover.isEmpty() : cover.size() == 1 && cover.attr("src").equals(sample.source()),
+          "links cover " + sample.label() + " " + config.getClass().getSimpleName());
+      }
+    }
+    for (String use : List.of("layout", "home")) {
+      var image = map("enable_header", true, "background_type", "image", "background_image", attachment);
+      var sceneTheme = map("config", map("pages", map("index", map("background_settings", image))));
+      var shown = Jsoup.parse(render(scene.outerHtml(), map("theme", sceneTheme,
+        "displayCfg", map("cover_source", use))));
+      String expected = use.equals("home") ? "cover" : "layout";
+      check(shown.selectFirst(".links-page-scene").attr("data-links-scene-source").equals(expected)
+        && shown.select(".links-hero-art").size() == (expected.equals("cover") ? 1 : 0), "layout scene " + use);
+    }
+    var home = map("pages", map("index", map("background_settings",
+      map("enable_header", false, "background_type", "effect", "background_image", "/upload/unused.webp"))));
+    record CustomCase(String mode, String value, String expected) {}
+    for (var sample : List.of(
+      new CustomCase("custom", attachment, attachment),
+      new CustomCase("custom", "  " + sharedUrl + "  ", sharedUrl),
+      new CustomCase("custom", "/attachments/random?size=lg", "/attachments/random?size=lg"),
+      new CustomCase("custom", "", ""),
+      new CustomCase("custom", "/upload/banner.WEBM?size=1000#t=1", ""),
+      new CustomCase("custom", "//outside.test/image", ""),
+      new CustomCase("custom", "file:///tmp/image.png", ""),
+      new CustomCase("layout", attachment, ""),
+      new CustomCase("future-value", attachment, ""))) {
+      var display = map("cover_source", sample.mode(), "cover_image", sample.value());
+      for (Object setting : new Object[] {display, MAPPER.valueToTree(display)}) {
+        var rendered = Jsoup.parse(render(scene.outerHtml(), map("theme", map("config", home), "displayCfg", setting)));
+        var img = rendered.select(".links-hero-art");
+        boolean withCover = !sample.expected().isEmpty();
+        check(rendered.selectFirst(".links-page-scene").attr("data-links-scene-source").equals(withCover ? "cover" : "layout")
+          && (withCover ? img.size() == 1 && img.attr("src").equals(sample.expected()) : img.isEmpty()),
+          "links background " + sample.mode() + " " + sample.value() + " " + setting.getClass().getSimpleName());
+      }
+    }
+    var textOnly = Jsoup.parse(render(header.outerHtml(), map("theme", map("config", map()),
+      "pageTitle", "我的友邻", "cfg", map("page_description", " 我收藏的网站与博客。 "))));
+    check(textOnly.select(".links-page-head > h1").text().equals("我的友邻")
+      && textOnly.select(".links-page-head > p").text().equals("我收藏的网站与博客。"),
+      "links masthead renders the configured title and description without a cover");
+    var blankDescription = Jsoup.parse(render(header.outerHtml(), map("theme", map("config", map()),
+      "pageTitle", "友情链接", "cfg", map("page_description", " "))));
+    check(blankDescription.select(".links-page-head > p").isEmpty(), "links masthead omits a blank description");
+  }
+
+  private static void linkGroupMarks(Path root) throws Exception {
+    var mark = parse(root, "modules/links/directory.html")
+      .getElementsByAttributeValue("th:fragment", "groupMark(icon)").first().clone()
+      .removeAttr("th:fragment");
+    var icon = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E";
+    var configured = Jsoup.parse(render(mark.outerHtml(), map("icon", icon))).selectFirst("[data-link-group-mark]");
+    check(configured.hasClass("links-group-icon")
+      && configured.attr("style").equals("--links-group-icon: url(\"" + icon + "\")"),
+      "link group icon renders qualified SVG data as a mask");
+    for (String candidate : new String[] {null, "", "https://example.test/icon.svg",
+      "data:image/svg+xml,%3Csvg\"%3E%3C/svg%3E"}) {
+      var fallback = Jsoup.parse(render(mark.outerHtml(), map("icon", candidate))).selectFirst("[data-link-group-mark]");
+      check(fallback.hasClass("links-group-dot") && !fallback.hasAttr("style"),
+        "link group uses a dot when its icon data cannot be used");
+    }
+  }
+
+  private static void linkDirectoryInitialState(Path root) throws Exception {
+    var index = parse(root, "modules/links/directory-index.html").selectFirst("[data-link-directory-index]");
+    var overview = index.selectFirst("[data-link-index-overview]").empty();
+    var group = parse(root, "modules/links/layouts/land.html").getElementsByAttribute("th:data-link-group-section").first().empty();
+    overview.appendChild(group);
+    var list = index.selectFirst("[data-link-index-list]");
+    var empty = list.selectFirst("[data-link-index-empty-group]");
+    list.empty().appendChild(empty);
+    var global = index.selectFirst("[data-links-empty]");
+    index.empty().removeAttr("th:fragment").appendChild(overview).appendChild(list).appendChild(global);
+    var groups = List.of(
+      map("metadata", map("name", "empty"), "spec", map("displayName", "工具"), "links", List.of()),
+      map("metadata", map("name", "personal"), "spec", map("displayName", "个人"), "links", List.of(map(), map())),
+      map("metadata", map("name", "friends"), "spec", map("displayName", "朋友"), "links", List.of(map())));
+    for (String selected : List.of("", "empty", "friends")) {
+      var page = Jsoup.parse(render(index.outerHtml(), map("groups", groups, "selectedGroup", selected,
+        "hasLinkCards", true, "totalSites", 3, "previewLimit", 8, "showLinkStatus", true)));
+      check(page.selectFirst("[data-link-index-overview]").hasAttr("hidden") == !selected.isEmpty()
+        && page.selectFirst("[data-link-index-list]").hasAttr("hidden") == selected.isEmpty(),
+        "catalog overview and list follow group route " + selected);
+      check(page.selectFirst("[data-link-group-section=empty]").hasAttr("hidden")
+        && !page.selectFirst("[data-link-group-section=friends]").hasAttr("hidden"), "overview skips empty groups");
+      check(page.selectFirst("[data-links-empty]").hasAttr("hidden")
+        && page.selectFirst("[data-link-index-empty-group]").hasAttr("hidden") == !selected.equals("empty"),
+        "catalog shows the selected group empty message only for empty groups");
+    }
+    var emptyPage = Jsoup.parse(render(index.outerHtml(), map("groups", List.of(), "selectedGroup", "",
+      "hasLinkCards", false, "totalSites", 0, "previewLimit", 8, "showLinkStatus", false)));
+    check(!emptyPage.selectFirst("[data-links-empty]").hasAttr("hidden")
+      && emptyPage.selectFirst("[data-link-index-list]").hasAttr("hidden"), "empty catalog shows one global message");
+  }
+
+  private static void linksLayoutSelection(Path root) throws Exception {
+    var layout = parse(root, "modules/links/layout.html");
+    var probe = new Element("div").attr("th:with", layout.selectFirst("html").attr("th:with"));
+    probe.appendChild(layout.selectFirst("link[data-links-layout-style]").clone());
+    probe.appendChild(new Element("main")
+      .attr("data-page-entry", layout.selectFirst("main#swup").attr("data-page-entry"))
+      .attr("th:data-overview", "${directorySpec['overview']}"));
+    var valid = Set.of("land", "silk", "avatars", "editorial", "stars");
+    for (String value : new String[] {null, "", "classic", "terrain", "fold", "invalid",
+      "modern", "celestial", "land", "silk", "folio", "avatars", "editorial", "stars"}) {
+      String expected = value != null && valid.contains(value) ? value : "land";
+      var config = map("plugins", map("links", map("display_settings", map("layout_mode", value))));
+      for (Object shape : new Object[] {config, MAPPER.valueToTree(config)}) {
+        var theme = map("config", shape, "spec", map("version", "test"));
+        var page = Jsoup.parse(render(probe.outerHtml(), map("theme", theme)));
+        check(page.select("link[data-links-layout-style]").size() == 1
+          && page.selectFirst("link").attr("href").equals("/assets/css/links-" + expected + ".css?v=test"),
+          "links layout CSS matches " + value + " " + shape.getClass().getSimpleName());
+        var target = page.selectFirst("main");
+        check(target.attr("data-page-entry").equals("links")
+          && target.attr("data-overview").equals("modules/links/layouts/" + expected),
+          "links layout entry and overview match " + value + " " + shape.getClass().getSimpleName());
+      }
+    }
+  }
+
+  private static void linksCatalogScale(Path root) throws Exception {
+    var source = parse(root, "modules/links/directory.html").selectFirst("template[data-link-catalog]");
+    var groups = new ArrayList<Map<String, Object>>();
+    for (int group = 0; group < 20; group++) {
+      var sites = new ArrayList<Map<String, Object>>();
+      int size = group == 0 ? 148 : 8;
+      for (int site = 0; site < size; site++) {
+        String key = "fixture-" + group + "-" + site;
+        sites.add(map("metadata", map("name", key), "spec", map("displayName", key,
+          "url", "https://" + key + ".test/", "logo", null, "description", "保留 </script> 字面量"),
+          "status", null));
+      }
+      groups.add(map("metadata", map("name", "group-" + group), "spec", map("displayName", "分组 " + group), "links", sites));
+    }
+    var page = Jsoup.parse(render(source.outerHtml(), map("populatedGroups", groups, "showLinkStatus", false)));
+    var keys = new java.util.HashSet<String>();
+    int count = 0;
+    var batches = page.select("template[data-link-catalog] script[type=application/json]");
+    for (var batch : batches) {
+      var rows = MAPPER.readTree(batch.data());
+      check(rows.isArray() && rows.size() <= 50, "links scale catalog stays within the batch limit");
+      for (var row : rows) {
+        count++;
+        keys.add(row.get(0).asText());
+        check(row.size() == 8 && row.get(4).asText().equals("保留 </script> 字面量") && row.get(5).isNull(),
+          "links scale catalog preserves public text and respects the disabled status");
+      }
+    }
+    check(page.select("template[data-link-catalog] [data-catalog-group]").size() == 20 && count == 300 && keys.size() == count,
+      "links catalog transfers 300 unique sites in 20 groups");
+  }
+
+  private static void applicationDetails(Path root) throws Exception {
+    var template = parse(root, "modules/links/application.html");
+    var form = template.selectFirst("[data-link-apply-form]");
+    var siteTemplate = parse(root, "modules/links/application-site.html");
+    var details = siteTemplate.selectFirst("[data-links-application-site]").clone().removeAttr("th:fragment");
+    var copy = siteTemplate.selectFirst("[data-apply-site-copy]").clone().removeAttr("th:fragment");
+    details.getElementsByAttribute("th:replace").first().replaceWith(copy);
+    var logo = parse(root, "modules/links/directory.html").getElementsByAttributeValue("th:fragment", "identityMark(name, candidate)").first().clone().removeAttr("th:fragment");
+    var logoCall = details.getElementsByAttribute("th:replace").first();
+    logoCall.replaceWith(new Element("th:block").attr("th:with", "name=${siteName}, candidate=${siteLogo}").appendChild(logo));
+    var config = MAPPER.valueToTree(map("blogger_title", "Fixture site", "blogger_logo", "https://fixture.test/logo.png",
+      "blogger_description", "Fixture description", "blogger_rss", "https://fixture.test/rss.xml",
+      "blogger_email", "public@fixture.test"));
+    var site = map("title", "Default title", "url", "https://fixture.test", "logo", null, "subtitle", null);
+    var scope = form.closest("section[th:with]");
+    var content = new Element("div").attr("th:with", scope.attr("th:with")).appendChild(details);
+    var info = Jsoup.parse(render(content.outerHtml(), map("applyCfg", config, "site", site)));
+    check(info.select("dd").eachText().equals(List.of("https://fixture.test ↗", "查看图片 ↗", "Fixture description", "https://fixture.test/rss.xml", "public@fixture.test"))
+      && info.select(".v9-own strong, .v9-own small").eachText().equals(List.of("Fixture site")), "link application renders site fields: values=" + info.select("dd").eachText()
+        + ", identity=" + info.select(".v9-own strong, .v9-own small").eachText());
+    check(info.select("dd a").first().attr("href").equals("https://fixture.test"), "link application can open the configured site URL");
+    check(info.select("dd a").last().attr("href").equals("https://fixture.test/logo.png"),
+      "link application can open the configured site logo");
+    check(info.select("img").attr("src").equals("https://fixture.test/logo.png"),
+      "link application renders the configured site logo");
+    check(info.select("details, summary").isEmpty(), "site details are directly visible");
+    check(info.select("button[data-links-copy]").attr("data-links-copy").lines().count() == 6
+      && info.select("[data-links-application-site] button[data-links-copy]").size() == 1,
+      "link application copies one site detail per line from the reference heading");
+
+    check(template.select("details, summary").isEmpty()
+      && template.select("[name=logo], [name=email], [name=backlink], [name=rssUrl]").size() == 4,
+      "application fields are available without expanding a disclosure");
+    var sections = form.selectFirst("[data-apply-scroll]").children();
+    check(sections.size() == 4
+      && sections.get(0).hasAttr("data-apply-intro")
+      && sections.get(1).select("[name=url], [name=displayName], [name=updateDescription]").size() == 3
+      && sections.get(2).select("textarea[name=rssUrl]").size() == 1
+      && sections.get(3).hasAttr("data-apply-guest-field"),
+      "application order is site reference, identity and update fields, extras, then captcha");
+    var dialog = form.closest("dialog[data-apply-dialog]");
+    check(dialog != null && template.select("[data-apply-open][aria-haspopup=dialog]").attr("aria-controls").equals(dialog.id())
+      && form.select("[data-apply-submission] [data-apply-submit]").size() == 1
+      && form.select("[data-apply-scroll] [data-apply-submit]").isEmpty()
+      && dialog.select("[data-apply-receipt], [data-apply-output]").size() == 2,
+      "application opener targets a dialog with a persistent submit action and separate outcome views");
+    var entry = parse(root, "modules/links/content.html").selectFirst("a[data-apply-entry][data-apply-open]");
+    check(dialog.closest("[data-links-view-panel]") == null && entry != null
+      && entry.attr("aria-controls").equals(dialog.id()) && entry.attr("th:href").equals("@{/links(view='apply')}"),
+      "main-page application opens above either view and links to the application page as a fallback");
+    var destination = template.selectFirst("[data-apply-destination]");
+    var section = destination.closest("section[th:with]");
+    var target = new Element("section").attr("th:with", section.attr("th:with"));
+    target.appendChild(destination.clone());
+    target.appendChild(section.selectFirst("[data-apply-board]").clone());
+    for (String url : List.of("/about#comments", "https://fixture.test/exchange", "/#", "ftp://fixture.test", "//fixture.test")) {
+      boolean custom = url.equals("/about#comments") || url.startsWith("https://");
+      var targetConfig = MAPPER.createObjectNode().put("apply_url", url);
+      for (String field : List.of("blogger_title", "blogger_logo", "blogger_description", "blogger_rss", "blogger_email")) targetConfig.putNull(field);
+      var doc = Jsoup.parse(render(target.outerHtml(), map("applyCfg", targetConfig, "site", site, "canUseComments", true)));
+      check(doc.select("[data-apply-destination]").attr("href").equals(custom ? url : ""), "link application target " + url);
+      check(doc.select("[data-apply-board]").isEmpty() == custom, "link application board fallback " + url);
+    }
+  }
+
+  private static Map<String, Object> feedEntry(String id, LocalDateTime publishedAt) {
+    return map("id", id, "linkName", "source", "url", "https://fixture.test/" + id, "title", id,
+      "summary", "", "author", "", "authorUrl", "", "authorLogo", "",
+      "publishedAt", publishedAt, "fetchedAt", null, "updatedAt", null);
+  }
+
+  private static void feedDates(Path root) throws Exception {
+    var list = parse(root, "modules/links/feed.html").selectFirst("[data-feed-list]");
+    var items = List.of(
+      feedEntry("newest", LocalDateTime.of(2026, 11, 26, 19, 21)),
+      feedEntry("unknown", null),
+      feedEntry("same-year", LocalDateTime.of(2026, 11, 21, 10, 30)),
+      feedEntry("older", LocalDateTime.of(2025, 12, 1, 17, 4)),
+      feedEntry("same-day", LocalDateTime.of(2025, 12, 1, 16, 15)));
+    var page = Jsoup.parse(render(list.outerHtml(), map("linkFeedPage", map("items", items))));
+    check(page.select(".links-feed-date small").eachText().equals(List.of("2026", "2025"))
+      && page.select(".links-feed-date time").size() == 3,
+      "public feed prints years once when dates resume or cross a year");
+    check(page.select(".links-feed-meta time").eachText().equals(List.of("19:21", "10:30", "17:04", "16:15")),
+      "public feed shows the same publication time before the interactive list is mounted");
+  }
+
   public static void main(String[] args) throws Exception {
     Path root = Path.of(args[0]);
     counts(root);
@@ -389,6 +667,13 @@ public class TemplateDataChecks {
     categorySidebarWidth(root);
     categorySwitch(root);
     footerDockSpacing(root);
+    linksCover(root);
+    linkGroupMarks(root);
+    linkDirectoryInitialState(root);
+    linksLayoutSelection(root);
+    linksCatalogScale(root);
+    applicationDetails(root);
+    feedDates(root);
     System.out.println("Template data checks: " + (checks - failures) + "/" + checks + " passed");
     if (failures > 0) throw new AssertionError(failures + " template data contract failures");
   }

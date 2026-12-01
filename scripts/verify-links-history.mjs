@@ -126,9 +126,11 @@ function fixture(responses, { scope = "all", itemId = "target", checking = false
     URL,
     state,
     feed,
+    feedSources: new Map(),
     capabilities,
     root,
     signal: controller.signal,
+    motion: { revealDialog() {} },
     programmaticDialogCloses: new WeakMap(),
     buildLinkFeedApiUrl,
     buildCsrfHeaders: () => buildCsrfHeaders("XSRF-TOKEN=fixture-token"),
@@ -141,13 +143,16 @@ function fixture(responses, { scope = "all", itemId = "target", checking = false
     renderPanels() {},
     renderLinksView() {},
     renderApplyCapability() {},
+    renderApplyReceipt() {},
     syncLinkDialog() {},
     refreshUnreadCount() {},
+    refreshLinkAiStatus() {},
     renderFeedView() {
       const request = context.activeFeedRequest();
       api.renderFeedResults(request);
       api.ensureFeed(request);
     },
+    feedDay: (value) => value?.slice(0, 10) ?? "",
     normalizeLocation() {
       if (!capabilities.canReadFeed) delete state.route.itemId;
     },

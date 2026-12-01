@@ -11,6 +11,62 @@ function part(start, end) {
   return runtime.slice(first, last);
 }
 
+function boardFocusFixture(hasDraft) {
+  const frames = [];
+  const result = { focused: "", scrolled: false };
+  const heading = name => ({
+    focus(options) {
+      assert.equal(options.preventScroll, true);
+      result.focused = name;
+    },
+  });
+  const boardHeading = heading("board");
+  const draftHeading = heading("draft");
+  const draft = {
+    getBoundingClientRect: () => ({ top: 800 }),
+    querySelector: () => draftHeading,
+  };
+  const board = {
+    dataset: {},
+    getBoundingClientRect: () => ({ top: 740 }),
+    querySelector: selector => selector === "[data-links-board-focus]" ? boardHeading : hasDraft ? draft : null,
+  };
+  const state = { route: { view: "board" } };
+  const source = part("  function scrollBehavior(", "  function commitRoute(");
+  const focus = vm.runInNewContext(`${source}\nfocusBoard`, {
+    root: { querySelector: () => board, addEventListener() {} },
+    state,
+    signal: new AbortController().signal,
+    AbortController,
+    window: { matchMedia: () => ({ matches: false }), scrollY: 0, scrollTo: () => { result.scrolled = true; } },
+    schedulePageFrame: callback => frames.push(callback),
+    setTimeout: () => 0,
+    clearTimeout() {},
+  });
+  return { result, state, focus, frame: () => frames.shift()() };
+}
+
+test("跳转到留言板后聚焦草稿标题或留言板标题", () => {
+  for (const [hasDraft, target] of [[true, "draft"], [false, "board"]]) {
+    const fixture = boardFocusFixture(hasDraft);
+    fixture.focus({ smooth: true, moveFocus: true });
+    fixture.frame();
+    assert.deepEqual(fixture.result, { focused: target, scrolled: true });
+  }
+});
+
+test("直接打开留言板保留焦点，已离开的留言板不抢焦点", () => {
+  const direct = boardFocusFixture(false);
+  direct.focus();
+  direct.frame();
+  assert.deepEqual(direct.result, { focused: "", scrolled: true });
+  const departed = boardFocusFixture(true);
+  departed.focus({ moveFocus: true });
+  departed.state.route.view = "friends";
+  departed.frame();
+  assert.deepEqual(departed.result, { focused: "", scrolled: false });
+});
+
 function fixture(scope = "all") {
   const document = { activeElement: null };
   class Node {
@@ -103,7 +159,7 @@ function fixture(scope = "all") {
   const request = { scope, protectedMode: true };
   let api;
   const source = [
-    part("function icon(className)", "export function mountLinksApp()"),
+    part("function icon(className)", "export function mountLinksApp("),
     part("  function captureFeedFocus(list)", "  function setText("),
     part("  function setText(", "  function syncLinkDialog("),
     part("  function syncFeedDialog(", "  async function setFeedFlag("),
@@ -113,8 +169,10 @@ function fixture(scope = "all") {
     root, document, state, feed, signal, feedSources: new Map(),
     feedKey: value => `console:${value.scope}`,
     formatDate: value => value,
+    feedDay: value => value?.slice(0, 10) ?? "",
     normalizeHttpUrl: value => value,
     capabilities: { canReadFeed: true },
+    motion: { revealDialog() {}, closeDialog: (target) => target.close() },
     programmaticDialogCloses: new WeakMap(),
     syncFeedAvatar() {},
     setFeedFlag() {},

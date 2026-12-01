@@ -126,6 +126,23 @@ spec:
       value-only: true
 
 ---
+# 友链分组图标配置
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: theme-sky-blog-1-linkgroup-icon
+spec:
+  targetRef:
+    group: core.halo.run
+    kind: LinkGroup
+  formSchema:
+    - $formkit: iconify
+      name: theme-sky-blog-1/group-icon
+      label: 分组图标
+      format: dataurl
+      value-only: true
+
+---
 # 文章底部声明配置
 apiVersion: v1alpha1
 kind: AnnotationSetting

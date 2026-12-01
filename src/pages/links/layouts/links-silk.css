@@ -1,0 +1,425 @@
+[data-links-directory-layout="silk"] {
+  --links-page-head-height: 216px;
+  --links-mobile-heading-height: 155px;
+  --silk-tone: #937ea6;
+  --silk-canvas: color-mix(in oklab, var(--color-base-100) 95%, #eee5f2);
+  --silk-glint: rgb(255 255 255 / 64%);
+  --silk-hem: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  --silk-float-shadow: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --silk-veil: 80%;
+  --silk-top-veil: 49%;
+  --silk-scene-position: 70% top;
+  --silk-hover: color-mix(in oklab, var(--silk-canvas) 52%, transparent);
+  background-color: var(--silk-canvas);
+}
+
+:where(html[data-color-scheme="dark"]) [data-links-directory-layout="silk"] {
+  --silk-canvas: color-mix(in oklab, var(--color-base-100) 94%, #6a507f);
+  --silk-glint: rgb(255 255 255 / 5%);
+  --silk-top-veil: 68%;
+  --silk-veil: 58%;
+  --silk-scene-opacity: 0.76;
+  --silk-float-shadow: rgb(0 0 0 / 8%);
+  --silk-hover: color-mix(in oklab, var(--silk-tone) 10%, transparent);
+}
+
+[data-links-directory-layout="silk"] .links-page-scene {
+  block-size: clamp(350px, 33vw, 470px);
+  inset-block-start: -100px;
+  mask-image: linear-gradient(transparent, #000 8% 30%, #000b 57%, #0002 85%, transparent);
+  opacity: var(--silk-scene-opacity, 1);
+}
+
+[data-links-directory-layout="silk"] .links-page-scene[data-links-scene-source="layout"] {
+  background: url("./media/silk-wisteria.webp") var(--silk-scene-position) / cover no-repeat;
+}
+
+[data-links-directory-layout="silk"] .links-page-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--silk-canvas) var(--silk-top-veil), transparent), transparent 35%),
+    linear-gradient(90deg, color-mix(in srgb, var(--silk-canvas) var(--silk-veil), transparent), transparent 70%);
+}
+
+[data-links-directory-layout="silk"] .links-main::before {
+  content: none;
+}
+
+[data-links-directory-layout="silk"] .links-masthead {
+  border-block-end: 0;
+}
+
+[data-links-directory-layout="silk"] .links-masthead-controls {
+  scroll-margin-top: 76px;
+}
+
+[data-links-directory-layout="silk"] .links-page-head {
+  align-content: start;
+  gap: 8px;
+  padding-block: 22px 18px;
+}
+
+[data-links-directory-layout="silk"] .links-page-head h1 {
+  max-inline-size: min(20ch, 60%);
+  font-family: var(--type-serif);
+  font-size: clamp(2.15rem, 4.1vw, 3.625rem);
+  line-height: 1.24;
+  letter-spacing: 0.045em;
+  font-weight: 500;
+}
+
+[data-links-directory-layout="silk"] .links-page-head p {
+  max-inline-size: min(52ch, 54%);
+}
+
+[data-links-directory-layout="silk"] .links-directory-stats dd {
+  font: 550 1rem / 1.3 var(--font-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-links-directory-layout="silk"] .links-index-toolbar {
+  display: flex;
+  border-block-end: 0;
+}
+
+[data-links-directory-layout="silk"] .links-index-group-tabs {
+  inline-size: auto;
+  gap: 4px;
+}
+
+[data-links-directory-layout="silk"] .links-index-group-tabs a {
+  column-gap: 5px;
+  min-block-size: 38px;
+  padding-inline: clamp(6px, 0.75cqw, 10px);
+  border: 0;
+  border-radius: 7px;
+}
+
+[data-links-directory-layout="silk"] .links-index-group-tabs a[aria-current="page"] {
+  background-color: color-mix(in oklab, var(--silk-tone) 13%, var(--silk-canvas));
+  color: var(--color-base-content);
+}
+
+[data-links-directory-layout="silk"] .links-searchbox {
+  inline-size: 100%;
+  border: 1px solid var(--silk-hem);
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--silk-canvas) 93%, var(--silk-tone));
+}
+
+[data-links-directory-layout="silk"] .links-searchbox:focus-within {
+  border-color: var(--links-focus);
+}
+
+[data-links-directory-layout="silk"] [data-link-index-overview]:not([hidden]) {
+  display: grid;
+  gap: 29px;
+  padding-block: 15px 32px;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group {
+  container: silk-group / inline-size;
+  min-inline-size: 0;
+}
+
+[data-links-directory-layout="silk"] :is(.links-silk-group-heading, .links-index-heading h2) {
+  font: 500 1.375rem / 1.4 var(--type-serif);
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border-radius: 8px;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.12rem 0.6rem;
+  min-inline-size: 0;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-name .links-group-dot {
+  display: none;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-name .links-group-icon {
+  flex: none;
+  color: var(--dim);
+}
+
+[data-links-directory-layout="silk"] :is(.links-index-group-size, .links-silk-group-more) {
+  color: var(--dim);
+  font: 450 0.75rem / 1.35 var(--font-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-links-directory-layout="silk"] .links-silk-group-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-links-directory-layout="silk"] :is(.links-silk-tray, :where([data-link-index-rows]).links-index-grid) {
+  --link-visit-track: minmax(0, 1fr);
+  --link-action-gap: 4px;
+  --link-detail-width: 44px;
+  --link-visit-height: 82px;
+  --link-visit-gap: 12px;
+  --link-site-radius: 10px;
+  --link-avatar-size: 47px;
+  --link-avatar-radius: 50%;
+  --link-avatar-surface: color-mix(in oklab, var(--silk-canvas) 86%, var(--silk-tone));
+  --link-status-ring: var(--silk-canvas);
+  --link-avatar-initial-size: 1.03rem;
+  --link-title-weight: 600;
+  --link-description-size: 0.8125rem;
+  display: grid;
+  grid-template-columns: repeat(var(--silk-columns, 1), minmax(0, 1fr));
+  gap: 4px 9px;
+}
+
+[data-links-directory-layout="silk"] .links-silk-tray {
+  position: relative;
+  isolation: isolate;
+  inline-size: 100%;
+  padding: 17px 18px;
+  overflow: hidden;
+  border: 1px solid var(--silk-hem);
+  border-radius: 9px 36px 13px 30px;
+  background: linear-gradient(
+    109deg,
+    color-mix(in oklab, var(--silk-canvas) 94%, var(--silk-tone)),
+    color-mix(in oklab, var(--silk-canvas) 86%, var(--silk-tone)) 29%,
+    color-mix(in oklab, var(--silk-canvas) 97%, var(--silk-tone)) 53%,
+    color-mix(in oklab, var(--silk-canvas) 91%, var(--silk-tone)) 84%,
+    var(--silk-canvas)
+  );
+  box-shadow: inset 0 1px var(--silk-glint), 0 6px 15px var(--silk-float-shadow);
+}
+
+[data-links-directory-layout="silk"] .links-silk-group:nth-child(even of .links-silk-group:not([hidden])) > .links-silk-tray {
+  border-radius: 29px 11px 33px 10px;
+  background: linear-gradient(
+    72deg,
+    var(--silk-canvas),
+    color-mix(in oklab, var(--silk-canvas) 87%, var(--silk-tone)) 32%,
+    color-mix(in oklab, var(--silk-canvas) 97%, var(--silk-tone)) 75%,
+    var(--silk-canvas)
+  );
+}
+
+[data-links-directory-layout="silk"] .links-silk-tray::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -55% -25%;
+  background: radial-gradient(ellipse at 38% 40%, var(--silk-glint), transparent 29%);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+[data-links-directory-layout="silk"] .links-silk-tray[data-link-index-preview-limit="1"] {
+  --link-visit-height: 90px;
+  --link-avatar-size: 49px;
+}
+
+[data-links-directory-layout="silk"] :is(.links-silk-tray, :where([data-link-index-rows]).links-index-grid) {
+  > .links-index-site {
+    min-inline-size: 0;
+    padding-inline: 10px 0;
+    background: transparent;
+  }
+
+  .links-index-visit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--link-visit-gap);
+    align-self: stretch;
+    align-content: start;
+    align-items: start;
+    min-block-size: var(--link-visit-height);
+    padding-block: max(8px, calc((var(--link-visit-height) - var(--link-avatar-size)) / 2)) 8px;
+  }
+
+  .links-index-site-title {
+    display: -webkit-box;
+    font: var(--link-title-weight) 0.94rem / 1.38 var(--font-sans, sans-serif);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .links-index-info {
+    min-block-size: 44px;
+    inline-size: 44px;
+    border-radius: 9px;
+  }
+
+  > .links-index-site:has(.links-index-visit[href]:focus-visible) {
+    background-color: var(--silk-hover);
+  }
+}
+
+[data-links-directory-layout="silk"] [data-link-index-rows].links-index-grid > .links-index-site {
+  border-block-start: 1px solid var(--hair);
+}
+
+@container silk-group (width >= 520px) {
+  [data-links-directory-layout="silk"] .links-silk-tray {
+    --silk-columns: 2;
+  }
+}
+
+@container silk-group (width >= 852px) {
+  [data-links-directory-layout="silk"] .links-silk-tray {
+    --silk-columns: 3;
+  }
+}
+
+@container links-index (width >= 520px) {
+  [data-links-directory-layout="silk"] [data-link-index-rows].links-index-grid {
+    --silk-columns: 2;
+  }
+}
+
+@container links-index (width >= 852px) {
+  [data-links-directory-layout="silk"] [data-link-index-rows].links-index-grid {
+    --silk-columns: 3;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-links-directory-layout="silk"] .links-index-group-tabs a:not([aria-current]):hover {
+    background-color: var(--wash);
+  }
+
+  [data-links-directory-layout="silk"] .links-silk-group-link:hover [data-link-index-group-name] {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  [data-links-directory-layout="silk"] :is(.links-silk-tray, :where([data-link-index-rows]).links-index-grid) > .links-index-site:has(.links-index-visit[href]:hover) {
+    background-color: var(--silk-hover);
+  }
+}
+
+@media (width <= 640px) {
+  [data-links-directory-layout="silk"] {
+    --silk-scene-position: 72% top;
+  }
+
+  [data-links-directory-layout="silk"] .links-page-scene {
+    block-size: 338px;
+    inset-block-start: -80px;
+  }
+
+  [data-links-directory-layout="silk"] .links-page-head {
+    padding-block: 15px 7px;
+  }
+
+  [data-links-directory-layout="silk"] .links-page-head :is(h1, p) {
+    max-inline-size: 100%;
+  }
+
+  [data-links-directory-layout="silk"] [data-link-index-overview]:not([hidden]) {
+    gap: 25px;
+    padding-block-start: 13px;
+  }
+
+  [data-links-directory-layout="silk"] .links-silk-group-link {
+    padding-inline: 3px;
+  }
+
+  [data-links-directory-layout="silk"] .links-index-group-tabs a {
+    min-block-size: 44px;
+  }
+
+  [data-links-directory-layout="silk"] .links-silk-tray {
+    --link-visit-height: 72px;
+    --link-avatar-size: 42px;
+    padding: 8px 10px;
+    gap: 4px 5px;
+  }
+
+  [data-links-directory-layout="silk"] .links-silk-tray,
+  [data-links-directory-layout="silk"] .links-silk-group:nth-child(even of .links-silk-group:not([hidden])) > .links-silk-tray {
+    border-radius: 8px 26px 11px 23px;
+  }
+
+  [data-links-directory-layout="silk"] .links-silk-tray[data-link-index-preview-limit="1"] {
+    --silk-columns: 1;
+    --link-visit-height: 119px;
+    --link-avatar-size: 40px;
+  }
+}
+
+@media (375px <= width <= 640px) {
+  [data-links-directory-layout="silk"] .links-silk-tray {
+    --link-visit-height: 128px;
+
+    &:not([data-link-index-preview-limit="1"]) {
+      --silk-columns: 2;
+      --link-avatar-size: 40px;
+    }
+
+    > .links-index-site {
+      display: block;
+      padding-inline: 0;
+    }
+
+    .links-index-visit {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      justify-items: start;
+      gap: 9px;
+      padding: 12px 8px;
+    }
+
+    .links-index-site-copy {
+      min-inline-size: 0;
+      inline-size: 100%;
+    }
+
+    .links-index-site-title {
+      font-size: 0.875rem;
+    }
+
+    .links-index-site-desc {
+      font-size: 0.75rem;
+    }
+
+    .links-index-info {
+      position: absolute;
+      inset: 2px 1px auto auto;
+      min-block-size: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-links-directory-layout="silk"] .links-silk-tray.links-silk-tray {
+    background: var(--color-base-100);
+    box-shadow: none;
+
+    &::before {
+      content: none;
+    }
+  }
+}

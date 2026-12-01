@@ -48,8 +48,16 @@ const copiedTopLevelCss = [
   "index-weather-effects.css",
 ];
 const deferredStyles = ["gallery"];
+const linksModes = ["land", "silk", "avatars", "editorial", "stars"];
+const cssEntries = [
+  ...logicalEntries.filter((entry) => entry !== "links"),
+  "links-base",
+  "links-catalog",
+  ...linksModes.map((mode) => `links-${mode}`),
+];
 
 const failures = [];
+const relativeJsImport = /["'](\.{1,2}\/[^"'?#]+\.js)(?:\?[^"']*)?["']/g;
 
 function absolutePath(relativePath) {
   return path.join(rootDir, relativePath);
@@ -124,6 +132,8 @@ function loadVersions() {
 function verifyEntries(packageVersion) {
   for (const entry of logicalEntries) {
     recordMissing(`templates/assets/js/${entry}.js`, `入口 JS ${entry}`);
+  }
+  for (const entry of cssEntries) {
     recordMissing(`templates/assets/css/${entry}.css`, `入口 CSS ${entry}`);
   }
 
@@ -142,7 +152,7 @@ function verifyEntries(packageVersion) {
     recordMissing(`templates/assets/css/${filename}`, "按需样式");
   }
   const allowedTopLevelCss = new Set([
-    ...logicalEntries.map((entry) => `${entry}.css`),
+    ...cssEntries.map((entry) => `${entry}.css`),
     ...deferredCss,
     ...copiedTopLevelCss,
   ]);
@@ -207,13 +217,22 @@ function collectTemplateAssetReferences() {
 
   for (const [target, sourceFiles] of references) {
     if (!exists(target)) {
-      failures.push(
-        `模板静态资源不存在：${target}（引用自 ${[...sourceFiles].join("、")}）`,
-      );
+      failures.push(`模板静态资源不存在：${target}（引用自 ${[...sourceFiles].join("、")}）`);
     }
   }
 
   return references;
+}
+
+function verifySettingsPreviews() {
+  const pattern = /\/themes\/theme-sky-blog-1(\/assets\/previews\/[A-Za-z0-9_./-]+)/g;
+  const previews = new Set(
+    Array.from(read("settings.yaml").matchAll(pattern), ([, assetPath]) => assetPath),
+  );
+  for (const assetPath of previews) {
+    recordMissing("templates" + assetPath, "设置预览图");
+  }
+  return previews.size;
 }
 
 function verifyRelativeChunkImports(expectedChunkFiles) {
@@ -226,8 +245,7 @@ function verifyRelativeChunkImports(expectedChunkFiles) {
 
   for (const sourceFile of filesToScan) {
     const source = read(sourceFile);
-    const importPattern = /["'](\.{1,2}\/[^"'?#]+\.js)(?:\?[^"']*)?["']/g;
-    for (const match of source.matchAll(importPattern)) {
+    for (const match of source.matchAll(relativeJsImport)) {
       referenceCount += 1;
       const resolvedPath = path.resolve(path.dirname(absolutePath(sourceFile)), match[1]);
       const target = relativeToRoot(resolvedPath);
@@ -255,6 +273,50 @@ function verifyRelativeChunkImports(expectedChunkFiles) {
   }
 
   return referenceCount;
+}
+
+function verifyLinksLayoutResources() {
+  const build = "templates/assets";
+  function bundleClosure(file, result = new Set()) {
+    if (result.has(file) || !exists(file)) return result;
+    result.add(file);
+    for (const [, specifier] of read(file).matchAll(relativeJsImport)) {
+      bundleClosure(path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)), result);
+    }
+    return result;
+  }
+
+  const directoryModules = [...bundleClosure(`${build}/js/links.js`)].map(read);
+  if (!directoryModules.some((source) => source.includes("data-link-directory-index"))) {
+    failures.push("友链入口缺少共享目录模块");
+  }
+  if (directoryModules.some((source) => source.includes("atlas-optics"))) failures.push("友链入口仍包含天体图谱代码");
+  for (const file of walk(build)) {
+    const relative = path.posix.relative(build, file);
+    if (/^assets\/(?:nebula|folio)-.*\.webp$/.test(relative) || /^previews\/links\/(?:modern\.svg|celestial\.svg|folio\.webp)$/.test(relative)) {
+      failures.push(`发现已移除的友链布局产物：${file}`);
+    }
+  }
+
+  for (const entry of ["main", "links-base", "links-catalog", ...linksModes.map((mode) => `links-${mode}`)]) {
+    const file = `${build}/css/${entry}.css`;
+    if (!exists(file)) continue;
+    const css = read(file);
+    const mode = entry.startsWith("links-") ? entry.slice("links-".length) : "";
+    for (const [, owner] of css.matchAll(/data-links-directory-layout=["']?([a-z]+)["']?\]/g)) {
+      if (owner !== mode) failures.push(`${file} 包含 ${owner} 布局专属样式`);
+    }
+    for (const [, URL] of css.matchAll(/url\(["']?([^"')]*\/([a-z]+)-[^"')]*\.webp)["']?\)/g)) {
+      const filename = path.posix.basename(URL);
+      const owner = filename.split("-")[0];
+      if (!linksModes.includes(owner)) continue;
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), URL));
+      if (owner !== mode || !exists(target)) failures.push(`${file} 引用了错误的布局素材：${URL}`);
+    }
+    if (["main", "links-base", "links-catalog"].includes(entry) && css.includes(".atlas-optics")) {
+      failures.push(`${file} 包含星图专属动效`);
+    }
+  }
 }
 
 function verifyDeferredThemeStyles(packageVersion) {
@@ -316,23 +378,23 @@ function verifyCacheContracts(packageVersion) {
   }
 }
 
-function printReport(packageVersion, templateReferenceCount, jsReferenceCount) {
+function printReport(packageVersion, templateReferenceCount, jsReferenceCount, settingsPreviewCount) {
   if (failures.length > 0) {
     console.error(`构建产物验证失败（${failures.length} 项）：`);
     for (const failure of failures) console.error(`- ${failure}`);
   } else {
     console.log(
-      `构建产物验证通过：${logicalEntries.length} 个入口及 CSS、${logicalChunks.length} 个版本化 chunk（${packageVersion}）。`,
+      `构建产物验证通过：${logicalEntries.length} 个 JS 入口、${cssEntries.length} 个独立 CSS 入口、${logicalChunks.length} 个版本化 chunk（${packageVersion}）。`,
     );
     console.log(
-      `已校验 ${templateReferenceCount} 个模板静态资源、${jsReferenceCount} 个 JS 相对导入；无旧 chunk、sourcemap 或 sourceMappingURL。`,
+      `已校验 ${templateReferenceCount} 个模板静态资源、${settingsPreviewCount} 个设置预览、${jsReferenceCount} 个 JS 相对导入；无旧 chunk、sourcemap 或 sourceMappingURL。`,
     );
   }
-
 }
 
 function verifyNavigationArtifacts() {
-  const retired = /\b(?:SkyPjax|__skyPjaxEnabled|__completeSwupPageInit|enable_pjax|__skyMusicPlayer|swup-scripts|data-swup-reload-script)\b|["']pjax:(?:success|complete|end)["']/;
+  const retired =
+    /\b(?:SkyPjax|__skyPjaxEnabled|__completeSwupPageInit|enable_pjax|__skyMusicPlayer|swup-scripts|data-swup-reload-script)\b|["']pjax:(?:success|complete|end)["']/;
   const candidates = [...walk("src"), ...walk("templates"), "settings.yaml"];
   for (const file of candidates) {
     if (!/\.(?:js|ts|html|yaml)$/.test(file)) continue;
@@ -351,10 +413,12 @@ verifyEntries(packageVersion);
 verifyNavigationArtifacts();
 const { expectedChunkFiles } = verifyChunks(packageVersion);
 const templateAssetReferences = collectTemplateAssetReferences();
+const settingsPreviewCount = verifySettingsPreviews();
 const jsReferenceCount = verifyRelativeChunkImports(expectedChunkFiles);
+verifyLinksLayoutResources();
 verifyDeferredThemeStyles(packageVersion);
 verifyNoSourceMaps();
 verifyCacheContracts(packageVersion);
-printReport(packageVersion ?? "未知版本", templateAssetReferences.size, jsReferenceCount);
+printReport(packageVersion ?? "未知版本", templateAssetReferences.size, jsReferenceCount, settingsPreviewCount);
 
 process.exitCode = failures.length === 0 ? 0 : 1;

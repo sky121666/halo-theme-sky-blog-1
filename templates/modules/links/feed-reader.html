@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <dialog th:fragment="reader" class="links-reader modal modal-bottom sm:modal-middle" data-feed-detail-dialog aria-labelledby="links-feed-detail-title">
+    <div data-glow-owner="personal" class="sky-glow-card modal-box links-reader-panel">
+      <header class="links-reader-toolbar">
+        <div class="links-reader-meta">
+          <p data-feed-detail-author></p>
+          <time data-feed-detail-time></time>
+        </div>
+        <form method="dialog">
+          <button class="btn btn-ghost btn-sm btn-square min-h-11 min-w-11" aria-label="关闭动态详情" autofocus>
+            <span class="icon-[heroicons--x-mark] size-5" aria-hidden="true"></span>
+          </button>
+        </form>
+      </header>
+      <article class="links-reader-content">
+        <h2 id="links-feed-detail-title" data-feed-detail-title>动态详情</h2>
+        <section aria-label="订阅摘要" class="links-reader-excerpt">
+          <p data-feed-detail-summary></p>
+        </section>
+        <footer class="links-reader-actions">
+          <a data-feed-detail-visit class="btn btn-primary min-h-11" target="_blank" rel="noopener noreferrer">
+            阅读原文
+            <span class="icon-[heroicons--arrow-up-right] size-4" aria-hidden="true"></span>
+          </a>
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" class="btn btn-sm btn-ghost min-h-11 aria-pressed:bg-primary/12" data-feed-detail-toggle="favorite">
+              <span class="icon-[heroicons--star] size-4" aria-hidden="true"></span>
+              <span data-feed-detail-toggle-label>收藏</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost min-h-11 aria-pressed:bg-primary/12" data-feed-detail-toggle="later">
+              <span class="icon-[heroicons--clock] size-4" aria-hidden="true"></span>
+              <span data-feed-detail-toggle-label>稍后阅读</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost min-h-11 aria-pressed:bg-primary/12" data-feed-detail-toggle="read">
+              <span class="icon-[heroicons--check] size-4" aria-hidden="true"></span>
+              <span data-feed-detail-toggle-label>标记已读</span>
+            </button>
+          </div>
+        </footer>
+      </article>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button tabindex="-1" aria-label="关闭动态详情">关闭</button></form>
+  </dialog>
+</html>

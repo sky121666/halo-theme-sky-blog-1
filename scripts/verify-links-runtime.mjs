@@ -6,6 +6,7 @@ import vm from "node:vm";
 import test from "node:test";
 import "./verify-links-regressions.mjs";
 import "./verify-links-identification.mjs";
+import { isSameLinksResource } from "../src/apps/links/history.js";
 import {
   LINK_FEED_API,
   LINK_FEED_CONSOLE_API,
@@ -36,8 +37,29 @@ function normalize(raw, extra = {}) {
   return normalizeLinksState(raw, { ...context, ...extra }).state;
 }
 
-assert.deepEqual(MANAGED_QUERY_KEYS, ["view", "scope", "groupName", "linkName", "itemId", "group", "link"]);
+assert.deepEqual(MANAGED_QUERY_KEYS, [
+  "view", "scope", "groupName", "linkName", "itemId", "group", "link", "q", "directoryView", "directoryPage", "directoryStatus",
+]);
+assert.deepEqual(normalize({ group: "friends", directoryPage: "13", q: "blog" }), {
+  group: "friends",
+  q: "blog",
+  directoryPage: "13",
+});
+assert.deepEqual(normalize({ directoryView: "list", directoryPage: "1" }), { directoryView: "list" });
+assert.deepEqual(normalize({ directoryView: "grid", directoryPage: "1e3" }), {});
+assert.deepEqual(normalize({ directoryView: "list", directoryPage: "9" }, { directoryCapabilities: { listView: false, pagination: false, statusFilter: false } }), {});
+assert.deepEqual(normalize({ view: "friends", directoryView: "list", directoryPage: "9" }), { view: "friends" });
+assert.deepEqual(normalize({ group: "friends", directoryStatus: "checking", q: "blog", directoryPage: "2" }), {
+  group: "friends", q: "blog", directoryPage: "2", directoryStatus: "checking",
+});
+assert.deepEqual(normalize({ directoryStatus: "unknown" }), { directoryStatus: "unknown" });
+assert.deepEqual(normalize({ directoryStatus: "anything" }), {});
+assert.deepEqual(normalize({ directoryStatus: "accessible" }, { directoryCapabilities: { listView: false, pagination: false, statusFilter: false } }), {});
+assert.deepEqual(normalize({ directoryStatus: "accessible" }, { showLinkStatus: false }), {});
+assert.deepEqual(normalize({ view: "friends", directoryStatus: "checking" }), { view: "friends" });
+assert(isSameLinksResource("https://halo.test/links", "https://halo.test/links?directoryStatus=accessible"));
 assert.deepEqual(normalize({ view: "unknown", scope: "all" }), {});
+assert.deepEqual(normalize({ view: "friends", scope: "all" }, { showLinkFeeds: false }), {});
 assert.deepEqual(normalize({ view: "links", group: "friends" }), { group: "friends" });
 assert.deepEqual(normalize({ view: "apply", group: "friends", itemId: "feed-1" }), { view: "apply" });
 assert.deepEqual(normalize({ view: "board", scope: "all" }), { view: "board" });
@@ -50,6 +72,7 @@ assert.deepEqual(normalize({ group: "friends", link: "link-friend" }), {
 assert.deepEqual(normalize({ view: "friends", group: "friends", link: "link-friend" }), { view: "friends" });
 assert.deepEqual(normalize({ view: "friends", scope: "favorite", groupName: "friends", linkName: "link-friend" }), {
   view: "friends",
+  scope: "favorite",
   groupName: "friends",
 });
 assert.deepEqual(normalize({ view: "friends", itemId: "feed-1" }), {
@@ -68,7 +91,7 @@ assert.deepEqual(normalize({ view: "friends", scope: "favorite", itemId: "feed-1
 });
 assert.deepEqual(normalize({ view: "friends", scope: "unread", itemId: "feed-1" }, { canReadFeed: false }), {
   view: "friends",
-  scope: "unread",
+  scope: "all",
 });
 
 const preserved = normalizeLinksUrl(
@@ -163,7 +186,9 @@ assert.deepEqual(payload.spec.rss, { enabled: true, feedUrls: ["https://example.
 assert.equal(LINK_CORE_API, "/apis/core.halo.run/v1alpha1/links");
 
 const runtime = fs.readFileSync(new URL("../src/apps/links/runtime.js", import.meta.url), "utf8");
-const template = fs.readFileSync(new URL("../templates/modules/links/content.html", import.meta.url), "utf8");
+const template = ["content", "feed", "application", "link-detail", "feed-reader"].map((name) =>
+  fs.readFileSync(new URL(`../templates/modules/links/${name}.html`, import.meta.url), "utf8"),
+).join("\n");
 for (const marker of [
   "linkFeedFinder.groupBy(1)",
   "linkFeedFinder.list({limit: linkFeedLimit})",
@@ -175,8 +200,15 @@ for (const marker of [
 ]) {
   assert(template.includes(marker), `Links 模板缺少契约标记：${marker}`);
 }
-const localNavigationTags = template.match(/<a\b[^>]*data-links-local-navigation[^>]*>/gs) || [];
-assert.equal(localNavigationTags.length, 5, "Links 模板应声明 5 类本地导航入口");
+const directoryTemplates = ["directory", "directory-index"].map((name) =>
+  fs.readFileSync(new URL(`../templates/modules/links/${name}.html`, import.meta.url), "utf8"),
+);
+const localNavigationTags = [template, ...directoryTemplates].join("\n").match(/<a\b[^>]*data-links-local-navigation[^>]*>/gs) || [];
+for (const marker of ['data-links-view-link="links"', 'data-links-view-link="friends"', 'data-link-group-filter="all"', 'th:data-link-group-filter=']) {
+  assert(localNavigationTags.some((tag) => tag.includes(marker)), `友链本地导航缺少 ${marker}`);
+}
+assert(localNavigationTags.some((tag) => tag.includes('data-links-view-link="board"') && tag.includes("canUseComments")),
+  "只有留言可用的原型目录应提供留言导航");
 assert(
   localNavigationTags.every((tag) => tag.includes("data-no-swup")),
   "Links 本地导航必须绕过全局 Swup，由页面运行时局部更新",
@@ -248,6 +280,8 @@ function logoFixture() {
     state,
     links: catalog,
     feedSources: new Set(),
+    applyLinksStateToUrl,
+    window: { location: { href: "https://theme.local/links" } },
     signal: controller.signal,
     document: { createElement: () => new Logo() },
     setText() {},

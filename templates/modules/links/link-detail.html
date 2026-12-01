@@ -1,0 +1,78 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <dialog th:fragment="detail" class="modal modal-middle links-detail-dialog" data-link-detail-dialog aria-labelledby="links-detail-title">
+    <div data-glow-owner="personal" class="sky-glow-card modal-box links-detail-panel relative max-h-[88dvh] max-w-[42rem] overscroll-contain border border-base-content/15">
+      <p class="text-xs text-base-content/65">站点详情</p>
+      <form method="dialog" class="absolute top-2 right-2">
+        <button class="btn btn-sm btn-square btn-ghost min-h-11 min-w-11" aria-label="关闭友链详情">
+          <span class="icon-[heroicons--x-mark] size-5" aria-hidden="true"></span>
+        </button>
+      </form>
+      <div class="detail-identity mt-4 flex min-w-0 items-start gap-3 pr-7 sm:gap-4">
+        <span class="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-base-200 sm:size-14" aria-hidden="true">
+          <img data-link-detail-logo class="absolute inset-0 size-full bg-base-200 object-cover" width="56" height="56" alt="" hidden />
+          <span data-link-detail-logo-fallback class="icon-[heroicons--globe-alt] size-6 text-base-content/65"></span>
+        </span>
+        <div class="min-w-0 grow">
+          <div class="flex min-w-0 items-start gap-1.5">
+            <h2 id="links-detail-title" class="text-2xl leading-snug font-bold wrap-anywhere" data-link-detail-name>友链详情</h2>
+            <button type="button" class="btn btn-xs btn-ghost btn-square shrink-0" data-link-detail-copy="name" aria-label="复制网站名称" title="复制网站名称">
+              <span class="icon-[heroicons--document-duplicate] size-4" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="links-detail-access mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/70" data-link-detail-access hidden>
+            <span class="status status-sm" data-link-detail-status-dot aria-hidden="true"></span>
+            <span data-link-detail-status></span>
+            <span class="links-detail-checked" data-link-detail-checked hidden>检测于 <time data-link-detail-checked-at></time></span>
+          </p>
+        </div>
+      </div>
+      <p class="detail-desc mt-4 text-sm leading-relaxed wrap-anywhere text-base-content/80" data-link-detail-description></p>
+      <dl class="mt-4 grid divide-y divide-base-content/10 border-y border-base-content/15 text-sm">
+        <div class="grid grid-cols-[4em_minmax(0,1fr)_auto] items-center gap-2 py-2.5">
+          <dt class="text-base-content/65">网站地址</dt>
+          <dd class="wrap-anywhere [user-select:all]" data-link-detail-url></dd>
+          <dd>
+            <button type="button" class="btn btn-sm btn-ghost btn-square" data-link-detail-copy="url" aria-label="复制网站地址" title="复制网站地址">
+              <span class="icon-[heroicons--document-duplicate] size-4" aria-hidden="true"></span>
+            </button>
+          </dd>
+        </div>
+        <div class="grid grid-cols-[4em_minmax(0,1fr)_auto] items-center gap-2 py-2.5">
+          <dt class="text-base-content/65">所属分组</dt>
+          <dd class="wrap-anywhere" data-link-detail-group></dd>
+          <dd>
+            <button type="button" class="btn btn-sm btn-ghost btn-square" data-link-detail-copy="group" aria-label="复制分组名称" title="复制分组名称">
+              <span class="icon-[heroicons--document-duplicate] size-4" aria-hidden="true"></span>
+            </button>
+          </dd>
+        </div>
+        <div class="col-span-full grid grid-cols-[4em_minmax(0,1fr)] items-center gap-2 py-2.5" data-link-detail-backlink-row hidden>
+          <dt class="text-base-content/65">反链检测</dt>
+          <dd class="wrap-anywhere" data-link-detail-backlink></dd>
+        </div>
+      </dl>
+      <button type="button" class="btn btn-sm btn-ghost mt-2 min-h-11" data-link-detail-copy="description" hidden>
+        <span class="icon-[heroicons--document-duplicate] size-4" aria-hidden="true"></span>
+        复制站点介绍
+      </button>
+      <div class="modal-action detail-actions mt-4 flex flex-wrap justify-start gap-2">
+        <a data-link-detail-visit class="btn btn-primary min-h-11 rounded-xl" target="_blank" rel="noopener noreferrer">
+          访问网站
+          <span class="icon-[heroicons--arrow-up-right] size-4" aria-hidden="true"></span>
+        </a>
+        <button type="button" class="btn v9-outline min-h-11 rounded-xl" data-link-detail-copy="site" hidden>
+          <span class="icon-[heroicons--document-duplicate] size-4" aria-hidden="true"></span> 复制资料
+        </button>
+        <button type="button" class="btn btn-ghost min-h-11 rounded-xl" data-link-detail-feed hidden>
+          <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
+          查看该站动态
+        </button>
+        <button type="button" class="btn btn-ghost min-h-11 rounded-xl" data-link-detail-copy="detail" hidden>
+          <span class="icon-[heroicons--link] size-4" aria-hidden="true"></span> 复制详情链接
+        </button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button tabindex="-1" aria-label="关闭友链详情">关闭</button></form>
+  </dialog>
+</html>

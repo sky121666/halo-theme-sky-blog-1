@@ -278,7 +278,10 @@ public class CommentTemplateChecks {
   private static void links(SpringTemplateEngine engine, ConfigMode mode) {
     for (boolean global : GLOBAL_STATES) {
       for (Boolean theme : SWITCHES) {
-        var links = render(engine, "links/content", "links-content", context(mode, global, theme, true));
+        var ctx = context(mode, global, theme, true);
+        ctx.setVariable("directoryLayout", "land");
+        ctx.setVariable("directorySpec", Map.of("overview", "modules/links/layouts/land", "preview", 6, "mastheadSearch", true));
+        var links = render(engine, "links/content", "links-content", ctx);
         boolean visible = global && !Boolean.FALSE.equals(theme);
         String label = mode + " links global=" + global + ",theme=" + theme;
         subject(links, visible, "plugin.halo.run", "Plugin", "PluginLinks", label);

@@ -26,6 +26,7 @@ interface PageModule {
 }
 
 const containers = ["#swup", "#swup-page-extras"];
+const pageStyleSelector = 'link[rel="stylesheet"][data-swup-page-style]';
 const entries = new Set([
   "about",
   "archives",
@@ -47,10 +48,36 @@ const entries = new Set([
 function getPage(doc: Document) {
   const content = doc.querySelector<HTMLElement>(containers[0]);
   const extras = doc.querySelector<HTMLElement>(containers[1]);
-  const entry = content?.dataset.page;
-  if (!content || !extras || !entry || !entries.has(entry)) return undefined;
+  const page = content?.dataset.page;
+  if (!content || !extras || !page || !entries.has(page)) return undefined;
   if (content.hasAttribute("data-plugin-page-layout") && !content.querySelector("[data-theme-swup]")) return undefined;
-  return { content, extras, entry };
+  return { content, extras, page };
+}
+
+type PageTarget = NonNullable<ReturnType<typeof getPage>>;
+
+function pageStylePaths(doc: Document) {
+  return new Set(Array.from(doc.head.querySelectorAll(pageStyleSelector), (link) => link.getAttribute("href")));
+}
+
+function resolvePageModuleUrl(assetBase: string, { content, page }: PageTarget) {
+  const entry = content.dataset.pageEntry ?? page;
+  if (entry !== page) {
+    skyDebug.warn("navigation", "页面资源入口声明无效", page);
+    return undefined;
+  }
+
+  const url = new URL(assetBase);
+  url.pathname = url.pathname.replace(/[^/]+$/, `${entry}.js`);
+  const version = page === "links" ? content.dataset.pageEntryVersion : undefined;
+  if (version !== undefined) {
+    if (!version || /[^A-Za-z0-9.+-]/.test(version)) {
+      skyDebug.warn("navigation", "页面资源版本声明无效", page);
+      return undefined;
+    }
+    url.searchParams.set("v", version);
+  }
+  return url.href;
 }
 
 function syncCanonical(doc: Document, source: URL) {
@@ -69,65 +96,71 @@ function syncCanonical(doc: Document, source: URL) {
 
 export async function startNavigation(alpine: Alpine, assetBase: string) {
   syncCanonical(document, new URL(window.location.href));
-  const registered = new Set<PageModule>();
+  const registered = new WeakSet<NonNullable<PageModule["registerAlpine"]>>();
   const modules = new Map<string, Promise<PageModule>>();
-  let stopPage: (() => void) | undefined;
-  const loadPage = (entry: string) => {
-    const existing = modules.get(entry);
+  let stopMountedPage: (() => void) | undefined;
+  let ownedPageStyles = pageStylePaths(document);
+  function prunePageStyles() {
+    for (const link of document.head.querySelectorAll(pageStyleSelector)) {
+      if (!ownedPageStyles.has(link.getAttribute("href"))) link.remove();
+    }
+  }
+  const loadPage = (url: string) => {
+    const existing = modules.get(url);
     if (existing) return existing;
-    const url = new URL(assetBase);
-    url.pathname = url.pathname.replace(/[^/]+$/, entry + ".js");
-    const pending = (import(/* @vite-ignore */ url.href) as Promise<PageModule>).catch((error: unknown) => {
-      modules.delete(entry);
+    const pending = (import(/* @vite-ignore */ url) as Promise<PageModule>).catch((error: unknown) => {
+      modules.delete(url);
       throw error;
     });
-    modules.set(entry, pending);
+    modules.set(url, pending);
     return pending;
   };
 
-  async function prepare(doc: Document, entry: string, initial: boolean) {
+  async function prepare(doc: Document, target: PageTarget, initial: boolean) {
     syncCanonical(doc, new URL(doc.URL || window.location.href));
+    const url = resolvePageModuleUrl(assetBase, target);
     const [page, plugins] = await Promise.all([
-      loadPage(entry),
+      url ? loadPage(url) : undefined,
       preparePluginPage(doc, initial),
       prepareWidgets(doc, alpine),
     ]);
-    if (!registered.has(page)) {
-      page.registerAlpine?.(alpine);
-      registered.add(page);
-    }
     return { page, plugins };
   }
 
-  function mount(
-    target: NonNullable<ReturnType<typeof getPage>>,
-    prepared: Awaited<ReturnType<typeof prepare>>,
-    initial: boolean,
-  ) {
+  function registerPage(page: PageModule | undefined) {
+    const register = page?.registerAlpine;
+    if (!register || registered.has(register)) return;
+    register.call(page, alpine);
+    registered.add(register);
+  }
+
+  function mount(target: PageTarget, prepared: Awaited<ReturnType<typeof prepare>>, initial: boolean) {
     const controller = new AbortController();
     const { signal } = controller;
     const { content, extras } = target;
-    const disposeEffects = mountPageEffects();
-    mountWidgets(content, signal);
-    mountWidgets(extras, signal);
-    const disposeArticle = mountArticleContent();
+    let disposeEffects: ReturnType<typeof mountPageEffects> | undefined;
+    let disposeArticle: ReturnType<typeof mountArticleContent>;
     let disposePage: void | (() => void);
     let disposePlugins: void | (() => void);
-    stopPage = () => {
+    const stop = () => {
       controller.abort();
       disposePage?.();
       disposePlugins?.();
       disposeArticle?.();
-      disposeEffects();
+      disposeEffects?.();
     };
     try {
-      disposePage = prepared.page.mount?.({ content, extras, signal, initial });
+      disposeEffects = mountPageEffects();
+      mountWidgets(content, signal);
+      mountWidgets(extras, signal);
+      disposeArticle = mountArticleContent();
+      disposePage = prepared.page?.mount?.({ content, extras, signal, initial });
       disposePlugins = mountPluginPage(content, prepared.plugins, signal, initial);
     } catch (error) {
-      stopPage();
-      stopPage = undefined;
+      stop();
       throw error;
     }
+    return stop;
   }
 
   const initial = getPage(document);
@@ -140,7 +173,8 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   }
   let prepared: Awaited<ReturnType<typeof prepare>>;
   try {
-    prepared = await prepare(document, initial.entry, true);
+    prepared = await prepare(document, initial, true);
+    registerPage(prepared.page);
   } catch (error) {
     skyDebug.error("navigation", "页面资源初始化失败", error);
     alpine.start();
@@ -148,7 +182,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   }
   alpine.start();
   try {
-    mount(initial, prepared, true);
+    stopMountedPage = mount(initial, prepared, true);
   } catch (error) {
     skyDebug.error("navigation", "页面初始化失败", error);
     return;
@@ -169,6 +203,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       new SwupHeadPlugin({
         awaitAssets: true,
         persistTags: (element) =>
+          element.matches(pageStyleSelector) ||
           element.hasAttribute("data-theme-plugin-resource") ||
           element.hasAttribute("data-progressbar-styles") ||
           isNcmPlayerStylesheet(element) ||
@@ -199,13 +234,19 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     });
   });
 
-  const pending = new WeakMap<object, Awaited<ReturnType<typeof prepare>>>();
-  const isCurrentVisit = (visit: typeof swup.visit) => !visit.done && swup.visit === visit;
-  const cancelInactivePage = (visit: typeof swup.visit) => {
-    if (isCurrentVisit(visit) || visit.meta.ncmMusic === true) return;
-    stopPage?.();
-    stopPage = undefined;
-  };
+  const pending = new WeakMap<Swup["visit"], Awaited<ReturnType<typeof prepare>>>();
+  const cancelled = new WeakSet<Swup["visit"]>();
+  const isCurrentVisit = (visit: Swup["visit"]) => !visit.done && swup.visit === visit && !cancelled.has(visit);
+  // Swup awaits abort hooks before marking the visit done.
+  swup.hooks.before(
+    "visit:abort",
+    (visit) => {
+      cancelled.add(visit);
+      pending.delete(visit);
+      prunePageStyles();
+    },
+    { priority: -100 },
+  );
   swup.hooks.on("visit:start", (visit) => {
     visit.animation.wait = true;
   });
@@ -221,7 +262,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     if (!incoming || !target) throw new Error("目标响应未提供可替换的主题页面");
     visit.a11y.focus = { selector: containers[0], wait: !visit.to.hash };
     try {
-      const page = await prepare(incoming, target.entry, false);
+      const page = await prepare(incoming, target, false);
       if (!isCurrentVisit(visit)) return;
       pending.set(visit, page);
     } catch (error) {
@@ -235,37 +276,49 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     }
   });
 
-  swup.hooks.before(
-    "content:replace",
-    (visit) => {
-      if (visit.meta.ncmMusic === true) return;
-      stopPage?.();
-      stopPage = undefined;
-      const nextBody = visit.to.document?.body;
-      if (!nextBody) return;
-      for (const name of ["bg-base-100", "bg-base-200", "bg-base-300", "flex", "flex-col", "text-base-content"]) {
-        document.body.classList.toggle(name, nextBody.classList.contains(name));
-      }
-    },
-    { priority: 100 },
-  );
+  swup.hooks.replace("content:replace", (visit, args, replaceContent) => {
+    if (!isCurrentVisit(visit) || !replaceContent) return;
+    if (visit.meta.ncmMusic === true) return replaceContent(visit, args);
+
+    const prepared = pending.get(visit);
+    const nextDocument = visit.to.document;
+    if (!prepared || !nextDocument?.body) return;
+    if (containers.some((selector) => !document.querySelector(selector))) {
+      throw new Error("当前文档缺少可替换的主题容器");
+    }
+
+    registerPage(prepared.page);
+    // The Swup handler swaps the containers synchronously after Head finishes.
+    const stop = stopMountedPage;
+    stopMountedPage = undefined;
+    stop?.();
+    for (const name of ["bg-base-100", "bg-base-200", "bg-base-300", "flex", "flex-col", "text-base-content"]) {
+      document.body.classList.toggle(name, nextDocument.body.classList.contains(name));
+    }
+    const replaced = replaceContent(visit, args);
+    // Head may await incoming assets while the old DOM is still visible.
+    ownedPageStyles = pageStylePaths(nextDocument);
+    prunePageStyles();
+    return replaced;
+  });
 
   swup.hooks.on("content:replace", (visit) => {
+    if (!isCurrentVisit(visit) || visit.meta.ncmMusic === true) return;
     const target = getPage(document);
     const prepared = pending.get(visit);
-    if (target && prepared) mount(target, prepared, false);
+    if (!target || !prepared) return;
+    stopMountedPage = mount(target, prepared, false);
   });
 
   swup.hooks.replace("visit:fail", (visit, args, fallback) => {
     if (!isCurrentVisit(visit)) return;
+    prunePageStyles();
     if (visit.history.popstate || visit.history.action === "replace") {
       window.location.reload();
       return;
     }
     return fallback?.(visit, args);
   });
-
-  swup.hooks.on("visit:abort", cancelInactivePage);
 
   const announceSwup = () => document.dispatchEvent(new CustomEvent("ncm:swup-ready", { detail: swup }));
   document.addEventListener("ncm:request-swup", announceSwup);

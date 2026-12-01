@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import test from "node:test";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { createHistoryRecord, updateHistoryRecord } from "swup";
 import { isSameLinksResource } from "../src/apps/links/history.js";
 import { ignoreDocumentVisit, resolveThemeUrl } from "../src/common/js/navigation-policy.js";
@@ -96,4 +98,227 @@ test("collection canonical follows the actual server page and ignores malformed 
     collectionTotalPages: "0",
   });
   assert.equal(collectionCanonical(detail, new URL("https://halo.test/moments/hello")), "https://halo.test/moments/hello");
+});
+
+test("Swup mounts the declared entry only when its visit replaces the page", { timeout: 5000 }, async (t) => {
+  const slowImport = Promise.withResolvers();
+  const releaseImport = Promise.withResolvers();
+  const abortStarted = Promise.withResolvers();
+  const releaseAbort = Promise.withResolvers();
+  const waitingForStyles = Promise.withResolvers();
+  const releaseStyles = Promise.withResolvers();
+  const assets = `${origin}/themes/sky/assets/js/`;
+  const mounts = [];
+  const registrations = [];
+  const imports = [];
+  const fixture = {
+    slowImport, releaseImport,
+    registerShared: () => registrations.push("shared"),
+    registerSlow: () => registrations.push("abandoned"),
+    transferStyles(incoming, options) {
+      const styles = incoming.head.querySelectorAll();
+      const urls = styles.map((link) => link.getAttribute("href"));
+      for (const link of live.head.querySelectorAll().slice()) {
+        if (!urls.includes(link.getAttribute("href")) && !options.persistTags(link)) link.remove();
+      }
+      for (const url of urls) {
+        if (!live.head.querySelectorAll().some((link) => link.getAttribute("href") === url)) live.addStyle(url);
+      }
+    },
+    async awaitStyles(visit) {
+      if (visit.to.url !== "/links?layout=plain") return;
+      waitingForStyles.resolve();
+      await releaseStyles.promise;
+    },
+    mount(url, { content, signal }) {
+      const instance = { url, content, signal, cleanups: 0 };
+      mounts.push(instance);
+      return () => { instance.cleanups++; };
+    },
+  };
+  const body = { classList: { contains: () => false, toggle() {} } };
+  const documentElement = Object.assign(new EventTarget(), { dataset: {}, classList: { add() {}, toggle() {} } });
+  function pageDocument(dataset) {
+    const elements = Object.fromEntries(["#swup", "#swup-page-extras"].map((selector) => {
+      const element = {
+        dataset,
+        hasAttribute: () => false,
+        cloneNode: () => ({ ...element }),
+        replaceWith: (replacement) => { live.elements[selector] = replacement; },
+      };
+      return [selector, element];
+    }));
+    const styles = [];
+    function addStyle(url) {
+      const link = {
+        getAttribute: () => url,
+        matches: (selector) => selector.includes("[data-swup-page-style]"),
+        remove: () => styles.splice(styles.indexOf(link), 1),
+      };
+      styles.push(link);
+    }
+    if (dataset.page === "links") addStyle(`links-${dataset.layout ?? "land"}.css?v=${dataset.pageEntryVersion ?? "legacy"}`);
+    return {
+      elements, body, documentElement, baseURI: origin, addStyle,
+      head: { querySelectorAll: () => styles },
+      querySelector: (selector) => elements[selector] ?? null,
+      querySelectorAll: () => [],
+    };
+  }
+
+  const live = Object.assign(new EventTarget(), pageDocument({ page: "index" }));
+  const browser = Object.assign(new EventTarget(), {
+    location: new URL(origin),
+    history: {
+      state: { source: "swup", index: 1 },
+      pushState(state, title, url) { this.replaceState(state, title, url); },
+      replaceState(state, _title, url) { this.state = state; browser.location = new URL(url, origin); },
+    },
+    scrollTo() {},
+  });
+  const routes = {
+    "/about": { page: "about" },
+    "/links?layout=stars": { page: "links", layout: "stars", pageEntry: "links", pageEntryVersion: "3.0.2-qa.73+theme.1" },
+    "/links?layout=plain": { page: "links", layout: "silk", pageEntry: "links", pageEntryVersion: "3.0.2-qa.73+theme.1" },
+    "/links?layout=legacy": { page: "links" },
+    "/links?layout=updated": { page: "links", pageEntry: "links", pageEntryVersion: "3.0.2-qa.74" },
+    "/links?layout=invalid": { page: "links", pageEntry: "../about" },
+    "/links?layout=invalid-version": { page: "links", pageEntry: "links", pageEntryVersion: "3.0.2#other" },
+    "/archives": { page: "archives", pageEntry: "links" },
+  };
+  for (const [name, value] of Object.entries({
+    window: browser,
+    document: live,
+    Document: EventTarget,
+    DOMParser: class { parseFromString(source) { return pageDocument(JSON.parse(source)); } },
+    requestAnimationFrame: queueMicrotask,
+    skyNavigationFixture: fixture,
+  })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, name, previous);
+      else delete globalThis[name];
+    });
+  }
+  t.mock.method(globalThis, "fetch", async (url) => ({
+    status: 200, url: origin + url, text: async () => JSON.stringify(routes[url]),
+  }));
+
+  // Use the real Swup pipeline with in-memory markup and page modules.
+  const navigation = new URL("../src/common/navigation.ts", import.meta.url).href;
+  const inertPlugin = "export default class { isSwupPlugin = true; mount() {} }";
+  const dependencies = new Map([
+    ["@swup/a11y-plugin", `export default class { isSwupPlugin = true;
+      mount() { this.swup.hooks.on('visit:start', visit => { visit.a11y = {}; }); }
+    }`],
+    ["@swup/head-plugin", `export default class { isSwupPlugin = true;
+      constructor(options) { this.options = options; }
+      mount() { this.swup.hooks.before("content:replace", async visit => {
+        const fixture = globalThis.skyNavigationFixture;
+        fixture.transferStyles(visit.to.document, this.options);
+        await fixture.awaitStyles(visit);
+      }); }
+    }`], ["@swup/scroll-plugin", inertPlugin], ["@swup/progress-plugin", inertPlugin],
+    ["./js/base.js", "export const mountPageEffects = () => () => {};"],
+    ["./js/plugin-page.js", `export const isNcmPlayerStylesheet = () => false;
+      export const preparePluginPage = () => ({});
+      export const mountPluginPage = () => {};
+    `],
+    ["./js/widgets.js", "export const prepareWidgets = () => {}; export const mountWidgets = () => {};"],
+    ["../static/js/article-content.js", "export const mountArticleContent = () => {};"],
+  ]);
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      if (context.parentURL === navigation && dependencies.has(specifier)) {
+        return { url: `data:text/javascript,${encodeURIComponent(dependencies.get(specifier))}`, shortCircuit: true };
+      }
+      if (specifier.startsWith(origin)) return { url: specifier, shortCircuit: true };
+      return next(specifier, context);
+    },
+    load(url, context, next) {
+      if (!url.startsWith(origin)) return next(url, context);
+      imports.push(url);
+      const slow = new URL(url).pathname.endsWith("/about.js");
+      return { format: "module", shortCircuit: true, source: `
+        const fixture = globalThis.skyNavigationFixture;
+        ${slow ? "fixture.slowImport.resolve(); await fixture.releaseImport.promise;" : ""}
+        export const registerAlpine = fixture.${slow ? "registerSlow" : "registerShared"};
+        export const mount = (context) => fixture.mount(import.meta.url, context);
+      ` };
+    },
+  });
+  t.after(() => hooks.deregister());
+
+  const ready = Promise.withResolvers();
+  live.addEventListener("ncm:swup-ready", (event) => ready.resolve(event.detail), { once: true });
+  const { startNavigation } = await import(navigation);
+  await startNavigation({ start() { assert.deepEqual(registrations, ["shared"]); } }, `${assets}main.js?v=3.0.2-qa.72`);
+  const swup = await ready.promise;
+  const [outgoing] = mounts;
+  assert.equal(outgoing.url, `${assets}index.js?v=3.0.2-qa.72`);
+  async function navigate(path) {
+    const end = Promise.withResolvers();
+    const unsubscribe = swup.hooks.on("visit:end", (visit) => {
+      if (visit.to.url !== path) return;
+      unsubscribe();
+      end.resolve();
+    });
+    swup.navigate(path, { animate: false });
+    await end.promise;
+    await nextTurn();
+  }
+
+  swup.navigate("/about", { animate: false });
+  await slowImport.promise;
+  swup.hooks.before("visit:abort", () => {
+    abortStarted.resolve();
+    return releaseAbort.promise;
+  }, { once: true, priority: -1 });
+  const replacement = navigate("/links?layout=stars");
+  await abortStarted.promise;
+  releaseImport.resolve();
+  await nextTurn();
+  try {
+    assert.equal(live.querySelector("#swup"), outgoing.content);
+    assert.equal(outgoing.signal.aborted, false);
+    assert.deepEqual(registrations, ["shared"]);
+  } finally {
+    releaseAbort.resolve();
+    await replacement;
+  }
+
+  assert.equal(outgoing.signal.aborted, true);
+  assert.equal(outgoing.cleanups, 1);
+  assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`);
+  const previousOwner = mounts.at(-1);
+  const plainVisit = navigate("/links?layout=plain");
+  await waitingForStyles.promise;
+  const stylePaths = () => live.head.querySelectorAll().map((link) => link.getAttribute("href"));
+  try {
+    assert.equal(previousOwner.signal.aborted, false);
+    assert.deepEqual(stylePaths(), ["links-stars.css?v=3.0.2-qa.73+theme.1", "links-silk.css?v=3.0.2-qa.73+theme.1"]);
+  } finally {
+    releaseStyles.resolve();
+    await plainVisit;
+  }
+  assert.deepEqual(stylePaths(), ["links-silk.css?v=3.0.2-qa.73+theme.1"]);
+  assert.equal(previousOwner.cleanups, 1);
+  assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`);
+  await navigate("/links?layout=legacy");
+  assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.72`);
+  await navigate("/links?layout=updated");
+  assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.74`);
+  const active = mounts.at(-1);
+  await navigate("/links?layout=invalid");
+  assert.equal(active.signal.aborted, true);
+  assert.equal(live.querySelector("#swup").dataset.pageEntry, "../about");
+  await navigate("/links?layout=invalid-version");
+  await navigate("/archives");
+  assert.equal(live.querySelector("#swup").dataset.page, "archives");
+  assert.deepEqual(stylePaths(), []);
+  assert.equal(imports.length, 5);
+  assert.equal(imports.filter((url) => url === `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`).length, 1);
+  assert.equal(mounts.length, 5);
+  assert.deepEqual(registrations, ["shared"]);
 });

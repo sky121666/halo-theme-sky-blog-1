@@ -1,6 +1,6 @@
 # 插件适配状态
 
-这份文档记录主题和 Halo 插件的适配边界、版本基线和本地验收方式。各插件的具体配置见对应功能文档。当前候选版为 `3.0.2-qa.27`，最低 Halo 要求为 `>=2.27.0`。历史测试记录仅适用于各自标明的版本与场景。
+这份文档记录主题和 Halo 插件的适配边界、版本基线和本地验收方式。各插件的具体配置见对应功能文档。当前候选版为 `3.0.2-qa.83`，最低 Halo 要求为 `>=2.27.0`。历史测试记录仅适用于各自标明的版本与场景。
 
 `2.2.41` 的[独立界面验收](./evidence/2026-10-27/v2.2.41-acceptance.json)记录Halo Pro2.27.1、最终源码指纹、33项插件读取、114路由、48组桌面/手机显示检查与装备页最终六档补验，并保留作者页中断WARN、外部资源失败及业务未验范围；各阶段证据按实际指纹分别记录。
 
@@ -33,7 +33,7 @@
 
 | Plugin | Surface | Contract version | Tested version | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| `PluginLinks` | 友链、RSS、访客验证码申请与留言降级、评论与首页 Finder | `2.3.0` | `2.3.0` | `compatible-tested` | `templates/links.html`、`templates/modules/links`、`src/apps/links/runtime.js`、`templates/modules/index/content.html`、`templates/modules/widgets/links.html`、`settings.yaml`、`scripts/verify-plugin-pages.mjs`、`scripts/verify-links-runtime.mjs`、`docs/system/adaptation/main-halo-runtime-audit.md`、`src/apps/links/application.js`、`scripts/verify-plugin-upgrades.mjs` |
+| `PluginLinks` | 五种友链目录、RSS、验证码申请与后台审核、留言和 AI 状态 | `2.3.0` | `2.5.0` | `compatible-tested` | `templates/links.html`、`templates/modules/links`、`src/apps/links/runtime.js`、`templates/modules/index/content.html`、`templates/modules/widgets/links.html`、`settings.yaml`、`scripts/verify-plugin-pages.mjs`、`scripts/verify-links-runtime.mjs`、`docs/system/adaptation/main-halo-runtime-audit.md`、`src/apps/links/application.js`、`scripts/verify-plugin-upgrades.mjs` |
 | `PluginPhotos` | 图库列表、无限滚动、照片详情和灯箱生命周期 | `2.1.1` | `2.1.2` | `compatible-tested` | `templates/photos.html`、`templates/photo.html`、`templates/modules/photos/content.html`、`src/pages/photos/photos.js` |
 | `PluginMoments` | 瞬间列表/详情、媒体与作者降级；前台发布按官方UC权限/审核契约，真实发布待验 | `1.16.1` | `1.19.0` | `compatible-tested` | `templates/moments.html`、`templates/moment.html`、`templates/modules/moments`、`src/pages/moments/moment-publish.js`、`scripts/verify-moments-post-actions.mjs`、`docs/system/adaptation/main-halo-runtime-audit.md` |
 | `seo-tools` | Head 单一所有权及 SSR 降级；历史测试限制：关闭插件 canonical 后，独立 /dishes、/schedule-calendar 丢失 canonical，未作为支持组合 | `1.9.5` | `1.10.1` | `compatible-tested` | `templates/modules/seo-head.html`、`scripts/verify-seo-contracts.mjs`、`docs/system/adaptation/main-halo-runtime-audit.md` |

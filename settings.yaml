@@ -3811,6 +3811,7 @@ spec:
                   key: background_image_field
                   if: $get(index_enable_header).value && $get(index_header_background_type).value === 'image'
                   label: 背景图片或视频
+                  help: 可上传、从附件库选择或输入已有地址。友链背景选「跟随首页」时也会使用此图。
                   accepts:
                     - image/jpeg
                     - image/png
@@ -5781,13 +5782,16 @@ spec:
               page_description: 感谢这些优秀的网站与博客，让互联网变得更加精彩
               enable_comment: true
             display_settings:
+              layout_mode: land
+              cover_source: layout
+              cover_image: ""
               show_link_status: true
               show_link_feeds: true
             apply_settings:
               enable: true
               apply_title: 想要交换友链？
               apply_description: 如果你也有一个优质的网站或博客，欢迎与我交换友链。请确保你的网站内容健康、定期更新，并已添加本站链接。
-              apply_url: /#
+              apply_url: ''
           children:
             - $formkit: radio
               id: sky_links_section
@@ -5797,8 +5801,8 @@ spec:
               ignore: true
               value: display
               options:
-                - {label: 页面展示, value: display}
-                - {label: 申请友链, value: apply}
+                - { label: 页面展示, value: display }
+                - { label: 申请友链, value: apply }
             - $formkit: group
               name: basic_info
               label: 页面内容
@@ -5830,9 +5834,65 @@ spec:
               name: display_settings
               label: 友链展示
               value:
+                layout_mode: land
+                cover_source: layout
+                cover_image: ""
                 show_link_status: true
                 show_link_feeds: true
               children:
+                - $formkit: radio
+                  __raw__outer-class: *sky_settings_preview_outer_class
+                  fieldset-class: "$reset sky-settings-list-display-group"
+                  __raw__legend-class: *sky_settings_preview_legend_class
+                  options-class: *sky_settings_preview_options_class
+                  wrapper-class: *sky_settings_preview_wrapper_class
+                  __raw__sectionsSchema: *sky_settings_preview_label
+                  name: layout_mode
+                  key: links_directory_layout
+                  id: links_directory_layout
+                  label: 目录布局
+                  help: 未选择布局或原布局已停用时，使用分组列表。
+                  value: land
+                  options:
+                    - label: 分组列表
+                      value: land
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/links/land.webp }
+                    - label: 分组卡片
+                      value: silk
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/links/silk.webp }
+                    - label: 头像网格
+                      value: avatars
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/links/avatars.webp }
+                    - label: 分栏列表
+                      value: editorial
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/links/editorial.webp }
+                    - label: 侧栏索引
+                      value: stars
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/links/stars.webp }
+                - $formkit: radio
+                  name: cover_source
+                  key: links_directory_cover_source
+                  id: links_directory_cover_source
+                  outer-class: sky-setting-segments
+                  label: 背景图片
+                  value: layout
+                  options:
+                    - label: 默认
+                      value: layout
+                    - label: 跟随首页
+                      value: home
+                    - label: 自定义
+                      value: custom
+                - $formkit: attachment
+                  name: cover_image
+                  key: links_directory_cover_image
+                  preserve: true
+                  if: $get(links_directory_cover_source).value === 'custom'
+                  label: 自定义背景图片
+                  width: 10rem
+                  aspectRatio: 16/9
+                  accepts: ["image/*"]
+                  value: ""
                 - $formkit: switch
                   name: show_link_status
                   label: 显示链接状态
@@ -5848,7 +5908,7 @@ spec:
                 outer:
                   attrs:
                     hidden: $get(sky_links_section).value !== 'display'
-        # 申请设置分组
+            # 申请设置分组
             - $formkit: group
               name: apply_settings
               label: 友链申请
@@ -5856,7 +5916,7 @@ spec:
                 enable: true
                 apply_title: "想要交换友链？"
                 apply_description: "如果你也有一个优质的网站或博客，欢迎与我交换友链。请确保你的网站内容健康、定期更新，并已添加本站链接。"
-                apply_url: "/#"
+                apply_url: ''
               children:
                 - $formkit: switch
                   id: apply_enable
@@ -5864,83 +5924,75 @@ spec:
                   label: 启用友链申请
                   help: 在友链页显示申请表单。
                   value: true
-                - $el: details
-                  attrs:
-                    class: sky-settings-details
-                    hidden: $get(apply_enable).value !== true
-                  children:
-                    - $el: summary
-                      children: 旧版申请文案与站点资料
-                    - $el: div
-                      attrs: {class: pt-2}
-                      children:
-                        - $formkit: text
-                          preserve: true
-                          name: apply_url
-                          key: links_settings_apply_settings_apply_url_field
-                          if: $get(apply_enable).value
-                          label: 申请按钮链接
-                          placeholder: "/#"
-                        - $formkit: text
-                          preserve: true
-                          name: apply_title
-                          key: links_settings_apply_settings_apply_title_field
-                          if: $get(apply_enable).value
-                          label: 申请区标题
-                        - $formkit: textarea
-                          preserve: true
-                          name: apply_description
-                          key: links_settings_apply_settings_apply_description_field
-                          if: $get(apply_enable).value
-                          label: 申请区说明
-                          rows: 2
-                        - $formkit: attachmentInput
-                          preserve: true
-                          name: blogger_logo
-                          key: links_settings_apply_settings_blogger_logo_field
-                          if: $get(apply_enable).value
-                          label: 站点 Logo
-                          placeholder: "https://example.com/logo.png"
-                        - $formkit: text
-                          preserve: true
-                          name: blogger_title
-                          key: links_settings_apply_settings_blogger_title_field
-                          if: $get(apply_enable).value
-                          label: 站点名称
-                          placeholder: "My Blog"
-                        - $formkit: text
-                          preserve: true
-                          name: blogger_rss
-                          key: links_settings_apply_settings_blogger_rss_field
-                          if: $get(apply_enable).value
-                          label: RSS 地址
-                          placeholder: "https://example.com/rss.xml"
-                        - $formkit: email
-                          preserve: true
-                          name: blogger_email
-                          key: links_settings_apply_settings_blogger_email_field
-                          if: $get(apply_enable).value
-                          label: 联系邮箱
-                          validation: email
-                          placeholder: "admin@example.com"
-                        - $formkit: textarea
-                          preserve: true
-                          name: blogger_description
-                          key: links_settings_apply_settings_blogger_description_field
-                          if: $get(apply_enable).value
-                          label: 站点描述
-                          rows: 2
+                - $formkit: text
+                  preserve: true
+                  name: apply_url
+                  key: links_settings_apply_settings_apply_url_field
+                  if: $get(apply_enable).value
+                  label: 申请内容提交链接
+                  help: 生成申请内容后显示入口。留空时使用已开启的留言板。
+                  placeholder: /about#comments
+                - $formkit: text
+                  preserve: true
+                  name: apply_title
+                  key: links_settings_apply_settings_apply_title_field
+                  if: $get(apply_enable).value
+                  label: 申请区标题
+                - $formkit: textarea
+                  preserve: true
+                  name: apply_description
+                  key: links_settings_apply_settings_apply_description_field
+                  if: $get(apply_enable).value
+                  label: 申请区说明
+                  rows: 2
+                - $formkit: attachmentInput
+                  preserve: true
+                  name: blogger_logo
+                  key: links_settings_apply_settings_blogger_logo_field
+                  if: $get(apply_enable).value
+                  label: 站点 Logo
+                  placeholder: "https://example.com/logo.png"
+                - $formkit: text
+                  preserve: true
+                  name: blogger_title
+                  key: links_settings_apply_settings_blogger_title_field
+                  if: $get(apply_enable).value
+                  label: 站点名称
+                  placeholder: "My Blog"
+                - $formkit: text
+                  preserve: true
+                  name: blogger_rss
+                  key: links_settings_apply_settings_blogger_rss_field
+                  if: $get(apply_enable).value
+                  label: RSS 地址
+                  placeholder: "https://example.com/rss.xml"
+                - $formkit: email
+                  preserve: true
+                  name: blogger_email
+                  key: links_settings_apply_settings_blogger_email_field
+                  if: $get(apply_enable).value
+                  label: 联系邮箱
+                  help: 填写后会在申请友链的本站资料中公开显示。
+                  validation: email
+                  placeholder: "admin@example.com"
+                - $formkit: textarea
+                  preserve: true
+                  name: blogger_description
+                  key: links_settings_apply_settings_blogger_description_field
+                  if: $get(apply_enable).value
+                  label: 站点描述
+                  rows: 2
               __raw__sectionsSchema:
                 outer:
                   attrs:
                     hidden: $get(sky_links_section).value !== 'apply'
-                    data-sky-settings-reveal: 'sky_plugin_settings_section:editor sky_plugin_section:links sky_links_section:apply'
+                    data-sky-settings-reveal: "sky_plugin_settings_section:editor sky_plugin_section:links sky_links_section:apply"
                     data-sky-settings-section: 友链 · 申请友链
-                    data-sky-settings-fallback: 'sky_plugin_settings_section:visibility'
+                    data-sky-settings-fallback: "sky_plugin_settings_section:visibility"
                     data-sky-settings-fallback-focus: '#sky-plugin-entry-links button[role="switch"]'
 
-        # 其他功能 (侧边栏与评论)
-        # ===== 侧边栏设置 =====
+          # 其他功能 (侧边栏与评论)
+          # ===== 侧边栏设置 =====
           __raw__sectionsSchema:
             outer:
               attrs:

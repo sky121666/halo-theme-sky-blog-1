@@ -65,7 +65,7 @@ function copyStaticAssets() {
 
 /**
  * 极简构建配置
- * 只处理JS入口，CSS通过JS导入处理
+ * 页面 JS 与需要服务端独立选择的样式入口。
  */
 function generateEntries() {
   const entries: Record<string, string> = {};
@@ -95,6 +95,13 @@ function generateEntries() {
     }
   });
 
+  for (const stylesheet of ["base", "catalog"]) {
+    entries[`links-${stylesheet}`] = `src/pages/links/links-${stylesheet}.css`;
+  }
+  for (const layout of ["land", "silk", "avatars", "editorial", "stars"]) {
+    entries[`links-${layout}-style`] = `src/pages/links/layouts/links-${layout}.css`;
+  }
+
   console.log(`✅ 生成 ${Object.keys(entries).length} 个入口点`);
   return entries;
 }
@@ -120,6 +127,9 @@ export default defineConfig({
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith(".css")) {
             const name = assetInfo.name.replace(".css", "");
+            if (/^links-[a-z]+-style$/.test(name)) {
+              return `css/${name.slice(0, -6)}.css`;
+            }
             if (name === "main") {
               return "css/main.css";
             }
@@ -127,6 +137,9 @@ export default defineConfig({
               return `css/${name}-${assetVersion}.css`;
             }
             return `css/${name}.css`;
+          }
+          if (assetInfo.originalFileNames.some((file) => normalizePath(file).includes("/links/layouts/"))) {
+            return "assets/[name]-[hash][extname]";
           }
           // 其他资源（图片、字体等）
           return "assets/[name][extname]";

@@ -43,7 +43,7 @@ const submitted = await submitLinkApplication(
   {
     url: "https://example.com",
     displayName: "示例站点",
-    rssUrl: "https://example.com/feed.xml",
+    rssUrl: "https://example.com/feed.xml\r\n\r\n https://example.com/atom.xml ",
     captchaCode: "ABCDE",
     groupName: "admin-only-group",
     status: "APPROVED",
@@ -61,11 +61,16 @@ for (const request of requests) {
   assert.equal(request.headers?.Authorization, undefined);
 }
 const body = JSON.parse(requests[1].body);
-assert.deepEqual(body.feedUrls, ["https://example.com/feed.xml"]);
+assert.deepEqual(body.feedUrls, ["https://example.com/feed.xml", "https://example.com/atom.xml"]);
+assert.equal(body.description, "");
 assert.equal(body.challengeId, captcha.challengeId);
 assert.equal(body.captchaCode, "ABCDE");
 assert.equal(body.groupName, undefined);
 assert.equal(body.status, undefined);
+
+await assert.rejects(submitLinkApplication({}, "consumed", {
+  fetchImpl: async () => new Response(JSON.stringify({ status: "PENDING" }), { status: 201 }),
+}), /确认审核结果/);
 
 for (const [status, type, message] of [
   [400, "invalid-link-application", /网站信息/],
@@ -81,7 +86,7 @@ for (const [status, type, message] of [
     submitLinkApplication({}, "consumed", {
       fetchImpl: async () => new Response(JSON.stringify({ type: `https://halo.run/probs/${type}` }), { status }),
     }),
-    message,
+    { message, status, type },
   );
 }
 await assert.rejects(

@@ -1,0 +1,216 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <th:block th:fragment="application">
+    <section
+      th:if="${applyEnabled}"
+      th:with="applyTarget=${#strings.trim(applyCfg?.apply_url)},
+               hasApplyTarget=${applyTarget != null and applyTarget != '/#' and applyTarget.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]+')},
+               siteName=${applyCfg?.blogger_title ?: site.title},
+               siteLogo=${applyCfg?.blogger_logo ?: site.logo},
+               siteFields=${ {
+                 {'label': '站点名称', 'value': siteName},
+                 {'label': '网址', 'value': site.url},
+                 {'label': 'Logo', 'value': siteLogo},
+                 {'label': '简介', 'value': applyCfg?.blogger_description ?: site.subtitle},
+                 {'label': '订阅', 'value': applyCfg?.blogger_rss},
+                 {'label': '邮箱', 'value': applyCfg?.blogger_email}
+               } }, siteEntries=${siteFields.?[!#strings.isEmpty(#this['value'])]}">
+      <div class="links-apply-landing" data-links-view-panel="apply" th:hidden="${currentView != 'apply'}">
+        <header class="links-apply-intro">
+          <h2 id="links-apply-title" th:text="${applyTitle}" tabindex="-1">申请友链</h2>
+          <p th:if="${!#strings.isEmpty(#strings.trim(applyDescription))}" th:text="${#strings.trim(applyDescription)}" class="whitespace-pre-line"></p>
+          <div class="links-apply-actions">
+            <button type="button" class="btn btn-primary min-h-11" data-apply-open hidden aria-haspopup="dialog" aria-controls="links-apply-dialog">
+              <span data-apply-open-label>填写申请</span>
+              <span class="icon-[heroicons--arrow-right] size-4" aria-hidden="true"></span>
+            </button>
+            <a th:if="${canUseComments}" th:href="@{/links(view='board')}" class="btn btn-ghost min-h-11" data-links-view-trigger="board" data-no-swup>查看留言板</a>
+          </div>
+          <noscript>
+            <p class="text-sm">请启用 JavaScript 后填写申请。</p>
+            <a th:if="${hasApplyTarget}" th:href="@{${applyTarget}}">前往提交入口</a>
+            <a th:if="${!hasApplyTarget and canUseComments}" th:href="@{/links#links-comments}">前往留言板</a>
+          </noscript>
+        </header>
+        <th:block th:replace="~{modules/links/application-site :: details(${siteName}, ${siteLogo}, ${siteEntries})}" />
+      </div>
+      <dialog id="links-apply-dialog" class="modal modal-bottom sm:modal-middle links-apply-dialog" data-apply-dialog aria-labelledby="links-apply-dialog-title">
+        <div class="modal-box links-apply-panel sky-glow-card" data-glow-owner="personal">
+          <header class="links-apply-header">
+            <h2 id="links-apply-dialog-title" th:data-apply-dialog-title="${applyTitle}" th:text="${applyTitle}" tabindex="-1">申请友链</h2>
+            <form method="dialog">
+              <button type="submit" class="btn btn-ghost btn-sm btn-square min-h-11 min-w-11" aria-label="关闭申请窗口" autofocus>
+                <span class="icon-[heroicons--x-mark] size-5" aria-hidden="true"></span>
+              </button>
+            </form>
+          </header>
+          <form class="links-application-form" data-link-apply-form novalidate>
+            <input type="hidden" name="type" value="add" />
+            <div class="links-apply-scroll" data-apply-scroll>
+              <div class="links-apply-context" data-apply-intro>
+                <p th:if="${!#strings.isEmpty(#strings.trim(applyDescription))}" th:text="${#strings.trim(applyDescription)}"
+                  class="links-apply-brief whitespace-pre-line"></p>
+                <div th:if="${!#lists.isEmpty(siteEntries)}" class="links-apply-site-reference">
+                  <div class="min-w-0">
+                    <span class="links-apply-reference-label">本站资料</span>
+                    <strong th:text="${siteName}" class="wrap-anywhere"></strong>
+                  </div>
+                  <th:block th:replace="~{modules/links/application-site :: copy(${siteEntries})}" />
+                </div>
+              </div>
+              <fieldset class="fieldset links-apply-section">
+                <legend class="sr-only">网站资料</legend>
+                <div class="links-apply-field">
+                  <label for="links-apply-url"><span data-apply-url-label>网站地址</span> <span class="links-apply-required" aria-hidden="true">*</span></label>
+                  <div class="join w-full">
+                    <input id="links-apply-url" class="input join-item min-w-0 flex-1" type="url" name="url" inputmode="url" autocomplete="url" aria-describedby="links-apply-url-error links-apply-identify-status" placeholder="https://example.com" required />
+                    <button type="button" class="btn join-item links-apply-identify" data-apply-identify aria-describedby="links-apply-identify-status" hidden>
+                      <span class="icon-[heroicons--sparkles] size-4" aria-hidden="true"></span> 获取资料
+                    </button>
+                  </div>
+                  <small id="links-apply-url-error" data-apply-field-error="url"></small>
+                  <p id="links-apply-identify-status" class="links-apply-note" data-apply-identify-status role="status" hidden></p>
+                </div>
+                <div class="links-apply-basics" data-apply-create-fields>
+                  <div class="links-apply-field">
+                    <label for="links-apply-name">站点名称 <span class="links-apply-required" aria-hidden="true">*</span></label>
+                    <input id="links-apply-name" class="input" type="text" name="displayName" maxlength="120" aria-describedby="links-apply-name-error" required />
+                    <small id="links-apply-name-error" data-apply-field-error="displayName"></small>
+                  </div>
+                  <div class="links-apply-field">
+                    <label for="links-apply-logo">站点头像</label>
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <div class="avatar avatar-placeholder shrink-0" data-apply-avatar aria-hidden="true">
+                        <div class="links-apply-avatar size-11">
+                          <span data-apply-avatar-fallback class="grid place-items-center">
+                            <span class="icon-[heroicons--globe-alt] size-5" data-apply-avatar-icon></span>
+                            <span data-apply-avatar-letter hidden></span>
+                          </span>
+                          <img class="object-contain" data-apply-avatar-image width="44" height="44" alt="" decoding="async" referrerpolicy="no-referrer" hidden />
+                        </div>
+                      </div>
+                      <input id="links-apply-logo" class="input" type="url" name="logo" inputmode="url" placeholder="图片地址" aria-describedby="links-apply-logo-error links-apply-avatar-status" />
+                    </div>
+                    <small id="links-apply-logo-error" data-apply-field-error="logo"></small>
+                    <small id="links-apply-avatar-status" class="links-apply-note" data-apply-avatar-status role="status" hidden>头像无法加载</small>
+                  </div>
+                </div>
+                <fieldset class="fieldset links-apply-fields" data-apply-create-fields>
+                  <legend class="sr-only">简介和分类</legend>
+                  <div class="links-apply-field">
+                    <label for="links-apply-description">站点简介</label>
+                    <textarea id="links-apply-description" class="textarea" name="description" rows="2" maxlength="500" placeholder="用一两句话介绍你的网站"></textarea>
+                  </div>
+                  <div class="links-apply-field" data-apply-group-field hidden>
+                    <label for="links-apply-group">所属分组</label>
+                    <select id="links-apply-group" class="select" name="groupName" disabled>
+                      <option value="">未分组</option>
+                      <option th:each="groupOption : ${simpleGroups}" th:if="${groupOption.metadata.name != 'ungrouped'}" th:value="${groupOption.metadata.name}" th:text="${groupOption.spec.displayName ?: groupOption.metadata.name}">友链分组</option>
+                    </select>
+                  </div>
+                </fieldset>
+                <fieldset class="fieldset links-apply-fields" id="links-apply-update" data-apply-update-field hidden disabled>
+                  <legend class="sr-only">更新内容</legend>
+                  <div class="links-apply-field">
+                    <label for="links-apply-update-note">修改说明 <span class="links-apply-required" aria-hidden="true">*</span></label>
+                    <textarea id="links-apply-update-note" class="textarea" name="updateDescription" rows="4" maxlength="500" placeholder="写下要更改的资料。更换域名时请附上新网址。" aria-describedby="links-apply-update-error" required></textarea>
+                    <small id="links-apply-update-error" data-apply-field-error="updateDescription"></small>
+                  </div>
+                  <a th:href="@{/console/links}" data-no-swup class="link link-hover text-sm w-fit" data-apply-admin-edit hidden>在后台编辑友链</a>
+                </fieldset>
+              </fieldset>
+              <fieldset class="fieldset links-apply-section links-apply-section-bordered" data-apply-create-fields>
+                <legend class="fieldset-legend links-apply-legend">补充资料 <small>选填</small></legend>
+                <div class="links-apply-pair">
+                  <div class="links-apply-field">
+                    <label for="links-apply-backlink">反链页面</label>
+                    <input id="links-apply-backlink" class="input" type="url" name="backlink" inputmode="url" placeholder="本站链接所在的页面" aria-describedby="links-apply-backlink-error" />
+                    <small id="links-apply-backlink-error" data-apply-field-error="backlink"></small>
+                  </div>
+                  <div class="links-apply-field">
+                    <label for="links-apply-rss">订阅地址</label>
+                    <textarea id="links-apply-rss" class="textarea" name="rssUrl" rows="2" placeholder="RSS 或 Atom 地址，每行一个" aria-describedby="links-apply-rss-error"></textarea>
+                    <small id="links-apply-rss-error" data-apply-field-error="rssUrl"></small>
+                  </div>
+                  <div class="links-apply-field" data-apply-email-field hidden>
+                    <label for="links-apply-email">联系邮箱</label>
+                    <input id="links-apply-email" class="input validator" type="email" name="email" autocomplete="email" aria-describedby="links-apply-email-error" disabled />
+                    <small id="links-apply-email-error" data-apply-field-error="email"></small>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="fieldset links-apply-section links-apply-section-bordered" data-apply-guest-field hidden disabled>
+                <legend class="sr-only">人机验证</legend>
+                <div class="links-apply-field">
+                  <label for="links-apply-captcha">验证码 <span class="links-apply-required" aria-hidden="true">*</span></label>
+                  <div class="links-apply-captcha-row">
+                    <input id="links-apply-captcha" class="input" name="captchaCode" required minlength="5" maxlength="5" autocomplete="off" spellcheck="false" placeholder="输入验证码" aria-describedby="links-apply-captcha-status links-apply-captcha-error" />
+                    <button type="button" class="btn btn-outline links-apply-captcha" data-apply-captcha-refresh aria-label="换一张验证码">
+                      <img data-apply-captcha-image class="object-contain" alt="友链申请验证码" width="160" height="48" hidden />
+                      <span class="icon-[heroicons--arrow-path] size-4" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <small id="links-apply-captcha-error" data-apply-captcha-error role="alert" hidden></small>
+                  <p id="links-apply-captcha-status" class="links-apply-note empty:hidden" data-apply-captcha-status aria-live="polite"></p>
+                </div>
+              </fieldset>
+            </div>
+            <footer class="links-apply-footer" data-apply-submission>
+              <p data-apply-status class="links-apply-note" role="status" aria-live="polite" hidden></p>
+              <div class="links-apply-footer-row">
+                <button type="button" class="btn btn-ghost links-apply-switch" data-apply-switch-type="update">更新已有友链</button>
+                <div class="links-apply-submit">
+                  <span data-apply-action-hint aria-live="polite">正在确认申请方式</span>
+                  <button type="submit" class="btn btn-primary" data-apply-submit disabled>
+                    <span data-apply-submit-label>提交申请</span>
+                    <span class="icon-[heroicons--arrow-right] size-4" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </footer>
+          </form>
+
+          <section class="links-apply-result" data-apply-output tabindex="-1" aria-labelledby="links-apply-draft-title" hidden>
+            <h3 id="links-apply-draft-title" class="sr-only" data-apply-draft-title>申请草稿</h3>
+            <p data-apply-draft-status role="status" aria-live="polite"></p>
+            <p data-apply-draft-email-note hidden>草稿含联系邮箱，请在公开前检查。</p>
+            <textarea id="links-apply-markdown" class="textarea" data-apply-markdown rows="6" readonly aria-label="申请草稿内容"></textarea>
+            <div class="links-apply-result-actions">
+              <button type="button" class="btn btn-ghost" data-apply-draft-edit>返回修改</button>
+              <a th:if="${hasApplyTarget}" th:href="@{${applyTarget}}" class="btn btn-primary" data-apply-copy data-apply-destination>复制并前往提交</a>
+              <button th:if="${!hasApplyTarget and canUseComments}" type="button" class="btn btn-primary" data-apply-copy data-apply-board>复制并前往留言板</button>
+              <button th:if="${hasApplyTarget or canUseComments}" type="button" class="btn btn-ghost" data-apply-copy>复制草稿</button>
+              <button th:unless="${hasApplyTarget or canUseComments}" type="button" class="btn btn-primary" data-apply-copy>复制草稿</button>
+              <a th:if="${hasApplyTarget}" th:href="@{${applyTarget}}" class="btn btn-ghost" data-apply-destination-fallback hidden>前往提交</a>
+            </div>
+          </section>
+
+          <section class="links-apply-result" data-apply-receipt tabindex="-1" aria-labelledby="links-apply-receipt-title" hidden>
+            <h3 id="links-apply-receipt-title" class="sr-only" data-apply-receipt-title>申请已提交</h3>
+            <div class="links-apply-result-heading">
+              <p data-apply-receipt-description>站长审核通过后，站点会显示在友链目录。</p>
+              <span class="badge badge-soft" data-apply-receipt-state>待审核</span>
+            </div>
+            <dl>
+              <dt>站点</dt><dd data-apply-receipt-name></dd>
+              <dt>网址</dt><dd data-apply-receipt-url></dd>
+              <dt>提交时间</dt><dd data-apply-receipt-time></dd>
+            </dl>
+            <div class="links-apply-result-actions">
+              <a th:href="@{/links}" data-links-view-trigger="links" data-apply-receipt-return data-no-swup class="btn btn-primary">返回友链目录</a>
+              <button type="button" class="btn btn-ghost" data-apply-again data-apply-again-label>继续申请</button>
+            </div>
+          </section>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button tabindex="-1" aria-label="关闭申请窗口">关闭</button>
+        </form>
+      </dialog>
+    </section>
+    <section th:unless="${applyEnabled}" data-links-view-panel="apply" th:hidden="${currentView != 'apply'}"
+      class="grid justify-items-start gap-3 border-b border-base-content/15 py-6">
+      <h2 id="links-apply-title" tabindex="-1" class="text-2xl font-semibold">暂未开放友链申请</h2>
+      <a th:href="@{/links}" data-links-view-trigger="links" data-no-swup class="btn btn-ghost btn-sm min-h-11">返回友链目录</a>
+    </section>
+  </th:block>
+</html>

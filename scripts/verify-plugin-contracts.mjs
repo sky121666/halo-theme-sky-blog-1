@@ -166,34 +166,37 @@ if (
 }
 
 const linksContent = read("templates/modules/links/content.html");
+const linksDirectory = read("templates/modules/links/directory.html");
+const linksTemplate = [linksContent, linksDirectory, ...["directory-index", "layouts/land", "layouts/silk", "layouts/avatars", "layouts/editorial", "layouts/stars", "feed", "application", "link-detail", "feed-reader"].map((name) =>
+  read(`templates/modules/links/${name}.html`),
+)].join("\n");
 const linksLayout = read("templates/modules/links/layout.html");
 for (const marker of [
-  "data-link-group-navigation",
+  "data-link-index-group-nav",
   "simpleGroups",
-  'th:each="linkGroup : ${groups}"',
-  "displayLinks=${linkGroup.links}",
-  'th:data-link-group-section="${linkGroup.metadata.name}"',
-  'th:hidden="${!#strings.isEmpty(group) ? linkGroup.metadata.name != group : (displayLinks == null or #lists.isEmpty(displayLinks))}"',
-  "data-link-card",
-  'th:data-link-key="${link.metadata.name}"',
+  'th:each="entry : ${allGroups}"',
+  'th:data-link-group-filter="${entry.metadata.name}"',
+  'th:data-link-group-section="${entry.metadata.name}"',
+  'th:hidden="${size == 0}"',
+  'th:data-link-index-entry="${link?.metadata?.name}"',
+  'th:data-link-index-info="${link?.metadata?.name}"',
   "data-links-empty",
   "data-links-empty-state",
   "selectedGroupExists = ${",
 ]) {
-  if (!linksContent.includes(marker)) fail(`PluginLinks group route marker is missing: ${marker}`);
+  if (!linksTemplate.includes(marker)) fail(`PluginLinks group route marker is missing: ${marker}`);
 }
-if (/th:each="group(?:,|\s)/.test(linksContent)) {
+if (/th:each="group(?:,|\s)/.test(linksTemplate)) {
   fail("PluginLinks page must not shadow the route variable 'group' with a loop variable");
 }
 for (const marker of [
   "pluginFinder.available('PluginLinks', '>=2.2.1')",
   'data-plugin-links-contract="PluginLinks>=2.2.1"',
   "data-plugin-links-title",
-  "link.status?.verification?.access?.state",
-  "link.status?.verification?.backlink?.state",
-  ".state.name()",
-  "data-link-access-state",
-  "data-link-backlink-state",
+  "link?.status?.verification?.access?.state?.name()",
+  "status?.verification?.backlink?.state?.name()",
+  "data-link-catalog",
+  "status?.verification?.access?.checkedAt?.toString()",
   "linkFeedFinder.groupBy(1)",
   "linkFeedFinder.list({limit: linkFeedLimit})",
   "groupName: currentFeedGroup",
@@ -207,12 +210,12 @@ for (const marker of [
   "canUseComments = ${cfg?.enable_comment != false and haloCommentEnabled}",
   'th:name="${pluginName}"',
 ]) {
-  if (!linksContent.includes(marker)) fail(`PluginLinks 2.2.1 marker is missing: ${marker}`);
+  if (!linksTemplate.includes(marker)) fail(`PluginLinks marker is missing: ${marker}`);
 }
 if (!linksLayout.includes("linksTitle")) {
   fail("PluginLinks linksTitle must participate in the page title fallback");
 }
-if (linksContent.includes("linkGroup.spec.links")) {
+if (linksTemplate.includes("linkGroup.spec.links")) {
   fail("PluginLinks must use Link.spec.groupName-backed route data instead of deprecated LinkGroup.spec.links");
 }
 const linksScript = read("src/pages/links/links.js");
@@ -220,6 +223,7 @@ const linksRuntime = read("src/apps/links/runtime.js");
 const linksHistory = read("src/apps/links/history.js");
 for (const [file, source] of [
   ["templates/modules/links/content.html", linksContent],
+  ["templates/modules/links/directory.html", linksDirectory],
   ["src/pages/links/links.js", linksScript],
   ["src/apps/links/runtime.js", linksRuntime],
   ["src/common/css/base.css", read("src/common/css/base.css")],
@@ -229,16 +233,18 @@ for (const [file, source] of [
   }
 }
 for (const forbidden of ["feedUrls", "status.rss.feeds", "linkGroup.spec.links"]) {
-  if (linksContent.includes(forbidden)) fail(`PluginLinks public template must not expose ${forbidden}`);
+  if (linksTemplate.includes(forbidden)) fail(`PluginLinks public template must not expose ${forbidden}`);
 }
-if (!linksScript.includes("page.onMount(mountLinksApp)")) {
+if (!linksScript.includes("page.onMount((context) => mountLinksApp(context,")) {
   fail("PluginLinks page entry must register its public mount function");
 }
 if (!/import\s*\{[^}]*\bMANAGED_QUERY_KEYS\b[^}]*\}\s*from\s*["']\.\/history\.js["']/.test(linksRuntime)) {
   fail("PluginLinks runtime must import MANAGED_QUERY_KEYS from its shared history module");
 }
-if (!linksHistory.includes('export const MANAGED_QUERY_KEYS = ["view", "scope", "groupName", "linkName", "itemId", "group", "link"]')) {
-  fail("PluginLinks history module must define the seven managed query keys");
+const managedLinksKeys = linksHistory.match(/export const MANAGED_QUERY_KEYS = \[([^\]]*)\]/)?.[1] ?? "";
+if (!["view", "scope", "groupName", "linkName", "itemId", "group", "link", "q", "directoryView", "directoryPage", "directoryStatus"]
+  .every((key) => managedLinksKeys.includes(`"${key}"`))) {
+  fail("PluginLinks history module must define search, directory pagination, and the access filter");
 }
 for (const marker of [
   "normalizeLinksState",
@@ -316,7 +322,7 @@ if (/friendFinder|showFriendsTab|plugin-friends|home-panel-friends/.test(`${inde
 if (!tabsGroup.includes(".?[#this == 'posts' or #this == 'moments']")) {
   fail("Home must filter persisted Friends tab values before choosing its active tab");
 }
-if (!linksContent.includes('data-links-view-panel="friends"')) {
+if (!linksTemplate.includes('data-links-view-panel="friends"')) {
   fail("PluginLinks must own the friend-feed view");
 }
 for (const file of [
@@ -557,8 +563,13 @@ for (const marker of [
 ]) {
   if (!navigation.includes(marker)) fail(`navigation contract marker missing: ${marker}`);
 }
-if (!/swup\.hooks\.before\(\s*["']content:replace["']\s*,/.test(navigation)) {
-  fail('navigation must clean up the previous page before "content:replace"');
+const replaceContentHook = navigation.slice(
+  navigation.indexOf('swup.hooks.replace("content:replace"'),
+  navigation.indexOf('swup.hooks.on("content:replace"'),
+);
+if (!replaceContentHook.includes("isCurrentVisit(visit)") ||
+    !/stop\?\.\(\)[\s\S]*const replaced = replaceContent\(visit, args\)/.test(replaceContentHook)) {
+  fail("navigation must dispose the previous page immediately before the owning visit swaps containers");
 }
 if (/document\.body\.className\s*=/.test(navigation)) {
   fail("body sync must preserve third-party runtime classes");
@@ -587,7 +598,7 @@ for (const marker of [
 ]) {
   if (!baseScript.includes(marker)) fail(`PJAX base observer lifecycle marker is missing: ${marker}`);
 }
-if (!navigation.includes("disposeEffects()")) {
+if (!navigation.includes("disposeEffects?.()")) {
   fail("PJAX cleanup must release base observers before replacing the page containers");
 }
 const navTemplate = read("templates/modules/nav.html");

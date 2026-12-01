@@ -1,0 +1,27 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <th:block th:fragment="overview">
+    <section th:each="entry : ${allGroups}" class="links-land-group"
+      th:with="groupLabel=${entry.spec.displayName ?: (entry.metadata.name == 'ungrouped' ? '未分组' : entry.metadata.name)},
+        size=${entry.links == null ? 0 : #lists.size(entry.links)},
+        slots=${size > previewCapacity ? previewCapacity : size}"
+      th:data-link-group-section="${entry.metadata.name}" th:hidden="${size == 0}" th:aria-label="${groupLabel}">
+      <h2 class="links-land-group-heading">
+        <a class="links-land-group-link" th:href="@{/links(group=${entry.metadata.name})}"
+          th:data-link-index-open-group="${entry.metadata.name}" data-no-swup>
+          <span class="links-land-group-label">
+            <th:block th:replace="~{modules/links/directory :: groupMark(${#annotations.get(entry, 'theme-sky-blog-1/group-icon')})}" />
+            <span data-link-index-group-name th:text="${groupLabel}"></span>
+            <span class="links-index-group-size" th:text="${size + ' 个站点'}"></span>
+          </span>
+          <span class="links-land-group-more" th:if="${size > slots}" aria-hidden="true" th:insert="~{modules/links/directory-index :: groupMore}"></span>
+        </a>
+      </h2>
+      <div class="links-land-deck" data-link-index-preview th:data-link-index-preview-limit="${slots}">
+        <th:block th:if="${!flat and size > 0}">
+          <th:block th:replace="~{modules/links/directory-index :: preview(${entry}, ${groupLabel}, ${slots}, ${showLinkStatus})}" />
+        </th:block>
+      </div>
+    </section>
+  </th:block>
+</html>

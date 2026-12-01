@@ -1,5 +1,6 @@
 import { loadPluginScript, rememberDocumentPluginScript } from "./plugin-assets.js";
 import { skyDebug } from "./debug.js";
+import { mountCommentWidgets } from "./comment-widgets.js";
 
 const contactAsset = "/plugins/PluginContactForm/assets/static/contact-form-display.iife.js";
 const contactHosts = "body > halo-contact-form-auto-loader, body > halo-contact-form-auto-display";
@@ -172,6 +173,11 @@ export function mountPluginPage(content, settings, signal, initial) {
     }));
   }
 
+  // Halo initializes the widget directly on the first document.
+  const disposeComments = !initial && content.dataset?.page === "links"
+    ? mountCommentWidgets(content, signal)
+    : undefined;
+
   const syncRestrictedTheme = () => {
     const dark = document.documentElement.dataset.colorScheme === "dark";
     document.querySelectorAll(restrictionHosts).forEach((modal) => modal.classList.toggle("color-scheme-dark", dark));
@@ -182,6 +188,7 @@ export function mountPluginPage(content, settings, signal, initial) {
   syncRestrictedTheme();
 
   return () => {
+    disposeComments?.();
     observer.disconnect();
     document.querySelectorAll(restrictionHosts).forEach((modal) => modal.close?.());
     document.querySelectorAll(contactHosts).forEach((host) => host.remove());

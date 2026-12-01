@@ -240,13 +240,18 @@
 }
 
 .sky-settings-rules,
-.sky-post-list-cover {
+.sky-post-list-cover,
+.sky-settings-list-display-group {
   min-inline-size: 0;
   max-inline-size: 32rem;
   margin: 0;
   padding: 8px 12px 12px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
+}
+
+.sky-settings-list-display-group > legend {
+  padding-inline: 6px;
 }
 
 .sky-settings-group-title {

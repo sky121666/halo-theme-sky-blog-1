@@ -1,4 +1,6 @@
-export const MANAGED_QUERY_KEYS = ["view", "scope", "groupName", "linkName", "itemId", "group", "link"];
+export const MANAGED_QUERY_KEYS = [
+  "view", "scope", "groupName", "linkName", "itemId", "group", "link", "q", "directoryView", "directoryPage", "directoryStatus",
+];
 
 // Only Links owns these query keys. Other parameters (including preview-theme
 // and server-rendered application results) still identify a different page.

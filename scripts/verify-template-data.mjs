@@ -5,12 +5,12 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const classpath = process.env.THYMELEAF_TEST_CLASSPATH?.trim();
+const classpath = process.env.THYMELEAF_TEST_CLASSPATH?.trim() || process.env.SKY_UI_JAVA_FIXTURE_CLASSPATH?.trim();
 if (!classpath) {
   console.error(
     "未运行模板数据验证：请设置 THYMELEAF_TEST_CLASSPATH（Thymeleaf、Spring、jsoup 及运行依赖）。不会自动下载依赖。",
   );
-  process.exitCode = 2;
+  if (!process.argv.includes("--when-configured")) process.exitCode = 2;
 } else {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sky-template-data-"));
   try {

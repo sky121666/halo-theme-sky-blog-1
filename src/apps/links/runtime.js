@@ -1,10 +1,13 @@
 import { createHistoryRecord, updateHistoryRecord } from "swup";
-import { requestLinkCaptcha, submitLinkApplication } from "./application.js";
+import { readSubscriptionUrls, requestLinkCaptcha, submitLinkApplication } from "./application.js";
+import { fillApplySubscriptions, mountApplyAvatar, mountApplyFields, saveApplyFields } from "./application-fields.js";
+import { mountLinksDialogMotion, mountLinksViewIndicator } from "./visual-motion.js";
+import { accessIndicators, unknownAccessIndicator } from "./access-state.js";
 import { MANAGED_QUERY_KEYS, isSameLinksResource } from "./history.js";
 
 const VALID_VIEWS = new Set(["friends", "apply", "board"]);
 const VALID_SCOPES = new Set(["all", "unread", "favorite", "later"]);
-const SAVED_SCOPES = new Set(["favorite", "later"]);
+const DIRECTORY_STATUSES = new Set(["unknown", ...Array.from(accessIndicators.keys(), (key) => key.toLowerCase())]);
 const PAGE_SIZE = 20;
 
 export const LINK_FEED_API = "/apis/api.link.halo.run/v1alpha1/linkfeeds";
@@ -12,6 +15,7 @@ export const LINK_FEED_CONSOLE_API = "/apis/console.api.link.halo.run/v1alpha1/r
 export const LINK_FEED_UNREAD_SUMMARY_API = `${LINK_FEED_CONSOLE_API}/-/unread-summary`;
 export const LINK_DETAIL_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/detail";
 export const LINK_FEED_DISCOVERY_API = "/apis/console.api.link.halo.run/v1alpha1/rss/discovery";
+export const LINK_AI_STATUS_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/ai-status";
 export const LINK_CORE_API = "/apis/core.halo.run/v1alpha1/links";
 export const CURRENT_USER_API = "/apis/api.console.halo.run/v1alpha1/users/-";
 export const USER_PERMISSIONS_API = "/apis/api.console.halo.run/v1alpha1/users";
@@ -58,8 +62,7 @@ export function parseLinksState(source) {
 }
 
 /**
- * 规范化 Links 管理的 7 个查询参数。context 中的目录来自 SSR DOM，
- * 因而可以在不猜测 Halo 资源名的前提下清理失效深链。
+ * 使用服务端提供的目录规范化站点、分组和动态深链。
  */
 export function normalizeLinksState(rawState = {}, context = {}) {
   const state = orderedState(rawState);
@@ -78,6 +81,9 @@ export function normalizeLinksState(rawState = {}, context = {}) {
     notes.push("view=links 已还原为默认友链视图");
   } else if (state.view && !VALID_VIEWS.has(state.view)) {
     notes.push(`未知 view=${state.view} 已移除`);
+    delete state.view;
+  } else if (state.view === "friends" && context.showLinkFeeds === false) {
+    notes.push("友链动态暂未开放");
     delete state.view;
   }
 
@@ -109,10 +115,18 @@ export function normalizeLinksState(rawState = {}, context = {}) {
       notes.push(`友链不属于分组 ${state.group}，已保留 link 并移除 group`);
       delete state.group;
     }
+    const { listView, pagination, statusFilter } = context.directoryCapabilities || {};
+    if (state.directoryView !== "list" || listView === false) delete state.directoryView;
+    if (!/^[1-9]\d{0,5}$/.test(state.directoryPage) || state.directoryPage === "1" || pagination === false) {
+      delete state.directoryPage;
+    }
+    if (statusFilter === false || context.showLinkStatus === false || !DIRECTORY_STATUSES.has(state.directoryStatus)) {
+      delete state.directoryStatus;
+    }
     return { state: orderedState(state), notes };
   }
 
-  for (const key of ["group", "link"]) {
+  for (const key of ["group", "link", "directoryView", "directoryPage", "directoryStatus"]) {
     if (!state[key]) continue;
     notes.push(`${key} 不适用于 RSS 视图，已移除`);
     delete state[key];
@@ -133,15 +147,11 @@ export function normalizeLinksState(rawState = {}, context = {}) {
     notes.push("groupName 与 linkName 互斥，已保留 groupName");
     delete state.linkName;
   }
-  if (state.groupName || state.linkName) {
-    if (state.scope) notes.push("来源筛选与 scope 互斥，已移除 scope");
-    delete state.scope;
-  }
   if (state.itemId && !state.scope && !state.groupName && !state.linkName) {
     state.scope = "all";
   }
   if (context.canReadFeed === false) {
-    if (SAVED_SCOPES.has(state.scope)) {
+    if (state.scope && state.scope !== "all") {
       notes.push(`scope=${state.scope} 需要 RSS 查看权限，已回退到全部动态`);
       state.scope = "all";
     }
@@ -150,6 +160,7 @@ export function normalizeLinksState(rawState = {}, context = {}) {
       delete state.itemId;
     }
   }
+  if ((state.groupName || state.linkName) && state.scope === "all") delete state.scope;
   return { state: orderedState(state), notes };
 }
 
@@ -302,11 +313,13 @@ export function buildPluginLinkPayload(form = {}) {
     description: sanitizePlainText(form.description, 500),
   };
   const logo = normalizeHttpUrl(form.logo);
-  const rssUrl = normalizeHttpUrl(form.rssUrl);
+  const feedUrls = readSubscriptionUrls(form.rssUrl).map(normalizeHttpUrl).filter(Boolean);
   const groupName = stringValue(form.groupName);
+  const backlink = normalizeHttpUrl(form.backlink);
   if (logo) spec.logo = logo;
   if (groupName) spec.groupName = groupName;
-  if (rssUrl) spec.rss = { enabled: true, feedUrls: [rssUrl] };
+  if (feedUrls.length) spec.rss = { enabled: true, feedUrls };
+  if (backlink) spec.verification = { backlinkScanUrl: backlink };
   return {
     apiVersion: "core.halo.run/v1alpha1",
     kind: "Link",
@@ -317,8 +330,9 @@ export function buildPluginLinkPayload(form = {}) {
 
 function feedKey({ groupName = "", linkName = "", scope = "all", protectedMode = false } = {}) {
   const mode = protectedMode ? "console" : "public";
-  if (groupName) return `${mode}:group:${groupName}`;
-  if (linkName) return `${mode}:link:${linkName}`;
+  const scoped = protectedMode && scope !== "all" ? `:${scope}` : "";
+  if (groupName) return `${mode}:group:${groupName}${scoped}`;
+  if (linkName) return `${mode}:link:${linkName}${scoped}`;
   return `${mode}:${VALID_SCOPES.has(scope) ? scope : "all"}`;
 }
 
@@ -376,12 +390,22 @@ function metadataValue(documentNode, selectors) {
 }
 
 function resolveMetadataUrl(value, baseUrl) {
+  const address = stringValue(value);
+  if (!address) return "";
   try {
-    const url = new URL(stringValue(value), baseUrl);
+    const url = new URL(address, baseUrl);
     return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
   } catch {
     return "";
   }
+}
+
+function metadataSubscriptions(documentNode, baseUrl) {
+  const feeds = documentNode.querySelectorAll(
+    'link[rel~="alternate"][type="application/rss+xml"], link[rel~="alternate"][type="application/atom+xml"]',
+  );
+  const addresses = Array.from(feeds, (feed) => resolveMetadataUrl(feed.getAttribute("href"), baseUrl)).filter(Boolean);
+  return [...new Set(addresses)].join("\n");
 }
 
 export function parseSiteMetadata(html, baseUrl) {
@@ -410,15 +434,13 @@ export function parseSiteMetadata(html, baseUrl) {
       ]),
       baseUrl,
     ),
-    rssUrl: resolveMetadataUrl(
-      metadataValue(documentNode, [
-        'link[rel="alternate"][type="application/rss+xml"]',
-        'link[rel="alternate"][type="application/atom+xml"]',
-      ]),
-      baseUrl,
-    ),
+    rssUrl: metadataSubscriptions(documentNode, baseUrl),
     platform,
   };
+}
+
+function hasSiteMetadata(metadata) {
+  return Boolean(metadata?.title || metadata?.description || metadata?.logo);
 }
 
 async function fetchPublicSiteMetadata(url, signal) {
@@ -462,7 +484,7 @@ async function fetchPublicSiteMetadata(url, signal) {
     throw error;
   }
   const metadata = parseSiteMetadata(html, normalizeHttpUrl(response.url) || url);
-  if (!metadata.title && !metadata.description && !metadata.logo && !metadata.rssUrl && !metadata.platform) {
+  if (!hasSiteMetadata(metadata) && !metadata.rssUrl) {
     const error = new Error("没有找到可识别的站点信息");
     error.code = "empty";
     throw error;
@@ -487,8 +509,7 @@ async function fetchOfficialSiteMetadata(url, signal) {
     return response.json();
   };
   const [detailResult, discoveryResult] = await Promise.allSettled([request(detailUrl), request(discoveryUrl)]);
-  if (detailResult.status === "rejected") throw detailResult.reason;
-  const detail = detailResult.value || {};
+  const detail = detailResult.status === "fulfilled" ? detailResult.value || {} : {};
   const feeds =
     discoveryResult.status === "fulfilled" && Array.isArray(discoveryResult.value?.feedUrls)
       ? discoveryResult.value.feedUrls.map(normalizeHttpUrl).filter(Boolean)
@@ -497,9 +518,9 @@ async function fetchOfficialSiteMetadata(url, signal) {
     title: sanitizePlainText(detail.title, 120),
     description: sanitizePlainText(detail.description, 500),
     logo: normalizeHttpUrl(detail.icon) || normalizeHttpUrl(detail.image),
-    rssUrl: feeds[0] || "",
-    platform: "PluginLinks 官方识别",
-    discoveryFailed: discoveryResult.status === "rejected",
+    rssUrl: [...new Set(feeds)].join("\n"),
+    detailError: detailResult.status === "rejected" ? detailResult.reason : null,
+    discoveryError: discoveryResult.status === "rejected" ? discoveryResult.reason : null,
   };
 }
 
@@ -524,7 +545,15 @@ function formatDate(value) {
   }).format(date);
 }
 
-async function copyText(text) {
+const feedDayFormatter = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
+const feedClockFormatter = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+function feedDay(value) {
+  const date = new Date(value);
+  return value && Number.isFinite(date.valueOf()) ? feedDayFormatter.format(date) : "";
+}
+
+async function copyText(text, container = document.body) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
     return true;
@@ -534,26 +563,21 @@ async function copyText(text) {
   textarea.setAttribute("readonly", "readonly");
   textarea.style.position = "fixed";
   textarea.style.insetInlineStart = "-9999px";
-  document.body.appendChild(textarea);
+  container.appendChild(textarea);
   textarea.select();
   try {
-    return document.execCommand("copy");
+    if (!document.execCommand("copy")) throw new Error("Clipboard unavailable");
+    return true;
   } finally {
     textarea.remove();
   }
 }
 
-function gatherRouteContext(root, canReadFeed) {
+function gatherRouteContext(root, canReadFeed, links) {
   const groups = new Set(
     Array.from(root.querySelectorAll("[data-link-group-section]"), (node) => node.dataset.linkGroupSection).filter(
       Boolean,
     ),
-  );
-  const links = new Map(
-    Array.from(root.querySelectorAll("[data-link-card]"), (node) => [
-      node.dataset.linkKey,
-      node.dataset.linkGroup,
-    ]).filter(([key]) => key),
   );
   const feedGroups = new Set(
     Array.from(root.querySelectorAll("[data-feed-group-key]"), (node) => node.dataset.feedGroupKey).filter(Boolean),
@@ -561,27 +585,41 @@ function gatherRouteContext(root, canReadFeed) {
   const feedLinks = new Set(
     Array.from(root.querySelectorAll("[data-feed-source]"), (node) => node.dataset.feedLinkKey).filter(Boolean),
   );
-  return { groups, links, feedGroups, feedLinks, canReadFeed };
+  return {
+    groups,
+    links,
+    feedGroups,
+    feedLinks,
+    canReadFeed,
+    showLinkFeeds: root.dataset.linksFeedsEnabled !== "false",
+    showLinkStatus: root.dataset.linksStatusEnabled !== "false",
+  };
 }
 
 function readLinkCatalog(root) {
-  return new Map(
-    Array.from(root.querySelectorAll("[data-link-card]"), (node) => [
-      node.dataset.linkKey,
-      {
-        key: node.dataset.linkKey,
-        groupKey: node.dataset.linkGroup,
-        groupLabel: sanitizePlainText(node.dataset.linkGroupLabel),
-        name: sanitizePlainText(node.dataset.linkName),
-        description: sanitizePlainText(node.dataset.linkDescription),
-        url: normalizeHttpUrl(node.dataset.linkUrl),
-        logo: normalizeHttpUrl(node.dataset.linkLogo),
-        rssUrl: normalizeHttpUrl(node.dataset.linkRss),
-        accessState: stringValue(node.dataset.linkAccessState),
-        backlinkState: stringValue(node.dataset.linkBacklinkState),
-      },
-    ]).filter(([key]) => key),
-  );
+  const catalog = new Map();
+  const source = root.querySelector("template[data-link-catalog]");
+  for (const group of source?.content.children ?? []) {
+    const { catalogGroup: groupKey, catalogLabel: rawLabel } = group.dataset;
+    const groupLabel = sanitizePlainText(rawLabel) || (groupKey === "ungrouped" ? "未分组" : groupKey);
+    for (const batch of group.children) {
+      for (const [key, name, url, logo, description, accessState, accessCheckedAt, backlinkState] of JSON.parse(batch.textContent)) {
+        catalog.set(key, {
+          key,
+          groupKey,
+          groupLabel,
+          name: sanitizePlainText(name) || "未命名友链",
+          description: sanitizePlainText(description),
+          url: normalizeHttpUrl(url),
+          logo: resolveMetadataUrl(logo, window.location.origin),
+          accessState: stringValue(accessState),
+          accessCheckedAt: stringValue(accessCheckedAt),
+          backlinkState: stringValue(backlinkState),
+        });
+      }
+    }
+  }
+  return catalog;
 }
 
 function readFeedSources(root) {
@@ -631,13 +669,11 @@ function routeFeedRequest(state, capabilities) {
   if (state.view !== "friends") return null;
   const protectedMode = capabilities.canReadFeed === true;
   const requestedScope = state.scope || "all";
-  const fallbackUnread = requestedScope === "unread" && !protectedMode;
   return {
     groupName: state.groupName || "",
     linkName: state.linkName || "",
-    scope: fallbackUnread ? "all" : requestedScope,
+    scope: protectedMode ? requestedScope : "all",
     protectedMode,
-    fallbackUnread,
   };
 }
 
@@ -646,6 +682,10 @@ function icon(className) {
   node.className = className;
   node.setAttribute("aria-hidden", "true");
   return node;
+}
+
+function avatarInitial(name) {
+  return name?.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() || "";
 }
 
 function externalLink(href, className = "") {
@@ -657,33 +697,36 @@ function externalLink(href, className = "") {
   return link;
 }
 
-export function mountLinksApp() {
-  const root = document.querySelector("[data-links-page]");
-  if (!root) return undefined;
+export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory, directoryCapabilities }) {
+  const root = content.querySelector("[data-links-page]");
+  if (!root || pageSignal.aborted) return undefined;
   const mountedUrl = window.location.href;
 
   const lifecycle = new AbortController();
-  const { signal } = lifecycle;
+  const signal = AbortSignal.any([pageSignal, lifecycle.signal]);
   const programmaticDialogCloses = new WeakMap();
+  const siteCopyTimers = new Map();
   const links = readLinkCatalog(root);
+  const linkGroups = new Map(Array.from(links, ([key, site]) => [key, site.groupKey]));
+  const motion = mountLinksDialogMotion(root, signal);
+  const directory = mountDirectory(root, links, signal, {
+    onSearch: searchDirectory,
+    onStatus: filterDirectoryStatus,
+    toUrl: (route) => applyLinksStateToUrl(window.location.href, route).href,
+  });
+  mountLinksViewIndicator(root, signal);
   const feedSources = readFeedSources(root);
   const prefetched = readPrefetchedFeed(root);
   const panels = Array.from(root.querySelectorAll("[data-links-view-panel]"));
   const tabs = Array.from(root.querySelectorAll("[data-links-view-link]"));
-  const pageTitle = root.querySelector("[data-links-page-title]");
-  const pageDescription = root.querySelector("[data-links-page-description]");
-  const defaultTitle = root.dataset.linksDefaultTitle?.trim() || "友情链接";
-  const defaultDescription = root.dataset.linksDefaultDescription?.trim() || "感谢这些优秀的网站与博客";
-  const titles = {
-    links: defaultTitle,
-    friends: "友链动态",
-    apply: "申请友链",
-  };
-  const descriptions = {
-    links: defaultDescription,
-    friends: "来自友链公开订阅的最近更新",
-    apply: "",
-  };
+  const comments = root.querySelector("#links-comments:not([data-links-board-unavailable])");
+  const applyForm = root.querySelector("[data-link-apply-form]");
+  const updateApplyAvatar = mountApplyAvatar(applyForm, normalizeHttpUrl, signal);
+  const manualSubmitLabel = root.querySelector("[data-apply-destination]")
+    ? "提交入口"
+    : root.dataset.linksCommentsEnabled === "true"
+      ? "留言板"
+      : "";
   const feed = {
     key: prefetched.key,
     items: prefetched.items,
@@ -693,6 +736,7 @@ export function mountLinksApp() {
     status: prefetched.key ? (prefetched.items.length ? "ready" : "empty") : "idle",
     message: "",
     replacing: false,
+    retryReplace: true,
     controller: null,
     generation: 0,
     cursors: new Set(),
@@ -718,57 +762,154 @@ export function mountLinksApp() {
     feedReturnFocus: null,
     identifyController: null,
     boardFocusTimer: 0,
+    boardSettleTimer: 0,
+    boardFinalSettleTimer: 0,
+    boardInteractionController: null,
     applyBusy: false,
+    applyReturnFocus: null,
+    applyDraft: false,
+    applyComplete: false,
+    applyResult: "",
+    applyInvalidField: "",
     captchaAttempted: false,
     captchaId: "",
     captchaController: null,
+    aiStatusResolved: false,
   };
 
   const routeContext = () =>
-    gatherRouteContext(root, capabilities.status === "checking" ? undefined : capabilities.canReadFeed);
+    gatherRouteContext(root, capabilities.status === "checking" ? undefined : capabilities.canReadFeed, linkGroups);
+  let directoryBeforeSearch;
+
+  const transientTimers = new Set();
+  const pendingFrames = new Set();
+
+  function schedulePageTimer(callback, delay = 0) {
+    const timer = globalThis.setTimeout(() => {
+      transientTimers.delete(timer);
+      if (!signal.aborted) callback();
+    }, delay);
+    transientTimers.add(timer);
+  }
+
+  function schedulePageFrame(callback) {
+    const frame = requestAnimationFrame(() => {
+      pendingFrames.delete(frame);
+      if (!signal.aborted) callback();
+    });
+    pendingFrames.add(frame);
+  }
 
   function toast(message, type = "info") {
     const container = root.querySelector("[data-links-toast]");
     if (!container || !message) return;
+    const toastClasses = {
+      error:
+        "links-toast pointer-events-none alert alert-error min-h-0 px-3.5 py-2.5 text-xs leading-6 shadow-[0_10px_30px_-12px_rgb(0_0_0/50%)] backdrop-blur-xl transition duration-300 motion-reduce:transition-none",
+      success:
+        "links-toast pointer-events-none alert alert-success min-h-0 px-3.5 py-2.5 text-xs leading-6 shadow-[0_10px_30px_-12px_rgb(0_0_0/50%)] backdrop-blur-xl transition duration-300 motion-reduce:transition-none",
+      info: "links-toast pointer-events-none alert alert-info min-h-0 px-3.5 py-2.5 text-xs leading-6 shadow-[0_10px_30px_-12px_rgb(0_0_0/50%)] backdrop-blur-xl transition duration-300 motion-reduce:transition-none",
+    };
     const alert = document.createElement("div");
-    alert.className = `links-toast alert ${type === "error" ? "alert-error" : type === "success" ? "alert-success" : "alert-info"}`;
+    alert.className = toastClasses[type] || toastClasses.info;
     alert.setAttribute("role", type === "error" ? "alert" : "status");
     alert.textContent = message;
     container.appendChild(alert);
-    globalThis.setTimeout(() => {
-      alert.classList.add("is-leaving");
-      globalThis.setTimeout(() => alert.remove(), 240);
+    schedulePageTimer(() => {
+      alert.dataset.leaving = "true";
+      alert.classList.add("-translate-y-1.5", "opacity-0");
+      schedulePageTimer(() => alert.remove(), 240);
     }, 3600);
   }
 
   function normalizeLocation({ announce = false } = {}) {
     const current = new URL(window.location.href);
-    const result = normalizeLinksUrl(current, routeContext());
-    const nextPath = historyPath(result.url);
+    const result = normalizeRoute(parseLinksState(current));
+    const nextPath = historyPath(applyLinksStateToUrl(current, result.state));
     if (historyPath(current) !== nextPath) updateHistoryRecord(nextPath);
-    state.route = result.state;
+    setRoute(result.state);
     if (announce) result.notes.forEach((note) => toast(note));
     return result;
+  }
+
+  function normalizeRoute(rawState) {
+    const context = { ...routeContext(), directoryCapabilities };
+    const result = normalizeLinksState(rawState, context);
+    if (directory?.pageFor && result.state.directoryPage) {
+      const page = directory.pageFor(result.state);
+      if (page > 1) result.state.directoryPage = String(page);
+      else delete result.state.directoryPage;
+    }
+    const requestedGroup = stringValue(rawState.group);
+    const notice = root.querySelector("[data-links-filter-empty]");
+    if (notice) notice.hidden = Boolean(result.state.view || !requestedGroup || context.groups.has(requestedGroup));
+    return result;
+  }
+
+  function setRoute(nextRoute) {
+    if (nextRoute.view !== state.route.view && applyDialog?.open) applyDialog.close();
+    state.route = nextRoute;
   }
 
   function scrollBehavior(smooth) {
     return smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant";
   }
 
-  function focusBoard({ smooth = false } = {}) {
+  function focusBoard({ smooth = false, moveFocus = false } = {}) {
     const board = root.querySelector("#links-comments");
     if (!board) return;
-    requestAnimationFrame(() => {
-      if (signal.aborted) return;
-      board.scrollIntoView({ behavior: scrollBehavior(smooth), block: "start" });
-      board.classList.add("links-board-focus");
+    state.boardInteractionController?.abort();
+    const interactionController = new AbortController();
+    state.boardInteractionController = interactionController;
+    const cancelSettledScroll = () => interactionController.abort();
+    for (const eventName of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+      root.addEventListener(eventName, cancelSettledScroll, {
+        once: true,
+        passive: eventName !== "keydown",
+        signal: interactionController.signal,
+      });
+    }
+    const scrollBoardToStart = (behavior, preferDraft = true) => {
+      const target = (preferDraft && board.querySelector("[data-links-board-draft]:not([hidden])")) || board;
+      const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - 80);
+      window.scrollTo({ top, behavior });
+    };
+    const draft = board.querySelector("[data-links-board-draft]:not([hidden])");
+    const heading = (draft || board).querySelector("[data-links-board-focus]");
+    root.addEventListener(
+      "focusin",
+      (event) => {
+        if (event.target === heading || !board.contains(event.target) || interactionController.signal.aborted) return;
+        schedulePageFrame(() => {
+          if (!interactionController.signal.aborted && state.route.view === "board") {
+            scrollBoardToStart("instant");
+          }
+        });
+      },
+      { signal: interactionController.signal },
+    );
+    schedulePageFrame(() => {
+      if (signal.aborted || interactionController.signal.aborted || state.route.view !== "board") return;
+      if (moveFocus) heading?.focus({ preventScroll: true });
+      scrollBoardToStart(scrollBehavior(smooth));
+      board.dataset.focused = "true";
       globalThis.clearTimeout(state.boardFocusTimer);
-      state.boardFocusTimer = globalThis.setTimeout(() => board.classList.remove("links-board-focus"), 1600);
+      state.boardFocusTimer = globalThis.setTimeout(() => delete board.dataset.focused, 1600);
+      globalThis.clearTimeout(state.boardSettleTimer);
+      state.boardSettleTimer = globalThis.setTimeout(() => {
+        if (signal.aborted || interactionController.signal.aborted || state.route.view !== "board") return;
+        scrollBoardToStart("instant");
+      }, 850);
+      globalThis.clearTimeout(state.boardFinalSettleTimer);
+      state.boardFinalSettleTimer = globalThis.setTimeout(() => {
+        if (signal.aborted || interactionController.signal.aborted || state.route.view !== "board") return;
+        scrollBoardToStart("instant", false);
+      }, 1600);
     });
   }
 
   function commitRoute(nextState, { replace = false, scroll = false, announce = true } = {}) {
-    const result = normalizeLinksState(nextState, routeContext());
+    const result = normalizeRoute(nextState);
     const url = applyLinksStateToUrl(new URL(window.location.href), result.state);
     const nextPath = historyPath(url);
     const currentPath = historyPath(new URL(window.location.href));
@@ -776,14 +917,20 @@ export function mountLinksApp() {
       if (replace) updateHistoryRecord(nextPath);
       else createHistoryRecord(nextPath);
     }
-    state.route = result.state;
+    if (scroll && applyDialog?.open) applyDialog.close();
+    setRoute(result.state);
     if (announce) result.notes.forEach((note) => toast(note));
     render();
     if (scroll) {
-      if (result.state.view === "board") focusBoard({ smooth: true });
-      else requestAnimationFrame(() => {
-        if (!signal.aborted) root.scrollIntoView({ behavior: scrollBehavior(true), block: "start" });
-      });
+      if (result.state.view === "board") focusBoard({ smooth: true, moveFocus: true });
+      else
+        schedulePageFrame(() => {
+          if (signal.aborted || state.route.view !== result.state.view) return;
+          if (result.state.view === "apply") {
+            root.querySelector("#links-apply-title")?.focus({ preventScroll: true });
+          }
+          root.scrollIntoView({ behavior: scrollBehavior(true), block: "start" });
+        });
     }
   }
 
@@ -796,48 +943,51 @@ export function mountLinksApp() {
     commitRoute(next, options);
   }
 
+  function searchDirectory(q) {
+    const route = state.route;
+    if (q === (route.q || "")) return;
+    if (!route.q) directoryBeforeSearch = route;
+    const restore = !q && directoryBeforeSearch?.group === route.group &&
+      directoryBeforeSearch?.directoryView === route.directoryView &&
+      directoryBeforeSearch?.directoryStatus === route.directoryStatus;
+    navigate({ q, link: null, directoryPage: restore ? directoryBeforeSearch?.directoryPage : null }, {
+      replace: true,
+      announce: false,
+    });
+    if (!q) directoryBeforeSearch = undefined;
+  }
+
+  function filterDirectoryStatus(directoryStatus) {
+    navigate({
+      directoryStatus, directoryPage: null, link: null,
+      directoryView: state.route.group ? state.route.directoryView : "list",
+    }, { announce: false });
+  }
+
   function renderPanels() {
-    const view = state.route.view === "board" ? "links" : state.route.view || "links";
+    const view = state.route.view === "friends" || state.route.view === "apply" ? state.route.view : "links";
+    const activeTab = state.route.view === "board" && tabs.some((tab) => tab.dataset.linksViewLink === "board") ? "board" : view;
     root.dataset.linksActiveView = view;
     for (const panel of panels) panel.hidden = panel.dataset.linksViewPanel !== view;
     for (const tab of tabs) {
-      const active = tab.dataset.linksViewLink === view;
-      tab.classList.toggle("links-filter-active", active);
+      const active = tab.dataset.linksViewLink === activeTab;
       if (active) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
-    if (pageTitle) pageTitle.textContent = titles[view] || defaultTitle;
-    if (pageDescription) {
-      pageDescription.textContent = descriptions[view];
-      pageDescription.hidden = !descriptions[view];
-    }
+    if (comments) comments.hidden = view !== "links";
   }
 
   function renderLinksView() {
     const selectedGroup = state.route.group || "";
-    const selectedLink = state.route.link || "";
     for (const filter of root.querySelectorAll("[data-link-group-filter]")) {
       const key = filter.dataset.linkGroupFilter === "all" ? "" : filter.dataset.linkGroupFilter;
       const active = key === selectedGroup;
       filter.classList.toggle("links-filter-active", active);
+      filter.dataset.active = String(active);
       if (active) filter.setAttribute("aria-current", "page");
       else filter.removeAttribute("aria-current");
     }
-    for (const section of root.querySelectorAll("[data-link-group-section]")) {
-      section.hidden = selectedGroup
-        ? section.dataset.linkGroupSection !== selectedGroup
-        : !section.querySelector("[data-link-card]");
-    }
-    for (const card of root.querySelectorAll("[data-link-card]")) {
-      card.classList.toggle("links-card-active", card.dataset.linkKey === selectedLink);
-    }
-    const dynamicEmpty = root.querySelector("[data-links-filter-empty]");
-    const globalEmpty = root.querySelector("[data-links-empty]");
-    if (globalEmpty) globalEmpty.hidden = Boolean(selectedGroup || links.size);
-    if (dynamicEmpty) {
-      const hasSelectedSection = !selectedGroup || routeContext().groups.has(selectedGroup);
-      dynamicEmpty.hidden = hasSelectedSection;
-    }
+    directory?.render(state.route);
     syncLinkDialog();
   }
 
@@ -848,47 +998,49 @@ export function mountLinksApp() {
   function renderCapability() {
     const status = root.querySelector("[data-links-capability-status]");
     const statusCopy = status?.querySelector("[data-links-capability-copy]");
+    const scopeNavigation = root.querySelector("[data-feed-scope-navigation]");
+    if (scopeNavigation) scopeNavigation.hidden = !capabilities.canReadFeed;
     const protectedControls = root.querySelectorAll("[data-links-protected-control]");
     for (const control of protectedControls) control.hidden = !capabilities.canReadFeed;
     if (!status) return;
-    status.className =
-      "links-capability btn btn-sm border-base-content/10 text-base-content/40 shrink-0 cursor-default rounded-full border-dashed";
-    if (capabilities.status === "checking") {
-      status.hidden = false;
-      if (statusCopy) statusCopy.textContent = "正在确认登录状态…";
-    } else if (capabilities.canReadFeed) {
-      status.hidden = true;
-    } else if (capabilities.status === "error") {
-      status.hidden = false;
-      if (statusCopy) statusCopy.textContent = "权限检查失败，当前仅浏览公开动态";
-    } else {
-      status.hidden = false;
-      if (statusCopy) statusCopy.textContent = "登录后可用未读 / 收藏 / 稍后阅读";
-    }
+    status.hidden = capabilities.status !== "error";
+    if (statusCopy) statusCopy.textContent = status.hidden ? "" : "权限检查失败，当前显示公开动态。";
   }
 
   function renderFeedView() {
+    const route = state.route;
     const request = activeFeedRequest();
     renderCapability();
-    const activeScope = state.route.scope || (!state.route.groupName && !state.route.linkName ? "all" : "");
+    const activeScope = route.scope || "all";
     for (const button of root.querySelectorAll("[data-feed-scope]")) {
-      button.classList.toggle("links-filter-active", button.dataset.feedScope === activeScope);
-    }
-    for (const node of root.querySelectorAll("[data-feed-group-action]")) {
-      node.classList.toggle("links-filter-active", node.dataset.feedGroupAction === state.route.groupName);
-    }
-    for (const node of root.querySelectorAll("[data-feed-source]")) {
-      node.classList.toggle("links-card-active", node.dataset.feedLinkKey === state.route.linkName);
+      const active = button.dataset.feedScope === activeScope;
+      button.classList.toggle("links-filter-active", active);
+      button.dataset.active = String(active);
+      button.setAttribute("aria-pressed", String(active));
     }
     const unreadBadge = root.querySelector("[data-feed-unread-count]");
     if (unreadBadge) {
       unreadBadge.hidden = !capabilities.canReadFeed || state.unreadCount < 1;
       unreadBadge.textContent = state.unreadCount > 99 ? "99+" : String(state.unreadCount);
     }
-    const groupSelect = root.querySelector("[data-feed-filter-group]");
-    const sourceSelect = root.querySelector("[data-feed-filter-source]");
-    if (groupSelect) groupSelect.value = state.route.groupName || "";
-    if (sourceSelect) sourceSelect.value = state.route.linkName || "";
+    const source = feedSources.get(route.linkName);
+    const groupKey = route.groupName || source?.groupKey || "";
+    const groupFilter = root.querySelector("[data-feed-group-filter]");
+    if (groupFilter) groupFilter.value = groupKey;
+    const filter = root.querySelector("[data-feed-filter]");
+    if (filter) {
+      for (const option of filter.options) {
+        const excluded = Boolean(option.value && groupKey && option.dataset.feedOptionGroup !== groupKey);
+        option.hidden = excluded;
+        option.disabled = excluded;
+      }
+      filter.value = route.linkName || "";
+    }
+    const filtered = Boolean(route.groupName || route.linkName || activeScope !== "all");
+    const summary = root.querySelector("[data-feed-filter-summary]");
+    if (summary) summary.hidden = !filtered;
+    const clear = root.querySelector("[data-feed-clear]");
+    if (clear) clear.hidden = !filtered;
     renderFeedResults(request);
     ensureFeed(request);
   }
@@ -896,29 +1048,66 @@ export function mountLinksApp() {
   function renderApplyCapability() {
     const form = root.querySelector("[data-link-apply-form]");
     const primaryLabel = form?.querySelector("[data-apply-submit-label]");
+    const submit = form?.querySelector("[data-apply-submit]");
     const actionHint = form?.querySelector("[data-apply-action-hint]");
     const type = form ? new FormData(form).get("type") || "add" : "add";
+    const updating = type === "update";
     const guestApplication = canSubmitGuestApplication(type);
-    if (primaryLabel)
-      primaryLabel.textContent =
-        capabilities.canManage && type === "add" ? "添加友链" : guestApplication ? "提交申请" : "生成申请内容";
-    if (actionHint)
-      actionHint.textContent =
-        capabilities.status === "checking"
-          ? "正在确认申请方式…"
-          : capabilities.canManage && type === "add"
-            ? "直接添加，无需审核"
-            : guestApplication
-              ? "提交后等待审核"
-              : root.dataset.linksCommentsEnabled === "true"
-                ? "生成后复制到留言板提交"
-                : "留言已关闭，生成的内容可复制保存";
-    const updateField = form?.querySelector("[data-apply-update-field]");
-    if (updateField) updateField.hidden = type !== "update";
-    for (const field of form?.querySelectorAll("[data-apply-guest-field]") || []) field.hidden = !guestApplication;
-    const groupField = form?.querySelector("[data-apply-group-field]");
-    if (groupField) groupField.hidden = guestApplication;
-    if (guestApplication && state.route.view === "apply" && !state.captchaAttempted) refreshApplyCaptcha();
+    const adminApplication = capabilities.canManage && !updating;
+    const checking = !updating && capabilities.status === "checking";
+    if (submit) submit.disabled = state.applyBusy || checking;
+    if (primaryLabel) {
+      primaryLabel.textContent = updating ? "生成更新内容"
+        : adminApplication ? "直接添加"
+        : guestApplication || checking ? "提交申请" : "生成申请草稿";
+    }
+    const submission = form?.querySelector("[data-apply-submission]");
+    if (submission) submission.dataset.role = guestApplication ? "visitor" : adminApplication ? "admin" : "manual";
+    const heading = root.querySelector("[data-apply-dialog-title]");
+    if (heading) {
+      const resultTitle = state.applyComplete ? root.querySelector("[data-apply-receipt-title]")
+        : state.applyDraft ? root.querySelector("[data-apply-draft-title]") : null;
+      heading.textContent = resultTitle?.textContent || (updating ? "更新已有友链" : heading.dataset.applyDialogTitle);
+    }
+    const urlLabel = form?.querySelector("[data-apply-url-label]");
+    if (urlLabel) urlLabel.textContent = updating ? "原网站地址" : "网站地址";
+    const identify = form?.querySelector("[data-apply-identify]");
+    if (identify) {
+      identify.hidden = !adminApplication;
+      identify.disabled = !adminApplication || state.applyBusy || Boolean(state.identifyController);
+    }
+    const edit = form?.querySelector("[data-apply-admin-edit]");
+    if (edit) edit.hidden = !capabilities.canManage || !updating;
+    if (actionHint) {
+      actionHint.textContent = checking ? "正在确认申请方式"
+        : adminApplication ? ""
+        : guestApplication ? "由站长审核"
+        : manualSubmitLabel ? `生成后前往${manualSubmitLabel}` : "生成后可复制保存";
+      actionHint.hidden = !actionHint.textContent;
+    }
+    const switchType = form?.querySelector("[data-apply-switch-type]");
+    if (switchType) {
+      switchType.dataset.applySwitchType = updating ? "add" : "update";
+      switchType.textContent = updating ? "申请新友链" : "更新已有友链";
+      switchType.disabled = state.applyBusy;
+    }
+    for (const [selector, visible] of [
+      ["[data-apply-create-fields], [data-apply-intro]", !updating],
+      ["[data-apply-update-field]", updating],
+      ["[data-apply-guest-field]", guestApplication],
+      ["[data-apply-group-field]", adminApplication],
+      ["[data-apply-email-field]", !updating && !adminApplication && (guestApplication || manualSubmitLabel === "提交入口")],
+    ]) {
+      for (const field of form?.querySelectorAll(selector) || []) {
+        field.hidden = !visible;
+        if (field.tagName === "FIELDSET") field.disabled = !visible;
+        else for (const input of field.querySelectorAll("input, select, textarea")) input.disabled = !visible;
+      }
+    }
+    updateApplyAvatar();
+    if (guestApplication && applyDialog?.open && !state.applyComplete && !state.applyDraft && !state.captchaAttempted) {
+      void refreshApplyCaptcha();
+    }
   }
 
   function canSubmitGuestApplication(type) {
@@ -930,7 +1119,19 @@ export function mountLinksApp() {
     );
   }
 
-  async function refreshApplyCaptcha() {
+  function showCaptchaError(message) {
+    const error = root.querySelector("[data-apply-captcha-error]");
+    const input = root.querySelector('[name="captchaCode"]');
+    if (error) {
+      error.textContent = message;
+      error.hidden = !message;
+    }
+    if (message) input?.setAttribute("aria-invalid", "true");
+    else input?.removeAttribute("aria-invalid");
+  }
+
+  async function refreshApplyCaptcha({ preserveError = false } = {}) {
+    if (!applyDialog?.open || state.applyComplete || state.applyBusy) return;
     state.captchaAttempted = true;
     state.captchaController?.abort();
     state.captchaId = "";
@@ -940,40 +1141,88 @@ export function mountLinksApp() {
     const status = root.querySelector("[data-apply-captcha-status]");
     const input = root.querySelector('[name="captchaCode"]');
     if (input) input.value = "";
-    image?.removeAttribute("src");
+    if (image) {
+      image.hidden = true;
+      image.removeAttribute("src");
+    }
+    if (!preserveError) showCaptchaError("");
     if (status) status.textContent = "正在加载验证码…";
     try {
       const captcha = await requestLinkCaptcha({ signal: task.controller.signal });
       if (task.controller.signal.aborted) return;
       state.captchaId = captcha.challengeId;
-      if (image) image.src = captcha.image;
-      if (status) status.textContent = "请输入图片中的五位字符，不区分大小写。";
-    } catch {
-      if (!signal.aborted && state.captchaController === task.controller && status)
-        status.textContent = "验证码加载失败，请点击换一张重试。";
+      if (image) {
+        image.src = captcha.image;
+        image.hidden = false;
+      }
+      if (status) status.textContent = "";
+    } catch (error) {
+      if (!signal.aborted && state.captchaController === task.controller) {
+        if (error?.type === "link-application-disabled" || error?.status === 404) {
+          root.dataset.linkApplicationEnabled = "false";
+          renderApplyCapability();
+        } else if (status) status.textContent = "验证码加载失败，请点击换一张重试。";
+      }
     } finally {
       task.dispose();
       if (state.captchaController === task.controller) state.captchaController = null;
     }
   }
 
+  function renderApplyReceipt() {
+    const form = root.querySelector("[data-link-apply-form]");
+    const receipt = root.querySelector("[data-apply-receipt]");
+    if (!form || !receipt) return;
+    const newlyVisible = state.applyComplete && receipt.hidden;
+    form.hidden = state.applyComplete || state.applyDraft;
+    const draft = root.querySelector("[data-apply-output]");
+    if (draft) draft.hidden = !state.applyDraft;
+    receipt.hidden = !state.applyComplete;
+    setText("[data-apply-open-label]", state.applyComplete ? "查看申请结果" : state.applyDraft ? "继续填写" : "填写申请");
+    setText("[data-apply-entry-label]", state.applyComplete ? "查看申请结果" : "申请友链");
+    const again = receipt.querySelector("[data-apply-again-label]");
+    if (again) again.textContent = state.applyResult === "added" ? "继续添加" : "继续申请";
+    if (newlyVisible && applyDialog?.open) receipt.focus({ preventScroll: true });
+  }
+
+  function completeApplication(form, values, result) {
+    const added = result === "added";
+    const copy = {
+      title: added ? "友链已添加" : "申请已提交",
+      description: added ? "网站资料已保存到友链目录。" : "站长审核通过后，站点会显示在友链目录。",
+      name: values.displayName,
+      url: values.url,
+      time: formatDate(new Date()),
+      state: added ? "已添加" : "待审核",
+    };
+    for (const [field, value] of Object.entries(copy)) setText(`[data-apply-receipt-${field}]`, value);
+    state.applyComplete = true;
+    state.applyResult = result;
+    form.reset();
+    renderApplyReceipt();
+  }
+
   function render() {
     renderPanels();
-    const view = state.route.view === "board" ? "links" : state.route.view || "links";
+    const boardUnavailable = root.querySelector("[data-links-board-unavailable]");
+    if (boardUnavailable) boardUnavailable.hidden = state.route.view !== "board";
+    if (!capabilities.canManage) root.querySelector("[data-links-ai-status]")?.setAttribute("hidden", "");
+    const view = state.route.view;
     if (view !== "friends" && feed.controller) {
       feed.controller.abort();
       feed.controller = null;
       feed.generation++;
       if (feed.status === "loading") feed.status = feed.items.length ? "ready" : "idle";
     }
-    if (view === "links") {
-      syncFeedDialog(null);
-      renderLinksView();
-    } else if (view === "friends") renderFeedView();
-    else {
+    if (view === "friends") {
       syncLinkDialog();
+      renderFeedView();
+    } else {
       syncFeedDialog(null);
+      if (view === "apply") syncLinkDialog();
+      else renderLinksView();
     }
+    renderApplyReceipt();
     renderApplyCapability();
   }
 
@@ -1031,6 +1280,7 @@ export function mountLinksApp() {
         render();
       }
       if (capabilities.canReadFeed) refreshUnreadCount();
+      void refreshLinkAiStatus();
       const request = activeFeedRequest();
       if (request && (capabilities.canReadFeed || feed.key !== feedKey(request))) {
         // render/commitRoute already starts the active page. Reuse that request.
@@ -1055,7 +1305,7 @@ export function mountLinksApp() {
   }
 
   async function refreshUnreadCount() {
-    if (!capabilities.canReadFeed) return;
+    if (!capabilities.canReadFeed || root.dataset.linksFeedsEnabled === "false") return;
     try {
       const response = await fetch(LINK_FEED_UNREAD_SUMMARY_API, {
         credentials: "same-origin",
@@ -1074,6 +1324,33 @@ export function mountLinksApp() {
         normalizeLocation();
         render();
       }
+    }
+  }
+
+  async function refreshLinkAiStatus() {
+    const status = root.querySelector("[data-links-ai-status]");
+    if (!status || !capabilities.canManage || state.aiStatusResolved) return;
+    state.aiStatusResolved = true;
+    try {
+      const response = await fetch(LINK_AI_STATUS_API, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal,
+      });
+      if (!response.ok) return;
+      if (!safeJsonResponse(response)) return;
+      const payload = await response.json();
+      if (signal.aborted || !capabilities.canManage || !payload?.commentApplicationRecognitionEnabled) return;
+      const copy = root.querySelector("[data-links-ai-status-copy]");
+      if (copy) {
+        copy.textContent = payload.commentApplicationRecognitionOperational
+          ? "AI 评论识别已开启"
+          : "AI 评论识别已开启，模型暂不可用";
+      }
+      status.hidden = false;
+    } catch (error) {
+      if (error?.name !== "AbortError") state.aiStatusResolved = false;
     }
   }
 
@@ -1116,6 +1393,7 @@ export function mountLinksApp() {
       );
     };
     feed.replacing = replace;
+    feed.retryReplace = replace;
     feed.status = "loading";
     feed.message = "";
     if (replace) {
@@ -1191,8 +1469,7 @@ export function mountLinksApp() {
         capabilities.canManage = false;
         capabilities.status = Number(error.status) === 401 ? "guest" : "denied";
         normalizeLocation();
-        const fallback = activeFeedRequest();
-        if (fallback) return loadFeed(fallback, { replace: true, force: true });
+        render();
       }
     } finally {
       signal.removeEventListener("abort", abortRequest);
@@ -1224,18 +1501,20 @@ export function mountLinksApp() {
     const row = sameRow || rows[Math.min(Math.max(previous.index, 0), rows.length - 1)];
     let target;
     if (sameRow) {
-      target = previous.action === "open"
-        ? sameRow.querySelector(".links-feed-title")
-        : previous.action === "visit"
-          ? sameRow.querySelector("a")
-          : Array.from(sameRow.querySelectorAll("[data-feed-toggle]"))
-            .find((button) => button.dataset.feedToggle === previous.action);
+      target =
+        previous.action === "open"
+          ? sameRow.querySelector(".links-feed-title")
+          : previous.action === "visit"
+            ? sameRow.querySelector("[data-feed-original]") || sameRow.querySelector("a")
+            : Array.from(sameRow.querySelectorAll("[data-feed-toggle]")).find(
+                (button) => button.dataset.feedToggle === previous.action,
+              );
     }
     target ||= row?.querySelector(".links-feed-title");
     target ||= Array.from(root.querySelectorAll("[data-feed-scope]"))
       .filter((button) => !button.closest("[hidden]"))
       .find((button) => button.classList.contains("links-filter-active"));
-    target ||= root.querySelector("[data-feed-filter-group]");
+    target ||= root.querySelector("[data-feed-filter]");
     target?.focus({ preventScroll: true });
   }
 
@@ -1248,7 +1527,10 @@ export function mountLinksApp() {
       state.feedReturnFocus = previousFocus || {
         itemId: state.route.itemId,
         action: "open",
-        index: Math.max(0, feed.items.findIndex((item) => item.id === state.route.itemId)),
+        index: Math.max(
+          0,
+          feed.items.findIndex((item) => item.id === state.route.itemId),
+        ),
       };
     }
     if (state.feedDetailItemId && state.feedDetailItemId !== state.route.itemId) {
@@ -1272,6 +1554,8 @@ export function mountLinksApp() {
     const statePanel = root.querySelector("[data-feed-state]");
     const stateTitle = statePanel?.querySelector("[data-feed-state-title]");
     const stateDescription = statePanel?.querySelector("[data-feed-state-description]");
+    const spinner = statePanel?.querySelector("[data-feed-state-loading]");
+    const clearFilter = statePanel?.querySelector("[data-feed-back]");
     const retry = statePanel?.querySelector("[data-feed-retry]");
     const loadMore = root.querySelector("[data-feed-load-more]");
     const detailNotice = root.querySelector("[data-feed-detail-notice]");
@@ -1296,20 +1580,25 @@ export function mountLinksApp() {
       return;
     }
 
+    const appendError = feed.status === "error" && feed.retryReplace === false && feed.items.length > 0;
+    const appendStatus = root.querySelector("[data-feed-append-status]");
+    if (appendStatus) {
+      appendStatus.hidden = !appendError;
+      const message = appendStatus.querySelector("[data-feed-append-message]");
+      if (message) message.textContent = appendError ? feed.message || "暂时无法加载下一页。" : "";
+    }
     const showState =
-      ["permission", "error", "disabled", "empty"].includes(feed.status) ||
+      (!appendError && ["permission", "error", "disabled", "empty"].includes(feed.status)) ||
       (feed.status === "loading" && feed.replacing && feed.items.length === 0);
     if (statePanel) statePanel.hidden = !showState;
     if (list) list.hidden = showState && feed.items.length === 0;
     if (showState) {
       let panelTitle = "正在加载动态";
-      let panelDescription = "正在获取最新内容，请稍候。";
+      let panelDescription = "";
       if (feed.status === "permission") {
-        panelTitle = "正在确认 RSS 权限";
-        panelDescription = "个人未读、收藏与稍后阅读只会在权限确认后请求。";
+        panelTitle = "正在检查阅读权限";
       } else if (feed.status === "empty") {
         panelTitle = "暂无动态";
-        panelDescription = "当前筛选条件下没有可展示的 RSS 内容。";
       } else if (feed.status === "disabled") {
         panelTitle = "公开动态未启用";
         panelDescription = feed.message;
@@ -1319,15 +1608,31 @@ export function mountLinksApp() {
       }
       if (stateTitle) stateTitle.textContent = panelTitle;
       if (stateDescription) stateDescription.textContent = panelDescription;
+      if (spinner) spinner.hidden = !["loading", "permission"].includes(feed.status);
+      if (clearFilter) clearFilter.hidden = !(feed.status === "empty" && (request.groupName || request.linkName));
       if (retry) retry.hidden = !["error", "disabled"].includes(feed.status);
     }
     if (list && (!showState || feed.items.length)) {
-      list.replaceChildren(...feed.items.map((item) => createFeedRow(item, request)));
+      let previousDay = null;
+      let previousYear = "";
+      list.replaceChildren(...feed.items.map((item) => {
+        const day = feedDay(item.publishedAt);
+        const year = day.slice(0, 4);
+        const row = createFeedRow(item, request, day, day !== previousDay, year !== previousYear);
+        previousDay = day;
+        if (year) previousYear = year;
+        return row;
+      }));
       list.hidden = false;
       for (const image of list.querySelectorAll("[data-feed-avatar-image]")) syncFeedAvatar(image);
     }
+    const shown = root.querySelector("[data-feed-count]");
+    if (shown) {
+      shown.hidden = feed.items.length === 0;
+      shown.textContent = `已显示 ${feed.items.length} 篇`;
+    }
     if (loadMore) {
-      loadMore.hidden = feed.status !== "ready" || !feed.hasNext;
+      loadMore.hidden = !feed.hasNext || !(feed.status === "ready" || (feed.status === "loading" && !feed.replacing));
       loadMore.disabled = feed.status === "loading";
       loadMore.textContent = feed.status === "loading" && !feed.replacing ? "正在加载…" : "加载更多";
     }
@@ -1339,44 +1644,68 @@ export function mountLinksApp() {
     );
   }
 
-  function createFeedRow(item, request) {
+  function createFeedRow(item, request, day = "", startsDay = false, startsYear = false) {
     const row = document.createElement("li");
-    row.className =
-      "links-feed-row list-row border-base-content/[0.06] cursor-pointer border-b transition-colors last:border-b-0 hover:bg-base-content/[0.03]";
+    row.className = "links-feed-row";
     row.dataset.feedItem = "";
     row.dataset.feedId = item.id;
-    row.classList.toggle("links-feed-active", state.route.itemId === item.id);
+    const active = state.route.itemId === item.id;
+    row.dataset.active = String(active);
+    const dateCell = document.createElement("div");
+    dateCell.className = "links-feed-date";
+    row.dataset.feedDayStart = String(startsDay);
+    if (startsDay) {
+      const date = document.createElement(day ? "time" : "span");
+      if (day) {
+        date.dateTime = day;
+        const dateLabel = document.createElement("span");
+        dateLabel.textContent = day.slice(5).replace("-", ".");
+        date.appendChild(dateLabel);
+        if (startsYear) {
+          const year = document.createElement("small");
+          year.textContent = day.slice(0, 4);
+          date.appendChild(year);
+        }
+      } else {
+        date.textContent = "日期未知";
+      }
+      dateCell.appendChild(date);
+    }
+    const story = document.createElement("article");
+    story.className = "links-feed-story";
 
+    const source = feedSources.get(item.linkName);
+    const logo = item.authorLogo || source?.logo;
+    const initial = avatarInitial(source?.name);
     const avatar = document.createElement("div");
-    avatar.className = "bg-base-200/60 relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl";
-    if (item.authorLogo) {
+    avatar.className = "links-feed-avatar";
+    if (logo) {
       const image = document.createElement("img");
       image.alt = "";
       image.loading = "lazy";
+      image.width = 24;
+      image.height = 24;
       image.className = "absolute inset-0 h-full w-full object-cover";
       image.style.opacity = "0";
       image.dataset.feedAvatarImage = "";
       avatar.appendChild(image);
-      image.src = item.authorLogo;
+      image.src = logo;
     }
-    const fallback = icon("icon-[heroicons--rss] text-base-content/30 h-5 w-5");
+    const fallback = icon(
+      initial
+        ? "links-avatar-initial text-xs font-semibold text-base-content/70"
+        : "icon-[heroicons--rss] size-3.5 text-base-content/65",
+    );
+    fallback.textContent = initial;
     fallback.dataset.feedAvatarFallback = "";
     avatar.appendChild(fallback);
 
-    const copy = document.createElement("div");
-    copy.className = "list-col-grow min-w-0";
-    const titleLine = document.createElement("div");
-    titleLine.className = "flex items-center gap-2";
-    if (!item.read) {
-      const unread = document.createElement("span");
-      unread.className = "links-dot-unread";
-      unread.title = "未读";
-      titleLine.appendChild(unread);
-    }
     const title = document.createElement(request.protectedMode ? "button" : "a");
-    title.className =
-      "links-feed-title text-base-content hover:text-primary line-clamp-1 text-left text-sm font-medium transition-colors";
-    title.textContent = item.title || "未命名动态";
+    title.className = "links-feed-title";
+    const headline = document.createElement("span");
+    headline.className = "links-feed-headline";
+    headline.textContent = item.title || "未命名动态";
+    title.appendChild(headline);
     if (request.protectedMode) {
       title.type = "button";
       title.dataset.feedOpen = item.id;
@@ -1384,34 +1713,50 @@ export function mountLinksApp() {
       title.href = item.url;
       title.target = "_blank";
       title.rel = "noopener noreferrer";
+      title.dataset.feedOriginal = "";
+      title.appendChild(icon("links-feed-outbound icon-[heroicons--arrow-up-right] size-4"));
     }
-    titleLine.appendChild(title);
-    copy.appendChild(titleLine);
     const meta = document.createElement("p");
-    meta.className = "text-base-content/50 mt-1 flex flex-wrap items-center gap-1.5 text-xs";
-    const author = document.createElement("span");
-    author.textContent = item.author || "友链作者";
-    const source = document.createElement("span");
-    source.textContent = feedSources.get(item.linkName)?.name || item.linkName || "友链来源";
-    meta.append(author, document.createTextNode("·"), source);
-    if (item.publishedAt) {
+    meta.className = "links-feed-meta";
+    const sourceLabel = source?.name || item.author || "友链来源";
+    const byline = document.createElement("span");
+    byline.className = "links-feed-source";
+    byline.textContent = item.author && item.author !== sourceLabel ? `${sourceLabel} · ${item.author}` : sourceLabel;
+    byline.title = byline.textContent;
+    meta.appendChild(byline);
+    if (request.protectedMode && !item.read) {
+      const unread = document.createElement("span");
+      unread.className = "links-dot-unread flex shrink-0 items-center gap-1 text-xs font-medium text-base-content/75";
+      unread.append(icon("status status-xs status-primary"), document.createTextNode("未读"));
+      meta.appendChild(unread);
+    }
+    if (day) {
       const time = document.createElement("time");
       time.dateTime = item.publishedAt;
-      time.textContent = formatDate(item.publishedAt);
-      meta.append(document.createTextNode("·"), time);
+      time.textContent = feedClockFormatter.format(new Date(item.publishedAt));
+      meta.appendChild(time);
     }
-    copy.appendChild(meta);
-    if (state.route.itemId === item.id && item.summary) {
+    const bylineRow = document.createElement("div");
+    bylineRow.className = "links-feed-byline";
+    bylineRow.append(avatar, meta);
+    const heading = document.createElement("h3");
+    heading.appendChild(title);
+    story.appendChild(heading);
+    if (item.summary) {
       const summary = document.createElement("p");
-      summary.className =
-        "text-base-content/70 bg-base-200/50 mt-2.5 line-clamp-3 rounded-xl p-3 text-xs leading-relaxed";
+      summary.className = "links-feed-summary";
       summary.textContent = item.summary;
-      copy.appendChild(summary);
+      story.appendChild(summary);
     }
-
-    const actions = document.createElement("div");
-    actions.className = "flex shrink-0 items-center gap-0.5";
+    story.appendChild(bylineRow);
     if (request.protectedMode) {
+      const actions = document.createElement("div");
+      actions.className = "links-feed-actions";
+      const outbound = externalLink(item.url, "btn btn-ghost btn-sm me-auto min-h-11 px-1");
+      outbound.dataset.feedOriginal = "";
+      outbound.textContent = "阅读原文";
+      outbound.appendChild(icon("icon-[heroicons--arrow-up-right] size-3.5"));
+      actions.appendChild(outbound);
       for (const [field, active, label, iconName] of [
         ["favorite", item.favorite, item.favorite ? "取消收藏" : "收藏", "icon-[heroicons--star]"],
         ["later", item.readLater, item.readLater ? "移出稍后阅读" : "稍后阅读", "icon-[heroicons--clock]"],
@@ -1419,12 +1764,8 @@ export function mountLinksApp() {
       ]) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "btn btn-ghost btn-square btn-sm";
-        button.classList.toggle(
-          field === "favorite" ? "text-warning" : field === "later" ? "text-info" : "text-success",
-          active,
-        );
-        if (!active) button.classList.add("text-base-content/30");
+        button.className =
+          "btn btn-ghost btn-square btn-sm min-h-11 min-w-11 text-base-content/65 aria-pressed:bg-base-200 aria-pressed:text-base-content";
         button.dataset.feedToggle = field;
         button.dataset.feedId = item.id;
         button.title = label;
@@ -1434,14 +1775,9 @@ export function mountLinksApp() {
         button.appendChild(icon(`${iconName} h-4 w-4`));
         actions.appendChild(button);
       }
-    } else {
-      const outbound = externalLink(item.url, "btn btn-ghost btn-square btn-sm text-base-content/20");
-      outbound.title = "阅读原文";
-      outbound.setAttribute("aria-label", "阅读原文");
-      outbound.appendChild(icon("icon-[heroicons--arrow-up-right] h-4 w-4"));
-      actions.appendChild(outbound);
+      story.appendChild(actions);
     }
-    row.append(avatar, copy, actions);
+    row.append(dateCell, story);
     return row;
   }
 
@@ -1495,45 +1831,54 @@ export function mountLinksApp() {
       return;
     }
     const name = link.name || "未命名友链";
-    const description = link.description || "这个站点暂未填写介绍。";
+    const description = link.description || "";
     const groupLabel = link.groupLabel || "未分组";
     setText("[data-link-detail-name]", name);
-    setText("[data-link-detail-name-copy]", name);
     setText("[data-link-detail-description]", description);
+    const descriptionNode = root.querySelector("[data-link-detail-description]");
+    if (descriptionNode) descriptionNode.hidden = !description;
     setText("[data-link-detail-group]", groupLabel);
     setText("[data-link-detail-url]", link.url);
-    setText("[data-link-detail-rss]", link.rssUrl || "");
-    setText("[data-link-detail-current-url]", `/links?link=${encodeURIComponent(link.key)}`);
-    setText(
-      "[data-link-detail-status]",
-      link.accessState === "ACCESSIBLE"
-        ? "链接可访问"
-        : link.accessState === "CHECKING"
-          ? "链接检测中"
-          : link.accessState === "INACCESSIBLE"
-            ? "链接暂不可访问"
-            : "尚无检测结果",
-    );
-    const statusDot = root.querySelector("[data-link-detail-status-dot]");
-    if (statusDot) {
-      statusDot.className = `status status-xs ${
-        link.accessState === "ACCESSIBLE"
-          ? "status-success"
-          : link.accessState === "CHECKING"
-            ? "status-warning"
-            : link.accessState === "INACCESSIBLE"
-              ? "status-error"
-              : "status-neutral"
-      }`;
+    const access = root.querySelector("[data-link-detail-access]");
+    if (access) {
+      access.hidden = root.dataset.linksStatusEnabled === "false";
+      if (!access.hidden) {
+        const [label, color] = accessIndicators.get(link.accessState) ?? unknownAccessIndicator;
+        setText("[data-link-detail-status]", label);
+        access.querySelector("[data-link-detail-status-dot]").className = `status status-sm ${color}`;
+        const checked = access.querySelector("[data-link-detail-checked]");
+        const time = checked?.querySelector("time");
+        const date = formatDate(link.accessCheckedAt);
+        if (checked) checked.hidden = !date;
+        if (date && time) {
+          time.dateTime = link.accessCheckedAt;
+          time.textContent = date;
+        }
+      }
     }
-    const copyValues = { name, url: link.url, description, group: groupLabel, rss: link.rssUrl };
+    const backlink = root.querySelector("[data-link-detail-backlink-row]");
+    if (backlink) {
+      const backlinkLabel = {
+        CHECKING: "检测中",
+        FOUND: "已链回本站",
+        MISSING: "未发现本站链接",
+        FAILED: "暂时无法验证",
+      }[link.backlinkState];
+      backlink.hidden = root.dataset.linksStatusEnabled === "false" || !backlinkLabel;
+      setText("[data-link-detail-backlink]", backlinkLabel);
+    }
+    const detailUrl = applyLinksStateToUrl(window.location.href, { link: link.key });
+    detailUrl.hash = "";
+    const copyValues = {
+      name, url: link.url, description, group: groupLabel,
+      site: [name, link.url, description].filter(Boolean).join("\n"),
+      detail: detailUrl.href,
+    };
     for (const button of root.querySelectorAll("[data-link-detail-copy]")) {
       const value = copyValues[button.dataset.linkDetailCopy] || "";
       button.dataset.linksCopy = value;
       button.hidden = !value;
     }
-    const rssRow = root.querySelector("[data-link-detail-rss-row]");
-    if (rssRow) rssRow.hidden = !link.rssUrl;
     setLink("[data-link-detail-visit]", link.url);
     const feedButton = root.querySelector("[data-link-detail-feed]");
     if (feedButton) {
@@ -1548,6 +1893,8 @@ export function mountLinksApp() {
       // cannot replace the current logo or hide its fallback.
       const image = document.createElement("img");
       image.className = previousImage.className;
+      image.width = previousImage.width;
+      image.height = previousImage.height;
       image.setAttribute("data-link-detail-logo", "");
       image.dataset.linkDetailLogoUrl = link.logo;
       image.alt = name;
@@ -1566,7 +1913,8 @@ export function mountLinksApp() {
       previousImage.replaceWith(image);
       if (link.logo) image.src = link.logo;
     }
-    showDialog(dialog);
+    const opening = !dialog?.open;
+    if (showDialog(dialog) && opening) motion.revealDialog(dialog);
   }
 
   function syncFeedDialog(request) {
@@ -1597,7 +1945,9 @@ export function mountLinksApp() {
       return;
     }
     setText("[data-feed-detail-title]", item.title || "未命名动态");
-    setText("[data-feed-detail-author]", item.author || "友链作者");
+    const sourceName = feedSources.get(item.linkName)?.name;
+    const byline = [sourceName, item.author].filter((label, index, names) => label && names.indexOf(label) === index);
+    setText("[data-feed-detail-author]", byline.join(" · ") || "友链来源");
     setText("[data-feed-detail-time]", formatDate(item.publishedAt));
     setText("[data-feed-detail-summary]", item.summary || "暂无摘要，可前往原文阅读。");
     const time = root.querySelector("[data-feed-detail-time]");
@@ -1628,7 +1978,9 @@ export function mountLinksApp() {
       const labelNode = button.querySelector("[data-feed-detail-toggle-label]");
       if (labelNode) labelNode.textContent = label;
     }
+    const opening = !dialog.open;
     if (!showDialog(dialog)) return;
+    if (opening) motion.revealDialog(dialog);
     state.feedDetails.set(item.id, item);
     state.feedDetailItemId = item.id;
     if (!state.autoMarked.has(item.id) && (!item.read || item.readLater)) {
@@ -1739,50 +2091,53 @@ export function mountLinksApp() {
     };
   }
 
-  function validateApplyForm(values) {
-    if (!normalizeHttpUrl(values.url)) return "请填写有效的 HTTP 或 HTTPS 网站地址。";
-    if (!values.displayName) return "请填写网站名称。";
-    if (!values.description) return "请填写网站描述。";
-    if (values.logo && !normalizeHttpUrl(values.logo)) return "Logo 必须是有效的 HTTP 或 HTTPS 地址。";
-    if (values.rssUrl && !normalizeHttpUrl(values.rssUrl)) return "RSS 必须是有效的 HTTP 或 HTTPS 地址。";
-    if (canSubmitGuestApplication(values.type) && values.backlink && !normalizeHttpUrl(values.backlink)) {
-      return "反链必须是有效的 HTTP 或 HTTPS 地址。";
+  function validateApplyForm(values, form) {
+    if (!normalizeHttpUrl(values.url)) return { field: "url", message: "请填写有效的 HTTP 或 HTTPS 网站地址。" };
+    if (values.type === "update") {
+      return values.updateDescription ? null : { field: "updateDescription", message: "请填写修改说明。" };
     }
-    if (values.type === "update" && !values.updateDescription) return "修改申请需要填写修改说明。";
-    return "";
+    if (!values.displayName) return { field: "displayName", message: "请填写站点名称。" };
+    if (values.logo && !normalizeHttpUrl(values.logo)) {
+      return { field: "logo", message: "Logo 必须是有效的 HTTP 或 HTTPS 地址。" };
+    }
+    if (values.email && form.elements.email?.validity.typeMismatch) {
+      return { field: "email", message: "请检查联系邮箱格式。" };
+    }
+    if (readSubscriptionUrls(values.rssUrl).some((url) => !normalizeHttpUrl(url))) {
+      return { field: "rssUrl", message: "每行填写一个有效的 HTTP 或 HTTPS 订阅地址。" };
+    }
+    if (values.backlink && !normalizeHttpUrl(values.backlink)) {
+      return { field: "backlink", message: "反链必须是有效的 HTTP 或 HTTPS 地址。" };
+    }
+    return null;
   }
 
-  function buildApplyMarkdown(values) {
-    const groupOption = Array.from(root.querySelectorAll('[data-link-apply-form] [name="groupName"] option')).find(
-      (option) => option.value === values.groupName,
-    );
-    const lines = [
-      values.type === "update" ? "申请修改友链：" : "申请交换友链：",
-      `- 网站名称：${values.displayName || "请补充网站名称"}`,
-      `- 网站地址：${normalizeHttpUrl(values.url) || values.url || "请补充网站地址"}`,
-      `- Logo：${normalizeHttpUrl(values.logo) || "未提供"}`,
-      `- 网站描述：${values.description || "请补充一句话简介"}`,
-    ];
-    if (values.groupName) lines.push(`- 申请分组：${groupOption?.textContent?.trim() || values.groupName}`);
-    if (values.rssUrl) lines.push(`- RSS 链接：${normalizeHttpUrl(values.rssUrl) || values.rssUrl}`);
-    if (values.email) lines.push(`- 联系邮箱：${values.email}`);
-    if (values.type === "update") lines.push(`- 修改说明：${values.updateDescription || "请补充修改说明"}`);
+  function buildApplyMarkdown(values, { includeEmail = manualSubmitLabel !== "留言板" } = {}) {
+    const url = normalizeHttpUrl(values.url) || values.url;
+    if (values.type === "update") {
+      return ["申请更新友链", "", `- 原网站地址：${url}`, `- 修改说明：${values.updateDescription}`].join("\n");
+    }
+    const lines = ["申请交换友链", "", `- 网站名称：${values.displayName}`, `- 网站地址：${url}`];
+    if (values.logo) lines.push(`- Logo：${normalizeHttpUrl(values.logo)}`);
+    if (values.description) lines.push(`- 网站描述：${values.description}`);
+    if (values.groupName) {
+      const group = Array.from(root.querySelectorAll('[data-link-apply-form] [name="groupName"] option'))
+        .find((option) => option.value === values.groupName);
+      lines.push(`- 申请分组：${group?.textContent?.trim() || values.groupName}`);
+    }
+    for (const feed of readSubscriptionUrls(values.rssUrl)) {
+      lines.push(`- RSS 链接：${normalizeHttpUrl(feed) || feed}`);
+    }
+    if (values.backlink) lines.push(`- 反链地址：${normalizeHttpUrl(values.backlink)}`);
+    if (includeEmail && values.email) lines.push(`- 联系邮箱：${values.email}`);
     return lines.join("\n");
   }
 
-  function updateApplyPreview() {
-    const form = root.querySelector("[data-link-apply-form]");
-    const output = root.querySelector("[data-apply-markdown]");
-    if (!form || !output) return;
-    output.value = buildApplyMarkdown(applyFormValues(form));
-    renderApplyCapability();
-  }
-
   function applyStatus(message, type = "info") {
-    const status = root.querySelector("[data-apply-status]");
+    const status = root.querySelector(state.applyDraft ? "[data-apply-draft-status]" : "[data-apply-status]");
     if (!status) return;
-    status.hidden = false;
-    status.className = `alert alert-soft ${type === "error" ? "alert-error" : type === "success" ? "alert-success" : "alert-info"}`;
+    status.hidden = !message;
+    status.dataset.applyTone = type;
     status.textContent = message;
   }
 
@@ -1796,7 +2151,7 @@ export function mountLinksApp() {
     const status = root.querySelector("[data-apply-identify-status]");
     if (status) {
       status.hidden = !message;
-      status.className = `mt-2 text-xs leading-relaxed ${type === "error" ? "text-error" : type === "success" ? "text-success" : "text-base-content/60"}`;
+      status.dataset.applyTone = type;
       status.textContent = message;
     }
     const input = root.querySelector('[data-link-apply-form] [name="url"]');
@@ -1835,40 +2190,48 @@ export function mountLinksApp() {
       if (task.controller.signal.aborted) throw task.controller.signal.reason;
       let metadata = null;
       if (capabilities.canManage) {
-        try {
-          metadata = await fetchOfficialSiteMetadata(url, task.controller.signal);
-        } catch (error) {
-          if (!ownsRequest() || task.controller.signal.aborted) throw error;
-          if ([401, 403].includes(Number(error?.status || 0))) {
-            capabilities.canManage = false;
-            capabilities.canReadFeed = false;
-            capabilities.status = Number(error.status) === 401 ? "guest" : "denied";
-          }
+        metadata = await fetchOfficialSiteMetadata(url, task.controller.signal);
+        if (!ownsRequest()) return;
+        const status = Number(metadata.detailError?.status || 0);
+        if (status === 401 || status === 403) {
+          capabilities.canManage = false;
+          capabilities.canReadFeed = false;
+          capabilities.status = status === 401 ? "guest" : "denied";
+          throw metadata.detailError;
         }
       }
-      if (!metadata) metadata = await fetchPublicSiteMetadata(url, task.controller.signal);
+      if (!hasSiteMetadata(metadata) && !metadata?.rssUrl) {
+        if (task.controller.signal.aborted) throw task.controller.signal.reason;
+        if (metadata && capabilities.canManage && new URL(url).origin !== window.location.origin) {
+          throw metadata.detailError || metadata.discoveryError || new Error("未找到站点资料");
+        }
+        metadata = await fetchPublicSiteMetadata(url, task.controller.signal);
+        if (task.controller.signal.aborted) throw task.controller.signal.reason;
+      }
       if (!ownsRequest()) return;
-      if (task.controller.signal.aborted) throw task.controller.signal.reason;
       const assignments = {
         displayName: metadata.title,
         description: metadata.description,
         logo: metadata.logo,
-        rssUrl: metadata.rssUrl,
       };
       for (const [name, value] of Object.entries(assignments)) {
         const field = form.elements[name];
         if (field && value && !stringValue(field.value)) field.value = value;
       }
-      updateApplyPreview();
-      applyIdentificationStatus("识别完成，请核对站点信息。", "success");
+      fillApplySubscriptions(form, metadata.rssUrl);
+      saveApplyFields(form);
+      if (!hasSiteMetadata(metadata)) {
+        applyIdentificationStatus("已找到订阅，请补写网站资料。");
+      } else if (metadata.discoveryError) {
+        applyIdentificationStatus("已识别网站资料，订阅可手动填写。");
+      } else {
+        applyIdentificationStatus("识别完成", "success");
+      }
     } catch (error) {
       if (!ownsRequest()) return;
       if (error?.name === "AbortError" && task.controller.signal.reason?.name !== "TimeoutError") return;
       const failure = task.controller.signal.reason?.name === "TimeoutError" ? task.controller.signal.reason : error;
-      applyIdentificationStatus(
-        `${formatMetadataFailure(failure)}，可重试或手动填写。`,
-        "error",
-      );
+      applyIdentificationStatus(`${formatMetadataFailure(failure)}，可重试或手动填写。`, "error");
     } finally {
       task.dispose();
       if (state.identifyController === task.controller) {
@@ -1885,26 +2248,48 @@ export function mountLinksApp() {
     const markdown = buildApplyMarkdown(values);
     const output = root.querySelector("[data-apply-markdown]");
     const outputPanel = root.querySelector("[data-apply-output]");
+    const boardPanel = root.querySelector("[data-links-board-draft]");
+    const boardOutput = root.querySelector("[data-links-board-markdown]");
+    const boardCopy = root.querySelector("[data-links-board-copy]");
     if (output) output.value = markdown;
-    if (outputPanel) outputPanel.hidden = false;
+    state.applyDraft = true;
+    setText("[data-apply-draft-title]", values.type === "update" ? "友链更新内容" : "友链申请草稿");
+    renderApplyReceipt();
+    renderApplyCapability();
+    const emailNote = root.querySelector("[data-apply-draft-email-note]");
+    if (emailNote) emailNote.hidden = !values.email || manualSubmitLabel === "留言板";
+    const fallbackLink = root.querySelector("[data-apply-destination-fallback]");
+    if (fallbackLink) fallbackLink.hidden = true;
+    if (boardPanel && boardOutput && boardCopy) {
+      const boardText = buildApplyMarkdown(values, { includeEmail: false }).slice(0, 8000);
+      boardPanel.hidden = !boardText;
+      boardOutput.textContent = boardText;
+      boardCopy.dataset.linksCopy = boardText;
+    }
     applyStatus(
-      root.dataset.linksCommentsEnabled === "true"
-        ? "申请内容已生成，复制后到留言板提交。"
-        : "申请内容已生成。留言已关闭，可复制保存。",
-      "success",
+      manualSubmitLabel ? `复制后到${manualSubmitLabel}提交。` : "可以复制内容，交给站长处理。",
     );
+    if (applyDialog?.open) outputPanel?.focus();
   }
 
   async function submitApplyForm(form) {
-    if (state.applyBusy) return;
+    if (state.applyBusy || state.applyComplete || state.applyDraft) return;
     // Capability failures already clear elevated permissions in resolveCapabilities.
     // Continue with the existing public/draft flow instead of rejecting the first submit.
-    if (state.capabilityPromise) await state.capabilityPromise.catch(() => {});
-    if (state.applyBusy || signal.aborted) return;
+    if (state.capabilityPromise && form.elements.type?.value !== "update") await state.capabilityPromise.catch(() => {});
+    if (state.applyBusy || state.applyComplete || state.applyDraft || signal.aborted) return;
     const values = applyFormValues(form);
-    const validation = validateApplyForm(values);
+    const validation = validateApplyForm(values, form);
     if (validation) {
-      applyStatus(validation, "error");
+      const input = form.elements.namedItem(validation.field);
+      state.applyInvalidField = validation.field;
+      input?.setAttribute("aria-invalid", "true");
+      const error = form.querySelector(`[data-apply-field-error="${validation.field}"]`);
+      if (error) {
+        error.textContent = validation.message;
+        applyStatus("");
+      } else applyStatus(validation.message, "error");
+      input?.focus();
       return;
     }
     const guestApplication = canSubmitGuestApplication(values.type);
@@ -1913,32 +2298,49 @@ export function mountLinksApp() {
       return;
     }
     if (guestApplication && (!state.captchaId || values.captchaCode.length !== 5)) {
-      applyStatus("请先加载验证码并填写图片中的五位字符。", "error");
+      showCaptchaError(state.captchaId ? "请输入图片中的五位字符。" : "请先加载验证码。");
       form.elements.captchaCode?.focus();
       return;
     }
     const button = form.querySelector("[data-apply-submit]");
     state.applyBusy = true;
     if (button) button.disabled = true;
+    renderApplyCapability();
     if (guestApplication) {
       applyStatus("正在提交友链申请…");
       const task = timeoutController(10000, signal);
+      let invalidCaptcha = false;
       try {
         await submitLinkApplication(values, state.captchaId, { signal: task.controller.signal });
-        applyStatus("申请已提交，等待管理员审核。", "success");
+        if (signal.aborted) return;
+        completeApplication(form, values, "pending");
       } catch (error) {
-        if (!signal.aborted)
+        if (signal.aborted) return;
+        invalidCaptcha = error?.type === "invalid-link-application-captcha";
+        if (invalidCaptcha) {
+          applyStatus("");
+          showCaptchaError("验证码错误或已过期，请输入新的验证码。");
+          if (applyDialog?.open) form.elements.captchaCode?.focus();
+        } else if (error?.type === "link-application-disabled") {
+          root.dataset.linkApplicationEnabled = "false";
+          revealApplyDraft(values);
+        } else {
           applyStatus(
-            error?.name === "TimeoutError" ? "提交超时，请稍后重试。" : error.message || "提交失败，请稍后重试。",
+            error?.name === "TimeoutError" ? "提交超时，请稍后重试。" : error?.message || "提交失败，请稍后重试。",
             "error",
           );
+        }
       } finally {
         task.dispose();
         state.applyBusy = false;
-        if (button) button.disabled = false;
         // Every decoded attempt consumes the challenge, including validation failures.
         state.captchaId = "";
-        if (!signal.aborted) refreshApplyCaptcha();
+        if (!signal.aborted) {
+          if (!state.applyComplete && canSubmitGuestApplication(values.type)) {
+            void refreshApplyCaptcha({ preserveError: invalidCaptcha });
+          }
+          renderApplyCapability();
+        }
       }
       return;
     }
@@ -1956,7 +2358,11 @@ export function mountLinksApp() {
         signal,
       });
       if (!response.ok) throw httpError(response, await responseMessage(response));
-      applyStatus("友链已添加，刷新页面后即可看到。", "success");
+      if (!safeJsonResponse(response)) throw httpError(response, "添加友链接口没有返回 JSON");
+      const created = await response.json();
+      if (signal.aborted) return;
+      if (!created?.metadata?.name) throw new Error("未获得新友链的保存结果，请到后台确认。");
+      completeApplication(form, values, "added");
     } catch (error) {
       if (error?.name === "AbortError") return;
       const status = Number(error?.status || 0);
@@ -1964,18 +2370,13 @@ export function mountLinksApp() {
         capabilities.canManage = false;
         capabilities.canReadFeed = false;
         capabilities.status = status === 401 ? "guest" : "denied";
-        revealApplyDraft(values);
-        applyStatus(
-          root.dataset.linksCommentsEnabled === "true"
-            ? "当前会话无法直接添加。已生成申请内容，可复制到留言板提交。"
-            : "当前会话无法直接添加，留言也已关闭。已生成申请内容，可复制保存。",
-          "info",
-        );
+        if (canSubmitGuestApplication(values.type)) applyStatus("权限已变化，请完成验证码后提交申请。");
+        else revealApplyDraft(values);
       } else {
         const detail = sanitizePlainText(error?.message);
         applyStatus(
           status === 409
-            ? "该网址或友链已经存在，请改用修改申请。"
+              ? "该网址或友链已经存在，请选择「更新已有友链」。"
             : status >= 500
               ? "链接管理服务暂时异常，请稍后重试。"
               : detail || "友链创建失败，请检查填写内容。",
@@ -2000,17 +2401,42 @@ export function mountLinksApp() {
     );
   }
 
-  document.addEventListener("click", (event) => {
-    if (!plainClick(event)) return;
-    const link = event.target.closest?.("a[href]");
-    if (!link || root.contains(link) || link.closest("[data-no-swup]") ||
-      link.hasAttribute("download") || (link.target && link.target.toLowerCase() !== "_self")) return;
-    const target = new URL(link.href, window.location.href);
-    if (target.hash || !isSameLinksResource(mountedUrl, target.href) ||
-      !isSameLinksResource(mountedUrl, window.location.href)) return;
-    event.preventDefault();
-    commitRoute(parseLinksState(target), { scroll: true });
-  }, { capture: true, signal });
+  function followApplyDestination(link) {
+    if (link.getAttribute("href")?.startsWith("#")) {
+      const hash = new URL(link.href).hash;
+      applyDialog?.close();
+      commitRoute({}, { replace: true, announce: false });
+      window.location.hash = hash;
+    } else {
+      window.location.assign(link.href);
+    }
+  }
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!plainClick(event)) return;
+      const link = event.target.closest?.("a[href]");
+      if (
+        !link ||
+        root.contains(link) ||
+        link.closest("[data-no-swup]") ||
+        link.hasAttribute("download") ||
+        (link.target && link.target.toLowerCase() !== "_self")
+      )
+        return;
+      const target = new URL(link.href, window.location.href);
+      if (
+        target.hash ||
+        !isSameLinksResource(mountedUrl, target.href) ||
+        !isSameLinksResource(mountedUrl, window.location.href)
+      )
+        return;
+      event.preventDefault();
+      commitRoute(parseLinksState(target), { scroll: true });
+    },
+    { capture: true, signal },
+  );
 
   function syncFeedAvatar(image) {
     if (signal.aborted || !image?.matches?.("[data-feed-avatar-image]") || !root.contains(image) || !image.complete)
@@ -2036,41 +2462,80 @@ export function mountLinksApp() {
       if (viewLink && plainClick(event)) {
         event.preventDefault();
         const view = viewLink.dataset.linksViewLink;
-        navigate({ view: view === "links" ? null : view }, { scroll: true });
+        navigate({ view: view === "links" ? null : view }, { announce: false, scroll: view === "board" });
         return;
       }
       const viewTrigger = target.closest("[data-links-view-trigger]");
-      if (viewTrigger) {
+      if (viewTrigger && (viewTrigger.tagName !== "A" || plainClick(event))) {
         event.preventDefault();
-        navigate({ view: viewTrigger.dataset.linksViewTrigger }, { scroll: true });
+        const view = viewTrigger.dataset.linksViewTrigger;
+        if (viewTrigger.matches("[data-apply-receipt-return]") && state.applyResult === "added") {
+          window.location.assign(viewTrigger.href);
+          return;
+        }
+        commitRoute(view === "links" ? {} : { view }, { scroll: true, announce: false });
+        if (view === "links") root.querySelector('[data-links-view-link="links"]')?.focus({ preventScroll: true });
+        return;
+      }
+      const indexNavigation = target.closest("[data-link-index-view], [data-link-index-page], [data-link-index-open-group], [data-link-index-return]");
+      if (indexNavigation && plainClick(event)) {
+        event.preventDefault();
+        const { linkIndexView, linkIndexPage, linkIndexOpenGroup } = indexNavigation.dataset;
+        if (indexNavigation.hasAttribute("data-link-index-return")) {
+          navigate({ group: null, q: null, directoryView: null, directoryPage: null, directoryStatus: null, link: null });
+          directory?.restoreOverview?.({ focusFallback: true });
+        } else if (linkIndexView) {
+          navigate({
+            directoryView: linkIndexView === "list" ? "list" : null,
+            ...(!state.route.group ? { directoryPage: null, directoryStatus: null } : {}),
+            link: null,
+          });
+        } else if (linkIndexOpenGroup) {
+          directory?.rememberOverview?.(indexNavigation);
+          navigate({ group: linkIndexOpenGroup, directoryPage: null, link: null });
+          directory?.focusHeading?.();
+        } else {
+          navigate({ directoryPage: linkIndexPage, link: null });
+          directory?.focusHeading?.();
+        }
         return;
       }
       const groupFilter = target.closest("[data-link-group-filter]");
       if (groupFilter && plainClick(event)) {
         event.preventDefault();
+        const group = groupFilter.dataset.linkGroupFilter === "all" ? null : groupFilter.dataset.linkGroupFilter;
+        if (group) directory?.rememberOverview?.(groupFilter);
+        else directory?.forgetOverview?.();
         navigate({
-          group: groupFilter.dataset.linkGroupFilter === "all" ? null : groupFilter.dataset.linkGroupFilter,
+          view: null,
+          group,
+          directoryPage: null,
           link: null,
         });
         return;
       }
-      const linkCard = target.closest("[data-link-card]");
-      if (linkCard && plainClick(event)) {
+      const detailTrigger = target.closest("[data-link-detail-key]");
+      if (detailTrigger && plainClick(event)) {
         event.preventDefault();
-        navigate({ link: linkCard.dataset.linkKey });
+        // A touch-generated click may leave the trigger unfocused.
+        detailTrigger.focus({ preventScroll: true });
+        navigate({ view: null, link: detailTrigger.dataset.linkDetailKey });
         return;
       }
       const detailFeed = target.closest("[data-link-detail-feed]");
       if (detailFeed) {
         event.preventDefault();
-        navigate({
-          view: "friends",
-          linkName: detailFeed.dataset.linkDetailFeed,
-          groupName: null,
-          scope: null,
-          itemId: null,
-          link: null,
-        });
+        navigate(
+          {
+            view: "friends",
+            linkName: detailFeed.dataset.linkDetailFeed,
+            groupName: null,
+            scope: null,
+            itemId: null,
+            link: null,
+          },
+          { announce: false },
+        );
         return;
       }
       const feedScope = target.closest("[data-feed-scope]");
@@ -2079,37 +2544,22 @@ export function mountLinksApp() {
         navigate({
           view: "friends",
           scope: feedScope.dataset.feedScope,
-          groupName: null,
-          linkName: null,
           itemId: null,
         });
         return;
       }
-      const feedGroup = target.closest("[data-feed-group-action]");
-      if (feedGroup) {
-        event.preventDefault();
-        navigate({
-          view: "friends",
-          groupName: feedGroup.dataset.feedGroupAction,
-          linkName: null,
-          scope: null,
-          itemId: null,
-        });
-        return;
-      }
-      const feedSource = target.closest("[data-feed-source], [data-feed-source-action]");
+      const feedSource = target.closest("[data-feed-source-action]");
       if (feedSource) {
         event.preventDefault();
         navigate({
           view: "friends",
-          linkName: feedSource.dataset.feedLinkKey || feedSource.dataset.feedSourceAction,
+            linkName: feedSource.dataset.feedSourceAction,
           groupName: null,
-          scope: null,
           itemId: null,
         });
         return;
       }
-      if (target.closest("[data-feed-back]")) {
+      if (target.closest("[data-feed-back], [data-feed-clear]")) {
         event.preventDefault();
         navigate({ view: "friends", scope: null, groupName: null, linkName: null, itemId: null });
         return;
@@ -2120,15 +2570,16 @@ export function mountLinksApp() {
         if (request && feed.hasNext) loadFeed(request, { replace: false });
         return;
       }
-      if (target.closest("[data-feed-retry]")) {
+      if (target.closest("[data-feed-retry], [data-feed-more-retry]")) {
         event.preventDefault();
         const request = activeFeedRequest();
-        if (request) loadFeed(request, { replace: true, force: true });
+        if (request) loadFeed(request, { replace: feed.retryReplace, force: true });
         return;
       }
       const feedOpen = target.closest("[data-feed-open]");
       if (feedOpen) {
         event.preventDefault();
+        feedOpen.focus({ preventScroll: true });
         navigate({ itemId: feedOpen.dataset.feedOpen });
         return;
       }
@@ -2153,12 +2604,80 @@ export function mountLinksApp() {
       const copyButton = target.closest("[data-links-copy]");
       if (copyButton) {
         event.preventDefault();
-        copyText(copyButton.dataset.linksCopy || "")
-          .then(() => toast("已复制", "success"))
-          .catch(() => toast("复制失败", "error"));
+        const label = copyButton.querySelector("[data-apply-site-copy-label]");
+        const result = (message, type) => {
+          if (signal.aborted) return;
+          if (!label) return toast(message, type);
+          const status = copyButton.closest("[data-apply-site-copy]")?.querySelector("[data-apply-site-copy-status]");
+          label.textContent = message;
+          if (status) status.textContent = message;
+          globalThis.clearTimeout(siteCopyTimers.get(copyButton));
+          const timer = globalThis.setTimeout(() => {
+            label.textContent = label.dataset.applySiteCopyLabel;
+            if (status) status.textContent = "";
+            siteCopyTimers.delete(copyButton);
+          }, 1800);
+          siteCopyTimers.set(copyButton, timer);
+        };
+        copyText(copyButton.dataset.linksCopy || "", copyButton.closest("dialog") || undefined)
+          .then(() => result("已复制", "success"), () => result("复制失败", "error"));
         return;
       }
-      if (target.closest("[data-apply-identify]")) {
+      const applyOpener = target.closest("[data-apply-open]");
+      if (applyOpener && (applyOpener.tagName !== "A" || plainClick(event))) {
+        if (!applyDialog) return;
+        if (!applyDialog.open) {
+          applyOpener.focus({ preventScroll: true });
+          if (!showDialog(applyDialog)) return;
+          state.applyReturnFocus = applyOpener;
+          motion.revealDialog(applyDialog);
+          renderApplyCapability();
+          const initialFocus = state.applyComplete ? "[data-apply-receipt]" : state.applyDraft ? "[data-apply-output]" : "[autofocus]";
+          applyDialog.querySelector(initialFocus)?.focus({ preventScroll: true });
+        }
+        event.preventDefault();
+        return;
+      }
+      const switchType = target.closest("[data-apply-switch-type]");
+      if (switchType) {
+        const form = switchType.closest("[data-link-apply-form]");
+        if (!form || state.applyBusy) return;
+        const type = form.elements.namedItem("type");
+        if (type.value === switchType.dataset.applySwitchType) return;
+        type.value = switchType.dataset.applySwitchType;
+        cancelApplyIdentification();
+        saveApplyFields(form);
+        for (const entry of form.querySelectorAll("[data-apply-field-error]")) entry.textContent = "";
+        for (const entry of form.querySelectorAll('[aria-invalid="true"]')) entry.removeAttribute("aria-invalid");
+        state.applyInvalidField = "";
+        applyStatus("");
+        showCaptchaError("");
+        renderApplyCapability();
+        root.querySelector("[data-apply-scroll]")?.scrollTo({ top: 0 });
+        root.querySelector("[data-apply-dialog-title]")?.focus({ preventScroll: true });
+        return;
+      }
+      if (target.closest("[data-apply-draft-edit]")) {
+        state.applyDraft = false;
+        root.querySelector("[data-links-board-draft]")?.setAttribute("hidden", "");
+        applyStatus("");
+        renderApplyReceipt();
+        renderApplyCapability();
+        root.querySelector("[data-apply-scroll]")?.scrollTo({ top: 0 });
+        root.querySelector('#links-apply-url')?.focus({ preventScroll: true });
+        return;
+      }
+      if (target.closest("[data-apply-again]")) {
+        state.applyComplete = false;
+        state.applyResult = "";
+        state.captchaAttempted = false;
+        renderApplyReceipt();
+        renderApplyCapability();
+        root.querySelector("[data-apply-scroll]")?.scrollTo({ top: 0 });
+        root.querySelector('[data-link-apply-form] [name="url"]')?.focus({ preventScroll: true });
+        return;
+      }
+      if (capabilities.canManage && target.closest("[data-apply-identify]:not([hidden]):not(:disabled)")) {
         event.preventDefault();
         identifyApplySite();
         return;
@@ -2168,25 +2687,39 @@ export function mountLinksApp() {
         if (!state.applyBusy) refreshApplyCaptcha();
         return;
       }
-      if (target.closest("[data-apply-copy]")) {
+      const draftAction = target.closest("[data-apply-copy], [data-apply-destination-fallback]");
+      if (draftAction && (draftAction.tagName !== "A" || plainClick(event))) {
         event.preventDefault();
-        const form = root.querySelector("[data-link-apply-form]");
-        const markdown = root.querySelector("[data-apply-markdown]")?.value || "";
-        if (!form || !markdown) return;
-        copyText(markdown)
+        if (draftAction.matches("[data-apply-destination-fallback]")) {
+          followApplyDestination(draftAction);
+          return;
+        }
+        const output = root.querySelector("[data-apply-markdown]");
+        if (!output?.value) return;
+        copyText(output.value, draftAction.closest("dialog") || undefined)
           .then(() => {
-            applyStatus(
-              root.dataset.linksCommentsEnabled === "true" ? "已复制，请粘贴到留言板提交。" : "申请内容已复制。",
-              "success",
-            );
+            if (signal.aborted || !applyDialog?.open || !state.applyDraft) return;
+            if (draftAction.matches("[data-apply-board]") && root.dataset.linksCommentsEnabled === "true") {
+              navigate({ view: "board" }, { scroll: true });
+            } else if (draftAction.matches("[data-apply-destination]")) {
+              followApplyDestination(draftAction);
+            } else {
+              applyStatus("申请内容已复制。", "success");
+            }
           })
-          .catch(() => applyStatus("复制失败，请手动复制下方内容。", "error"));
-        return;
-      }
-      if (target.closest("[data-apply-board]")) {
-        event.preventDefault();
-        if (root.dataset.linksCommentsEnabled !== "true") return;
-        navigate({ view: "board" }, { scroll: true });
+          .catch(() => {
+            if (signal.aborted || !applyDialog?.open || !state.applyDraft) return;
+            if (draftAction.matches("[data-apply-board]")) {
+              navigate({ view: "board" }, { scroll: true });
+              toast("复制失败，请在留言板手动复制申请内容。", "error");
+              return;
+            }
+            const fallbackLink = root.querySelector("[data-apply-destination-fallback]");
+            if (fallbackLink) fallbackLink.hidden = false;
+            applyStatus("复制失败，已选中申请内容，可手动复制。", "error");
+            output.focus();
+            output.select();
+          });
       }
     },
     { signal },
@@ -2195,11 +2728,20 @@ export function mountLinksApp() {
   root.addEventListener(
     "input",
     (event) => {
-      if (event.target instanceof Element && event.target.closest("[data-link-apply-form]")) {
+      const form = event.target.closest?.("[data-link-apply-form]");
+      if (form) {
+        const error = form.querySelector(`[data-apply-field-error="${CSS.escape(event.target.name || "")}"]`);
+        if (error) error.textContent = "";
+        if (state.applyInvalidField && event.target.name === state.applyInvalidField) {
+          state.applyInvalidField = "";
+          applyStatus("");
+        }
+        event.target.removeAttribute("aria-invalid");
         if (event.target.matches('[name="url"]')) {
           cancelApplyIdentification();
         }
-        updateApplyPreview();
+        if (event.target.matches('[name="captchaCode"]')) showCaptchaError("");
+        if (!event.target.matches('[name="captchaCode"]')) saveApplyFields(form);
       }
     },
     { signal },
@@ -2210,24 +2752,21 @@ export function mountLinksApp() {
     (event) => {
       const target = event.target;
       if (!(target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) return;
-      if (target.matches("[data-feed-filter-group]")) {
+      if (target.matches("[data-feed-group-filter]")) {
+        navigate({ view: "friends", groupName: target.value, linkName: null, itemId: null });
+      } else if (target.matches("[data-feed-filter]")) {
+        const group = root.querySelector("[data-feed-group-filter]")?.value;
         navigate({
           view: "friends",
-          groupName: target.value || null,
-          linkName: null,
-          scope: target.value ? null : "all",
+          groupName: target.value ? null : group,
+          linkName: target.value,
           itemId: null,
         });
-      } else if (target.matches("[data-feed-filter-source]")) {
-        navigate({
-          view: "friends",
-          linkName: target.value || null,
-          groupName: null,
-          scope: target.value ? null : "all",
-          itemId: null,
-        });
-      } else if (target.closest("[data-link-apply-form]")) {
-        updateApplyPreview();
+      } else {
+        const form = target.closest("[data-link-apply-form]");
+        if (form) {
+          if (!target.matches('[name="captchaCode"]')) saveApplyFields(form);
+        }
       }
     },
     { signal },
@@ -2249,13 +2788,14 @@ export function mountLinksApp() {
     (event) => {
       if (!(event.target instanceof HTMLFormElement) || !event.target.matches("[data-link-apply-form]")) return;
       cancelApplyIdentification();
-      globalThis.setTimeout(() => {
-        if (signal.aborted) return;
+      const form = event.target;
+      schedulePageTimer(() => {
+        for (const entry of form.querySelectorAll("[data-apply-field-error]")) entry.textContent = "";
+        for (const entry of form.querySelectorAll('[aria-invalid="true"]')) entry.removeAttribute("aria-invalid");
+        saveApplyFields(form);
         const status = root.querySelector("[data-apply-status]");
-        const output = root.querySelector("[data-apply-output]");
         if (status) status.hidden = true;
-        if (output) output.hidden = true;
-        updateApplyPreview();
+        renderApplyCapability();
       });
     },
     { signal },
@@ -2271,6 +2811,19 @@ export function mountLinksApp() {
     { signal },
   );
   const feedDialog = root.querySelector("[data-feed-detail-dialog]");
+  const applyDialog = root.querySelector("[data-apply-dialog]");
+  for (const dialog of [linkDialog, feedDialog, applyDialog]) {
+    dialog?.addEventListener("submit", (event) => {
+      if (event.target.method !== "dialog") return;
+      event.preventDefault();
+      motion.closeDialog(dialog);
+    }, { signal });
+    dialog?.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || !dialog.open) return;
+      event.preventDefault();
+      motion.closeDialog(dialog);
+    }, { signal });
+  }
   feedDialog?.addEventListener(
     "close",
     () => {
@@ -2288,26 +2841,54 @@ export function mountLinksApp() {
     },
     { signal },
   );
+  applyDialog?.addEventListener("close", () => {
+    if (applyDialog.open) return;
+    state.captchaAttempted = false;
+    state.captchaId = "";
+    state.captchaController?.abort();
+    state.captchaController = null;
+    cancelApplyIdentification();
+    showCaptchaError("");
+    const active = document.activeElement;
+    const opener = state.applyReturnFocus;
+    state.applyReturnFocus = null;
+    if (opener?.getClientRects().length && (active === document.body || applyDialog.contains(active))) {
+      opener.focus({ preventScroll: true });
+    }
+  }, { signal });
+  applyDialog?.querySelector("[data-apply-scroll]")?.addEventListener("mousedown", (event) => {
+    if (!plainClick(event)) return;
+    // Let the click run before a focus change can scroll the WebKit dialog.
+    if (event.target.closest?.("button:not(:disabled), a[href]")) event.preventDefault();
+  }, { signal });
   window.addEventListener(
     "popstate",
     () => {
       if (!isSameLinksResource(mountedUrl, window.location.href)) return;
+      if (applyDialog?.open) applyDialog.close();
       normalizeLocation();
       render();
       if (state.route.view === "board") focusBoard();
+      else directory?.restoreOverview?.();
     },
     { signal },
   );
 
+  mountApplyFields(applyForm);
+  root.querySelector("button[data-apply-open]")?.removeAttribute("hidden");
   const initial = normalizeLocation();
   render();
-  updateApplyPreview();
   if (state.route.view === "board") focusBoard();
-  if (initial.notes.length) globalThis.setTimeout(() => initial.notes.forEach((note) => toast(note)), 240);
+  if (initial.notes.length) schedulePageTimer(() => initial.notes.forEach((note) => toast(note)), 240);
   resolveCapabilities();
 
   return () => {
     lifecycle.abort();
+    for (const timer of transientTimers) globalThis.clearTimeout(timer);
+    for (const frame of pendingFrames) cancelAnimationFrame(frame);
+    for (const dialog of [applyDialog, linkDialog, feedDialog]) {
+      if (dialog?.open) dialog.close();
+    }
     state.feedDetails.clear();
     state.autoMarked.clear();
     state.feedFlagChanges.clear();
@@ -2315,5 +2896,9 @@ export function mountLinksApp() {
     state.identifyController?.abort();
     state.captchaController?.abort();
     globalThis.clearTimeout(state.boardFocusTimer);
+    globalThis.clearTimeout(state.boardSettleTimer);
+    globalThis.clearTimeout(state.boardFinalSettleTimer);
+    for (const timer of siteCopyTimers.values()) globalThis.clearTimeout(timer);
+    state.boardInteractionController?.abort();
   };
 }

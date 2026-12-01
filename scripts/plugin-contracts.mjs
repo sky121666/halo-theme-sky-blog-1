@@ -3,9 +3,9 @@ export const pluginContracts = [
     plugin: "PluginLinks",
     aliases: ["PluginLinks"],
     contractVersion: "2.3.0",
-    testedVersion: "2.3.0",
+    testedVersion: "2.5.0",
     status: "compatible-tested",
-    surface: "友链、RSS、访客验证码申请与留言降级、评论与首页 Finder",
+    surface: "友链目录布局、RSS、验证码申请与后台审核、留言和 AI 状态",
     evidence:
       "templates/links.html; templates/modules/links; src/apps/links/runtime.js; templates/modules/index/content.html; templates/modules/widgets/links.html; settings.yaml; scripts/verify-plugin-pages.mjs; scripts/verify-links-runtime.mjs; docs/system/adaptation/main-halo-runtime-audit.md; src/apps/links/application.js; scripts/verify-plugin-upgrades.mjs",
   },

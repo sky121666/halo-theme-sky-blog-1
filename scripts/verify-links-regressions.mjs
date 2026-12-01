@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
-import { normalizeLinkCapabilities } from "../src/apps/links/runtime.js";
+import { normalizeLinkCapabilities, normalizeLinksState } from "../src/apps/links/runtime.js";
 import "./verify-links-history.mjs";
 import "./verify-links-focus.mjs";
 import "./verify-links-navigation.mjs";
@@ -16,117 +16,54 @@ function part(start, end) {
   return runtime.slice(first, last);
 }
 
-function titleFixture(initialView) {
-  const title = {
-    textContent: initialView === "friends" ? "友链动态" : initialView === "apply" ? "申请友链" : "自定义友链",
-  };
-  const description = {
-    textContent: initialView === "friends" ? "动态说明" : initialView === "apply" ? "申请说明" : "自定义描述",
-  };
-  const root = { dataset: { linksDefaultTitle: "自定义友链", linksDefaultDescription: "自定义描述" } };
-  const state = { route: { view: initialView } };
-  const panels = [];
-  const tabs = [];
-  const source = part("  const defaultTitle =", "  const feed =");
-  const render = part("  function renderPanels()", "  function renderLinksView()");
-  return {
-    title,
-    description,
-    state,
-    render: vm.runInNewContext(`(function () { ${source} ${render} return renderPanels; })()`, {
-      root,
-      pageTitle: title,
-      pageDescription: description,
-      state,
-      panels,
-      tabs,
-    }),
-  };
-}
-
-for (const view of ["friends", "apply"]) {
-  test(`cold ${view} view restores the SSR default title and description when returning to links`, () => {
-    const fixture = titleFixture(view);
-    fixture.render();
-    fixture.state.route = {};
-    fixture.render();
-    assert.equal(fixture.title.textContent, "自定义友链");
-    assert.equal(fixture.description.textContent, "自定义描述");
-  });
-}
-
-function groupsFixture(counts) {
+test("the application is a routable view alongside the directory and RSS", () => {
+  const root = { dataset: {} };
   const state = { route: {} };
-  const sections = Object.entries(counts).map(([key, count]) => ({
-    dataset: { linkGroupSection: key },
-    hidden: false,
-    querySelector: () => count ? {} : null,
+  const views = ["links", "friends", "apply"];
+  const panels = views.map((view) => ({ dataset: { linksViewPanel: view }, hidden: false }));
+  const tabs = ["links", "friends"].map((view) => ({
+    dataset: { linksViewLink: view },
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
   }));
-  const filters = ["all", ...Object.keys(counts)].map((key) => ({
-    dataset: { linkGroupFilter: key },
-    classList: { toggle() {} },
-    setAttribute() {},
-    removeAttribute() {},
-  }));
-  const globalEmpty = { hidden: true };
-  const missingGroup = { hidden: true };
-  const root = {
-    querySelectorAll(selector) {
-      return selector === "[data-link-group-section]" ? sections
-        : selector === "[data-link-group-filter]" ? filters : [];
-    },
-    querySelector(selector) {
-      return selector === "[data-links-empty]" ? globalEmpty
-        : selector === "[data-links-filter-empty]" ? missingGroup : null;
-    },
-  };
-  const render = vm.runInNewContext(`(${part("  function renderLinksView()", "  function activeFeedRequest()").trim()})`, {
-    root, state,
-    links: { size: Object.values(counts).reduce((sum, count) => sum + count, 0) },
-    routeContext: () => ({ groups: new Set(Object.keys(counts)) }),
-    syncLinkDialog() {},
+  const comments = { hidden: false };
+  const render = part("  function renderPanels()", "  function renderLinksView()");
+  const renderPanels = vm.runInNewContext(`(function () { ${render} return renderPanels; })()`, {
+    root, state, panels, tabs, comments,
   });
-  return { state, sections, filters, globalEmpty, missingGroup, render };
-}
-
-test("all links skip empty groups while an explicit empty group remains selectable", () => {
-  const f = groupsFixture({ empty: 0, friends: 2 });
-  f.render();
-  assert.deepEqual(f.sections.map(section => section.hidden), [true, false]);
-  assert.equal(f.globalEmpty.hidden, true);
-  assert.equal(f.filters.length, 3, "empty groups retain their navigation entry");
-  f.state.route.group = "empty";
-  f.render();
-  assert.deepEqual(f.sections.map(section => section.hidden), [false, true]);
-  assert.equal(f.globalEmpty.hidden, true);
-  assert.equal(f.missingGroup.hidden, true);
-  delete f.state.route.group;
-  f.render();
-  assert.deepEqual(f.sections.map(section => section.hidden), [true, false]);
+  for (const [view, active] of [["friends", "friends"], ["apply", "apply"], ["board", "links"], ["", "links"]]) {
+    state.route = { view };
+    renderPanels();
+    assert.equal(root.dataset.linksActiveView, active);
+    assert.deepEqual(panels.map((panel) => panel.hidden), views.map((name) => name !== active));
+    assert.deepEqual(tabs.map((tab) => tab["aria-current"]), tabs.map((tab) => (tab.dataset.linksViewLink === active ? "page" : undefined)));
+    assert.equal(comments.hidden, active !== "links");
+  }
 });
 
-for (const counts of [{}, { empty: 0, another: 0 }]) {
-  test(`an empty links catalog has one global empty state (${JSON.stringify(counts)})`, () => {
-    const f = groupsFixture(counts);
-    f.render();
-    assert.equal(f.globalEmpty.hidden, false);
-    assert(f.sections.every(section => section.hidden));
-    if (Object.hasOwn(counts, "empty")) {
-      f.state.route.group = "empty";
-      f.render();
-      assert.equal(f.globalEmpty.hidden, true);
-      assert.equal(f.sections[0].hidden, false);
-    }
+test("group changes update the current tab and forward a normalized route to the catalog", () => {
+  const tabs = ["all", "empty", "friends"].map((key) => ({
+    dataset: { linkGroupFilter: key }, classList: { toggle() {} },
+    setAttribute(name, value) { this[name] = value; }, removeAttribute(name) { delete this[name]; },
+  }));
+  const missing = { hidden: true };
+  const root = { querySelectorAll: () => tabs, querySelector: () => missing };
+  const state = { route: {} };
+  const calls = [];
+  const render = part("  function renderLinksView()", "  function activeFeedRequest()");
+  const normalize = part("  function normalizeRoute(", "  function setRoute(");
+  const api = vm.runInNewContext(`(function () { ${render} ${normalize} return { renderLinksView, normalizeRoute }; })()`, {
+    root, state, directory: { render: (route) => calls.push(route) },
+    directoryCapabilities: {}, normalizeLinksState, stringValue: (value) => String(value ?? "").trim(),
+    routeContext: () => ({ groups: new Set(["empty", "friends"]) }), syncLinkDialog() {},
   });
-}
-
-test("a missing group keeps its own recovery state without the global empty state", () => {
-  const f = groupsFixture({ empty: 0 });
-  f.state.route.group = "missing";
-  f.render();
-  assert.equal(f.missingGroup.hidden, false);
-  assert.equal(f.globalEmpty.hidden, true);
-  assert(f.sections.every(section => section.hidden));
+  for (const [requested, current] of [["", "all"], ["empty", "empty"], ["missing", "all"], ["friends", "friends"]]) {
+    state.route = api.normalizeRoute({ group: requested }).state;
+    api.renderLinksView();
+    assert.equal(calls.at(-1), state.route);
+    assert.deepEqual(tabs.filter((tab) => tab["aria-current"] === "page").map((tab) => tab.dataset.linkGroupFilter), [current]);
+    assert.equal(missing.hidden, requested !== "missing");
+  }
 });
 
 class Node {
@@ -168,22 +105,24 @@ const fakeDocument = {
 function flatten(node) {
   return [node, ...node.children.flatMap(flatten)];
 }
-function rowFixture(protectedMode, logo = "https://example.test/logo.png") {
-  const defs = part("function icon(className)", "export function mountLinksApp()");
-  const create = part("  function createFeedRow(item, request)", "  function setText(");
+function rowFixture(protectedMode, logo = "https://example.test/logo.png", { source, summary = "" } = {}) {
+  const defs = part("function icon(className)", "export function mountLinksApp(");
+  const create = part("  function createFeedRow(", "  function setText(");
   const controller = new AbortController();
   const state = { route: {}, feedActionBusy: new Set() };
   const ctx = {
     document: fakeDocument,
     state,
     signal: controller.signal,
-    feedSources: new Map(),
+    feedSources: new Map(source ? [["site-1", source]] : []),
     formatDate: (value) => value,
   };
   const fn = vm.runInNewContext(`(function () { ${defs} ${create} return createFeedRow; })()`, ctx);
   const item = {
     id: "item-1",
+    linkName: "site-1",
     title: "文章",
+    summary,
     url: "https://example.test/post",
     author: "作者",
     authorLogo: logo,
@@ -199,9 +138,18 @@ test("public readers get the original article link and no protected controls", (
   const nodes = flatten(row);
   assert(nodes.some((node) => node.tagName === "A" && node.href === "https://example.test/post"));
   assert(!nodes.some((node) => node.dataset.feedOpen || node.dataset.feedToggle));
+  assert(!nodes.some((node) => node.className === "links-dot-unread"));
 });
 
-test("view and manage roles get internal RSS controls while an unprivileged member gets the original", () => {
+test("feed previews show the summary and use the source label once when it equals the author", () => {
+  const { row } = rowFixture(true, "", { source: { name: "作者" }, summary: "文章的第一段" });
+  const nodes = flatten(row);
+  assert(nodes.some((node) => node.className.includes("links-feed-summary") && node.textContent === "文章的第一段"));
+  assert.equal(nodes.find((node) => node.className.includes("links-feed-meta")).children[0].textContent, "作者");
+  assert(nodes.some((node) => node.className.includes("links-avatar-initial") && node.textContent === "作"));
+});
+
+test("all readers can visit the original, and only view and manage roles get internal RSS controls", () => {
   const user = { metadata: { name: "reader" } };
   for (const [permissions, canRead] of [
     [{ uiPermissions: ["plugin:links:view"] }, true],
@@ -217,8 +165,8 @@ test("view and manage roles get internal RSS controls while an unprivileged memb
       canRead,
     );
     assert.equal(
-      nodes.some((node) => node.tagName === "A" && node.href === "https://example.test/post"),
-      !canRead,
+      nodes.some((node) => node.tagName === "A" && node.href === "https://example.test/post" && Object.hasOwn(node.dataset, "feedOriginal")),
+      true,
     );
   }
 });
@@ -321,8 +269,10 @@ function detailFixture({
     root,
     state,
     feed,
+    feedSources: new Map(),
     programmaticDialogCloses: new WeakMap(),
     capabilities: { canReadFeed: protectedMode },
+    motion: { revealDialog() {} },
     queueMicrotask,
     formatDate: () => "2026-10-28",
     normalizeHttpUrl: (value) => value,
@@ -427,7 +377,7 @@ test("changing an item in the current unread scope does not close its open detai
 });
 
 test("a direct RSS detail waits for the protected feed instead of trusting public prefetched flags", () => {
-  const source = part("  function captureFeedFocus(list)", "  function createFeedRow(item, request)");
+  const source = part("  function captureFeedFocus(list)", "  function createFeedRow(");
   const keySource = part("function feedKey(", "function safeJsonResponse(");
   const state = {
     route: { view: "friends", scope: "all", itemId: "item-1" },
@@ -506,7 +456,7 @@ test("a failed protected status request restores the old state and allows retry"
 });
 
 test("closing an already marked detail removes it from the unread filter", () => {
-  const source = part("  function captureFeedFocus(list)", "  function createFeedRow(item, request)");
+  const source = part("  function captureFeedFocus(list)", "  function createFeedRow(");
   const keySource = part("function feedKey(", "function safeJsonResponse(");
   const state = {
     route: { view: "friends", scope: "unread" },
