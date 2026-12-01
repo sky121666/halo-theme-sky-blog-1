@@ -3,13 +3,22 @@
 <!-- 兼容基线：PluginMoments v1.16.1；路由注入 moments/tags，分页使用 prevUrl/nextUrl。 -->
 <!-- 当前媒体渲染覆盖 PHOTO/VIDEO/AUDIO/POST；POST 仅使用 url/originType 渲染关联内容卡。 -->
 <!-- ========================================== -->
-<div th:fragment="content" th:with="rootCfg=${theme.config.plugins.moments},
+<th:block th:fragment="publish-settings(content)"
+  th:with="publishSettings=${theme.config.plugins.moments?.publish_settings},
+           enablePublish=${publishSettings?.enable_publish != false},
+           showPublish=${enablePublish and #authorization.expression('isAuthenticated()')}">
+  <th:block th:replace="${content}" />
+</th:block>
+
+<th:block th:fragment="content">
+  <th:block th:replace="~{:: publish-settings(~{:: moment-list})}" />
+</th:block>
+
+<div th:fragment="moment-list" th:with="rootCfg=${theme.config.plugins.moments},
     cfg=${rootCfg.basic_info},
     pageTitle=${cfg?.page_title ?: '瞬间'},
     enableUpvote=${cfg?.enable_upvote != false},
     enableComment=${haloCommentEnabled and cfg?.enable_comment != false},
-    publishSettings=${rootCfg?.publish_settings},
-    enablePublish=${publishSettings?.enable_publish != false},
     enableImageUpload=${enablePublish && (publishSettings?.enable_image_upload != false)},
     enableVideoUpload=${enablePublish && (publishSettings?.enable_video_upload != false)},
     enableAudioUpload=${enablePublish && (publishSettings?.enable_audio_upload != false)}">
@@ -23,7 +32,7 @@
         <section class="flex-1 min-w-0">
 
           <div id="moment-permission-status" role="status" aria-live="polite"
-            th:if="${enablePublish && #authorization.expression('isAuthenticated()')}"
+            th:if="${showPublish}"
             class="hidden mb-4 flex items-center gap-2 text-sm text-base-content/60">
             <span id="moment-permission-message"></span>
             <button id="moment-permission-retry" type="button" class="hidden btn btn-ghost btn-sm btn-square"
@@ -60,7 +69,7 @@
             </div>
 
             <!-- 登录后由 Halo 当前用户 UI 权限确认发布资格 -->
-            <button th:if="${enablePublish && #authorization.expression('isAuthenticated()')}"
+            <button th:if="${showPublish}"
               data-moment-publish-trigger disabled
               onclick="openMomentModal()" class="btn btn-ghost btn-sm gap-1 shrink-0 hidden">
               <span class="icon-[heroicons--pencil-square] w-4 h-4"></span>
@@ -289,7 +298,7 @@
     </div>
 
     <!-- 登录用户的发布弹窗；打开和提交前由脚本核对 UC 发布权限 -->
-    <div id="moment-publish-modal" role="dialog" aria-modal="true" aria-label="发布瞬间" tabindex="-1" inert aria-hidden="true" th:if="${enablePublish && #authorization.expression('isAuthenticated()')}"
+    <div id="moment-publish-modal" role="dialog" aria-modal="true" aria-label="发布瞬间" tabindex="-1" inert aria-hidden="true" th:if="${showPublish}"
       th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)}"
       class="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 items-center justify-center hidden"
       onclick="if(event.target === this) closeMomentModal();" style="display: none;">
@@ -400,3 +409,19 @@
     </div>
 
 </div>
+
+  <th:block th:fragment="dock">
+    <th:block th:replace="~{:: publish-settings(~{:: moments-dock})}" />
+  </th:block>
+
+  <th:block th:fragment="moments-dock">
+    <th:block th:replace="~{modules/floating-dock :: dockFor('moments', ~{:: publish-action})}" />
+  </th:block>
+
+  <th:block th:fragment="publish-action" th:if="${moments != null and showPublish == true}">
+    <button type="button" class="btn dock-btn hidden" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-moment-publish-trigger disabled
+      data-dock-label="发布瞬间" aria-label="发布瞬间" aria-haspopup="dialog" aria-controls="moment-publish-modal"
+      onclick="openMomentModal(this)">
+      <span class="icon-[heroicons--pencil-square] dock-icon" aria-hidden="true"></span>
+    </button>
+  </th:block>

@@ -902,16 +902,3 @@ article img[loading="lazy"] {
   .sky-magazine-card:hover .sky-magazine-reveal,
   .sky-magazine-card:focus-within .sky-magazine-reveal { grid-template-rows: 1fr; }
 }
-
-/* Contact Form 2.x owns its floating host. Reserve a separate lane for the
-   theme's FAB without overriding the plugin's position, z-index or shadow DOM. */
-body:has(halo-contact-form-floating) [x-data="sideFloatingDock"] .fab {
-  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-}
-
-/* Match the raised FAB only on phones; exclude footers inside page content. */
-@media (width < 48rem) {
-  body:has(halo-contact-form-floating):has([x-data="sideFloatingDock"]) #swup ~ footer {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
-  }
-}

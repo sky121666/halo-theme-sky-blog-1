@@ -1,4 +1,5 @@
 import { createHistoryRecord, updateHistoryRecord } from "swup";
+import { restoreTriggerFocus } from "../../common/js/modal-focus.js";
 import { readSubscriptionUrls, requestLinkCaptcha, submitLinkApplication } from "./application.js";
 import { fillApplySubscriptions, mountApplyAvatar, mountApplyFields, saveApplyFields } from "./application-fields.js";
 import { mountLinksDialogMotion, mountLinksViewIndicator } from "./visual-motion.js";
@@ -697,7 +698,7 @@ function externalLink(href, className = "") {
   return link;
 }
 
-export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory, directoryCapabilities }) {
+export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDirectory, directoryCapabilities }) {
   const root = content.querySelector("[data-links-page]");
   if (!root || pageSignal.aborted) return undefined;
   const mountedUrl = window.location.href;
@@ -718,7 +719,11 @@ export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory,
   const feedSources = readFeedSources(root);
   const prefetched = readPrefetchedFeed(root);
   const panels = Array.from(root.querySelectorAll("[data-links-view-panel]"));
-  const tabs = Array.from(root.querySelectorAll("[data-links-view-link]"));
+  const dock = extras?.querySelector("[data-sky-dock]");
+  const tabs = [
+    ...root.querySelectorAll("[data-links-view-link]"),
+    ...(dock?.querySelectorAll("[data-links-view-link]") ?? []),
+  ];
   const comments = root.querySelector("#links-comments:not([data-links-board-unavailable])");
   const applyForm = root.querySelector("[data-link-apply-form]");
   const updateApplyAvatar = mountApplyAvatar(applyForm, normalizeHttpUrl, signal);
@@ -2457,14 +2462,7 @@ export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory,
     "click",
     (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      const viewLink = target.closest("[data-links-view-link]");
-      if (viewLink && plainClick(event)) {
-        event.preventDefault();
-        const view = viewLink.dataset.linksViewLink;
-        navigate({ view: view === "links" ? null : view }, { announce: false, scroll: view === "board" });
-        return;
-      }
+      if (!target || handleViewAction(event, target)) return;
       const viewTrigger = target.closest("[data-links-view-trigger]");
       if (viewTrigger && (viewTrigger.tagName !== "A" || plainClick(event))) {
         event.preventDefault();
@@ -2623,21 +2621,6 @@ export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory,
           .then(() => result("已复制", "success"), () => result("复制失败", "error"));
         return;
       }
-      const applyOpener = target.closest("[data-apply-open]");
-      if (applyOpener && (applyOpener.tagName !== "A" || plainClick(event))) {
-        if (!applyDialog) return;
-        if (!applyDialog.open) {
-          applyOpener.focus({ preventScroll: true });
-          if (!showDialog(applyDialog)) return;
-          state.applyReturnFocus = applyOpener;
-          motion.revealDialog(applyDialog);
-          renderApplyCapability();
-          const initialFocus = state.applyComplete ? "[data-apply-receipt]" : state.applyDraft ? "[data-apply-output]" : "[autofocus]";
-          applyDialog.querySelector(initialFocus)?.focus({ preventScroll: true });
-        }
-        event.preventDefault();
-        return;
-      }
       const switchType = target.closest("[data-apply-switch-type]");
       if (switchType) {
         const form = switchType.closest("[data-link-apply-form]");
@@ -2724,6 +2707,36 @@ export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory,
     },
     { signal },
   );
+
+  function handleViewAction(event, target) {
+    const viewLink = target.closest("[data-links-view-link]");
+    if (viewLink && plainClick(event)) {
+      event.preventDefault();
+      const view = viewLink.dataset.linksViewLink;
+      navigate({ view: view === "links" ? null : view }, { announce: false, scroll: view === "board" });
+      return true;
+    }
+    const applyOpener = target.closest("[data-apply-open]");
+    if (applyOpener && (applyOpener.tagName !== "A" || plainClick(event))) {
+      if (!applyDialog) return true;
+      if (!applyDialog.open) {
+        applyOpener.focus({ preventScroll: true });
+        if (!showDialog(applyDialog)) return true;
+        state.applyReturnFocus = applyOpener;
+        motion.revealDialog(applyDialog);
+        renderApplyCapability();
+        const initialFocus = state.applyComplete ? "[data-apply-receipt]" : state.applyDraft ? "[data-apply-output]" : "[autofocus]";
+        applyDialog.querySelector(initialFocus)?.focus({ preventScroll: true });
+      }
+      event.preventDefault();
+      return true;
+    }
+    return false;
+  }
+
+  dock?.addEventListener("click", (event) => {
+    if (event.target instanceof Element) handleViewAction(event, event.target);
+  }, { signal });
 
   root.addEventListener(
     "input",
@@ -2852,8 +2865,8 @@ export function mountLinksApp({ content, signal: pageSignal }, { mountDirectory,
     const active = document.activeElement;
     const opener = state.applyReturnFocus;
     state.applyReturnFocus = null;
-    if (opener?.getClientRects().length && (active === document.body || applyDialog.contains(active))) {
-      opener.focus({ preventScroll: true });
+    if (active === document.body || applyDialog.contains(active)) {
+      restoreTriggerFocus(opener);
     }
   }, { signal });
   applyDialog?.querySelector("[data-apply-scroll]")?.addEventListener("mousedown", (event) => {

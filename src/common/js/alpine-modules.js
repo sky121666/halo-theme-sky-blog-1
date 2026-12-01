@@ -3,80 +3,10 @@
  * 只包含模板中实际使用的功能
  */
 
+import { createFloatingDock } from "./floating-dock.js";
 import { skyDebug } from "./debug.js";
-import { createModalFocus } from "./modal-focus.js";
+import { createModalFocus, restoreTriggerFocus } from "./modal-focus.js";
 import { onlineStats } from "./online-stats.js";
-
-/**
- * 悬浮 Dock 控制器
- * 模板使用：templates/modules/floating-dock.html, templates/modules/post/floating-dock.html
- */
-function createFloatingDock() {
-  return {
-    isVisible: true,
-    isCommentDrawerOpen: false,
-    scrollTimeout: null,
-    scrollPercent: 0,
-    _scrollHandler: null,
-
-    init() {
-      this.updateVisibility();
-
-      let ticking = false;
-      this._scrollHandler = () => {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            this.updateVisibility();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-      window.addEventListener("scroll", this._scrollHandler, { passive: true });
-    },
-
-    destroy() {
-      if (this._scrollHandler) {
-        window.removeEventListener("scroll", this._scrollHandler);
-        this._scrollHandler = null;
-      }
-    },
-
-    updateVisibility() {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-
-      // 只在页面最顶部（< 50px）时隐藏
-      this.isVisible = scrollTop >= 50;
-      this.scrollPercent = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
-    },
-
-    scrollToTop() {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    },
-
-    // 文章页专用方法
-    openShareModal() {
-      const checkbox = document.getElementById("share-drawer");
-      if (checkbox) {
-        checkbox.checked = true;
-        // 触发 Alpine 的响应式更新
-        checkbox.dispatchEvent(new Event("change"));
-      }
-    },
-
-    toggleCommentDrawer() {
-      this.isCommentDrawerOpen = !this.isCommentDrawerOpen;
-      const checkbox = document.getElementById("comment-drawer");
-      if (checkbox) {
-        checkbox.checked = this.isCommentDrawerOpen;
-      }
-    },
-  };
-}
 
 /**
  * 分享抽屉控制器
@@ -310,8 +240,8 @@ function createShareModal() {
       this._triggerElement = null;
       if (restoreFocus && wasOpen) {
         this.$nextTick(() => {
-          if (!this._destroyed && !this.isOpen && generation === this._openGeneration && trigger?.isConnected) {
-            trigger.focus({ preventScroll: true });
+          if (!this._destroyed && !this.isOpen && generation === this._openGeneration) {
+            restoreTriggerFocus(trigger);
           }
         });
       }
@@ -759,161 +689,6 @@ function createThemeToggle() {
 }
 
 /**
- * 简单悬浮 Dock 控制器
- * 模板使用：templates/modules/doc/floating-dock.html (docs-dock, catalog-dock)
- * 与主站 floatingDock 保持一致：页面顶部隐藏，滚动后显示
- */
-function createSimpleFloatingDock() {
-  return {
-    isVisible: false,
-    _scrollHandler: null,
-
-    init() {
-      this.updateVisibility();
-
-      let ticking = false;
-      this._scrollHandler = () => {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            this.updateVisibility();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-      window.addEventListener("scroll", this._scrollHandler, { passive: true });
-    },
-
-    destroy() {
-      if (this._scrollHandler) {
-        window.removeEventListener("scroll", this._scrollHandler);
-        this._scrollHandler = null;
-      }
-    },
-
-    updateVisibility() {
-      // 滚动超过 50px 时显示
-      this.isVisible = window.scrollY >= 50;
-    },
-
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-  };
-}
-
-/**
- * 文档页悬浮 Dock 控制器
- * 模板使用：templates/modules/doc/floating-dock.html (doc-dock)
- * 与主站 floatingDock 保持一致：页面顶部隐藏，滚动后显示
- */
-function createDocFloatingDock() {
-  return {
-    isVisible: false,
-    _scrollHandler: null,
-
-    init() {
-      this.updateVisibility();
-
-      let ticking = false;
-      this._scrollHandler = () => {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            this.updateVisibility();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-      window.addEventListener("scroll", this._scrollHandler, { passive: true });
-    },
-
-    destroy() {
-      if (this._scrollHandler) {
-        window.removeEventListener("scroll", this._scrollHandler);
-        this._scrollHandler = null;
-      }
-    },
-
-    updateVisibility() {
-      // 滚动超过 50px 时显示
-      this.isVisible = window.scrollY >= 50;
-    },
-
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-
-    toggleCommentDrawer() {
-      window.dispatchEvent(new CustomEvent("toggle-doc-comment-drawer"));
-    },
-
-  };
-}
-
-/**
- * 文档评论抽屉控制器
- * 模板使用：templates/modules/doc/floating-dock.html
- */
-function createDocCommentDrawer() {
-  return {
-    isOpen: false,
-
-    closeDrawer() {
-      this.isOpen = false;
-    },
-  };
-}
-
-/**
- * 右侧可折叠悬浮 Dock 控制器
- * 模板使用：templates/modules/floating-dock-side.html
- */
-function createSideFloatingDock() {
-  return {
-    isVisible: false,
-    isExpanded: false,
-    _scrollHandler: null,
-
-    init() {
-      this.updateVisibility();
-
-      let ticking = false;
-      this._scrollHandler = () => {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            this.updateVisibility();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-      window.addEventListener("scroll", this._scrollHandler, { passive: true });
-    },
-
-    destroy() {
-      if (this._scrollHandler) {
-        window.removeEventListener("scroll", this._scrollHandler);
-        this._scrollHandler = null;
-      }
-    },
-
-    updateVisibility() {
-      const newVisible = window.scrollY >= 50;
-      // 滚动时自动收起展开的菜单
-      if (!newVisible && this.isVisible) {
-        this.isExpanded = false;
-      }
-      this.isVisible = newVisible;
-    },
-
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-  };
-}
-
-/**
  * 欢迎天气卡片（多源支持）
  * 模板使用：templates/modules/widgets/welcome-card.html
  * 定位源：pconline CF Worker（默认）/ 高德 IP 定位
@@ -1311,12 +1086,8 @@ function initializeAll() {
   Alpine.data("headerController", createHeaderController);
   Alpine.data("navbarController", createNavbarController);
   Alpine.data("createThemeToggle", createThemeToggle);
-  Alpine.data("sideFloatingDock", createSideFloatingDock);
 
   // 文档页组件
-  Alpine.data("simpleFloatingDock", createSimpleFloatingDock);
-  Alpine.data("docFloatingDock", createDocFloatingDock);
-  Alpine.data("docCommentDrawer", createDocCommentDrawer);
 
   // 小工具组件
   Alpine.data("welcomeWeatherCard", welcomeWeatherCard);
@@ -1332,10 +1103,6 @@ export {
   createHeaderController,
   createNavbarController,
   createThemeToggle,
-  createSideFloatingDock,
-  createSimpleFloatingDock,
-  createDocFloatingDock,
-  createDocCommentDrawer,
   welcomeWeatherCard,
   onlineStats,
 };

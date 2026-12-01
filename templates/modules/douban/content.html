@@ -120,4 +120,16 @@
       <div data-douban-reader-content></div>
     </dialog>
   </div>
+
+  <th:block th:fragment="dock">
+    <th:block th:replace="~{modules/floating-dock :: dockFor('douban', ~{:: view-action})}" />
+  </th:block>
+
+  <th:block th:fragment="view-action">
+    <button type="button" class="btn dock-btn" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-douban-dock-view
+      data-dock-label="切换到目录" aria-label="切换到目录">
+      <span class="icon-[heroicons--list-bullet] dock-icon" data-douban-view-icon="list" aria-hidden="true"></span>
+      <span class="icon-[heroicons--squares-2x2] dock-icon" data-douban-view-icon="gallery" aria-hidden="true" hidden></span>
+    </button>
+  </th:block>
 </html>

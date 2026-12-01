@@ -37,6 +37,7 @@ function runJavaFixture(commands, classpath) {
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const alpine = read("src/common/js/alpine-modules.js");
+const focusSource = read("src/common/js/modal-focus.js").replaceAll("export function", "function");
 const shareSource = alpine.slice(
   alpine.indexOf("function createShareModal()"),
   alpine.indexOf("function createCommentDrawer()"),
@@ -151,6 +152,7 @@ function shareLifecycleFixture({ overflow = "", share, clipboard } = {}) {
   const context = {
     document,
     window,
+    getComputedStyle: () => ({ visibility: "visible" }),
     navigator: { share, clipboard: { writeText: clipboard || (() => Promise.resolve()) } },
     setTimeout(callback) {
       const id = timers.size + 1;
@@ -159,7 +161,7 @@ function shareLifecycleFixture({ overflow = "", share, clipboard } = {}) {
     },
     clearTimeout: (id) => timers.delete(id),
   };
-  runInNewContext(`${shareSource}; globalThis.create = createShareModal`, context);
+  runInNewContext(`${focusSource}; ${shareSource}; globalThis.create = createShareModal`, context);
   const control = () => ({
     isConnected: true,
     getClientRects: () => [{}],
@@ -525,7 +527,6 @@ function navbarFixture() {
     },
     cancelAnimationFrame: (id) => frames.delete(id),
   };
-  const focusSource = read("src/common/js/modal-focus.js").replaceAll("export function", "function");
   runInNewContext(`${focusSource}; ${navbarSource}; globalThis.create = createNavbarController`, context);
   const component = context.create();
   const triggerTag = navbarTags.find(

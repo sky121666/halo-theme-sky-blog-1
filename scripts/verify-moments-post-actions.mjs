@@ -450,7 +450,7 @@ function postFixture({ stored = '[]', readThrows = false, writeThrows = false } 
   const requests = [];
   let saved = stored;
   const context = vm.createContext({
-    Alpine: { data: (name, factory) => factories.set(name, factory) },
+    Alpine: { data: (name, factory) => factories.set(name, factory), reactive: (value) => value },
     AbortController,
     localStorage: {
       getItem() { if (readThrows) throw new Error('storage denied'); return saved; },
@@ -463,9 +463,14 @@ function postFixture({ stored = '[]', readThrows = false, writeThrows = false } 
     },
   });
   vm.runInContext(`${postSource.slice(start, end)}\n_registerAlpineComponents();`, context);
-  const like = factories.get('postLike')();
-  like.$el = { closest: () => ({ dataset: { postName: 'article-a', upvoteCount: '3' } }) };
-  return { like, requests, saved: () => saved };
+  const owner = { dataset: { postName: 'article-a', upvoteCount: '3' } };
+  context.document = { querySelector: () => owner };
+  const makeLike = (insideArticle = true) => {
+    const component = factories.get('postLike')();
+    component.$el = { closest: () => insideArticle ? owner : null };
+    return component;
+  };
+  return { like: makeLike(), makeLike, requests, saved: () => saved };
 }
 
 test('moment publication uses the UC boundary without claiming owner or approval', async () => {
@@ -1261,4 +1266,27 @@ test('leaving an article suppresses a late failed like notification', async () =
   f.like.destroy(); f.requests[0].reject(new DOMException('aborted', 'AbortError'));
   await operation;
   assert.equal(f.like.errorMessage, ''); assert.equal(f.like.likeCount, 3);
+});
+
+test('article and Dock like buttons share one pending request and one result', async () => {
+  const fixture = postFixture();
+  const dock = fixture.makeLike(false);
+  fixture.like.init();
+  dock.init();
+
+  const pending = dock.toggleLike();
+  await fixture.like.toggleLike();
+  assert.equal(fixture.requests.length, 1);
+  assert.equal(fixture.like.isPending, true);
+  assert.equal(dock.isPending, true);
+
+  dock.destroy();
+  assert.equal(fixture.requests[0].options.signal.aborted, false, 'the remaining article button owns the in-flight request');
+  fixture.requests[0].resolve({ ok: true });
+  await pending;
+  assert.equal(fixture.like.isLiked, true);
+  assert.equal(fixture.like.likeCount, 4);
+  assert.equal(dock.likeCount, 4);
+  assert.equal(fixture.saved(), '["article-a"]');
+  fixture.like.destroy();
 });

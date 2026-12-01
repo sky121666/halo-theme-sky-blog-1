@@ -499,12 +499,12 @@ export function initMomentPublishModal() {
     }
   }
 
-  function openMomentModal() {
+  function openMomentModal(opener) {
     if (!canPublish) return;
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
     if (isPublishing) setFeedback(modalFeedback, '正在提交瞬间…', 'pending');
-    focus.open();
+    focus.open(opener);
   }
 
   function closeMomentModal(options) {

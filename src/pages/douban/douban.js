@@ -145,10 +145,11 @@ function renderPager(element, result, busy, onPage) {
   );
 }
 
-function initDoubanPage({ content, signal }) {
+function initDoubanPage({ content, extras, signal }) {
   const root = content.querySelector(".douban-page");
   if (!root) return;
 
+  const dockView = extras?.querySelector("[data-douban-dock-view]");
   const pagePathname = window.location.pathname;
   const initialQuery = readQueryState();
   const state = initialQuery.state;
@@ -192,7 +193,18 @@ function initDoubanPage({ content, signal }) {
     els.note.hidden = !message;
   };
 
+  const alternateView = () => state.view === "gallery" ? "list" : "gallery";
+
   const updateButtons = () => {
+    if (dockView) {
+      const next = alternateView();
+      const label = next === "list" ? "切换到目录" : "切换到展馆";
+      dockView.dataset.dockLabel = label;
+      dockView.setAttribute("aria-label", label);
+      for (const icon of dockView.querySelectorAll("[data-douban-view-icon]")) {
+        icon.hidden = icon.dataset.doubanViewIcon !== next;
+      }
+    }
     const labels = (Object.hasOwn(MEDIA, state.type) && MEDIA[state.type].statuses) || DEFAULT_STATUS_LABELS;
     root.querySelectorAll("[data-douban-filter]").forEach((button) => {
       const filter = button.dataset.doubanFilter;
@@ -445,6 +457,7 @@ function initDoubanPage({ content, signal }) {
     },
     { signal },
   );
+  dockView?.addEventListener("click", () => change({ view: alternateView() }), { signal });
   els.genres.addEventListener("change", () => change({ genre: els.genres.value, page: 1 }), { signal });
   els.reader.addEventListener(
     "click",

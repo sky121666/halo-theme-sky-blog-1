@@ -7,7 +7,7 @@
       }
     </style>
     <th:block th:if="${visual.components != null and !#lists.isEmpty(visual.components)}">
-      <th:block th:each="targetId : ${ {'nav', 'widgets', 'home', 'reading', 'discovery', 'personal', 'integration', 'system'} }">
+      <th:block th:each="targetId : ${ {'nav', 'dock-bottom', 'widgets', 'home', 'reading', 'discovery', 'personal', 'integration', 'system'} }">
         <th:block th:replace="~{modules/card-glow :: target(${visual.components}, ${targetId}, |.sky-glow-card[data-glow-owner='${targetId}']|)}" />
       </th:block>
       <th:block th:replace="~{modules/card-glow :: target(${visual.components}, 'home-page', ':where(#swup[data-page=index]) .sky-glow-card[data-glow-owner=home]')}" />

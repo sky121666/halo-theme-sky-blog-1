@@ -855,3 +855,16 @@
     font-size: 0.875rem;
   }
 }
+
+/* 桌面已有文档树或目录时，收起对应的悬浮操作。 */
+@media (width > 1280px) {
+  .dock-page-actions:has(> .doc-toc-drawer-trigger, > .doc-sidebar-drawer-trigger) {
+    display: none;
+  }
+}
+
+@media (1024px < width <= 1280px) {
+  .dock-page-actions:has(> .doc-sidebar-drawer-trigger):not(:has(> .doc-toc-drawer-trigger:not([hidden]))) {
+    display: none;
+  }
+}

@@ -1,3 +1,12 @@
+export function restoreTriggerFocus(trigger) {
+  if (!trigger?.isConnected || trigger.closest('[inert]')) return;
+  // A native FAB collapses when focus enters the overlay.
+  const target = getComputedStyle(trigger).visibility === 'hidden' || !trigger.getClientRects().length
+    ? trigger.closest('.fab')?.querySelector('[role="button"][tabindex="0"]')
+    : trigger;
+  target?.focus({ preventScroll: true });
+}
+
 // Shared by the theme's native drawers and moment editor. Visibility and business
 // state stay with each caller; this owns only focus, background inert and scroll.
 export function createModalFocus({ panel, backdrop, signal, onClose, initialFocus }) {
@@ -24,15 +33,7 @@ export function createModalFocus({ panel, backdrop, signal, onClose, initialFocu
     if (document.body.style.overflow === 'hidden') {
       document.body.style.overflow = previous.overflow;
     }
-    if (restoreFocus && previous.trigger?.isConnected && !previous.trigger.closest('[inert]')) {
-      // A FAB menu collapses when focus enters the dialog. Its hidden item cannot
-      // receive focus until the persistent launcher has regained it.
-      const trigger = previous.trigger;
-      const target = getComputedStyle(trigger).visibility === 'hidden' || !trigger.getClientRects().length
-        ? trigger.closest('.fab')?.querySelector('[role="button"][tabindex="0"]')
-        : trigger;
-      target?.focus({ preventScroll: true });
-    }
+    if (restoreFocus) restoreTriggerFocus(previous.trigger);
     if (panel.contains(document.activeElement)) document.activeElement.blur();
     panel.inert = true;
     panel.setAttribute('aria-hidden', 'true');

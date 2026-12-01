@@ -62,7 +62,7 @@
     <div id="swup-page-extras">
       <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
       <!-- 悬浮 Dock 控制栏 -->
-      <th:block th:replace="~{modules/floating-dock :: dockWithConfig('photos', 'comment')}" />
+      <th:block th:replace="~{modules/photos/content :: dock}" />
     </div>
 
     <!-- JavaScript -->

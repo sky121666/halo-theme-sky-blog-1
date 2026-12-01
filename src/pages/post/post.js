@@ -114,117 +114,109 @@ export const { mount, registerAlpine } = page;
         }
     }));
 
-    /**
-     * 文章页点赞组件
-     */
-    Alpine.data('postLike', () => {
-      let disposed = false;
-      let requestController = null;
+    const likesByArticle = new WeakMap();
 
-      return {
-        isLiked: false,
+    function createArticleLike(owner) {
+      const postName = owner.dataset.postName || '';
+      const state = Alpine.reactive({
+        isLiked: readUpvotedPostNames().includes(postName),
         isPending: false,
         errorMessage: '',
-        likeCount: 0,
-        postName: '',
+        likeCount: Number.parseInt(owner.dataset.upvoteCount || '0', 10) || 0,
+      });
+      let request;
+      let disposed = false;
 
-        init() {
-            // 从父级 Dock 元素读取文章数据
-            const dockElement = this.$el.closest('[data-post-name]');
-            if (dockElement) {
-                this.postName = dockElement.dataset.postName || '';
-                this.likeCount = parseInt(dockElement.dataset.upvoteCount || '0');
+      return {
+        state,
+        clients: 0,
 
-                // 检查点赞状态
-                this.checkLikeStatus();
-            }
+        dispose() {
+          disposed = true;
+          request?.abort();
         },
 
-        checkLikeStatus() {
-            if (!this.postName) return;
+        async toggle() {
+          if (!postName || state.isLiked || state.isPending || disposed) return;
 
-            // 判断当前文章是否已点赞
-            this.isLiked = readUpvotedPostNames().includes(this.postName);
+          state.isPending = true;
+          state.errorMessage = '';
+          request = new AbortController();
+          try {
+            const response = await fetch('/apis/api.halo.run/v1alpha1/trackers/upvote', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ group: 'content.halo.run', plural: 'posts', name: postName }),
+              signal: request.signal,
+            });
+
+            if (disposed || owner.isConnected === false) return;
+            if (!response.ok) {
+              state.errorMessage = '点赞失败，请稍后重试。';
+              return;
+            }
+
+            state.isLiked = true;
+            state.likeCount += 1;
+            const names = new Set(readUpvotedPostNames());
+            names.add(postName);
+            try {
+              localStorage.setItem('halo.upvoted.post.names', JSON.stringify([...names]));
+            } catch {
+              // 服务端成功后保留本页已点赞状态。
+            }
+          } catch {
+            if (!disposed && owner.isConnected !== false) {
+              state.errorMessage = '点赞失败，请检查网络后重试。';
+            }
+          } finally {
+            state.isPending = false;
+            request = null;
+          }
+        },
+      };
+    }
+
+    Alpine.data('postLike', () => {
+      let owner;
+      let action;
+
+      return {
+        state: null,
+        get isLiked() { return this.state?.isLiked ?? false; },
+        get isPending() { return this.state?.isPending ?? false; },
+        get errorMessage() { return this.state?.errorMessage ?? ''; },
+        get likeCount() { return this.state?.likeCount ?? 0; },
+
+        init() {
+          owner = this.$el.closest('[data-post-like-owner]')
+            || document.querySelector('#swup [data-post-like-owner]');
+          if (!owner) return;
+          action = likesByArticle.get(owner);
+          if (!action) {
+            action = createArticleLike(owner);
+            likesByArticle.set(owner, action);
+          }
+          action.clients += 1;
+          this.state = action.state;
         },
 
         destroy() {
-            disposed = true;
-            requestController?.abort();
+          if (!action) return;
+          action.clients -= 1;
+          if (!action.clients) {
+            action.dispose();
+            likesByArticle.delete(owner);
+          }
+          action = null;
         },
 
-        async toggleLike() {
-            if (!this.postName || this.isLiked || this.isPending || disposed) return;
-
-            this.isPending = true;
-            this.errorMessage = '';
-            requestController = new AbortController();
-            try {
-                // 调用 Halo 官方点赞 API
-                const response = await fetch('/apis/api.halo.run/v1alpha1/trackers/upvote', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        group: 'content.halo.run',
-                        plural: 'posts',
-                        name: this.postName
-                    }),
-                    signal: requestController.signal
-                });
-
-                if (disposed) return;
-                if (response.ok) {
-                    // 更新点赞状态
-                    this.isLiked = true;
-                    this.likeCount += 1;
-
-                    const upvotedNames = readUpvotedPostNames();
-                    if (!upvotedNames.includes(this.postName)) {
-                        upvotedNames.push(this.postName);
-                        try {
-                            localStorage.setItem(
-                                'halo.upvoted.post.names',
-                                JSON.stringify(upvotedNames)
-                            );
-                        } catch {
-                            // 本地记录不可用时保留本次成功状态。
-                        }
-                    }
-                } else {
-                    this.errorMessage = '点赞失败，请稍后重试。';
-                }
-            } catch {
-                if (!disposed) this.errorMessage = '点赞失败，请检查网络后重试。';
-            } finally {
-                this.isPending = false;
-                requestController = null;
-            }
-        }
+        toggleLike() {
+          return action?.toggle();
+        },
       };
     });
 
-    /**
-     * 文章页评论数量组件
-     */
-    Alpine.data('postComment', () => ({
-        commentCount: 0,
-
-        init() {
-            // 从父级 Dock 元素读取评论数据
-            const dockElement = this.$el.closest('[data-comment-count]');
-            if (dockElement) {
-                this.commentCount = parseInt(dockElement.dataset.commentCount || '0');
-            }
-        },
-
-        toggleCommentDrawer() {
-            const checkbox = document.getElementById('comment-drawer');
-            if (checkbox) {
-                checkbox.checked = !checkbox.checked;
-            }
-        }
-    }));
 }
   page.useAlpine(_registerAlpineComponents);
 })();
@@ -280,6 +272,11 @@ export const { mount, registerAlpine } = page;
         initTocDrawer() {
             const drawerNav = document.getElementById('post-toc-drawer-nav');
             if (!drawerNav) return;
+            const hasHeadings = Boolean(document.querySelector('#article-content :is(h1, h2, h3, h4, h5, h6)'));
+            for (const trigger of document.querySelectorAll('[data-drawer-open="post-toc-drawer"]')) {
+                trigger.hidden = !hasHeadings;
+            }
+            if (!hasHeadings) return;
             drawerNav.replaceChildren();
             this._tocDrawer = mountContentDrawer({
                 id: 'post-toc-drawer',

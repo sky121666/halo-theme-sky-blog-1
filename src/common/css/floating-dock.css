@@ -1,7 +1,3 @@
-/* ========================================== */
-/*              悬浮控制栏样式                 */
-/* ========================================== */
-
 body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
   padding-bottom: 4rem;
 }
@@ -12,105 +8,325 @@ body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
   }
 }
 
-/* Dock 容器样式 */
-.floating-dock-wrapper {
-  /* 不设置 position，让内部 fixed 正常工作 */
+.sky-dock:not(:has(.dock-btn:not([hidden], .hidden))) {
+  display: none;
+}
+
+.sky-dock[data-sky-dock="side"] {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.5rem;
+  z-index: 40;
+}
+
+/* Preserve the theme's existing clearance for the official contact form. */
+body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (width < 48rem) {
+  body:has(halo-contact-form-floating) .sky-dock[data-sky-dock="bottom"] {
+    inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(halo-contact-form-floating):has(#swup-page-extras [data-sky-dock]) [data-sky-footer] {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.sky-dock[data-sky-dock="bottom"] {
+  --dock-target: 2.125rem;
+  --dock-edge: color-mix(in oklab, var(--color-base-content) 11%, transparent);
+  --dock-surface: color-mix(in oklab, var(--color-base-100) 88%, transparent);
+  --dock-panel-surface: color-mix(in oklab, var(--color-base-100) 96%, transparent);
+  --dock-ink: color-mix(in oklab, var(--color-base-content) 82%, var(--color-base-100));
+  --dock-divider: color-mix(in oklab, var(--color-base-content) 18%, transparent);
+  --dock-shadow: 0 4px 12px -5px rgb(0 0 0 / 24%), inset 0 1px rgb(255 255 255 / 8%);
+  position: fixed;
+  inset-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  color: var(--color-base-content);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  max-inline-size: calc(100vw - 1.5rem);
+}
+
+[data-color-scheme="dark"] .sky-dock[data-sky-dock="bottom"] {
+  --dock-surface: color-mix(in oklab, var(--color-base-100) 92%, transparent);
+  --dock-shadow: 0 5px 13px -6px rgb(0 0 0 / 55%), inset 0 1px rgb(255 255 255 / 6%);
+}
+
+.dock-container,
+.dock-menu-items {
+  --dock-surface-border: 1px solid var(--dock-edge);
 }
 
 .dock-container {
-  /* 毛玻璃效果 */
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  
-  /* 阴影层次 */
-  box-shadow: 
-    0 8px 32px -8px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --sky-card-elevation: var(--dock-shadow);
+  border: var(--dock-surface-border);
+  background: var(--dock-surface);
+  backdrop-filter: blur(14px) saturate(115%);
 }
 
-/* 桌面端 hover 效果 */
-@media (hover: hover) {
-  .dock-container {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  
-  .dock-container:hover {
-    transform: translateY(-2px);
-    box-shadow: 
-      0 16px 48px -12px rgba(0, 0, 0, 0.15),
-      0 0 0 1px rgba(0, 0, 0, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  }
+.dock-container,
+.dock-shortcuts,
+.dock-menu-items,
+.dock-page-actions {
+  display: flex;
+  align-items: center;
+  gap: .1875rem;
 }
 
-/* Dock 按钮项 */
-.dock-item {
+.dock-container {
+  padding: .3125rem .4375rem;
+  border-radius: 999px;
+}
+
+.dock-page-actions:not(:has(> .dock-btn:not([hidden], .hidden))) {
+  display: none;
+}
+
+[data-sky-dock="bottom"] .dock-shortcuts + .dock-page-actions:has(> .dock-btn:not([hidden], .hidden))::before,
+[data-sky-dock="bottom"] .dock-back-to-top:not(:first-child)::before {
+  content: "";
+  flex: none;
+  inline-size: 1px;
+  block-size: .875rem;
+  background: linear-gradient(transparent, var(--dock-divider) 28% 72%, transparent);
+}
+
+[data-sky-dock="bottom"] .dock-shortcuts + .dock-page-actions::before {
+  margin-inline: .2rem .125rem;
+}
+
+[data-sky-dock="bottom"] .dock-back-to-top:not(:first-child)::before {
+  position: absolute;
+  inset-inline-start: -.1875rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+[data-sky-dock="bottom"] .dock-container:not(:has(.dock-shortcuts, .dock-page-actions > .dock-btn:not([hidden], .hidden))) .dock-back-to-top::before {
+  content: none;
+}
+
+[data-sky-dock="bottom"] .dock-btn {
   position: relative;
-  overflow: visible;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: var(--dock-target);
+  block-size: var(--dock-target);
+  border-radius: 999px;
+  padding: 0;
+  flex: none;
+  color: var(--dock-ink);
+  gap: .375rem;
+  -webkit-tap-highlight-color: transparent;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* Dock 自定义按钮样式 */
-.dock-btn {
+[data-sky-dock="bottom"] .dock-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+[data-sky-dock="bottom"] .dock-btn:is([aria-current="page"], [aria-expanded="true"]) {
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+
+@media (hover: hover) {
+  [data-sky-dock="bottom"] .dock-btn:not(:disabled):hover {
+    color: var(--color-base-content);
+    background-color: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
+  }
+}
+
+[data-sky-dock="bottom"] .dock-btn:active {
+  scale: .96;
+}
+
+[data-sky-dock] .dock-btn[aria-pressed="true"] {
+  color: var(--color-primary);
+}
+
+.sky-dock :is(.dock-btn[hidden], .dock-btn.hidden, .dock-menu-trigger) {
+  display: none;
+}
+
+.dock-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--color-base-content);
-  -webkit-tap-highlight-color: transparent;
+  flex: none;
+  inline-size: 1.0625rem;
+  block-size: 1.0625rem;
 }
 
-/* 桌面端 hover */
-@media (hover: hover) {
-  .dock-btn {
-    transition: transform 0.15s ease;
-  }
-  
-  .dock-btn:hover [class*="icon-"],
-  .dock-btn:hover .dock-icon-svg,
-  .dock-btn:hover .dock-icon-svg svg {
-    color: var(--color-primary);
-    transform: scale(1.1);
-  }
-}
-
-.dock-btn:active {
-  transform: scale(0.9);
-}
-
-/* SVG 图标样式控制 */
-.dock-icon-svg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: currentColor;
+[data-sky-dock="side"] .dock-icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
 }
 
 .dock-icon-svg svg {
-  width: 100% !important;
-  height: 100% !important;
   display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-/* 强制 SVG 使用 currentColor，覆盖任何固定颜色 */
-.dock-icon-svg svg,
-.dock-icon-svg svg * {
-  fill: currentColor !important;
-  color: currentColor !important;
+.dock-icon-svg svg:not([fill="none"]),
+.dock-icon-svg [fill]:not([fill="none"]) {
+  fill: currentColor;
 }
 
-/* 强制移除 SVG 的固定尺寸属性 */
-.dock-icon-svg svg[width],
-.dock-icon-svg svg[height] {
-  width: 100% !important;
-  height: 100% !important;
+.dock-icon-svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.dock-count {
+  position: absolute;
+  inset-block-start: .125rem;
+  inset-inline-end: -.0625rem;
+  padding-inline: .1875rem;
+  border-radius: .5rem;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  font-size: .5625rem;
+  line-height: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-action-error,
+.dock-tooltip {
+  width: max-content;
+  max-inline-size: min(16rem, calc(100vw - 1rem));
+  padding: .3125rem .5rem;
+  border-radius: .5rem;
+  background: var(--color-base-content);
+  color: var(--color-base-100);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 14%);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.dock-tooltip {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+
+.dock-action-error {
+  position: absolute;
+  inset-block-end: calc(100% + .5rem);
+  inset-inline-end: 0;
+}
+
+[data-sky-dock="bottom"] .dock-menu-items:where(.dock-menu-open) .dock-btn {
+  inline-size: 100%;
+  justify-content: flex-start;
+  padding-inline: .625rem;
+  border-radius: .625rem;
+}
+
+.dock-menu-items:where(.dock-menu-open) .dock-btn::after {
+  content: attr(data-dock-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8125rem;
+  font-weight: 500;
+}
+
+[data-sky-dock="side"] .dock-btn {
+  position: relative;
+}
+
+@media (width >= 40rem) {
+  [data-sky-dock="side"] .fab > .dock-btn::before {
+    position: absolute;
+    inset-inline-end: calc(100% + .5rem);
+    content: attr(data-dock-label);
+    color: var(--color-base-content);
+    font-size: .875rem;
+    font-weight: normal;
+    pointer-events: none;
+  }
+}
+
+@media (width < 48rem) {
+  .sky-dock[data-sky-dock="bottom"] { --dock-target: 2.5rem; }
+}
+
+@media (width < 40rem) {
+  [data-sky-dock="bottom"]:has(.dock-page-actions > .dock-btn:not([hidden], .hidden)) .dock-menu-trigger {
+    display: inline-flex;
+  }
+
+  [data-sky-dock="bottom"]:has(.dock-page-actions > .dock-btn:not([hidden], .hidden)) .dock-menu-items {
+    display: none;
+  }
+
+  [data-sky-dock="bottom"][data-dock-expanded="true"]:has(.dock-page-actions > .dock-btn:not([hidden], .hidden)) .dock-menu-items {
+    display: grid;
+  }
+}
+
+[data-sky-dock="bottom"][data-dock-long-menu] .dock-menu-trigger {
+  display: inline-flex;
+}
+
+[data-sky-dock="bottom"][data-dock-long-menu]:not([data-dock-expanded="true"]) .dock-menu-items {
+  display: none;
+}
+
+.dock-shortcuts { position: relative; }
+
+[data-sky-dock="bottom"] .dock-menu-items.dock-menu-open {
+  position: absolute;
+  inset-block-end: calc(100% + .5rem);
+  inset-inline-start: 0;
+  display: grid;
+  gap: .125rem;
+  min-inline-size: 10rem;
+  max-inline-size: min(16rem, calc(100vw - 1.5rem));
+  max-block-size: min(55dvh, 18rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dock-divider) transparent;
+  padding: .375rem;
+  border: var(--dock-surface-border);
+  border-radius: .875rem;
+  transform-origin: bottom left;
+  background: var(--dock-panel-surface);
+  backdrop-filter: blur(14px) saturate(115%);
+  box-shadow: var(--dock-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky-dock="bottom"].dock-enter { transition: opacity 170ms ease-out, transform 170ms ease-out; }
+  [data-sky-dock="bottom"].dock-leave { transition: opacity 130ms ease-in, transform 130ms ease-in; }
+
+  [data-sky-dock="bottom"] .dock-btn {
+    transition: color 130ms ease, background-color 130ms ease, scale 110ms ease-out;
+  }
+
+  .dock-menu-items.dock-menu-open {
+    animation: dock-menu-enter 160ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes dock-menu-enter {
+    from { opacity: 0; transform: translateY(4px) scale(.98); }
+  }
+}
+
+[data-sky-dock="bottom"].dock-from {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 /* 分享平台按钮样式 - 简约卡片风格 */
@@ -164,117 +380,5 @@ body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-base-content);
-}
-
-/* Dock 分隔线 */
-.dock-container .w-px {
-  background: color-mix(in srgb, var(--color-base-content) 15%, transparent);
-}
-
-/* 深色模式分隔线更亮 - 使用 data-color-scheme 统一判断 */
-[data-color-scheme="dark"] .dock-container .w-px {
-  background: color-mix(in srgb, var(--color-base-content) 25%, transparent);
-}
-
-/* Tooltip 增强 */
-.dock-tooltip {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.375rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 10000;
-}
-
-.dock-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 4px solid transparent;
-  border-top-color: var(--color-base-content);
-}
-
-/* 响应式适配 */
-
-/* 桌面端 (≥1024px) */
-@media (min-width: 1024px) {
-  .dock-container {
-    padding: 0.375rem 0.5rem;
-  }
-  
-  .dock-item {
-    width: 2rem;
-    height: 2rem;
-  }
-}
-
-/* 平板端 (768px - 1023px) */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .dock-container {
-    padding: 0.375rem 0.5rem;
-  }
-  
-  .dock-item {
-    width: 1.875rem;
-    height: 1.875rem;
-  }
-  
-  .dock-item [class*="icon-"] {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-}
-
-/* 移动端 (< 768px) */
-@media (max-width: 767px) {
-  .dock-container {
-    padding: 0.25rem 0.5rem;
-  }
-  
-  .dock-item {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-  
-  .dock-item [class*="icon-"] {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  
-  .floating-dock-wrapper {
-    bottom: 1rem;
-  }
-  
-  /* 移动端隐藏 tooltip，避免遮挡 */
-  .dock-tooltip {
-    display: none;
-  }
-  
-  /* 修复：防止 Dock 占用额外高度 */
-  body {
-    padding-bottom: 0 !important;
-  }
-}
-
-/* 小屏幕 (< 640px) */
-@media (max-width: 639px) {
-  .dock-container {
-    padding: 0.25rem 0.375rem;
-  }
-  
-  .dock-item {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
-
-/* 深色模式微光圈效果 - 使用 data-color-scheme 统一判断 */
-[data-color-scheme="dark"] .dock-container {
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-base-content) 15%, transparent);
-}
-
-[data-color-scheme="dark"] .dock-container:hover {
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-base-content) 20%, transparent);
 }
 

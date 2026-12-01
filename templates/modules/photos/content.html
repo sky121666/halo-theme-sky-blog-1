@@ -34,7 +34,8 @@
       <!-- 分组切换 -->
       <div
         th:if="${groups != null && #lists.size(groups) > 1}"
-        class="animate-fade-in-up mb-10 flex justify-center"
+        id="photos-groups" tabindex="-1" aria-label="照片分组"
+        class="animate-fade-in-up mb-10 flex scroll-mt-24 justify-center"
         style="animation-delay: 80ms"
       >
         <div class="inline-flex flex-wrap justify-center gap-2">
@@ -188,4 +189,15 @@
 
     </div>
   </th:block>
+</th:block>
+
+<th:block th:fragment="dock">
+  <th:block th:replace="~{modules/floating-dock :: dockFor('photos', ~{:: dock-actions})}" />
+</th:block>
+
+<th:block th:fragment="dock-actions" th:if="${_templateId != 'photo' and groups != null and #lists.size(groups) > 1}">
+  <a href="#photos-groups" class="btn dock-btn" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-no-swup
+    data-dock-label="照片分组" aria-label="定位到照片分组">
+    <span class="icon-[heroicons--rectangle-stack] dock-icon" aria-hidden="true"></span>
+  </a>
 </th:block>

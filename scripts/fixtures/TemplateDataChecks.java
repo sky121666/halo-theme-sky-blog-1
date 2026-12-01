@@ -339,12 +339,18 @@ public class TemplateDataChecks {
       && backdrop.hasClass("backdrop-blur-xl") && backdrop.attr("aria-hidden").equals("true"),
       "footer keeps its tint and blur in the decorative layer");
     var styles = Files.readString(root.resolve("src/common/css/floating-dock.css"));
-    for (String fragment : List.of("floating-dock.html", "post/floating-dock.html", "doc/floating-dock.html")) {
+    var shared = parse(root, "modules/floating-dock.html");
+    var shell = shared.selectFirst(".sky-dock");
+    var probe = new Element("div").attr("th:attr", shell.attr("th:attr"));
+    for (String style : List.of("bottom", "side")) {
+      var result = Jsoup.parse(render(probe.outerHtml(), map("side", style.equals("side"), "items", List.of())));
+      check(result.select("[data-sky-dock='" + style + "']").size() == 1, "shared shell marks " + style + " once");
+      check(styles.contains("#swup-page-extras [data-sky-dock=\"" + style + "\"]"), style + " spacing follows updated scene");
+    }
+    for (String fragment : List.of("post/floating-dock.html", "doc/floating-dock.html")) {
       var dock = parse(root, "modules/" + fragment);
-      for (String style : List.of("bottom", "side")) {
-        check(!dock.select("[data-sky-dock='" + style + "']").isEmpty(), fragment + " marks " + style + " dock");
-        check(styles.contains("#swup-page-extras [data-sky-dock=\"" + style + "\"]"), style + " spacing follows updated scene");
-      }
+      check(dock.select(".sky-dock").isEmpty() && dock.outerHtml().contains("modules/floating-dock :: dockFor"),
+        fragment + " consumes the shared shell");
     }
   }
 

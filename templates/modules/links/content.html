@@ -1,15 +1,26 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
+  <th:block th:fragment="capabilities(content)"
+    th:with="rootCfg=${theme.config.plugins.links},
+             cfg=${rootCfg?.basic_info},
+             displayCfg=${rootCfg?.display_settings},
+             applyCfg=${rootCfg?.apply_settings},
+             applyEnabled=${applyCfg?.enable == true},
+             canUseComments = ${cfg?.enable_comment != false and haloCommentEnabled},
+             hasLatestLinks=${pluginFinder.available('PluginLinks', '>=2.2.1')},
+             showLinkFeeds=${hasLatestLinks and displayCfg?.show_link_feeds != false}">
+    <th:block th:replace="${content}" />
+  </th:block>
+
+  <th:block th:fragment="links-content(directoryLayout, directorySpec)">
+    <th:block th:replace="~{:: capabilities(~{:: resolved-content(${directoryLayout}, ${directorySpec})})}" />
+  </th:block>
+
   <div
     class="relative isolate scroll-mt-20 overflow-x-clip [&_[hidden]]:hidden!"
     data-links-page
-    th:fragment="links-content(directoryLayout, directorySpec)"
-    th:with="rootCfg = ${theme.config.plugins.links},
-           cfg = ${rootCfg?.basic_info},
-           displayCfg = ${rootCfg?.display_settings},
-           applyCfg = ${rootCfg?.apply_settings},
-           applyEnabled = ${applyCfg?.enable == true},
-           applyTitle = ${applyEnabled and !#strings.isEmpty(applyCfg?.apply_title) ? applyCfg.apply_title : '申请友链'},
+    th:fragment="resolved-content(directoryLayout, directorySpec)"
+    th:with="applyTitle = ${applyEnabled and !#strings.isEmpty(applyCfg?.apply_title) ? applyCfg.apply_title : '申请友链'},
            applyDescription = ${applyEnabled ? applyCfg?.apply_description : ''},
            pageTitle = ${!#strings.isEmpty(cfg?.page_title) ? cfg.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
            selectedGroupExists = ${#strings.isEmpty(group) or (simpleGroups != null and #lists.contains(simpleGroups.![metadata.name], group))},
@@ -18,9 +29,6 @@
            totalSites = ${hasLinkCards ? #aggregates.sum(groups.![links == null ? 0 : #lists.size(links)]) : 0},
            selectedGroup = ${selectedGroupExists ? group : ''},
            showLinkStatus = ${displayCfg?.show_link_status != false},
-           canUseComments = ${cfg?.enable_comment != false and haloCommentEnabled},
-           hasLatestLinks = ${pluginFinder.available('PluginLinks', '>=2.2.1')},
-           showLinkFeeds = ${hasLatestLinks and displayCfg?.show_link_feeds != false},
            currentView = ${param.view != null and !#lists.isEmpty(param.view) ? param.view[0] : ''},
            currentFeedScope = ${param.scope != null and !#lists.isEmpty(param.scope) ? param.scope[0] : ''},
            currentFeedGroup = ${param.groupName != null and !#lists.isEmpty(param.groupName) ? param.groupName[0] : ''},
@@ -200,4 +208,28 @@
       </div>
     </div>
   </div>
+
+  <th:block th:fragment="dock">
+    <th:block th:replace="~{:: capabilities(~{:: links-dock})}" />
+  </th:block>
+
+  <th:block th:fragment="links-dock">
+    <th:block th:replace="~{modules/floating-dock :: dockFor('links', ~{:: links-dock-actions})}" />
+  </th:block>
+
+  <th:block th:fragment="links-dock-actions">
+    <a th:if="${showLinkFeeds}" th:href="@{/links(view='friends')}" data-no-swup data-links-view-link="friends"
+      class="btn dock-btn" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-dock-label="友链动态" aria-label="友链动态">
+      <span class="icon-[heroicons--rss] dock-icon" aria-hidden="true"></span>
+    </a>
+    <a th:if="${canUseComments}" th:href="@{/links(view='board')}" data-no-swup data-links-view-link="board"
+      class="btn dock-btn" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-dock-label="友链留言" aria-label="友链留言">
+      <span class="icon-[heroicons--chat-bubble-left-ellipsis] dock-icon" aria-hidden="true"></span>
+    </a>
+    <a th:if="${applyEnabled}" th:href="@{/links(view='apply')}" data-no-swup data-apply-open
+      class="btn dock-btn" th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}" data-dock-label="申请友链" aria-label="申请友链"
+      aria-haspopup="dialog" aria-controls="links-apply-dialog">
+      <span class="icon-[heroicons--plus] dock-icon" aria-hidden="true"></span>
+    </a>
+  </th:block>
 </html>
