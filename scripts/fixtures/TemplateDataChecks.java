@@ -330,7 +330,12 @@ public class TemplateDataChecks {
   }
 
   private static void footerDockSpacing(Path root) throws Exception {
-    var footer = parse(root, "modules/footer.html").selectFirst("footer").clone().empty();
+    var source = parse(root, "modules/footer.html").selectFirst("footer");
+    var backdrop = source.selectFirst(".sky-footer-backdrop");
+    check(backdrop != null && backdrop.hasClass("bg-base-100/80")
+      && backdrop.hasClass("backdrop-blur-xl") && backdrop.attr("aria-hidden").equals("true"),
+      "footer keeps its tint and blur in the decorative layer");
+    var footer = source.clone().empty();
     footer.removeAttr("th:fragment");
     for (String style : new String[] {null, "bottom", "side", "unknown"}) {
       for (Boolean enabled : new Boolean[] {null, true, false}) {
@@ -342,7 +347,7 @@ public class TemplateDataChecks {
         check(result.hasClass("pb-16") == hasDock, label + " preserves bottom clearance");
         check(result.hasClass("md:pb-0") == (hasDock && "side".equals(style)),
           label + " only side dock resets clearance on desktop");
-        check(result.hasClass("bg-base-100/80") && result.hasClass("overflow-hidden"),
+        check(result.hasClass("overflow-hidden"),
           label + " preserves footer appearance");
       }
     }

@@ -9,6 +9,20 @@
  * ==================================================*/
 .overlay-light {
   display: block;
+  /* Keep the upper artwork clear and place the shade behind the text. */
+  background:
+    radial-gradient(
+      ellipse 42% 32% at var(--index-cover-scrim-center, 50% 52%),
+      color-mix(in srgb, var(--index-cover-scrim) 32%, transparent),
+      transparent 92%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 18%,
+      color-mix(in srgb, var(--index-cover-scrim) 16%, transparent) 46%,
+      color-mix(in srgb, var(--index-cover-scrim) 47%, transparent) 74%,
+      color-mix(in srgb, var(--index-cover-scrim) 67%, transparent)
+    );
 }
 
 .overlay-dark {
@@ -21,6 +35,37 @@
 
 [data-color-scheme="dark"] .overlay-dark {
   display: block;
+}
+
+.index-media-dim {
+  display: none;
+}
+
+[data-color-scheme="dark"] .index-media-dim {
+  display: block;
+  opacity: 0.1;
+}
+
+:where(html[data-color-scheme="light"])
+  body:has(#swup[data-page="index"] [data-index-media-cover]) .navbar::after {
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--color-base-100),
+    color-mix(in srgb, var(--color-base-100) 82%, transparent) 54%,
+    color-mix(in srgb, var(--color-base-100) 25%, transparent) 78%,
+    transparent
+  );
+}
+
+:where(html[data-color-scheme="light"] #swup[data-page="index"]:has([data-index-media-cover]) #subtitle) {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+@media (width < 64rem) {
+  [data-index-media-cover] {
+    --index-cover-scrim-center: 50% 44%;
+  }
 }
 
 /* ===================================================

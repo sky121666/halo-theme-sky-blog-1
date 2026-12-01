@@ -1,8 +1,4 @@
 /* 云景与展馆材质仅随豆瓣页面加载。 */
-:where(#swup[data-page="douban"], #swup[data-page="douban"] + footer) {
-  --douban-footer-fade: clamp(76px, 9vw, 132px);
-}
-
 .douban-page {
   --douban-serif: "Songti SC", STSong, "Noto Serif CJK SC", "Noto Serif CJK JP", Georgia, serif;
   --douban-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -87,6 +83,7 @@
 }
 
 .douban-exhibit {
+  --douban-scene-fade: clamp(76px, 9vw, 132px);
   position: relative;
   isolation: isolate;
   padding-block-end: 12px;
@@ -97,7 +94,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 calc(-1 * var(--douban-footer-fade));
+  inset: 0 0 calc(-1 * var(--douban-scene-fade));
   background:
     linear-gradient(var(--douban-exhibit-veil), var(--douban-exhibit-veil)),
     url("./douban-cloud-atmosphere.jpg") center top / 100% 100% no-repeat var(--douban-wash);
@@ -105,21 +102,10 @@
     to bottom,
     transparent,
     #000 64px,
-    #000 calc(100% - var(--douban-footer-fade)),
+    #000 calc(100% - var(--douban-scene-fade)),
     transparent
   );
   pointer-events: none;
-}
-
-/* 页脚底色随云景淡入，短遮罩消除顶部磨砂与装饰光晕的裁切线。 */
-#swup[data-page="douban"] + footer {
-  border-top-color: transparent;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in oklab, var(--color-base-100) 80%, transparent) var(--douban-footer-fade)
-  );
-  mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--douban-footer-fade) * 0.3));
 }
 
 .douban-page :is(a, button, select):focus-visible {
