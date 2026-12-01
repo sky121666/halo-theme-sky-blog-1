@@ -14,6 +14,9 @@
 | `pnpm verify:plugins:deep`     | 做更完整的插件页面和接口 smoke 检查           |
 | `pnpm verify:plugin-versions`  | 通过 Halo 后端 API 检查插件安装版本和主题契约 |
 | `pnpm verify:plugin-contracts` | 校验契约清单、文档矩阵和关键模板断言          |
+| `pnpm verify:theme-settings`    | 校验主题配置迁移与 Swup 设置同步              |
+
+构建会执行配置回归。提供 `THYMELEAF_TEST_CLASSPATH` 或 `SKY_UI_JAVA_FIXTURE_CLASSPATH` 后，同一入口也运行 Thymeleaf 模板渲染检查。
 
 项目声明 Node.js `>=24.18.0 <25`，固定使用 pnpm `12.6.0`；CI 使用 Node.js `24.21.0`。依赖安装策略位于 `pnpm-workspace.yaml`，默认要求新发布的依赖经过 pnpm 12 的 24 小时观察期。TypeScript 7 用于 `tsc` 检查，`typescript-eslint` 的兼容别名使用 TypeScript 6。低于 Node 声明范围或进入 Node 25 只能视为预检查；正式构建和发版应使用 CI 组合。
 
@@ -32,6 +35,12 @@ HALO_BASE_URL=http://localhost:8091 pnpm verify:plugins
 旧站点更新前导出主题的 ConfigMap。用下面的命令生成迁移后的文件，再更新同名 ConfigMap 并重载主题配置。原始导出可用于回滚。
 
 脚本也支持已使用五个分组的配置。侧边栏小工具和首页模块会按原顺序转换为 ID 列表，单页例外的布尔显示值会转成 `on` 和 `off`。
+
+**3.0 破坏性更新**。首页、分类、标签的旧列表样式与导航样式配置失效。升级后在「公共组件 → 列表展示」重新设置，已有 3.0 规则按单规则、组规则、全站默认依次匹配。全站导航默认使用分段按钮。
+
+旧替代封面仍可迁移到列表展示的单规则。迁移时保留已经保存的场景规则，包括明确清空的规则列表。
+
+新旧配置并存时，先补齐缺少的值。遇到冲突默认采用当前结构的值，并把冲突路径写到标准错误。确认当前值来自升级后补齐的默认设置时，可加 `--prefer-legacy` 生成采用旧值的迁移文件。迁移脚本只读取源文件并输出结果。
 
 ```bash
 node scripts/migrate-theme-settings.mjs theme-config.before.json > theme-config.after.json
@@ -128,11 +137,17 @@ AI 判断规则：
 
 布局在 `#swup` 上声明 `data-page`，页面附属控件放进 `#swup-page-extras`。Vite 将 `src/pages/{page}/{page}.js` 或 `.ts` 构建为版本化入口，导航按页面加载入口。常驻导航和页脚位于这两个容器之外。
 
+友情链接由服务端校验目录设置，空值和未知值回退到分组列表。Head 引用友链公共样式和所选布局的一份专属样式。五套目录在 `#swup` 上声明 `data-page="links"`、共享的 `links.js` 入口及资源版本。
+
 页面模块导出 `mount({ content, extras, signal, initial })`，返回的清理函数会随旧页面一起释放。通过可选的 `registerAlpine(alpine)` 注册组件。首屏和站内切页使用同一个入口，组件注册先于新 DOM 初始化。插件专属资源由页面适配模块按需加载。
 
 Halo 的公共布局仍暴露 `html(head, content)`。内容片段带 `data-theme-swup` 时，主题使用单页入口接入 Swup，包括 404 的恢复路径。使用各自文档启动脚本的插件继续按其完整文档启动，调用公共布局时仍可复用站点外壳。
 
 使用 Swup 的 `page:view` 等官方生命周期。认证入口和独立应用按整页导航处理。站长可通过后台的开发者模式打开页面和插件初始化日志。
+
+## 验收材料
+
+本机截图、浏览器记录和原始测试输出放在 `.local-qa/`，新生成的报告写到 `.local-qa/reports/`。`docs/system/adaptation/evidence/` 保留支持文档结论的脱敏记录，自动化回归需要的测试夹具保留在 `scripts/fixtures/`。
 
 ## 资源缓存
 
@@ -155,7 +170,7 @@ curl -X DELETE \
 ```bash
 node scripts/verify-plugin-pages.mjs \
   --cache-fresh-since=2026-09-23T09:17:05Z \
-  --report=docs/system/adaptation/evidence/2026-09-23/cache-guard-weather-after-refresh.json
+  --report=.local-qa/reports/cache-freshness.json
 ```
 
 定位 SEO Tools、追番、装备与 Passkey 的已知问题可运行只读回归；`--cache-fresh-since` 必须填**本次** Page Cache 刷新前记录的 UTC 时刻。该脚本遇到已知缺陷会返回非零退出码，JSON 报告区分通过、失败和未测，不应把一次正常追番请求当成上游超时分支通过。
@@ -163,14 +178,14 @@ node scripts/verify-plugin-pages.mjs \
 ```bash
 node scripts/verify-plugin-runtime-issues.mjs \
   --cache-fresh-since=2026-09-23T13:50:51.716Z \
-  --report=docs/system/adaptation/evidence/2026-09-23/runtime-issues-automated.json
+  --report=.local-qa/reports/plugin-runtime-issues.json
 ```
 
 Passkey 普通用户权限另有本地一次性账号探针。它使用当前登录页的 Altcha 验证码流程，创建专用账号和角色绑定后自动清理；仅在已获授权的本地 Halo 上使用 `--allow-local-write`，不得指向正式站点或使用真实账号。若进程中断，先运行同脚本的 `--cleanup` 并确认账号、绑定均已删除；失败的 403 是诊断结果，不表示脚本通过。
 
 ```bash
 node scripts/verify-passkey-disposable.mjs --allow-local-write \
-  --report=docs/system/adaptation/evidence/2026-09-23/passkey-disposable-automated.json
+  --report=.local-qa/reports/passkey-disposable.json
 # 仅测试中断且恢复状态文件仍存在时运行：
 node scripts/verify-passkey-disposable.mjs --allow-local-write --cleanup
 ```

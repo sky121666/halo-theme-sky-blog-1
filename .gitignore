@@ -16,7 +16,17 @@ dist/
 build/
 .vite/
 .windsurf/
-.cursor/
 workers/
 .wrangler/
+
+# 本地浏览器运行记录、截图和测试输出。
 .playwright-cli/
+.playwright-mcp/
+/.codex-design-qa/
+/design-qa.md
+/.local-qa/
+
+# 依赖本机开发实例的临时插件验收脚本。
+/scripts/plugin-qa-ai-call.mjs
+/scripts/plugin-qa-ai-migrate.mjs
+/scripts/plugin-qa-session.mjs
