@@ -1,28 +1,37 @@
 # 插件能力与切页
 
-先找到页面模板的 `pluginFinder.available(...)`、Halo 提供的数据、主题显示开关，以及当前访客能做的操作。后台 `plugins.visible_modules` 控制设置入口的显示。前台的插件可用性与写入能力分别有自己的判断。用户要求适配最新版时，对照[主题记录的插件契约](../../../../scripts/plugin-contracts.mjs)、插件官方发布和实际安装版本，再用运行实例或对应版本的夹具验证新功能。
+## 接入插件功能
 
-## 新界面第一次接功能
+1. **查真实契约。** 从项目清单和功能文档定位实际模板、Finder、API 与运行时。对应功能的最低版本查源码门控。`contractVersion` 记录接口基线，`testedVersion` 对应实际回归证据。涉及新版本时核对官方发布、目标实例的安装与启用状态。需要检查实装版本时使用 `verify:plugin-versions`。 [插件契约清单](../../../../scripts/plugin-contracts.mjs) · [功能文档](../../../../docs/plugins/README.md)
+2. **核对谁能做什么。** 分开查主题设置入口、前台显示开关、插件功能开关、登录或管理权限，以及后端最终判定。`plugins.visible_modules` 控制主题后台设置入口。页面和操作沿用各自的门控，例如 Finder 调用前检查对应的 `pluginFinder.available(...)`。公开浏览、个人状态和管理写入分别确认资源范围。 [主题设置](../../../../settings.yaml)
+3. **按真实结果反馈。** 核对查询和提交的对象、保存位置、结果与错误分支。比如跨设备收藏要查到账号维度的后端保存及重新读取。插件关闭、没有权限或请求失败时，按现有交互提供可行的回退。
 
-沿着一次操作核对入口和结果。浏览、筛选、打开详情时，查已有内容字段、筛选或分页参数、原始详情地址。提交、收藏、评论时，继续查目标资源、当前用户的权限、真实保存位置和失败反馈。对照同类页面时核实资源类型与用途，例如友链订阅的收藏作用于订阅动态。
+### 定位问题归属
 
-如果读者要「换手机也能看到收藏」，提案需说明登录后由什么服务保存、怎样回读。只查到浏览器本地存储时，可把单机保存列为备选。持久化来源尚未核实时，把跨设备收藏单列为待决定的功能，先提出有真实数据支持的浏览与阅读方案。
+- 先核对目标实例加载的插件 ID、版本及来源。有本地构建或同名替换疑点时，对照同版本官方发行包或校验值。文件名和应用市场标识只能辅助识别来源。
+- 用目标实例的官方入口复现。分别检查插件原生接口、组件或模板的返回，以及主题传参、挂载、样式和切页行为。主题可使用 Halo 明确支持的同名模板覆盖。官方接口直接复现的问题按插件版本、配置、操作、预期与实测记录，主题侧保留官方提供的能力和限制。
+- 权限由官方服务端执行。分别核对公开读取、本人操作和管理操作的实际权限。禁止用 CSS 隐藏、改写插件响应或新增代理来宣称已实现后端权限。
 
-## 熟悉页面里的实际分支
+## 常用接入实例
 
-| 场景 | 实现入口 | 界面应表现什么 |
-| --- | --- | --- |
-| 友链目录与友链动态 | [SSR 模板](../../../../templates/modules/links/content.html)、[页面运行时](../../../../src/apps/links/runtime.js)、[视图历史](../../../../src/apps/links/history.js) | 分组与站点使用后台数据。公开订阅与未读、收藏、稍后阅读等个人能力按入口分别判断。保留直接打开视图、浏览器后退和空数据的行为。 |
-| 申请友链 | 模板中的 `applyEnabled` 与 `linkApplicationEnabled`，运行时的 `renderApplyCapability` 与 `canSubmitGuestApplication`，以及[访客申请模块](../../../../src/apps/links/application.js) | 主题决定入口。新增时，有管理权限显示「添加友链」。插件开放自助且进入访客申请分支时显示「提交申请」和验证码，成功后显示待审核回执。其余情况生成申请内容。更新已有友链走生成流程。根据实际配置给出提交去向或复制保存。验证码失败保留已填内容。 |
-| 瞬间评论 | [瞬间模板](../../../../templates/modules/moments/content.html)中的 `halo:comment`、[插件挂载入口](../../../../src/common/js/plugin-page.js) | 保留每条瞬间自己的 `group/kind/name`。沿当前分支的挂载入口核对插件首访初始化、Swup 切页与瞬间列表刷新时的挂载和释放。先复现有问题的进入路径，再决定修哪一层。 |
-| 图库灯箱和详情 | [图库模板](../../../../templates/modules/photos/content.html)、[图库页面](../../../../src/pages/photos/photos.js)、[共用灯箱](../../../../src/common/js/gallery.js) | 放大与详情各自有入口。追加照片后用现有 `sky:gallery-items` 同步。验收追加项也能打开，Esc 关闭后焦点回到触发处。 |
+以下从稳定的页面入口定位示例，拆出的片段和运行时按当前分支的调用关系查找。
 
-## 沿用页面的生命周期
+### 申请友链
 
-[Swup 导航](../../../../src/common/navigation.ts)替换 `#swup` 与 `#swup-page-extras`。查当前页的 `prepare`、`mount`、传入的 `signal` 与返回的清理函数。新监听、观察器和请求随页面卸载释放。导航和页脚有各自的设置同步。页内切换还要沿用已有 URL 与焦点管理。自定义抽屉或弹层需要管理焦点时，可查[共用焦点模块](../../../../src/common/js/modal-focus.js)。原生对话框保留已有的打开、关闭和焦点归还行为。
+- **入口**从模板的 `applyEnabled` 和 `linkApplicationEnabled`，追到 `renderApplyCapability`、`canSubmitGuestApplication` 及申请接口。 [友链模板](../../../../templates/modules/links/content.html) · [运行时](../../../../src/apps/links/runtime.js) · [申请接口适配](../../../../src/apps/links/application.js)
+- **生效条件**读取主题入口开关和插件自助申请状态。新增友链按现有管理权限与访客条件显示直接添加、验证码提交或生成草稿。更新路径读取同一运行时，包括有权限时的后台编辑入口。
+- **回退**沿内容模板调用的申请片段核对有效提交地址、启用的留言入口和复制草稿。意外走草稿时，分别查首屏门控和运行时降级，重点看 `refreshApplyCaptcha`、提交响应及对应的错误分支。验证码错误或过期时保留已填资料和重试入口。
+- **验收**按改动核对可用分支、失败后的重试与实际结果。访客申请受理后检查待审核回执中的站点名称、地址、时间与状态。`verify:plugin-upgrades` 里有申请接口夹具，按实际覆盖区分夹具与目标实例。 [申请接口检查](../../../../scripts/verify-plugin-upgrades.mjs)
 
-新模板能复用现有页面模块时，沿用该模块的 `data-page` 并核对它要求的 DOM。确实需要独立模块时，再对照导航的 `entries` 和 [Vite 构建入口](../../../../vite.config.ts)核对加载路径。直达、从站内进入、返回后再次操作应得到一致的结果。
+### 浏览、评论与媒体
 
-**把「能用」变成一次实际操作。** 例如查瞬间评论，分别直接打开页面、从首页点进去、展开其中一条、离开再返回，观察同一条瞬间的评论实例数与所属对象。改列表刷新时也覆盖刷新。申请表在隔离夹具中分别走访客提交成功、验证码失效重试、关闭自助后的生成流程与管理操作。真实实例关闭的功能，使用夹具说明覆盖范围。
+- **友链目录与动态**沿内容模板的调用找到当前布局，核对分组、筛选、公开订阅和个人阅读状态。分别从当前布局的筛选器和组内入口追到 URL 与返回路径。保留直达链接、返回焦点及空状态。 [友链内容模板](../../../../templates/modules/links/content.html) · [运行时](../../../../src/apps/links/runtime.js) · [视图历史](../../../../src/apps/links/history.js)
+- **AI 评论识别**查 `refreshLinkAiStatus` 和当前版本使用的插件状态接口。受保护的请求沿用现有管理能力门控。区分功能启用、模型可用与实际处理结果。 [运行时](../../../../src/apps/links/runtime.js)
+- **瞬间评论**从 `halo:comment` 核对每条瞬间的 `group/kind/name`。首访核对插件初始化，站内进入和列表刷新从 `mountPluginPage` 追到实际评论挂载函数。验收离开后多次返回，展开同一条瞬间核对评论对象、实例数与离页后异步清理。 [瞬间模板](../../../../templates/modules/moments/content.html) · [插件页面挂载](../../../../src/common/js/plugin-page.js)
+- **图库**分别追查页面模块的瀑布流、追加和清理，以及 `preparePluginPage`、`mountPluginPage` 接入的灯箱。按现有 `sky:gallery-items` 同步追加项。验收离开、返回与快速切页后一次触发只发起一次加载或打开一个灯箱，已离页请求不可回写。`gallery` 公共 CSS 有 Head 持久化规则，实例检查以行为和清理为准。 [图库页面](../../../../src/pages/photos/photos.js) · [插件挂载](../../../../src/common/js/plugin-page.js) · [共用灯箱](../../../../src/common/js/gallery.js)
 
-按实际改动选择[项目现有检查](../../../../package.json)。友链用 `pnpm run verify:links-runtime`。评论用 `verify:plugin-script-lifecycle` 和 `verify:comment-contracts`。图库用 `verify:photos-lifecycle`。键盘和弹层可用 `verify:ui-actions`。需要 Java 模板夹具时查看对应脚本输出，区分通过与跳过。
+## 页面生命周期与验证
+
+- 插件资源与实例沿页面的 `prepare`、`mount`、`signal` 与清理函数接入。首访和切页各自核对初始化；动态追加后检查宿主、实例数和已离开页面的晚到请求。修改后台布局分发、页级入口或 Head 样式时，走多布局的构建与生命周期检查。 [Swup 导航](../../../../src/common/navigation.ts) · [多布局架构](layout-architecture.md)
+- 弹层沿用原生对话框行为或共用焦点模块，验证关闭、返回与重复进入。 [共用焦点模块](../../../../src/common/js/modal-focus.js)
+- 选择相关检查。友链可用 `verify:links-runtime`，评论可用 `verify:plugin-script-lifecycle` 和 `verify:comment-contracts`，图库可用 `verify:photos-lifecycle`。按用户指定的开发实例或 `HALO_BASE_URL` 核验，确认打开的是新资源。以实际操作与夹具结果记录覆盖范围。 [项目脚本](../../../../package.json) · [本地重载与缓存说明](../../../../docs/system/development/dev.md#资源缓存)
