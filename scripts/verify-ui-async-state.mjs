@@ -1,4 +1,5 @@
 import { createPage } from "../src/common/js/page.js";
+import { MEDIA } from "../src/pages/douban/exhibit.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -247,6 +248,7 @@ function doubanFilterFixture(query = "", { deferItems = false } = {}) {
       this.dataset = filter ? { doubanFilter: filter, value } : {};
       this.children = [];
       this.attributes = new Map();
+      this.listeners = new Map();
       this.className = "";
       this.disabled = false;
       this.classList = {
@@ -263,10 +265,18 @@ function doubanFilterFixture(query = "", { deferItems = false } = {}) {
     appendChild(child) { this.children.push(child); return child; }
     append(...children) { this.children.push(...children); }
     replaceChildren(...children) { this.children = children; }
+    addEventListener(name, callback) { this.listeners.set(name, callback); }
+    querySelector(selector) {
+      if (selector === '[aria-pressed="true"]') {
+        return this.children.find(child => child.getAttribute("aria-pressed") === "true");
+      }
+      return null;
+    }
+    close() {}
+    focus() {}
     closest(selector) {
       if (selector === "[data-douban-filter]" && this.dataset.doubanFilter) return this;
-      if (selector === "[data-douban-reset]" && this.reset) return this;
-      if (selector === this.action) return this;
+      if (selector.split(", ").includes(this.action)) return this;
       return null;
     }
   }
@@ -276,10 +286,14 @@ function doubanFilterFixture(query = "", { deferItems = false } = {}) {
     return panels.get(name);
   };
   const statuses = ["done", "doing", "mark"].map(value => new FilterElement("status", value));
-  panel("[data-douban-types]").children = [new FilterElement("type")];
-  panel("[data-douban-genres]").children = [new FilterElement("genre")];
-  const buttons = () => [...statuses, ...panel("[data-douban-types]").children, ...panel("[data-douban-genres]").children];
+  const views = ["gallery", "list"].map(value => new FilterElement("view", value));
+  const buttons = () => [...statuses, ...views, ...panel("[data-douban-types]").children];
+  const pager = () => panel("[data-douban-pagination]");
+  const pageButton = action => pager().children.find(button => button.getAttribute("aria-label") === (
+    action === "prev" ? "上一页" : "下一页"
+  ));
   const listeners = new Map(), requests = [];
+  const controller = new AbortController();
   const window = {
     location: new URL(`https://halo.test/douban${query}`),
     history: {
@@ -288,21 +302,27 @@ function doubanFilterFixture(query = "", { deferItems = false } = {}) {
       replaceState(state, _, url) { this.state = state; window.location = new URL(url, window.location); },
     },
     addEventListener: (name, callback) => listeners.set(name, callback),
+    scrollTo() {},
   };
   const root = {
-    dataset: { pageSize: "20" },
     querySelector: panel,
-    querySelectorAll: () => buttons(),
+    querySelectorAll: () => [...buttons(), ...panel("[data-douban-stats]").children],
     addEventListener: (name, callback) => listeners.set(name, callback),
   };
   const code = read("src/pages/douban/douban.js").replace(/^import .*;\n/gm, "").replace(/^export .*;\n/gm, "");
-  let cleanup;
-  cleanup = vm.runInNewContext(code + "\npage.mount({});", {
+  const cleanup = vm.runInNewContext(code + "\npage.mount({ content, signal });", {
     window, URL, AbortController, Element: FilterElement,
+    content: { querySelector: () => root },
+    signal: controller.signal,
+    Option: class { constructor(text, value) { this.textContent = text; this.value = value; } },
     createHistoryRecord: (url) => window.history.pushState(null, "", url),
     updateHistoryRecord: (url) => window.history.replaceState(null, "", url),
-    normalizeDoubanItem: item => item,
-    document: { querySelector: () => root, createElement: () => new FilterElement() },
+    MEDIA,
+    createEl(_tag, className, text) {
+      return Object.assign(new FilterElement(), { className: className || "", textContent: text || "" });
+    },
+    icon: () => new FilterElement(),
+    createCard: item => item,
     skyDebug: { event() {}, warn() {} },
     fetch: async (input, options) => {
       const url = new URL(input, window.location);
@@ -324,13 +344,20 @@ function doubanFilterFixture(query = "", { deferItems = false } = {}) {
   });
   return {
     requests, panel,
-    cleanup: () => cleanup(),
+    cleanup() { controller.abort(); cleanup(); },
     settle: () => new Promise(setImmediate),
     find: (filter, value) => buttons().find(button => button.dataset.doubanFilter === filter && button.dataset.value === value),
     selected: filter => buttons().filter(button => button.dataset.doubanFilter === filter && button.getAttribute("aria-pressed") === "true").map(button => button.dataset.value),
+    genre: () => panel("[data-douban-genres]").value,
+    pageButton,
+    pageSummary: () => pager().children.at(-1)?.textContent,
+    url: () => window.location,
     click(filter, value) { listeners.get("click")({ target: this.find(filter, value) }); },
-    clickAction(action) { listeners.get("click")({ target: panel(`[data-douban-${action}]`) }); },
-    reset() { const target = new FilterElement(); target.reset = true; listeners.get("click")({ target }); },
+    clickAction(action) {
+      if (action === "prev" || action === "next") pageButton(action)?.listeners.get("click")();
+      else listeners.get("click")({ target: panel(`[data-douban-${action}]`) });
+    },
+    reset() { this.clickAction("reset"); },
     restore(query) { window.location = new URL(`/douban${query}`, window.location); listeners.get("popstate")(); },
   };
 }
@@ -342,7 +369,7 @@ test("豆瓣初次加载和异步生成的筛选按钮都向辅助技术暴露�
     assert.equal(f.find("status", "done").getAttribute("aria-pressed"), "false");
     await f.settle();
     assert.deepEqual(f.selected("type"), ["movie"]);
-    assert.deepEqual(f.selected("genre"), ["剧情"]);
+    assert.equal(f.genre(), "剧情");
     assert.equal(f.find("type", "book").getAttribute("aria-pressed"), "false");
   } finally { f.cleanup(); }
 });
@@ -355,7 +382,7 @@ test("豆瓣切换类型时同步辅助选中状态并清除旧题材", async ()
     assert.deepEqual(f.selected("type"), ["book"]);
     assert.equal(f.find("type", "movie").getAttribute("aria-pressed"), "false");
     await f.settle();
-    assert.deepEqual(f.selected("genre"), [""]);
+    assert.equal(f.genre(), "");
     f.click("status", "mark");
     assert.deepEqual(f.selected("status"), ["mark"]);
   } finally { f.cleanup(); }
@@ -368,13 +395,31 @@ test("豆瓣浏览历史恢复和重置筛选同步所有辅助选中状态", as
     f.restore("?type=book&genre=剧情&status=mark");
     await f.settle();
     assert.deepEqual(f.selected("type"), ["book"]);
-    assert.deepEqual(f.selected("genre"), ["剧情"]);
+    assert.equal(f.genre(), "剧情");
     assert.deepEqual(f.selected("status"), ["mark"]);
     f.reset();
     await f.settle();
     assert.deepEqual(f.selected("type"), [""]);
-    assert.deepEqual(f.selected("genre"), [""]);
+    assert.equal(f.genre(), "");
     assert.deepEqual(f.selected("status"), ["done"]);
+  } finally { f.cleanup(); }
+});
+
+test("豆瓣展馆和目录切换沿用当前数据，历史返回不重复请求", async () => {
+  const f = doubanFilterFixture("", { deferItems: true });
+  try {
+    f.requests[0].resolve(doubanPage(1));
+    await f.settle();
+    f.click("view", "list");
+    assert.equal(f.requests.length, 1);
+    assert.equal(f.url().searchParams.get("view"), "list");
+    assert.deepEqual(f.selected("view"), ["list"]);
+    assert.equal(f.panel("[data-douban-list]").children[0].name, "Page 1");
+    assert.equal(f.panel("[data-douban-feature]").hidden, true);
+    f.restore("?page=1&status=done");
+    assert.deepEqual(f.selected("view"), ["gallery"]);
+    assert.equal(f.panel("[data-douban-feature]").children[0].name, "Page 1");
+    assert.equal(f.requests.length, 1);
   } finally { f.cleanup(); }
 });
 
@@ -389,18 +434,18 @@ for (const [action, initial, destination] of [["next", 1, 2], ["prev", 2, 1]]) {
     try {
       f.requests[0].resolve(doubanPage(initial));
       await f.settle();
-      assert.equal(f.panel(`[data-douban-${action}]`).disabled, false);
+      assert.equal(f.pageButton(action).disabled, false);
       f.clickAction(action);
       assert.equal(f.requests.length, 2);
       assert.equal(f.requests[1].url.searchParams.get("page"), String(destination));
-      assert.equal(f.panel("[data-douban-prev]").disabled, true);
-      assert.equal(f.panel("[data-douban-next]").disabled, true);
+      assert.equal(f.pageButton("prev").disabled, true);
+      assert.equal(f.pageButton("next").disabled, true);
       f.clickAction(action);
       assert.equal(f.requests.length, 2, "pending pagination cannot move the requested page again");
       f.requests[1].resolve(doubanPage(destination));
       await f.settle();
-      assert.equal(f.panel("[data-douban-page-info]").textContent, `${destination} / 2`);
-      assert.equal(f.panel(`[data-douban-${action}]`).disabled, true);
+      assert.equal(f.pageSummary(), `${destination} / 2`);
+      assert.equal(f.pageButton(action).disabled, true);
       f.clickAction(action);
       assert.equal(f.requests.length, 2, "terminal pagination cannot request beyond the list boundary");
     } finally { f.cleanup(); }
@@ -419,12 +464,12 @@ test("豆瓣翻页等待时仍能筛选，旧响应不会解除新请求的翻�
     assert.equal(f.requests[2].url.searchParams.get("page"), "1");
     f.requests[1].resolve(doubanPage(2));
     await f.settle();
-    assert.equal(f.panel("[data-douban-next]").disabled, true);
+    assert.equal(f.pageButton("next").disabled, true);
     f.requests[2].resolve(doubanPage(1));
     await f.settle();
-    assert.equal(f.panel("[data-douban-next]").disabled, false);
-    assert.equal(f.panel("[data-douban-prev]").disabled, true);
-    assert.equal(f.panel("[data-douban-page-info]").textContent, "1 / 2");
+    assert.equal(f.pageButton("next").disabled, false);
+    assert.equal(f.pageButton("prev").disabled, true);
+    assert.equal(f.pageSummary(), "1 / 2");
   } finally { f.cleanup(); }
 });
 
@@ -442,7 +487,7 @@ test("豆瓣翻页失败可重试，重试成功恢复当前页边界", async ()
     f.requests[2].resolve(doubanPage(2));
     await f.settle();
     assert.equal(f.panel("[data-douban-error]").hidden, true);
-    assert.equal(f.panel("[data-douban-prev]").disabled, false);
-    assert.equal(f.panel("[data-douban-next]").disabled, true);
+    assert.equal(f.pageButton("prev").disabled, false);
+    assert.equal(f.pageButton("next").disabled, true);
   } finally { f.cleanup(); }
 });

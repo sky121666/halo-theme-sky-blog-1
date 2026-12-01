@@ -1,101 +1,123 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--        豆瓣记录页面主体内容                 -->
-  <!-- plugin-douban v1.2.6；不触发 douban LazyContextVariable，列表走公开 API 并归一化新旧 DTO。 -->
-  <!-- ========================================== -->
-
-  <div
-    class="douban-page relative"
-    th:fragment="douban-content"
-    th:data-page-title="${title ?: '豆瓣记录'}"
-    data-page-size="20"
-  >
-    <div class="mx-auto max-w-6xl px-4 py-8">
-      <header class="douban-header douban-animate-in">
-        <div class="min-w-0">
-          <h1 class="douban-title" th:text="${title ?: '豆瓣记录'}">豆瓣记录</h1>
-          <p class="douban-subtitle">电影、图书、音乐、游戏和舞台剧收藏</p>
+  <div class="douban-page" th:fragment="douban-content">
+    <header class="douban-sky">
+      <div
+        class="douban-sky-scene"
+        aria-hidden="true"
+        th:with="doubanSettings = ${theme.config?.['plugins']?.['douban']},
+                 bannerSource = ${doubanSettings?.['banner_source']},
+                 homeHeader = ${theme.config?.['pages']?.['index']?.['background_settings']},
+                 homeImage = ${homeHeader?.['enable_header'] != false and homeHeader?.['background_type'] == 'image'},
+                 bannerImage = ${#strings.trim(bannerSource == 'home' and homeImage ? homeHeader?.['background_image'] : (bannerSource == 'custom' or #strings.isEmpty(bannerSource) ? doubanSettings?.['banner_image'] : ''))},
+                 bannerPath = ${#strings.isEmpty(bannerImage) ? '' : #strings.toLowerCase(bannerImage.replaceFirst('[?#].*', ''))}"
+      >
+        <img
+          th:if="${not #strings.isEmpty(bannerPath) and bannerImage.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*') and !bannerPath.matches('.*[.](mp4|webm|ogg|ogv|mov|m4v)')}"
+          th:src="${bannerImage}"
+          class="douban-sky-image"
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+          onerror="this.remove()"
+        />
+      </div>
+      <div class="douban-intro">
+        <div class="douban-title-line">
+          <h1 th:text="${title ?: '豆瓣记录'}">豆瓣记录</h1>
+          <span class="douban-signature" role="img" aria-label="Douban Archive"></span>
         </div>
-        <div class="douban-count-pill">
-          <strong data-douban-total>0</strong>
-          <span>Items</span>
-        </div>
-      </header>
+        <p>
+          在豆瓣留下的观影、阅读、听歌、游戏与观剧记录。<br />
+          一些作品、一些评分，也是一段段当时的心情。
+        </p>
+        <div class="douban-stats" data-douban-stats role="group" aria-label="各类型收藏总数"></div>
+      </div>
+    </header>
 
-      <nav data-glow-owner="integration" class="sky-glow-card douban-filter-panel douban-animate-in douban-stagger-1" aria-label="豆瓣筛选">
-        <div class="douban-filter-row" data-douban-types data-motion-tabs>
-          <button class="douban-filter-item sky-glow-card active" type="button" data-douban-filter="type" data-value=""
-            data-glow-owner="integration" data-glow-interaction="hover press toggle focus" aria-pressed="true">
-            <span class="icon-[heroicons--squares-2x2] h-4 w-4"></span>
-            全部
+    <div class="douban-exhibit">
+      <section class="douban-toolbar" aria-label="收藏筛选">
+        <div class="douban-media-nav" role="group" aria-label="作品类型" data-douban-types>
+          <button class="btn btn-ghost" type="button" data-douban-filter="type" data-value="" aria-pressed="true">
+            全部作品
           </button>
         </div>
 
-        <div class="douban-filter-row douban-status-row" data-douban-status>
-          <button class="douban-filter-item sky-glow-card active" type="button" data-douban-filter="status" data-value="done"
-            data-glow-owner="integration" data-glow-interaction="hover press toggle focus" aria-pressed="true">
-            已看/已读
-          </button>
-          <button class="douban-filter-item sky-glow-card" type="button" data-douban-filter="status" data-value="doing"
-            data-glow-owner="integration" data-glow-interaction="hover press toggle focus" aria-pressed="false">
-            在看/在读
-          </button>
-          <button class="douban-filter-item sky-glow-card" type="button" data-douban-filter="status" data-value="mark"
-            data-glow-owner="integration" data-glow-interaction="hover press toggle focus" aria-pressed="false">
-            想看/想读
-          </button>
+        <div class="douban-status-nav" role="group" aria-label="收藏状态">
+          <button class="btn btn-ghost" type="button" data-douban-filter="status" data-value="done" aria-pressed="true">已完成</button>
+          <button class="btn btn-ghost" type="button" data-douban-filter="status" data-value="doing" aria-pressed="false">进行中</button>
+          <button class="btn btn-ghost" type="button" data-douban-filter="status" data-value="mark" aria-pressed="false">计划中</button>
         </div>
 
-        <div class="douban-filter-row douban-genre-row" data-douban-genres hidden>
-          <button
-            class="douban-filter-item sky-glow-card douban-genre-item active"
-            type="button"
-            data-douban-filter="genre"
-            data-value=""
-            data-glow-owner="integration"
-            data-glow-interaction="hover press toggle focus"
-            aria-pressed="true"
-          >
-            全部题材
-          </button>
+        <div class="douban-tools">
+          <select class="select select-sm douban-genre-select" data-douban-genres aria-label="题材" disabled>
+            <option value="">全部题材</option>
+          </select>
+          <div class="douban-view-switch" role="group" aria-label="展示方式">
+            <button class="btn btn-ghost btn-square" type="button" data-douban-filter="view" data-value="gallery" aria-label="展馆" title="展馆" aria-pressed="true">
+              <span class="douban-icon icon-[heroicons--squares-2x2]" aria-hidden="true"></span>
+            </button>
+            <button class="btn btn-ghost btn-square" type="button" data-douban-filter="view" data-value="list" aria-label="目录" title="目录" aria-pressed="false">
+              <span class="douban-icon icon-[heroicons--list-bullet]" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
-      </nav>
+      </section>
 
-      <section class="douban-section douban-animate-in douban-stagger-2">
-        <div class="douban-loading" data-douban-loading>
-          <span class="loading loading-spinner loading-md"></span>
-          <span>正在加载豆瓣记录</span>
+      <p class="douban-route-note" data-douban-note role="status" hidden></p>
+
+      <section class="douban-content" data-douban-collection aria-label="作品收藏" aria-busy="true">
+        <div data-douban-loading>
+          <div class="douban-loading-grid" aria-hidden="true">
+            <span class="douban-skeleton" th:each="position : ${#numbers.sequence(1, 5)}"></span>
+          </div>
+          <p class="douban-loading-caption" role="status">
+            <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+            正在读取记录
+          </p>
         </div>
 
-        <div class="douban-grid" data-douban-grid hidden></div>
-
-        <div class="douban-empty" data-douban-empty hidden>
-          <span class="icon-[heroicons--inbox-stack] mb-4 h-14 w-14"></span>
-          <p class="text-base font-medium">暂无豆瓣记录</p>
-          <p class="mt-1 text-sm opacity-70">同步数据后，这里会展示你的收藏海报。</p>
+        <div class="douban-grid" data-douban-grid hidden>
+          <p class="douban-compact-count" data-douban-compact-count></p>
+          <div class="douban-feature-grid" data-douban-feature></div>
+          <section class="douban-more-section" data-douban-more>
+            <h2 class="douban-section-title">更多记录 <span data-douban-total></span></h2>
+            <div class="douban-mini-grid" data-douban-mini></div>
+          </section>
+          <div class="douban-list-grid" data-douban-list hidden></div>
         </div>
 
-        <div class="douban-error" data-douban-error hidden>
-          <span class="icon-[heroicons--exclamation-triangle] text-warning mb-4 h-14 w-14"></span>
-          <p class="text-base font-medium" data-douban-error-title>豆瓣数据加载失败</p>
-          <p class="mt-1 text-sm opacity-70" data-douban-error-description>暂时无法连接豆瓣服务，请稍后重试。</p>
-          <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <button class="btn btn-sm btn-primary" type="button" data-douban-retry>重新加载</button>
+        <div class="douban-state-panel" data-douban-empty role="status" hidden>
+          <span class="douban-icon icon-[heroicons--inbox]" aria-hidden="true"></span>
+          <h2 data-douban-empty-title>暂无豆瓣记录</h2>
+          <p data-douban-empty-description>收藏档案还没有内容。</p>
+          <button class="btn btn-sm btn-ghost" type="button" data-douban-clear-filters>恢复默认筛选</button>
+        </div>
+
+        <div class="douban-state-panel" data-douban-error role="status" hidden>
+          <span class="douban-icon icon-[heroicons--exclamation-circle]" aria-hidden="true"></span>
+          <h2 data-douban-error-title>记录加载失败</h2>
+          <p data-douban-error-description>暂时无法读取收藏档案。</p>
+          <div class="douban-state-actions">
+            <button class="btn btn-sm" type="button" data-douban-retry>重新加载</button>
             <button class="btn btn-sm btn-ghost" type="button" data-douban-reset hidden>恢复默认筛选</button>
           </div>
         </div>
 
-        <div class="douban-pagination" data-douban-pagination hidden>
-          <button class="douban-page-btn" type="button" data-douban-prev aria-label="上一页">
-            <span class="icon-[heroicons--chevron-left] h-5 w-5"></span>
-          </button>
-          <span class="douban-page-info" data-douban-page-info>1 / 1</span>
-          <button class="douban-page-btn" type="button" data-douban-next aria-label="下一页">
-            <span class="icon-[heroicons--chevron-right] h-5 w-5"></span>
-          </button>
-        </div>
+        <nav class="douban-pager" data-douban-pagination aria-label="分页" hidden></nav>
       </section>
     </div>
+
+    <dialog class="douban-dialog" data-douban-reader aria-labelledby="douban-reader-title">
+      <header class="douban-dialog-head">
+        <h2 id="douban-reader-title" data-douban-reader-title></h2>
+        <form method="dialog">
+          <button class="btn btn-ghost btn-square" type="submit" aria-label="关闭" autofocus>
+            <span class="douban-icon icon-[heroicons--x-mark]" aria-hidden="true"></span>
+          </button>
+        </form>
+      </header>
+      <div data-douban-reader-content></div>
+    </dialog>
   </div>
 </html>

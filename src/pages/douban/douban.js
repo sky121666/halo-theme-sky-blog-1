@@ -2,30 +2,23 @@ import { createHistoryRecord, updateHistoryRecord } from "swup";
 import "./douban.css";
 import { skyDebug } from "../../common/js/debug.js";
 import { createPage } from "../../common/js/page.js";
+import { MEDIA, createCard, createEl, icon, showReader } from "./exhibit.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
-import { normalizeDoubanItem } from "../../apps/douban/model.js";
 
 const API_BASE = "/apis/api.douban.moony.la/v1alpha1/doubanmovies";
-const QUERY_KEYS = ["dataType", "genre", "page", "size", "type", "status"];
+const API_KEYS = ["dataType", "genre", "page", "size", "type", "status"];
+const QUERY_KEYS = [...API_KEYS, "view"];
 const JAVA_INT_MAX = 2147483647;
 const MAX_PAGE_SIZE = 1000;
-const DEFAULT_PAGE_SIZE = 20;
-const VALID_STATUSES = new Set(["done", "doing", "mark"]);
-const TYPE_ICONS = {
-  movie: "icon-[heroicons--film]",
-  book: "icon-[heroicons--book-open]",
-  music: "icon-[heroicons--musical-note]",
-  game: "icon-[heroicons--puzzle-piece]",
-  drama: "icon-[heroicons--sparkles]",
-};
+const DEFAULT_PAGE_SIZE = 11;
+const STATUSES = ["done", "doing", "mark"];
+const DEFAULT_STATUS_LABELS = ["已完成", "进行中", "计划中"];
+const FEATURE_POSITIONS = ["lead", "second", "third", "fourth", "fifth"];
 
-function createEl(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text != null) el.textContent = text;
-  return el;
+function defaults() {
+  return { dataType: "", genre: "", page: 1, size: DEFAULT_PAGE_SIZE, type: "", status: "done", view: "gallery" };
 }
 
 function normalizeListResult(data) {
@@ -39,114 +32,8 @@ function normalizeListResult(data) {
   };
 }
 
-function formatDate(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toISOString().slice(0, 10);
-}
-
-function appendMeta(meta, value) {
-  if (!value) return;
-  meta.appendChild(createEl("span", "", String(value)));
-}
-
-function createFilterButton({ label, value, filter, active, icon, count, extraClass = "" }) {
-  const button = createEl("button", `douban-filter-item sky-glow-card ${extraClass}${active ? " active" : ""}`.trim());
-  button.type = "button";
-  button.dataset.glowOwner = "integration";
-  button.dataset.glowInteraction = "hover press toggle focus";
-  button.dataset.doubanFilter = filter;
-  button.dataset.value = value || "";
-  button.setAttribute("aria-pressed", String(Boolean(active)));
-
-  if (icon) {
-    button.appendChild(createEl("span", `douban-type-icon ${icon}`));
-  }
-
-  button.appendChild(createEl("span", "", label));
-
-  if (count != null) {
-    button.appendChild(createEl("span", "douban-filter-count", String(count)));
-  }
-
-  return button;
-}
-
-function normalizeGenre(genre) {
-  if (typeof genre === "string") {
-    return {
-      name: genre,
-      doubanCount: null,
-    };
-  }
-
-  return {
-    name: genre?.name || "",
-    doubanCount: genre?.doubanCount,
-  };
-}
-
-function createCard(item, signal) {
-  const spec = normalizeDoubanItem(item);
-  const article = createEl("article", "douban-card-wrap");
-  const link = createEl("a", "douban-card sky-glow-card");
-  link.dataset.glowOwner = "integration";
-  link.dataset.glowInteraction = "hover press focus";
-  link.href = spec.link || "#";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-
-  const cover = createEl("div", "douban-cover");
-  if (spec.poster) {
-    const img = document.createElement("img");
-    img.src = spec.poster;
-    img.alt = spec.name || "豆瓣条目";
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.referrerPolicy = "no-referrer";
-    if (img.complete && img.naturalHeight !== 0) img.classList.add("loaded");
-    img.addEventListener("load", () => img.classList.add("loaded"), { once: true, signal });
-    img.addEventListener("error", () => img.classList.add("load-error"), { once: true, signal });
-    cover.appendChild(img);
-  }
-
-  const placeholder = createEl("div", "douban-cover-placeholder");
-  placeholder.appendChild(createEl("span", "icon-[heroicons--photo] h-8 w-8"));
-  cover.appendChild(placeholder);
-
-  if (spec.score != null && spec.score !== "") {
-    cover.appendChild(createEl("span", "douban-score", String(spec.score)));
-  }
-
-  if (spec.type) {
-    cover.appendChild(createEl("span", "douban-type-badge", spec.type));
-  }
-
-  const info = createEl("div", "douban-info");
-  info.appendChild(createEl("h2", "douban-name", spec.name || "未命名条目"));
-
-  const meta = createEl("div", "douban-meta");
-  appendMeta(meta, spec.year);
-  appendMeta(meta, spec.dataType);
-  appendMeta(meta, formatDate(spec.favesCreateTime));
-  if (meta.children.length > 0) info.appendChild(meta);
-
-  if (spec.cardSubtitle) {
-    info.appendChild(createEl("p", "douban-card-subtitle", spec.cardSubtitle));
-  }
-
-  if (spec.favesRemark) {
-    info.appendChild(createEl("p", "douban-remark", spec.favesRemark));
-  }
-
-  link.append(cover, info);
-  article.appendChild(link);
-  return article;
-}
-
 function setHidden(el, hidden) {
-  if (el) el.hidden = hidden;
+  el.hidden = hidden;
 }
 
 function buildUrl(path, params) {
@@ -172,12 +59,14 @@ function maxPageForSize(size) {
   return Math.floor(JAVA_INT_MAX / size) + 1;
 }
 
-function readQueryState(defaultSize) {
+function readQueryState() {
   const params = new URL(window.location.href).searchParams;
-  const sizeResult = parseBoundedPositiveInteger(params.get("size"), defaultSize, MAX_PAGE_SIZE);
+  const sizeResult = parseBoundedPositiveInteger(params.get("size"), DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
   const pageResult = parseBoundedPositiveInteger(params.get("page"), 1, maxPageForSize(sizeResult.value));
   const requestedStatus = params.get("status") || "done";
-  const status = VALID_STATUSES.has(requestedStatus) ? requestedStatus : "done";
+  const requestedView = params.get("view") || "gallery";
+  const status = STATUSES.includes(requestedStatus) ? requestedStatus : "done";
+  const view = requestedView === "list" ? "list" : "gallery";
 
   return {
     state: {
@@ -187,25 +76,22 @@ function readQueryState(defaultSize) {
       size: sizeResult.value,
       type: params.get("type") || "",
       status,
+      view,
     },
-    normalized: sizeResult.normalized || pageResult.normalized || status !== requestedStatus,
+    normalized: sizeResult.normalized || pageResult.normalized || status !== requestedStatus || view !== requestedView,
   };
-}
-
-function isSameQueryState(current, next) {
-  return QUERY_KEYS.every((key) => current[key] === next[key]);
 }
 
 function syncQueryState(state, method = "push") {
   const url = new URL(window.location.href);
-  QUERY_KEYS.forEach((key) => {
+  for (const key of QUERY_KEYS) {
     const value = state[key];
-    if (value == null || value === "") {
+    if (value == null || value === "" || (key === "view" && value === "gallery")) {
       url.searchParams.delete(key);
     } else {
       url.searchParams.set(key, String(value));
     }
-  });
+  }
 
   const nextUrl = `${url.pathname}${url.search}${url.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -215,68 +101,193 @@ function syncQueryState(state, method = "push") {
   else createHistoryRecord(nextUrl);
 }
 
-function initDoubanPage() {
-  const root = document.querySelector(".douban-page");
+function filterButton(type, label, glyph, count, className) {
+  const button = createEl("button", className);
+  button.type = "button";
+  button.dataset.doubanFilter = "type";
+  button.dataset.value = type;
+  if (glyph) button.append(icon(glyph));
+  button.append(createEl("span", "", label));
+  if (count != null) button.append(createEl("strong", "", count));
+  return button;
+}
+
+function pageNumbers(current, last) {
+  if (last <= 6) return Array.from({ length: last }, (_, index) => index + 1);
+  const start = Math.max(2, Math.min(current - 1, last - 3));
+  return [1, ...(start > 2 ? [null] : []), start, start + 1, start + 2, ...(start + 2 < last - 1 ? [null] : []), last];
+}
+
+function renderPager(element, result, busy, onPage) {
+  element.hidden = busy || result.totalPages <= 1;
+  if (result.totalPages <= 1) return;
+  const { page: current, totalPages: last } = result;
+  const button = (number, label, disabled, arrow) => {
+    const btn = createEl("button", `btn btn-ghost${arrow ? " douban-page-arrow" : ""}`);
+    btn.type = "button";
+    btn.disabled = busy || disabled;
+    btn.setAttribute("aria-label", label);
+    if (arrow) btn.append(icon(arrow));
+    else btn.textContent = String(number);
+    if (!arrow && number === current) btn.setAttribute("aria-current", "page");
+    btn.addEventListener("click", () => onPage(number));
+    return btn;
+  };
+
+  const numbers = pageNumbers(current, last).map((number) =>
+    number == null ? createEl("span", "douban-page-gap", "…") : button(number, `第 ${number} 页`, false),
+  );
+  element.replaceChildren(
+    button(current - 1, "上一页", !result.hasPrevious, "icon-[heroicons--chevron-left]"),
+    ...numbers,
+    button(current + 1, "下一页", !result.hasNext, "icon-[heroicons--chevron-right]"),
+    createEl("span", "douban-page-summary", `${current} / ${last}`),
+  );
+}
+
+function initDoubanPage({ content, signal }) {
+  const root = content.querySelector(".douban-page");
   if (!root) return;
 
-  const controller = new AbortController();
-  const { signal } = controller;
   const pagePathname = window.location.pathname;
-  const pageSize = parseBoundedPositiveInteger(root.dataset.pageSize, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE).value;
-  const initialQuery = readQueryState(pageSize);
+  const initialQuery = readQueryState();
   const state = initialQuery.state;
   let itemsRequest = null;
   let genresRequest = null;
   let pagination = null;
 
-  const els = {
-    total: root.querySelector("[data-douban-total]"),
-    types: root.querySelector("[data-douban-types]"),
-    genres: root.querySelector("[data-douban-genres]"),
-    grid: root.querySelector("[data-douban-grid]"),
-    loading: root.querySelector("[data-douban-loading]"),
-    empty: root.querySelector("[data-douban-empty]"),
-    error: root.querySelector("[data-douban-error]"),
-    errorTitle: root.querySelector("[data-douban-error-title]"),
-    errorDescription: root.querySelector("[data-douban-error-description]"),
-    reset: root.querySelector("[data-douban-reset]"),
-    pagination: root.querySelector("[data-douban-pagination]"),
-    pageInfo: root.querySelector("[data-douban-page-info]"),
-    prev: root.querySelector("[data-douban-prev]"),
-    next: root.querySelector("[data-douban-next]"),
+  const els = Object.fromEntries(
+    [
+      "stats",
+      "types",
+      "genres",
+      "collection",
+      "grid",
+      "feature",
+      "mini",
+      "list",
+      "more",
+      "compact-count",
+      "total",
+      "loading",
+      "empty",
+      "empty-title",
+      "empty-description",
+      "clear-filters",
+      "error",
+      "error-title",
+      "error-description",
+      "reset",
+      "pagination",
+      "reader",
+      "note",
+    ].map((key) => [
+      key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()),
+      root.querySelector(`[data-douban-${key}]`),
+    ]),
+  );
+
+  const showRouteNote = (message) => {
+    els.note.textContent = message;
+    els.note.hidden = !message;
   };
 
   const updateButtons = () => {
+    const labels = (Object.hasOwn(MEDIA, state.type) && MEDIA[state.type].statuses) || DEFAULT_STATUS_LABELS;
     root.querySelectorAll("[data-douban-filter]").forEach((button) => {
       const filter = button.dataset.doubanFilter;
-      const value = button.dataset.value || "";
-      const active = (state[filter] || "") === value;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
+      const value = button.dataset.value;
+      button.setAttribute("aria-pressed", String(state[filter] === value));
+      if (filter === "status") button.textContent = labels[STATUSES.indexOf(value)];
     });
+    const selected = els.types.querySelector('[aria-pressed="true"]');
+    if (selected && els.types.scrollWidth > els.types.clientWidth) {
+      const item = selected.getBoundingClientRect();
+      const strip = els.types.getBoundingClientRect();
+      if (item.right > strip.right) els.types.scrollLeft += item.right - strip.right + 8;
+      else if (item.left < strip.left) els.types.scrollLeft -= strip.left - item.left + 8;
+    }
+  };
+
+  const renderTypes = (remoteTypes) => {
+    const counts = new Map((remoteTypes || []).map((type) => [type.key, type]));
+    const types = new Set([...Object.keys(MEDIA), ...counts.keys()]);
+    const buttons = [filterButton("", "全部作品", null, null, "btn btn-ghost")];
+    const stats = [];
+    for (const type of types) {
+      if (typeof type !== "string" || !type) continue;
+      const known = Object.hasOwn(MEDIA, type) ? MEDIA[type] : null;
+      const label = known?.label || counts.get(type)?.name || type;
+      const glyph = known?.icon || "icon-[heroicons--archive-box]";
+      const count = remoteTypes ? (counts.get(type)?.doubanCount ?? 0) : "—";
+      buttons.push(filterButton(type, label, glyph, null, "btn btn-ghost"));
+      stats.push(filterButton(type, label, glyph, count, "douban-stat"));
+    }
+    els.types.replaceChildren(...buttons);
+    els.stats.replaceChildren(...stats);
+    updateButtons();
+  };
+
+  const openReader = (record) => showReader(els.reader, record);
+  const renderLayout = (result) => {
+    const gallery = state.view === "gallery";
+    const featured = gallery ? result.items.slice(0, FEATURE_POSITIONS.length) : [];
+    const more = gallery ? result.items.slice(FEATURE_POSITIONS.length) : [];
+    const count = `共 ${result.total} 条记录`;
+    const showMore = more.length > 0;
+    els.total.textContent = count;
+    els.compactCount.textContent = count;
+    els.compactCount.hidden = showMore || result.items.length === 0;
+    els.more.hidden = !showMore;
+    els.feature.hidden = !gallery;
+    els.list.hidden = gallery;
+    els.feature.classList.toggle("douban-feature-partial", featured.length < FEATURE_POSITIONS.length);
+    els.feature.replaceChildren(
+      ...featured.map((item, index) => createCard(item, FEATURE_POSITIONS[index], openReader)),
+    );
+    els.mini.replaceChildren(...more.map((item) => createCard(item, "mini", openReader)));
+    els.list.replaceChildren(...(gallery ? [] : result.items.map((item) => createCard(item, "list", openReader))));
+  };
+
+  const goToPage = (next) => {
+    if (
+      itemsRequest ||
+      !pagination ||
+      next === state.page ||
+      next < 1 ||
+      next > pagination.totalPages ||
+      next > maxPageForSize(state.size)
+    )
+      return;
+    state.page = next;
+    showRouteNote("");
+    syncQueryState(state);
+    els.collection.tabIndex = -1;
+    els.collection.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    void loadItems();
   };
 
   const updatePaginationButtons = () => {
-    if (els.prev) els.prev.disabled = Boolean(itemsRequest) || !pagination?.hasPrevious;
-    if (els.next) els.next.disabled = Boolean(itemsRequest) || !pagination?.hasNext;
+    if (pagination) renderPager(els.pagination, pagination, Boolean(itemsRequest), goToPage);
   };
 
   const renderItems = (result) => {
-    els.grid.replaceChildren(...result.items.map((item) => createCard(item, signal)));
-    if (els.total) els.total.textContent = String(result.total);
-    if (els.pageInfo) els.pageInfo.textContent = `${result.page} / ${Math.max(result.totalPages, 1)}`;
+    renderLayout(result);
+    const filtered = Boolean(state.type || state.genre || state.dataType || state.status !== "done");
+    els.emptyTitle.textContent = filtered ? "没有符合条件的记录" : "暂无豆瓣记录";
+    els.emptyDescription.textContent = filtered ? "试试其他类型、收藏状态或题材。" : "收藏档案还没有内容。";
+    setHidden(els.clearFilters, !filtered);
     pagination = result;
-    updatePaginationButtons();
     setHidden(els.grid, result.items.length === 0);
     setHidden(els.empty, result.items.length > 0);
-    setHidden(els.pagination, result.totalPages <= 1);
   };
 
   const renderError = (error) => {
     pagination = null;
     const status = Number(error?.status || 0);
-    let title = "豆瓣数据加载失败";
-    let description = "暂时无法连接豆瓣服务，请稍后重试。";
+    let title = "记录加载失败";
+    let description = "暂时无法读取收藏档案，请重试。";
     let canReset = false;
 
     if (error?.code === "page-out-of-range") {
@@ -285,19 +296,13 @@ function initDoubanPage() {
       canReset = true;
     } else if (status === 400 || status === 404) {
       title = "筛选条件不可用";
-      description = "当前筛选条件无法被插件处理，可恢复默认筛选后重试。";
+      description = "请恢复默认筛选后重试。";
       canReset = true;
-    } else if (status >= 500) {
-      title = "豆瓣插件服务异常";
-      description = "插件接口返回服务错误；主题已拦截非法分页参数，请检查插件日志或稍后重试。";
     }
 
-    if (els.errorTitle) els.errorTitle.textContent = title;
-    if (els.errorDescription) els.errorDescription.textContent = description;
+    els.errorTitle.textContent = title;
+    els.errorDescription.textContent = description;
     setHidden(els.reset, !canReset);
-    setHidden(els.grid, true);
-    setHidden(els.empty, true);
-    setHidden(els.pagination, true);
     setHidden(els.error, false);
     skyDebug.warn("douban", "列表加载失败", { status, error });
   };
@@ -306,15 +311,18 @@ function initDoubanPage() {
     itemsRequest?.abort();
     const request = new AbortController();
     itemsRequest = request;
-    const query = { ...state };
-    updatePaginationButtons();
+    const query = Object.fromEntries(API_KEYS.map((key) => [key, state[key]]));
 
+    els.collection.setAttribute("aria-busy", "true");
     setHidden(els.loading, false);
     setHidden(els.error, true);
+    setHidden(els.empty, true);
+    setHidden(els.grid, true);
+    setHidden(els.pagination, true);
+    updatePaginationButtons();
 
     try {
-      // Deleted records or an old deep link may point beyond the last page.
-      // Correct once within the same request lifecycle; continued changes stay retryable.
+      // Correct an old link once. A late response must not replace a newer filter or URL.
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const response = await fetch(buildUrl(API_BASE, query), { signal: request.signal });
         if (!response.ok) {
@@ -334,6 +342,7 @@ function initDoubanPage() {
           query.page = lastPage;
           state.page = lastPage;
           syncQueryState(state, "replace");
+          showRouteNote("原页码已变化，已定位到有效页。");
           continue;
         }
         renderItems(result);
@@ -348,6 +357,7 @@ function initDoubanPage() {
       if (itemsRequest === request) {
         itemsRequest = null;
         if (!signal.aborted) {
+          els.collection.setAttribute("aria-busy", "false");
           setHidden(els.loading, true);
           updatePaginationButtons();
         }
@@ -359,41 +369,21 @@ function initDoubanPage() {
     genresRequest?.abort();
     const request = new AbortController();
     genresRequest = request;
-    const type = state.type;
-
+    const renderGenres = (list) => {
+      const names = new Set(list.map((item) => (typeof item === "string" ? item : item?.name)).filter(Boolean));
+      if (state.genre) names.add(state.genre);
+      els.genres.replaceChildren(new Option("全部题材", ""), ...[...names].map((name) => new Option(name, name)));
+      els.genres.value = state.genre;
+      els.genres.disabled = names.size === 0;
+    };
+    renderGenres([]);
     try {
-      const response = await fetch(buildUrl(`${API_BASE}/-/genres`, { type }), { signal: request.signal });
+      const response = await fetch(buildUrl(`${API_BASE}/-/genres`, { type: state.type }), { signal: request.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const genres = await response.json();
-      if (signal.aborted || request.signal.aborted || genresRequest !== request) return;
-      const buttons = [
-        createFilterButton({
-          label: "全部题材",
-          value: "",
-          filter: "genre",
-          active: state.genre === "",
-          extraClass: "douban-genre-item",
-        }),
-        ...(Array.isArray(genres) ? genres : [])
-          .map(normalizeGenre)
-          .filter((genre) => genre.name)
-          .map((genre) =>
-            createFilterButton({
-              label: genre.name,
-              value: genre.name,
-              filter: "genre",
-              active: state.genre === genre.name,
-              count: genre.doubanCount,
-              extraClass: "douban-genre-item",
-            }),
-          ),
-      ];
-      els.genres.replaceChildren(...buttons);
-      setHidden(els.genres, buttons.length <= 1);
+      if (!signal.aborted && genresRequest === request) renderGenres(Array.isArray(genres) ? genres : []);
     } catch {
-      if (!signal.aborted && !request.signal.aborted && genresRequest === request) {
-        setHidden(els.genres, true);
-      }
+      // A deep-linked topic stays clearable if the option request fails.
     } finally {
       if (genresRequest === request) genresRequest = null;
     }
@@ -404,111 +394,83 @@ function initDoubanPage() {
       const response = await fetch(`${API_BASE}/-/types`, { signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const types = await response.json();
-      if (signal.aborted) return;
-      const buttons = [
-        createFilterButton({
-          label: "全部",
-          value: "",
-          filter: "type",
-          active: state.type === "",
-          icon: "icon-[heroicons--squares-2x2]",
-        }),
-        ...(Array.isArray(types) ? types : []).map((type) =>
-          createFilterButton({
-            label: type.name,
-            value: type.key,
-            filter: "type",
-            active: state.type === type.key,
-            icon: TYPE_ICONS[type.key] || "icon-[heroicons--sparkles]",
-            count: type.doubanCount,
-          }),
-        ),
-      ];
-      els.types.replaceChildren(...buttons);
+      if (!signal.aborted && Array.isArray(types)) renderTypes(types);
     } catch {
-      // 保留静态“全部”按钮。
+      // Known media remain available with their count pending or unavailable.
     }
+  };
+
+  const change = (patch, historyMode = "push") => {
+    const mediaChanged = Object.hasOwn(patch, "type") && patch.type !== state.type;
+    const queryChanged = API_KEYS.some((key) => Object.hasOwn(patch, key) && patch[key] !== state[key]);
+    const viewChanged = Object.hasOwn(patch, "view") && patch.view !== state.view;
+    Object.assign(state, patch);
+    if (historyMode !== "none") syncQueryState(state, historyMode);
+    if (!queryChanged && !viewChanged) return false;
+    showRouteNote("");
+    updateButtons();
+    if (mediaChanged) void loadGenres();
+    else els.genres.value = state.genre;
+    if (queryChanged) void loadItems();
+    else if (pagination && !itemsRequest) renderLayout(pagination);
+    return queryChanged;
   };
 
   const restoreQueryState = () => {
-    if (signal.aborted || window.location.pathname !== pagePathname) return;
-    const nextQuery = readQueryState(pageSize);
-    const nextState = nextQuery.state;
-    if (nextQuery.normalized) syncQueryState(nextState, "replace");
-    if (isSameQueryState(state, nextState)) return;
-    Object.assign(state, nextState);
-    updateButtons();
-    loadGenres();
-    loadItems();
+    if (window.location.pathname !== pagePathname) return;
+    const query = readQueryState();
+    change(query.state, query.normalized ? "replace" : "none");
   };
 
-  root.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-
-    if (target.closest("[data-douban-retry]")) {
-      loadItems();
-      return;
-    }
-
-    if (target.closest("[data-douban-reset]")) {
-      Object.assign(state, {
-        dataType: "",
-        genre: "",
-        page: 1,
-        size: pageSize,
-        type: "",
-        status: "done",
-      });
-      syncQueryState(state, "replace");
-      updateButtons();
-      loadGenres();
-      loadItems();
-      return;
-    }
-
-    const filterButton = target.closest("[data-douban-filter]");
-    if (filterButton) {
-      const filter = filterButton.dataset.doubanFilter;
-      state[filter] = filterButton.dataset.value || "";
-      state.page = 1;
-      if (filter === "type") state.genre = "";
-      updateButtons();
-      syncQueryState(state);
-      if (filter === "type") loadGenres();
-      loadItems();
-      return;
-    }
-
-    if (target.closest("[data-douban-prev]") && state.page > 1) {
-      if (itemsRequest || !pagination?.hasPrevious) return;
-      state.page -= 1;
-      syncQueryState(state);
-      loadItems();
-      return;
-    }
-
-    if (target.closest("[data-douban-next]")) {
-      if (itemsRequest || !pagination?.hasNext || state.page >= maxPageForSize(state.size)) return;
-      state.page += 1;
-      syncQueryState(state);
-      loadItems();
-    }
-  }, { signal });
-
+  root.addEventListener(
+    "click",
+    (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("[data-douban-retry]")) {
+        void loadItems();
+        return;
+      }
+      if (event.target.closest("[data-douban-reset], [data-douban-clear-filters]")) {
+        const changed = change({ ...defaults(), size: state.size, view: state.view });
+        if (!changed && !itemsRequest) void loadItems();
+        return;
+      }
+      const button = event.target.closest("[data-douban-filter]");
+      if (!button) return;
+      const { doubanFilter: filter, value } = button.dataset;
+      if (value === state[filter]) return;
+      if (filter === "type") change({ type: value, genre: "", page: 1 });
+      else if (filter === "status") change({ status: value, page: 1 });
+      else if (filter === "view") change({ view: value });
+    },
+    { signal },
+  );
+  els.genres.addEventListener("change", () => change({ genre: els.genres.value, page: 1 }), { signal });
+  els.reader.addEventListener(
+    "click",
+    (event) => {
+      if (event.target !== els.reader) return;
+      const { left, right, top, bottom } = els.reader.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+        els.reader.close();
+      }
+    },
+    { signal },
+  );
   window.addEventListener("popstate", restoreQueryState, { signal });
 
   if (initialQuery.normalized) {
     syncQueryState(state, "replace");
+    showRouteNote("链接中的筛选或页码已调整。");
     skyDebug.event("douban", "query:normalized", { page: state.page, size: state.size, status: state.status });
   }
-  updateButtons();
-  loadTypes();
-  loadGenres();
-  loadItems();
+  renderTypes(null);
+  void loadTypes();
+  void loadGenres();
+  void loadItems();
 
   return () => {
-    controller.abort();
+    els.reader.close();
     itemsRequest?.abort();
     genresRequest?.abort();
     itemsRequest = null;

@@ -379,6 +379,50 @@ public class TemplateDataChecks {
     }
   }
 
+  private static void doubanBanner(Path root) throws Exception {
+    var scene = parse(root, "modules/douban/content.html").selectFirst(".douban-sky-scene");
+    var existingUrl = "https://fixture.test/banner?size=large&format=webp";
+    record BannerCase(Map<String, Object> config, String expected) {}
+    var cases = new ArrayList<BannerCase>(List.of(
+      new BannerCase(map(), ""),
+      new BannerCase(map("plugins", map()), ""),
+      new BannerCase(map("plugins", map("douban", map())), ""),
+      new BannerCase(map("plugins", map("douban", map("banner_image", existingUrl))), existingUrl)
+    ));
+    var values = map("/upload/banner.webp", "/upload/banner.webp", "  " + existingUrl + "  ", existingUrl,
+      " ", "", "//outside.test/banner", "", "javascript:alert(1)", "", "/upload/banner.WEBM#t=2", "");
+    for (var value : values.entrySet()) {
+      var config = map("plugins", map("douban", map("banner_source", "custom", "banner_image", value.getKey())));
+      cases.add(new BannerCase(config, (String) value.getValue()));
+    }
+    var homepage = "/upload/homepage.webp";
+    var imageHeader = map("enable_header", true, "background_type", "image", "background_image", homepage);
+    var pages = map("index", map("background_settings", imageHeader));
+    for (var mode : map("default", "", "home", homepage, "custom", existingUrl, "future-mode", "").entrySet()) {
+      var config = map("pages", pages,
+        "plugins", map("douban", map("banner_source", mode.getKey(), "banner_image", existingUrl)));
+      cases.add(new BannerCase(config, (String) mode.getValue()));
+    }
+    for (var header : List.of(
+      map(), map("enable_header", false, "background_type", "image", "background_image", homepage),
+      map("background_type", "video", "background_image", homepage),
+      map("background_type", "effect", "background_image", homepage),
+      map("background_type", "image", "background_image", " ")
+    )) {
+      var config = map("pages", map("index", map("background_settings", header)),
+        "plugins", map("douban", map("banner_source", "home", "banner_image", existingUrl)));
+      cases.add(new BannerCase(config, ""));
+    }
+    for (var sample : cases) {
+      for (Object config : new Object[] {sample.config(), MAPPER.valueToTree(sample.config())}) {
+        var rendered = Jsoup.parse(render(scene.outerHtml(), map("theme", map("config", config))));
+        var img = rendered.select(".douban-sky-image");
+        check(sample.expected().isEmpty() ? img.isEmpty() : img.size() == 1 && img.attr("src").equals(sample.expected()),
+          "Douban banner " + sample.config() + " " + config.getClass().getSimpleName());
+      }
+    }
+  }
+
   private static void linksCover(Path root) throws Exception {
     record CoverCase(String label, Map<String, Object> config, String source) {}
 
@@ -667,6 +711,7 @@ public class TemplateDataChecks {
     categorySidebarWidth(root);
     categorySwitch(root);
     footerDockSpacing(root);
+    doubanBanner(root);
     linksCover(root);
     linkGroupMarks(root);
     linkDirectoryInitialState(root);

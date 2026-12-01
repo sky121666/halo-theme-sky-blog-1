@@ -29,15 +29,20 @@ function setup(page = 1, filters = {}) {
     },
   };
   const els = Object.fromEntries([
-    "grid", "total", "pageInfo", "empty", "emptyTitle", "emptyDescription", "pagination", "error", "errorTitle",
-    "errorDescription", "reset", "loading", "prev", "next",
-  ].map(key => [key, { hidden: true, textContent: "", replaceChildren(...children) { this.children = children; } }]));
+    "collection", "grid", "empty", "emptyTitle", "emptyDescription", "clearFilters", "pagination",
+    "error", "errorTitle", "errorDescription", "reset", "loading",
+  ].map(key => [key, {
+    hidden: true,
+    textContent: "",
+    setAttribute() {},
+    replaceChildren(...children) { this.children = children; },
+  }]));
   const api = vm.runInNewContext(`(() => {
     let itemsRequest = null;
     let pagination = null;
-    ${part("function normalizeListResult", "function formatDate")}
+    ${part("function normalizeListResult", "function setHidden")}
     ${part("function buildUrl", "function parseBoundedPositiveInteger")}
-    ${part("function syncQueryState", "function initDoubanPage")}
+    ${part("function syncQueryState", "function filterButton")}
     ${part("  const renderItems =", "  const loadGenres =")}
     return { loadItems, cleanup() { controller.abort(); itemsRequest?.abort(); } };
   })()`, {
@@ -45,8 +50,11 @@ function setup(page = 1, filters = {}) {
     createHistoryRecord: (url) => window.history.pushState({ source: "swup", url }, "", url),
     updateHistoryRecord: (url) => window.history.replaceState({ ...window.history.state, source: "swup", url }, "", url),
     API_BASE: "/apis/api.douban.moony.la/v1alpha1/doubanmovies",
-    QUERY_KEYS: ["dataType", "genre", "page", "size", "type", "status"],
-    createCard: item => item, updatePaginationButtons() {},
+    API_KEYS: ["dataType", "genre", "page", "size", "type", "status"],
+    QUERY_KEYS: ["dataType", "genre", "page", "size", "type", "status", "view"],
+    renderLayout(result) { els.grid.replaceChildren(...result.items); },
+    updatePaginationButtons() {},
+    showRouteNote() {},
     setHidden(element, hidden) { element.hidden = hidden; },
     skyDebug: { warn() {} },
     fetch(url, { signal }) {

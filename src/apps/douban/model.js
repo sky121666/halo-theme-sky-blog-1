@@ -2,8 +2,10 @@
 export function normalizeDoubanItem(item) {
   const entry = item && typeof item === "object" ? item : {};
   const spec = entry.spec || entry;
+  const favesScore = entry.favesScore ?? entry.faves?.score;
   return {
     ...spec,
+    ...(favesScore != null ? { favesScore } : {}),
     favesCreateTime: entry.favesCreateTime ?? entry.faves?.createTime ?? "",
     favesRemark: entry.favesRemark ?? entry.faves?.remark ?? "",
   };

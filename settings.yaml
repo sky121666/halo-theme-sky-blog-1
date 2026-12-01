@@ -5747,6 +5747,7 @@ spec:
                   - {label: 图库, value: photos}
                   - {label: 瞬间, value: moments}
                   - {label: 文档, value: docsme}
+                  - {label: 豆瓣, value: douban}
                   - {label: 追番, value: bangumi}
                   - {label: 装备, value: equipment}
                   - {label: 网抑云, value: ncm}
@@ -6297,6 +6298,47 @@ spec:
               attrs:
                 hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'docsme' || $get(sky_show_docsme).value === false
         - $formkit: group
+          name: douban
+          id: sky_douban_settings
+          label: 豆瓣
+          value:
+            # 来源缺省时沿用此前单独保存的 Banner 图片。
+            banner_image: ""
+          children:
+            - $formkit: radio
+              name: banner_source
+              key: sky_douban_banner_source
+              id: sky_douban_banner_source
+              outer-class: sky-setting-segments
+              label: Banner 背景图
+              help: 首页关闭横幅或未设置图片时，使用默认云景。
+              value:
+                if: "$get(sky_douban_settings).value.banner_image"
+                then: custom
+                else: default
+              options:
+                - label: 默认
+                  value: default
+                - label: 跟随首页
+                  value: home
+                - label: 自定义
+                  value: custom
+            - $formkit: attachment
+              name: banner_image
+              key: sky_douban_banner_image
+              preserve: true
+              if: $get(sky_douban_banner_source).value === 'custom'
+              label: 自定义背景图片
+              help: 建议使用横图。留空时使用默认云景。
+              accepts: ["image/*"]
+              width: 10rem
+              aspectRatio: 16/9
+              value: ""
+          __raw__sectionsSchema:
+            outer:
+              attrs:
+                hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'douban' || $get(sky_show_douban).value === false
+        - $formkit: group
           name: bangumi
           label: 追番
           value:
@@ -6462,6 +6504,7 @@ spec:
             photos: true
             moments: true
             docsme: true
+            douban: true
             bangumi: true
             equipment: true
             ncm: true
@@ -6497,6 +6540,13 @@ spec:
               __raw__outer-class: *sky_settings_inline_switch_outer_class
               wrapper-class: *sky_settings_inline_switch_wrapper_class
               label: 文档
+              value: true
+            - $formkit: switch
+              name: douban
+              id: sky_show_douban
+              __raw__outer-class: *sky_settings_inline_switch_outer_class
+              wrapper-class: *sky_settings_inline_switch_wrapper_class
+              label: 豆瓣
               value: true
             - $formkit: switch
               name: bangumi

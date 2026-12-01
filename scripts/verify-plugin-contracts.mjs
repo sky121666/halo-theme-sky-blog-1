@@ -694,7 +694,6 @@ for (const file of ["templates/modules/theme-script.html", "templates/modules/in
 }
 for (const [file, marker] of [
   ["templates/modules/bangumi/layout.html", 'id="bangumi-bg-container"'],
-  ["templates/modules/douban/layout.html", 'class="douban-bg pointer-events-none fixed inset-0 z-0"'],
   ["templates/modules/steam/layout.html", 'x-data="{ gameBg: null, backgroundFallback: false }"'],
 ]) {
   const source = read(file);
@@ -703,6 +702,16 @@ for (const [file, marker] of [
   if (extrasIndex === -1 || markerIndex < extrasIndex) {
     fail(`${file}: page-specific background/state must live inside #swup-page-extras`);
   }
+}
+const doubanLayout = read("templates/modules/douban/layout.html");
+const doubanNav = doubanLayout.indexOf("modules/nav :: navbar");
+const doubanMain = doubanLayout.indexOf('<main id="swup" data-page="douban"');
+if (
+  doubanNav === -1 || doubanMain <= doubanNav ||
+  !doubanContent.includes('<header class="douban-sky">') ||
+  !doubanContent.includes('class="douban-exhibit"')
+) {
+  fail("Douban must reuse the site navigation and keep its scene inside the Swup page");
 }
 if (!read("src/pages/steam/steam.css").includes('[data-color-scheme="light"] .steam-game-bg>img')) {
   fail("Steam PJAX background must keep its light color-scheme contrast rule");

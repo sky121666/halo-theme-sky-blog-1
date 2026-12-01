@@ -3,7 +3,7 @@ const documentRoutes = ["/login", "/signup", "/logout", "/password-reset", "/uc"
 
 const localQueryKeys = {
   "/links": ["view", "scope", "groupName", "linkName", "itemId", "group", "link"],
-  "/douban": ["dataType", "genre", "page", "size", "type", "status"],
+  "/douban": ["dataType", "genre", "page", "size", "type", "status", "view"],
 };
 
 export function ignoreDocumentVisit(url, base, element) {
