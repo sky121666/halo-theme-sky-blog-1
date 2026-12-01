@@ -140,12 +140,13 @@ function themeFixture(mode) {
     /<script[^>]*th:fragment="theme-bootstrap"[^>]*>([\s\S]*?)<\/script>/,
   )[1];
   const attributes = {};
+  const classes = new Set();
   const media = Object.assign(new EventTarget(), { matches: false });
   const html = {
     setAttribute: (name, value) => {
       attributes[name] = value;
     },
-    classList: { add() {}, remove() {} },
+    classList: { add: value => classes.add(value), remove: value => classes.delete(value) },
   };
   const document = { documentElement: html, dispatchEvent() {} };
   const window = { matchMedia: () => media, location: new URL("https://blog.example/") };
@@ -178,7 +179,7 @@ function themeFixture(mode) {
   const toggle = window.__toggle;
   toggle.$el = { dataset: { lightTheme: "light", darkTheme: "dark", defaultTheme: "dark_theme" } };
   toggle.init();
-  return { window, attributes, toggle, media };
+  return { window, attributes, toggle, media, classes };
 }
 
 for (const mode of ["normal", "read-failure", "write-failure"]) {
@@ -199,6 +200,21 @@ test("存储写入失败后 auto 模式仍随系统切换，不读取过期持�
   media.matches = true;
   media.dispatchEvent(Object.assign(new Event("change"), { matches: true }));
   assert.equal(attributes["data-color-scheme"], "dark");
+});
+
+test("切页同步配色和字体时保留用户模式，用启停开关决定是否采用这个模式", () => {
+  const { window, attributes, classes } = themeFixture("normal");
+  const preference = window.SkyThemePreference;
+  preference.write("dark_theme");
+  preference.sync({ lightTheme: "retro", darkTheme: "coffee", bodyFont: "font-siyuan-songti" });
+  assert.equal(attributes["data-theme"], "coffee");
+  assert.equal(attributes["data-color-scheme"], "dark");
+  assert.ok(classes.has("font-siyuan-songti"));
+  preference.sync({ showThemeToggle: "false", defaultTheme: "light_theme", lightTheme: "cupcake" });
+  assert.equal(attributes["data-theme"], "cupcake");
+  assert.equal(attributes["data-color-scheme"], "light");
+  assert.ok(!classes.has("font-siyuan-songti"));
+  assert.equal(preference.read(), "dark_theme");
 });
 
 async function docFixture({

@@ -1,6 +1,9 @@
 <!-- 首页内容区 -->
+<th:block th:fragment="main-content"
+  th:replace="~{modules/component-settings :: postList('index', ~{modules/index/content :: list-content})}" />
+
 <th:block
-  th:fragment="main-content"
+  th:fragment="list-content"
   th:with="githubUsername = ${theme.config.general.github.username},
                    profile = ${theme.config.general.profile},
                    indexCfg = ${theme.config.pages.index},
@@ -8,13 +11,12 @@
                    postSettings = ${indexCfg.post_settings},
                    momentsSettings = ${indexCfg.moments_settings},
                    hasMomentsPlugin = ${pluginFinder.available('PluginMoments', '>=1.16.1')},
-                   showMomentsTab = ${hasMomentsPlugin and momentsSettings.show_moments_tab != false},
+                   showMomentsTab = ${hasMomentsPlugin and momentFinder != null and momentsSettings.show_moments_tab != false},
                    showPostsTab = ${postSettings.show_posts != false},
                    showHeatmap = ${contentSettings.show_heatmap != false},
                    heatmapType = ${contentSettings.heatmap_type ?: 'github'},
-                   tabStyle = ${contentSettings.tab_style ?: 'chips'},
+                   tabStyle = ${listNavigationStyle},
                    tabsOrder = ${contentSettings.tabs_order ?: {'posts', 'moments'}},
-                   listStyle = ${theme.config.components.post_lists.index.list_style ?: 'magazine'},
                    postCount = ${postSettings.post_count ?: 8},
                    momentsCount = ${momentsSettings.moments_count ?: 6},
                    momentsListStyle = ${momentsSettings.list_style ?: 'two_columns'}"
@@ -52,7 +54,7 @@
       <!-- 右侧：侧边栏 -->
       <aside th:if="${showSidebar}" class="sticky top-20 hidden w-80 shrink-0 space-y-6 self-start lg:block">
         <!-- 动态小工具 -->
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
 

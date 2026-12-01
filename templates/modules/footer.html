@@ -6,10 +6,8 @@
 
   <!-- 主页脚容器 -->
   <footer
-    th:with="dockStyle = ${theme.config.components.floating_dock?.dock_style ?: 'bottom'},
-                 hasDock = ${theme.config.components.floating_dock?.enable_dock != false}"
     class="relative overflow-hidden"
-    th:classappend="${hasDock ? (dockStyle == 'side' ? 'pb-16 md:pb-0' : 'pb-16') : ''}"
+    data-sky-footer
     th:fragment="footer"
   >
     <!-- 底色、磨砂和装饰共用同一段渐隐。 -->
@@ -31,7 +29,9 @@
     </div>
 
     <!-- 页脚内容区域 -->
-    <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
+    <div class="relative mx-auto max-w-7xl px-6 lg:px-8"
+      th:with="footerSettings=|${theme.config?.components?.footer} ${site.title} ${site.logo} ${site.subtitle}|"
+      th:data-sky-footer-settings="${footerSettings.hashCode()}">
       <!-- 主要内容区域 -->
       <div class="pt-12 pb-8">
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
@@ -93,6 +93,7 @@
             <!-- 站点运行天数 -->
             <div
               id="site-days"
+              th:data-site-start-date="${theme.config.components.footer.brand_settings.site_start_date}"
               style="display: none"
               class="text-base-content/60 mt-4 flex items-center gap-2 text-sm"
               th:if="${theme.config.components.footer.brand_settings.show_site_days}"
@@ -243,6 +244,7 @@
               <a
                 th:if="${theme.config.components.footer.copyright_settings.show_police_info}"
                 id="policeRecordLink"
+                th:data-police-number="${theme.config.components.footer.copyright_settings.police_number}"
                 th:href="${not #strings.isEmpty(theme.config.components.footer.copyright_settings.police_url) ? theme.config.components.footer.copyright_settings.police_url : '#'}"
                 target="_blank"
                 rel="noopener"
@@ -342,8 +344,7 @@
         const siteDaysElement = document.getElementById("siteDays");
         if (!siteDaysRow || !siteDaysElement) return;
         siteDaysRow.style.display = "none";
-        // 建站日期 - 从主题配置中获取
-        const startDateStr = "[[${theme.config.components.footer.brand_settings.site_start_date}]]";
+        const startDateStr = siteDaysRow.dataset.siteStartDate || "";
         if (!/^\d{4}-\d{2}-\d{2}$/.test(startDateStr)) return;
         const [year, month, day] = startDateStr.split("-").map(Number);
         const startDate = new Date(year, month - 1, day);
@@ -368,8 +369,7 @@
         // 如果已配置了自定义 URL（非 # 和非空），则不需要 JS 生成
         if (policeRecordLink.href && !policeRecordLink.href.endsWith("#")) return;
 
-        // 从主题配置获取公安备案号
-        const policeNumber = "[[${theme.config.components.footer.copyright_settings.police_number}]]";
+        const policeNumber = policeRecordLink.dataset.policeNumber;
         if (policeNumber) {
           const recordCode = policeNumber.replace(/[^0-9]/g, "");
           if (recordCode) {
@@ -381,10 +381,12 @@
       /**
        * 页面加载完成后初始化页脚功能
        */
-      document.addEventListener("DOMContentLoaded", function () {
+      function initFooter() {
         calculateSiteDays();
         initPoliceRecordLink();
-      });
+      }
+      document.addEventListener("DOMContentLoaded", initFooter, { once: true });
+      document.addEventListener("sky:footer-updated", initFooter);
     </script>
 
     <!-- 系统页脚代码注入 -->

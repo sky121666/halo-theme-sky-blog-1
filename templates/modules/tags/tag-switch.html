@@ -13,6 +13,25 @@
   4. glass - 玻璃拟态：轻量毛玻璃
 -->
 
+<th:block th:fragment="navigation(tags, currentTag)"
+  th:replace="~{modules/component-settings :: postList('tag', ~{modules/tags/tag-switch :: styledNavigation(${tags}, ${currentTag})})}" />
+
+<th:block th:fragment="styledNavigation(tags, currentTag)"
+  th:switch="${listNavigationStyle}">
+  <th:block th:case="'chips'">
+    <th:block th:replace="~{modules/tags/tag-switch :: chips(${tags}, ${currentTag})}" />
+  </th:block>
+  <th:block th:case="'underline'">
+    <th:block th:replace="~{modules/tags/tag-switch :: underline(${tags}, ${currentTag})}" />
+  </th:block>
+  <th:block th:case="'glass'">
+    <th:block th:replace="~{modules/tags/tag-switch :: glass(${tags}, ${currentTag})}" />
+  </th:block>
+  <th:block th:case="*">
+    <th:block th:replace="~{modules/tags/tag-switch :: pills(${tags}, ${currentTag})}" />
+  </th:block>
+</th:block>
+
 <!-- ===================== -->
 <!-- 药丸风格 - 胶囊徽章 -->
 <!-- ===================== -->

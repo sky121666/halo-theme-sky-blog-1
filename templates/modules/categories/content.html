@@ -6,29 +6,7 @@
 <!-- 说明：结构参考 modules/post/content.html      -->
 <!-- ========================================== -->
 
-<!-- 
-  模板系统说明：
-  
-  1. 模板文件：
-     - category.html（默认）→ 使用后台设置动态选择样式
-     - category-card.html → 强制使用卡片风格
-     - category-list.html → 强制使用列表风格
-  
-  2. 后台默认设置（全局默认）
-     - 位置：主题设置 → 列表设置 → 默认分类列表风格
-     - 可选：卡片、列表
-     - 应用于：category.html 和 /categories（全部）页面
-  
-  3. 自定义模板（针对特定分类）
-     - 位置：分类管理 → 编辑分类 → 自定义模板
-     - 可选：卡片风格、列表风格
-     - 效果：直接关联到对应的模板文件（category-card.html 或 category-list.html）
-  
-  4. 功能配置（所有模板共享）
-     - 侧边栏显示/隐藏：show_sidebar
-     - 封面图回退策略：cover_fallback
-     - 每页文章数量：page_size
--->
+<!-- 分类集合和归档共享场景规则。分类专用模板可覆盖样式。 -->
 
 <!-- 分类集合内容片段：/categories -->
 <div class="relative" th:fragment="category-collection" x-data="categoriesPage()"
@@ -44,23 +22,7 @@
       <section class="flex-1 min-w-0" th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <th:block th:with="categories = ${categoryFinder.listAsTree()}">
           <!-- 分类切换块 - 根据后台设置渲染不同风格 -->
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, null)}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, null)}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, null)}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, null)}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, null)}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, null)}" />
 
           <!-- 无分类提示 -->
           <th:block th:if="${#lists.isEmpty(categories)}">
@@ -73,30 +35,8 @@
           <th:block th:with="posts=${collectionPosts}">
             <!-- 动态渲染不同风格的列表 - 使用后台默认设置 -->
             <div id="category-posts">
-          <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-              <th:block th:switch="${theme.config.components.post_lists.category.list_style}">
-                <th:block th:case="'modern'">
-                  <th:block
-                    th:replace="~{modules/categories/list-modern :: modern(${posts}, ${theme.config.components.post_lists.category})}" />
-                </th:block>
-                <th:block th:case="'media_text'">
-                  <th:block
-                    th:replace="~{modules/categories/list-media :: media_text(${posts}, ${theme.config.components.post_lists.category})}" />
-                </th:block>
-                <th:block th:case="'magazine'">
-                  <th:block
-                    th:replace="~{modules/categories/list-magazine :: magazine(${posts}, ${theme.config.components.post_lists.category})}" />
-                </th:block>
-                <th:block th:case="'minimal'">
-                  <th:block
-                    th:replace="~{modules/categories/list-minimal :: minimal(${posts}, ${theme.config.components.post_lists.category})}" />
-                </th:block>
-                <th:block th:case="*">
-                  <!-- 默认使用列表风格 -->
-                  <th:block
-                    th:replace="~{modules/categories/list-media :: media_text(${posts}, ${theme.config.components.post_lists.category})}" />
-                </th:block>
-              </th:block>
+              <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
+              <th:block th:replace="~{modules/categories/post-list :: render('category', ${posts}, null)}" />
             </div>
 
             <!-- 分页：上一页/下一页 + 下拉选择（索引页） -->
@@ -116,7 +56,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>
@@ -137,51 +77,13 @@
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <!-- 分类切换块 - 根据后台设置渲染不同风格 -->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
           <!-- 文章列表（当前分类）：使用后台默认设置 -->
-          <th:block th:switch="${theme.config.components.post_lists.category.list_style}">
-            <th:block th:case="'modern'">
-              <th:block
-                th:replace="~{modules/categories/list-modern :: modern(${posts}, ${theme.config.components.post_lists.category})}" />
-            </th:block>
-            <th:block th:case="'media_text'">
-              <th:block
-                th:replace="~{modules/categories/list-media :: media_text(${posts}, ${theme.config.components.post_lists.category})}" />
-            </th:block>
-            <th:block th:case="'magazine'">
-              <th:block
-                th:replace="~{modules/categories/list-magazine :: magazine(${posts}, ${theme.config.components.post_lists.category})}" />
-            </th:block>
-            <th:block th:case="'minimal'">
-              <th:block
-                th:replace="~{modules/categories/list-minimal :: minimal(${posts}, ${theme.config.components.post_lists.category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <!-- 默认使用卡片风格 -->
-              <th:block
-                th:replace="~{modules/categories/list-modern :: modern(${posts}, ${theme.config.components.post_lists.category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/post-list :: render('category', ${posts}, null)}" />
         </div>
 
         <!-- 分页（案例片段复用） -->
@@ -199,7 +101,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>
@@ -220,30 +122,14 @@
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <!-- 分类切换块 -->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
           <!-- 文章列表（当前分类）：强制使用卡片风格 -->
           <th:block
-            th:replace="~{modules/categories/list-modern :: modern(${posts}, ${theme.config.components.post_lists.category})}" />
+            th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'modern')}" />
         </div>
 
         <!-- 分页（案例片段复用） -->
@@ -261,7 +147,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>
@@ -282,30 +168,14 @@
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <!-- 分类切换块 -->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
           <!-- 文章列表（当前分类）：强制使用列表风格 -->
           <th:block
-            th:replace="~{modules/categories/list-media :: media_text(${posts}, ${theme.config.components.post_lists.category})}" />
+            th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'media_text')}" />
         </div>
 
         <!-- 分页（案例片段复用） -->
@@ -323,7 +193,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>
@@ -344,30 +214,14 @@
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <!-- 分类切换块 -->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
           <!-- 文章列表（当前分类）：强制使用杂志风格 -->
           <th:block
-            th:replace="~{modules/categories/list-magazine :: magazine(${posts}, ${theme.config.components.post_lists.category})}" />
+            th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'magazine')}" />
         </div>
 
         <!-- 分页（案例片段复用） -->
@@ -385,7 +239,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>
@@ -406,30 +260,14 @@
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <!-- 分类切换块 -->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
-          <th:block th:switch="${theme.config.pages.category.basic_info.category_display_style}">
-            <th:block th:case="'pills'">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'chips'">
-              <th:block th:replace="~{modules/categories/category-switch :: chips(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'underline'">
-              <th:block th:replace="~{modules/categories/category-switch :: underline(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="'glass'">
-              <th:block th:replace="~{modules/categories/category-switch :: glass(${categories}, ${category})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/category-switch :: pills(${categories}, ${category})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
           <!-- 文章列表（当前分类）：强制使用极简风格 -->
           <th:block
-            th:replace="~{modules/categories/list-minimal :: minimal(${posts}, ${theme.config.components.post_lists.category})}" />
+            th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'minimal')}" />
         </div>
 
         <!-- 分页（案例片段复用） -->
@@ -447,7 +285,7 @@
       <!-- 右侧：通用功能区块（不含文章目录） -->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+        <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
   </div>

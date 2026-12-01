@@ -7,6 +7,8 @@
   <!-- 主导航栏容器 -->
   <div
     th:fragment="navbar"
+    th:with="navSettings=|${theme.config?.components?.nav} ${theme.config?.visual?.theme_settings} ${theme.config?.visual?.components} ${site.title} ${site.logo}|"
+    th:data-sky-nav-settings="${navSettings.hashCode()}"
     class="drawer nav-wrapper sticky top-0 z-50"
     x-data="navbarController"
     @keydown.escape="if (mobileMenuOpen) { $event.preventDefault(); closeMobileMenu(true) }"

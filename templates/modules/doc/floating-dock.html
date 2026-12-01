@@ -20,7 +20,7 @@
 <!-- ========================================== -->
 
 <th:block th:fragment="docBottomDock" th:with="cfg=${theme.config.plugins.docsme?.doc_settings}">
-  <div x-data="docFloatingDock" th:attr="data-doc-name=${docTree?.metadata?.name}" x-show="isVisible"
+  <div data-sky-dock="bottom" x-data="docFloatingDock" th:attr="data-doc-name=${docTree?.metadata?.name}" x-show="isVisible"
     x-transition:enter="transition ease-in-out duration-400" x-transition:enter-start="opacity-0 translate-y-8"
     x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in-out duration-300"
     x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4"
@@ -99,7 +99,7 @@
 <!-- ========================================== -->
 
 <th:block th:fragment="docSideDock" th:with="cfg=${theme.config.plugins.docsme?.doc_settings}">
-  <div x-data="sideFloatingDock" th:attr="data-doc-name=${docTree?.metadata?.name}" x-show="isVisible"
+  <div data-sky-dock="side" x-data="sideFloatingDock" th:attr="data-doc-name=${docTree?.metadata?.name}" x-show="isVisible"
     class="fixed right-4 bottom-6 z-40">
 
     <!-- DaisyUI FAB 组件 -->
@@ -209,8 +209,8 @@
 <!-- ========================================== -->
 
 <!-- 菜单抽屉 - 原生实现 -->
-<th:block th:fragment="doc-sidebar-drawer(config)" th:with="cfg = ${config ?: theme.config.plugins.docsme?.doc_settings}">
-  <th:block th:if="${cfg?.enable_sidebar_drawer != false}">
+<th:block th:fragment="doc-sidebar-drawer(config)">
+  <th:block th:if="${config?.enable_sidebar_drawer != false}">
     <!-- 遮罩层 -->
     <div id="doc-sidebar-overlay" class="content-drawer-backdrop" aria-hidden="true"></div>
     <!-- 抽屉面板 -->
@@ -251,7 +251,7 @@
 </th:block>
 
 <th:block th:fragment="docsBottomDock">
-  <div x-data="simpleFloatingDock" x-show="isVisible" x-transition:enter="transition ease-in-out duration-400"
+  <div data-sky-dock="bottom" x-data="simpleFloatingDock" x-show="isVisible" x-transition:enter="transition ease-in-out duration-400"
     x-transition:enter-start="opacity-0 translate-y-8" x-transition:enter-end="opacity-100 translate-y-0"
     x-transition:leave="transition ease-in-out duration-300" x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-4" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
@@ -285,7 +285,7 @@
 </th:block>
 
 <th:block th:fragment="docsSideDock">
-  <div x-data="sideFloatingDock" x-show="isVisible" class="fixed right-4 bottom-6 z-40">
+  <div data-sky-dock="side" x-data="sideFloatingDock" x-show="isVisible" class="fixed right-4 bottom-6 z-40">
     <div class="fab fab-top">
       <div tabindex="0" role="button" aria-label="展开文档工具" class="btn btn-circle btn-primary shadow-lg">
         <span class="icon-[heroicons--squares-2x2] w-5 h-5"></span>
@@ -336,7 +336,7 @@
 </th:block>
 
 <th:block th:fragment="catalogBottomDock" th:with="cfg=${theme.config.plugins.docsme?.doc_catalog_settings}">
-  <div x-data="simpleFloatingDock" x-show="isVisible" x-transition:enter="transition ease-in-out duration-400"
+  <div data-sky-dock="bottom" x-data="simpleFloatingDock" x-show="isVisible" x-transition:enter="transition ease-in-out duration-400"
     x-transition:enter-start="opacity-0 translate-y-8" x-transition:enter-end="opacity-100 translate-y-0"
     x-transition:leave="transition ease-in-out duration-300" x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-4" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
@@ -385,7 +385,7 @@
 </th:block>
 
 <th:block th:fragment="catalogSideDock" th:with="cfg=${theme.config.plugins.docsme?.doc_catalog_settings}">
-  <div x-data="sideFloatingDock" x-show="isVisible" class="fixed right-4 bottom-6 z-40">
+  <div data-sky-dock="side" x-data="sideFloatingDock" x-show="isVisible" class="fixed right-4 bottom-6 z-40">
     <div class="fab fab-top">
       <div tabindex="0" role="button" aria-label="展开文档工具" class="btn btn-circle btn-primary shadow-lg">
         <span class="icon-[heroicons--squares-2x2] w-5 h-5"></span>

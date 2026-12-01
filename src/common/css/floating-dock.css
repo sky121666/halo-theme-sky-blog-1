@@ -2,6 +2,16 @@
 /*              悬浮控制栏样式                 */
 /* ========================================== */
 
+body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
+  padding-bottom: 4rem;
+}
+
+@media (width < 48rem) {
+  body:has(#swup-page-extras [data-sky-dock="side"]) [data-sky-footer] {
+    padding-bottom: 4rem;
+  }
+}
+
 /* Dock 容器样式 */
 .floating-dock-wrapper {
   /* 不设置 position，让内部 fixed 正常工作 */

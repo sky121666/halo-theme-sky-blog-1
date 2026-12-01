@@ -94,6 +94,23 @@ function syncCanonical(doc: Document, source: URL) {
   doc.head.append(link);
 }
 
+function syncThemeShell(alpine: Alpine, incoming: Document) {
+  const appearance = incoming.querySelector<HTMLScriptElement>("[data-sky-appearance]");
+  if (appearance) window.SkyThemePreference?.sync?.(appearance.dataset);
+  for (const attribute of ["data-sky-nav-settings", "data-sky-footer-settings"]) {
+    const current = document.querySelector<HTMLElement>(`[${attribute}]`);
+    const next = incoming.querySelector<HTMLElement>(`[${attribute}]`);
+    if (!current || !next || current.getAttribute(attribute) === next.getAttribute(attribute)) continue;
+    const replacement = document.importNode(next, true);
+    alpine.mutateDom(() => {
+      alpine.destroyTree(current);
+      current.replaceWith(replacement);
+      alpine.initTree(replacement);
+    });
+    if (attribute === "data-sky-footer-settings") document.dispatchEvent(new Event("sky:footer-updated"));
+  }
+}
+
 export async function startNavigation(alpine: Alpine, assetBase: string) {
   syncCanonical(document, new URL(window.location.href));
   const registered = new WeakSet<NonNullable<PageModule["registerAlpine"]>>();
@@ -307,6 +324,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     const target = getPage(document);
     const prepared = pending.get(visit);
     if (!target || !prepared) return;
+    if (visit.to.document) syncThemeShell(alpine, visit.to.document);
     stopMountedPage = mount(target, prepared, false);
   });
 

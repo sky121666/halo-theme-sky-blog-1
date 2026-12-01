@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const sidebarPages = [
   ["index"], ["article"], ["category_settings", "category"], ["tag_settings", "tag"],
@@ -12,8 +13,15 @@ const dockPages = [
   ["photos_settings", "photos"],
 ];
 const appearanceKeys = ["default_theme", "light_theme", "dark_theme"];
-const coverKeys = ["list_style", "cover_fallback_enable", "cover_fallback_mode", "cover_fallback_url"];
+const coverKeys = ["cover_fallback_enable", "cover_fallback_mode", "cover_fallback_url"];
+const postListHosts = ["index", "category", "tag"];
 const defaultPlatforms = ["wechat", "weibo", "x", "qq"];
+const sceneRuleLists = new Set([
+  "components.sidebar_overrides",
+  "components.dock_overrides",
+  "components.share_overrides",
+  "components.post_lists.overrides",
+]);
 
 function take(source, key) {
   const value = source[key];
@@ -57,7 +65,56 @@ function normalizeDisplayModes(rows, fields) {
   }
 }
 
-function normalizeCurrentSettings(config) {
+function isRecord(value) {
+  return value != null && typeof value === "object" && !Array.isArray(value);
+}
+
+function mergeSettings(current, legacy, policy, path) {
+  if (isDeepStrictEqual(current, legacy)) return current;
+  if (isRecord(current) && isRecord(legacy)) {
+    const merged = new Map(Object.entries(current));
+    for (const [key, value] of Object.entries(legacy)) {
+      if (value === undefined) continue;
+      const field = path ? `${path}.${key}` : key;
+      merged.set(key, merged.has(key) ? mergeSettings(merged.get(key), value, policy, field) : value);
+    }
+    return Object.fromEntries(merged);
+  }
+  policy.onConflict?.(path);
+  if (!policy.preferLegacy) return current;
+  if (sceneRuleLists.has(path) && Array.isArray(current) && Array.isArray(legacy)) {
+    const rows = new Map(current.map(row => [row.host, row]));
+    for (const row of legacy) rows.set(row.host, { ...rows.get(row.host), ...row });
+    return [...rows.values()];
+  }
+  return legacy;
+}
+
+function migratePostListCovers(postLists, policy) {
+  if (!isRecord(postLists)) return;
+  const overrides = postListHosts.flatMap(host => {
+    const legacy = take(postLists, host);
+    if (!isRecord(legacy)) return [];
+    if (!Object.hasOwn(legacy, "cover_fallback") && !coverKeys.some(key => Object.hasOwn(legacy, key))) return [];
+    const cover = legacy.cover_fallback;
+    const enabled = cover ? cover.enable : legacy.cover_fallback_enable;
+    const mode = cover ? cover.mode : legacy.cover_fallback_mode;
+    const image = cover ? cover.default_image : legacy.cover_fallback_url;
+    return [{
+      host,
+      cover_mode: enabled === true ? (mode === "always" ? "always" : "missing_only") : "off",
+      cover_image: image ?? "",
+    }];
+  });
+  if (!overrides.length) return;
+  postLists.defaults ??= { list_style: "modern", cover_mode: "off", cover_image: "" };
+  postLists.suites ??= [];
+  postLists.overrides = postLists.overrides == null
+    ? overrides
+    : mergeSettings(postLists.overrides, overrides, policy, "components.post_lists.overrides");
+}
+
+function normalizeCurrentSettings(config, policy) {
   const { components, pages } = config;
   normalizeIdList(components.sidebar_settings, "widgets", "widget");
   for (const row of [...(components.sidebar_suites ?? []), ...(components.sidebar_overrides ?? [])]) {
@@ -67,6 +124,7 @@ function normalizeCurrentSettings(config) {
   normalizeDisplayModes(components.sidebar_overrides, ["display"]);
   normalizeDisplayModes(components.dock_suites, ["back_to_top"]);
   normalizeDisplayModes(components.dock_overrides, ["display", "back_to_top"]);
+  migratePostListCovers(components.post_lists, policy);
   const directory = config.plugins?.links?.display_settings;
   if (["modern", "celestial", "folio", "classic", "terrain", "fold"].includes(directory?.layout_mode)) {
     directory.layout_mode = "land";
@@ -74,36 +132,34 @@ function normalizeCurrentSettings(config) {
   return config;
 }
 
-export function migrateThemeSettings(current) {
+export function migrateThemeSettings(current, policy = {}) {
   const config = structuredClone(current);
   delete config.music;
   if (config.components) delete config.components.music;
 
-  if (config.components && config.pages && config.plugins) return normalizeCurrentSettings(config);
-
   const general = config.general ?? {};
-  const visual = config.visual ?? {};
-  const nav = take(config, "nav") ?? {};
+  const nav = take(config, "nav");
   const about = config.about_settings ?? {};
   const github = about.github ?? {};
 
-  if (about.profile) general.profile = take(about, "profile");
-  general.github = takeFields(github, ["username", "stats_host", "locale", "stats_theme"]);
-  visual.global_background = take(general, "global_background");
-  visual.font_settings = take(general, "font_settings");
-  visual.theme_settings = takeFields(nav.theme_settings ?? {}, appearanceKeys);
+  const migratedGeneral = {
+    profile: take(about, "profile"),
+    github: takeFields(github, ["username", "stats_host", "locale", "stats_theme"]),
+  };
+  const visual = {
+    global_background: take(general, "global_background"),
+    font_settings: take(general, "font_settings"),
+    theme_settings: takeFields(nav?.theme_settings ?? {}, appearanceKeys),
+  };
 
   const components = {
     nav,
-    footer: take(config, "footer") ?? {},
+    footer: take(config, "footer"),
     sidebar_settings: take(general, "sidebar_settings") ?? {},
-    sidebar_suites: [],
     sidebar_overrides: [],
-    floating_dock: take(general, "floating_dock") ?? {},
-    dock_suites: [],
+    floating_dock: take(general, "floating_dock"),
     dock_overrides: [],
     share_settings: {},
-    share_suites: [],
     share_overrides: [],
     post_lists: {},
   };
@@ -159,21 +215,20 @@ export function migrateThemeSettings(current) {
     [config.moments_settings, "momentsDetail"],
     [config.docsme?.doc_settings, "docsBody"],
   ].map(([owner, host]) => [host, owner ? take(owner, "share_settings")?.share_item_ids : undefined]);
-  const globalPlatforms = platforms[0][1] ?? defaultPlatforms;
-  components.share_settings.share_item_ids = globalPlatforms;
+  const globalPlatforms = platforms[0][1] ?? config.components?.share_settings?.share_item_ids ?? defaultPlatforms;
+  if (platforms[0][1] != null) components.share_settings.share_item_ids = globalPlatforms;
   for (const [host, ids] of platforms) {
     if (ids != null && JSON.stringify(ids) !== JSON.stringify(globalPlatforms)) {
       components.share_overrides.push({ host, share_item_ids: ids });
     }
   }
 
-  components.post_lists.index = takeFields(config.index?.post_settings ?? {}, coverKeys);
+  const homeCover = takeFields(config.index?.post_settings ?? {}, coverKeys);
+  if (Object.keys(homeCover).length) components.post_lists.index = homeCover;
   for (const [key, host] of [["category_settings", "category"], ["tag_settings", "tag"]]) {
     if (!config[key]) continue;
-    components.post_lists[host] = {
-      ...takeFields(config[key].basic_info ?? {}, ["list_style"]),
-      cover_fallback: take(config[key], "cover_fallback"),
-    };
+    const legacyCover = take(config[key], "cover_fallback");
+    if (legacyCover !== undefined) components.post_lists[host] = { cover_fallback: legacyCover };
   }
 
   const pages = {};
@@ -192,15 +247,44 @@ export function migrateThemeSettings(current) {
     const plugin = take(config, key);
     if (plugin) plugins[host] = plugin;
   }
-  return normalizeCurrentSettings({ ...config, general, visual, components, pages, plugins });
+  // Only migrate values that existed. Empty legacy rule buckets carry no preference.
+  for (const key of ["sidebar_overrides", "dock_overrides", "share_overrides"]) {
+    if (!components[key].length) delete components[key];
+  }
+  if (!Object.keys(components.sidebar_settings).length) delete components.sidebar_settings;
+  if (!Object.keys(components.share_settings).length) delete components.share_settings;
+  if (!Object.keys(components.post_lists).length) delete components.post_lists;
+  if (!Object.keys(migratedGeneral.github).length) delete migratedGeneral.github;
+  if (!Object.keys(visual.theme_settings).length) delete visual.theme_settings;
+
+  return normalizeCurrentSettings({
+    ...config,
+    general: mergeSettings(general, migratedGeneral, policy, "general"),
+    visual: mergeSettings(config.visual ?? {}, visual, policy, "visual"),
+    components: mergeSettings(config.components ?? {}, components, policy, "components"),
+    pages: mergeSettings(config.pages ?? {}, pages, policy, "pages"),
+    plugins: mergeSettings(config.plugins ?? {}, plugins, policy, "plugins"),
+  }, policy);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const source = JSON.parse(await readFile(process.argv[2], "utf8"));
+  const [input, flag, ...rest] = process.argv.slice(2);
+  if (!input || rest.length || (flag !== undefined && flag !== "--prefer-legacy")) {
+    throw new Error("用法 node scripts/migrate-theme-settings.mjs <配置文件> [--prefer-legacy]");
+  }
+  const source = JSON.parse(await readFile(input, "utf8"));
   const groups = source.kind === "ConfigMap"
     ? Object.fromEntries(Object.entries(source.data ?? {}).map(([key, value]) => [key, JSON.parse(value)]))
     : source;
-  const migrated = migrateThemeSettings(groups);
+  const conflicts = new Set();
+  const migrated = migrateThemeSettings(groups, {
+    preferLegacy: flag === "--prefer-legacy",
+    onConflict: path => conflicts.add(path),
+  });
+  if (conflicts.size) {
+    console.error(flag === "--prefer-legacy" ? "以下冲突字段采用旧配置" : "以下冲突字段采用当前配置");
+    for (const field of conflicts) console.error(`- ${field}`);
+  }
   const output = source.kind === "ConfigMap"
     ? { ...source, data: Object.fromEntries(Object.entries(migrated).map(([key, value]) => [key, JSON.stringify(value)])) }
     : migrated;

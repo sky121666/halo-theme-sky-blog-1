@@ -15,7 +15,7 @@
   <th:block th:replace="~{modules/doc/floating-dock :: doc-dock}" />
   <th:block th:replace="~{modules/doc/floating-dock :: doc-comment-drawer}" />
   <th:block th:replace="~{modules/doc/floating-dock :: doc-toc-drawer}" />
-  <th:block th:replace="~{modules/doc/floating-dock :: doc-sidebar-drawer(config=null)}" />
+  <th:block th:replace="~{modules/doc/floating-dock :: doc-sidebar-drawer(config=${theme.config.plugins.docsme?.doc_settings})}" />
 </th:block>
 <th:block th:fragment="scripts">
   <!-- 禁用插件的主题切换功能，使用主题自带的 -->

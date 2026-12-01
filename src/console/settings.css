@@ -254,11 +254,67 @@
   padding-inline: 6px;
 }
 
+.sky-settings-list-display-group .sky-settings-choice-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sky-settings-group-title {
   padding-inline: 6px;
   color: #374151;
   font-size: 14px;
   font-weight: 500;
+}
+
+/* Account for Halo's 40px insets so the footer stays in the viewport. */
+.modal-content:has(form[id^="array-item-form-"] > .sky-settings-list-display-group) {
+  max-block-size: calc(100dvh - 80px);
+}
+
+/* Halo's array editor dividers also affect the custom fieldset. */
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 4px;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group) > .formkit-outer {
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding-block: 0;
+  border-block: 0;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group) > .formkit-outer > .formkit-wrapper {
+  row-gap: 8px;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group)
+  > .formkit-outer > .formkit-wrapper > .formkit-inner {
+  max-inline-size: none;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group) .sky-settings-list-display-group {
+  max-inline-size: none;
+  padding: 10px 14px 14px;
+  border: 1px solid #d1d5db;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group)
+  .sky-settings-list-display-group > .sky-settings-choice-row {
+  padding-block: 0 4px;
+}
+
+form[id^="array-item-form-"]:has(> .sky-settings-list-display-group)
+  .sky-settings-style-picker .sky-settings-preview-options {
+  max-inline-size: none;
+}
+
+@media (max-width: 390px) {
+  form[id^="array-item-form-"]:has(> .sky-settings-list-display-group) > .sky-settings-choice-row .sky-settings-choice-layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
 }
 
 .sky-settings-rules > .sky-settings-note,

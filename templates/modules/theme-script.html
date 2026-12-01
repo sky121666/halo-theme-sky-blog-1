@@ -7,6 +7,15 @@
   <th:block th:fragment="inline-script">
     <th:block th:replace="~{modules/theme-script :: theme-bootstrap}" />
     <th:block th:replace="~{modules/ncm-player :: styles}" />
+    <style data-sky-live2d-layer>
+      /* 小屏上的看板娘低于阅读工具和悬浮按钮。 */
+      @media (max-width: 640px) {
+        body > live2d-context#plugin-live2d-root {
+          position: relative;
+          z-index: 25;
+        }
+      }
+    </style>
   </th:block>
 
   <!-- ========================================== -->
@@ -21,12 +30,18 @@
   1. 如果前端开关开启 && localStorage 有缓存 → 使用缓存主题
   2. 否则 → 使用默认配置主题
 -->
-  <script th:fragment="theme-bootstrap" th:inline="javascript">
+  <script th:fragment="theme-bootstrap" data-sky-appearance
+    th:attr="data-show-theme-toggle=${theme.config.components.nav.theme_settings.show_theme_toggle},
+             data-default-theme=${theme.config.visual.theme_settings.default_theme},
+             data-light-theme=${theme.config.visual.theme_settings.light_theme},
+             data-dark-theme=${theme.config.visual.theme_settings.dark_theme},
+             data-body-font=${theme.config.visual.font_settings.body_font},
+             data-developer-mode=${theme.config.general.debug_settings.enable_developer_mode ?: theme.config.general.debug_settings.enable_global_debug ?: theme.config.general.debug_settings.enable_weather_debug ?: false},
+             data-weather-debug=${theme.config.general.debug_settings.enable_weather_debug ?: false}">
     (function () {
-      // === 主题初始化 ===
-      const showThemeToggle = /*[[${theme.config.components.nav.theme_settings.show_theme_toggle}]]*/ true;
       // 偏好存储不可用时仍建立生命周期，并保持当前文档内的主题选择。
       let memoryTheme = null;
+      let appearance;
       window.SkyThemePreference = {
         read() {
           if (memoryTheme !== null) return memoryTheme;
@@ -44,19 +59,8 @@
             // 拒绝存储或容量不足只影响跨刷新记忆，不影响本页切换。
           }
         },
+        sync: syncAppearance,
       };
-      const savedTheme = window.SkyThemePreference.read();
-      const defaultTheme = /*[[${theme.config.visual.theme_settings.default_theme}]]*/ "dark_theme";
-      const lightTheme = /*[[${theme.config.visual.theme_settings.light_theme}]]*/ "light";
-      const darkTheme = /*[[${theme.config.visual.theme_settings.dark_theme}]]*/ "dark";
-
-      // === 注入环境变量 ===
-      // 配置迁移顺序：新开发者模式 → 旧全局 Debug → 最早期天气 Debug。
-      // 这样旧配置中显式关闭 enable_global_debug 时，不会被仍开启的天气 Debug 误打开全局日志。
-      const developerMode = /*[[${theme.config.general.debug_settings.enable_developer_mode ?: theme.config.general.debug_settings.enable_global_debug ?: theme.config.general.debug_settings.enable_weather_debug ?: false}]]*/ false;
-      const weatherDebug = /*[[${theme.config.general.debug_settings.enable_weather_debug ?: false}]]*/ false;
-      window.SYS_GLOBAL_DEBUG = developerMode === true;
-      window.SYS_WEATHER_DEBUG = window.SYS_GLOBAL_DEBUG && weatherDebug === true;
 
       // 主题统一诊断出口。关闭开发者模式时全部为 no-op；开启时过滤敏感键、原始 DOM 和深层对象。
       const sensitiveKeyPattern = /(authorization|cookie|password|secret|token|csrf|pat|session|city|location|address|email|phone|content|body|html|payload|file|query|search|hash|rawdata)/i;
@@ -126,33 +130,40 @@
       // === 解析系统主题偏好 ===
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-      // 计算当前是否为暗色模式
-      // 优先级：localStorage > 默认配置，auto 模式跟随系统
-      function resolveIsDark() {
-        const effectiveMode = showThemeToggle && savedTheme ? savedTheme : defaultTheme;
-        if (effectiveMode === "auto") {
-          return prefersDark.matches;
-        }
-        return effectiveMode === "dark_theme";
+      function resolveMode() {
+        return (appearance.showThemeToggle && window.SkyThemePreference.read()) || appearance.defaultTheme;
       }
 
-      const isDark = resolveIsDark();
-      const themeName = isDark ? darkTheme : lightTheme;
-      const themeMode = isDark ? "dark" : "light";
-
-      document.documentElement.setAttribute("data-theme", themeName);
-      document.documentElement.setAttribute("data-color-scheme", themeMode);
-
-      function handleSystemThemeChange(e) {
-        var currentMode = (showThemeToggle && window.SkyThemePreference.read()) || defaultTheme;
-        if (currentMode !== "auto") return;
-        var newIsDark = e.matches;
-        var newThemeName = newIsDark ? darkTheme : lightTheme;
-        var newThemeMode = newIsDark ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", newThemeName);
-        document.documentElement.setAttribute("data-color-scheme", newThemeMode);
+      function applyColors(mode) {
+        const dark = mode === "auto" ? prefersDark.matches : mode === "dark_theme";
+        document.documentElement.setAttribute("data-theme", dark ? appearance.darkTheme : appearance.lightTheme);
+        document.documentElement.setAttribute("data-color-scheme", dark ? "dark" : "light");
       }
 
+      function syncAppearance(config) {
+        const current = {
+          showThemeToggle: config.showThemeToggle !== "false",
+          defaultTheme: config.defaultTheme || "dark_theme",
+          lightTheme: config.lightTheme || "light",
+          darkTheme: config.darkTheme || "dark",
+          bodyFont: /^font-[\w-]+$/.test(config.bodyFont) ? config.bodyFont : "font-default",
+          developerMode: config.developerMode === "true",
+          weatherDebug: config.weatherDebug === "true",
+        };
+        if (appearance && Object.keys(current).every(key => current[key] === appearance[key])) return;
+        const fontClasses = document.documentElement.classList;
+        if (appearance?.bodyFont && appearance.bodyFont !== "font-default") fontClasses.remove(appearance.bodyFont);
+        appearance = current;
+        if (appearance.bodyFont !== "font-default") fontClasses.add(appearance.bodyFont);
+        window.SYS_GLOBAL_DEBUG = appearance.developerMode;
+        window.SYS_WEATHER_DEBUG = appearance.developerMode && appearance.weatherDebug;
+        applyColors(resolveMode());
+      }
+
+      syncAppearance(document.currentScript?.dataset || {});
+      function handleSystemThemeChange() {
+        if (resolveMode() === "auto") applyColors("auto");
+      }
       // 监听系统主题变化（仅在 auto 模式下响应）
       if (typeof prefersDark.addEventListener === "function") {
         prefersDark.addEventListener("change", handleSystemThemeChange);
@@ -160,13 +171,6 @@
         prefersDark.addListener(handleSystemThemeChange);
       }
 
-      // === 全局字体按需加载 ===
-      const bodyFont = /*[[${theme.config.visual.font_settings.body_font}]]*/ "font-default";
-
-      // 应用字体类到 html 元素（全局生效）
-      if (bodyFont && bodyFont !== "font-default") {
-        document.documentElement.classList.add(bodyFont);
-      }
     })();
   </script>
 </html>

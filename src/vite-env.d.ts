@@ -7,5 +7,8 @@ export {};
 declare global {
   interface Window {
     Alpine: Alpine;
+    SkyThemePreference?: {
+      sync(settings: DOMStringMap): void;
+    };
   }
 }

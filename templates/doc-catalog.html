@@ -14,6 +14,7 @@
   <!-- 文档目录页 Dock -->
   <th:block th:fragment="dock">
     <th:block th:replace="~{modules/doc/floating-dock :: catalog-dock}" />
+    <th:block th:replace="~{modules/doc/floating-dock :: doc-sidebar-drawer(config=${theme.config.plugins.docsme?.doc_catalog_settings})}" />
   </th:block>
   <th:block th:fragment="scripts">
     <!-- 禁用插件的主题切换功能，使用主题自带的 -->

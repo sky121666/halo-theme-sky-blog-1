@@ -195,7 +195,7 @@
           th:if="${showSidebar}"
           class="sticky top-20 hidden w-80 shrink-0 space-y-6 self-start lg:block"
         >
-          <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets}, ${sidebarHost})}" />
+          <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
         </aside>
       </div>
     </div>

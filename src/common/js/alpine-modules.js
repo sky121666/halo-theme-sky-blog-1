@@ -697,6 +697,12 @@ function createThemeToggle() {
       }
     },
 
+    destroy() {
+      this.removeSystemThemeListener();
+      this.mediaQuery = null;
+      this._onSystemChange = null;
+    },
+
     onSystemChange(e) {
       if (!this.isAuto) return;
       this.isDark = e.matches;

@@ -1,61 +1,53 @@
-<th:block th:fragment="dynamic(widgets, host)"
-  th:with="fallbackWidgets=${ { 'author_card', 'blog_stats', 'categories', 'tags', 'popular_posts' } }">
-  <th:block th:each="item : ${widgets != null ? widgets : fallbackWidgets}">
-    <!-- 解析小工具类型：支持对象格式 {widget: 'name'} 和字符串格式 'name' -->
-    <th:block th:with="widgetType = ${item instanceof T(java.lang.String) ? item : item.widget}">
+<th:block th:fragment="dynamic(widgets)">
+  <th:block th:each="widgetType : ${widgets}">
 
-      <th:block th:if="${widgetType eq 'welcome_card'}">
-        <th:block th:replace="~{modules/widgets/welcome-card :: card}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'author_card'}">
-        <th:block th:replace="~{modules/widgets/author-card :: card}" />
-      </th:block>
-
-      <th:block
-        th:if="${widgetType eq 'steam_card' and pluginFinder.available('steam', '>=1.0.0')}"
-      >
-        <th:block th:replace="~{modules/widgets/steam-card :: card}" />
-      </th:block>
-
-      <th:block
-        th:if="${widgetType eq 'bangumi_card' and pluginFinder.available('plugin-bilibili-bangumi', '>=1.4.0')}"
-      >
-        <th:block th:replace="~{modules/widgets/bangumi-card :: card}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'blog_stats'}">
-        <th:block th:replace="~{modules/widgets/blog-stats :: stats}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'categories'}">
-        <th:block th:replace="~{modules/widgets/categories :: list}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'tags'}">
-        <th:block th:replace="~{modules/widgets/tags :: cloud}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'popular_posts'}">
-        <th:block th:replace="~{modules/widgets/popular-posts :: list}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'recent_posts'}">
-        <th:block th:replace="~{modules/widgets/recent-posts :: list}" />
-      </th:block>
-
-      <th:block th:if="${host == 'article' and widgetType eq 'toc'}">
-        <th:block th:replace="~{modules/post/toc :: widget}" />
-      </th:block>
-
-      <th:block th:if="${host == 'archive' and widgetType eq 'archive_sidebar'}">
-        <th:block th:replace="~{modules/widgets/archive-sidebar :: widget}" />
-      </th:block>
-
-      <th:block th:if="${widgetType eq 'online_stats' and pluginFinder.available('online', '>=1.0.5')}">
-        <th:block th:replace="~{modules/widgets/online-stats :: online}" />
-      </th:block>
-
+    <th:block th:if="${widgetType eq 'welcome_card'}">
+      <th:block th:replace="~{modules/widgets/welcome-card :: card}" />
     </th:block>
+
+    <th:block th:if="${widgetType eq 'author_card'}">
+      <th:block th:replace="~{modules/widgets/author-card :: card}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'steam_card'}">
+      <th:block th:replace="~{modules/widgets/steam-card :: card}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'bangumi_card'}">
+      <th:block th:replace="~{modules/widgets/bangumi-card :: card}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'blog_stats'}">
+      <th:block th:replace="~{modules/widgets/blog-stats :: stats}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'categories'}">
+      <th:block th:replace="~{modules/widgets/categories :: list}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'tags'}">
+      <th:block th:replace="~{modules/widgets/tags :: cloud}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'popular_posts'}">
+      <th:block th:replace="~{modules/widgets/popular-posts :: list}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'recent_posts'}">
+      <th:block th:replace="~{modules/widgets/recent-posts :: list}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'toc'}">
+      <th:block th:replace="~{modules/post/toc :: widget}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'archive_sidebar'}">
+      <th:block th:replace="~{modules/widgets/archive-sidebar :: widget}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'online_stats'}">
+      <th:block th:replace="~{modules/widgets/online-stats :: online}" />
+    </th:block>
+
   </th:block>
 </th:block>

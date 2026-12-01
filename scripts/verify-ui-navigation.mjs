@@ -940,6 +940,7 @@ test("建站日期为空、非法或在未来时隐藏整条天数，正常日�
   }
   for (const date of ["", "bad", "2026-02-30", "2099-01-01", "2026-11-07", "2026-11-06", "2024-02-29"]) {
     const row = {
+      dataset: { siteStartDate: date },
       style: {
         display: "flex",
         removeProperty(name) {
@@ -949,7 +950,7 @@ test("建站日期为空、非法或在未来时隐藏整条天数，正常日�
     };
     const days = {};
     runInNewContext(
-      `${script.replace("[[${theme.config.components.footer.brand_settings.site_start_date}]]", date)}; calculateSiteDays()`,
+      `${script}; calculateSiteDays()`,
       {
         document: { getElementById: (id) => (id === "site-days" ? row : days) },
         Date: ClockDate,

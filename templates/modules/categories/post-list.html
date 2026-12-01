@@ -1,0 +1,31 @@
+<th:block th:fragment="render(host, posts, forcedStyle)"
+  th:replace="~{modules/component-settings :: postList(${host}, ~{modules/categories/post-list :: styledList(${posts}, ${forcedStyle})})}" />
+
+<th:block th:fragment="styledList(posts, forcedStyle)"
+  th:with="legacyCover=${listDefaults == null and postLists?.overrides == null and postLists?.suites == null and postLists != null ? postLists[host] : null},
+           styles=${ {'modern', 'media_text', 'magazine', 'minimal'} },
+           styleSuite=${listSuites == null ? null : listSuites.^[#this['list_style_mode'] == 'custom' and #lists.contains(#vars.styles, #this['list_style'])]},
+           coverSuite=${listSuites == null ? null : listSuites.^[#this['cover_mode'] == 'off' or #this['cover_mode'] == 'missing_only' or #this['cover_mode'] == 'always']},
+           imageSuite=${listSuites == null ? null : listSuites.^[(#this['cover_mode'] == 'missing_only' or #this['cover_mode'] == 'always') and !#strings.isEmpty(#this['cover_image'])]},
+           localMode=${listOverride?.cover_mode},
+           localUsesImage=${localMode == 'missing_only' or localMode == 'always'},
+           coverMode=${localUsesImage or localMode == 'off' ? localMode : (coverSuite?.cover_mode ?: listDefaults?.cover_mode)},
+           coverImage=${localUsesImage and !#strings.isEmpty(listOverride?.cover_image) ? listOverride.cover_image : (imageSuite?.cover_image ?: listDefaults?.cover_image)},
+           settings=${legacyCover != null ? legacyCover : {'cover_fallback': null, 'cover_fallback_enable': coverMode == 'missing_only' or coverMode == 'always', 'cover_fallback_mode': coverMode, 'cover_fallback_url': coverImage}},
+           defaultStyle=${listDefaults?.list_style ?: 'modern'},
+           style=${forcedStyle ?: (listOverride?.list_style_mode == 'custom' and #lists.contains(styles, listOverride?.list_style) ? listOverride.list_style : (styleSuite?.list_style ?: defaultStyle))}">
+  <th:block th:switch="${style}">
+    <th:block th:case="'media_text'">
+      <th:block th:replace="~{modules/categories/list-media :: media_text(${posts}, ${settings})}" />
+    </th:block>
+    <th:block th:case="'magazine'">
+      <th:block th:replace="~{modules/categories/list-magazine :: magazine(${posts}, ${settings})}" />
+    </th:block>
+    <th:block th:case="'minimal'">
+      <th:block th:replace="~{modules/categories/list-minimal :: minimal(${posts}, ${settings})}" />
+    </th:block>
+    <th:block th:case="*">
+      <th:block th:replace="~{modules/categories/list-modern :: modern(${posts}, ${settings})}" />
+    </th:block>
+  </th:block>
+</th:block>

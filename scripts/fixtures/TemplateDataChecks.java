@@ -1,8 +1,7 @@
-import org.springframework.integration.json.JsonPropertyAccessor;
-import java.time.LocalDateTime;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,6 +11,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.springframework.context.support.StaticApplicationContext;
+import org.springframework.integration.json.JsonPropertyAccessor;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.context.IExpressionContext;
 import org.thymeleaf.linkbuilder.StandardLinkBuilder;
@@ -49,7 +49,8 @@ public class TemplateDataChecks {
     context.setVariables(variables);
     var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
     evaluation.addPropertyAccessor(new JsonPropertyAccessor());
-    context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
+    context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+      evaluation);
     return ENGINE.process(html, context);
   }
 
@@ -330,31 +331,113 @@ public class TemplateDataChecks {
   }
 
   private static void footerDockSpacing(Path root) throws Exception {
-    var source = parse(root, "modules/footer.html").selectFirst("footer");
-    var backdrop = source.selectFirst(".sky-footer-backdrop");
-    check(backdrop != null && backdrop.hasClass("bg-base-100/80")
+    var footer = parse(root, "modules/footer.html").selectFirst("footer");
+    check(footer.hasAttr("data-sky-footer") && footer.attr("th:with").isEmpty()
+      && !footer.classNames().contains("pb-16"), "footer spacing follows rendered dock instead of global config");
+    var backdrop = footer.selectFirst(".sky-footer-backdrop");
+    check(footer.hasClass("overflow-hidden") && backdrop != null && backdrop.hasClass("bg-base-100/80")
       && backdrop.hasClass("backdrop-blur-xl") && backdrop.attr("aria-hidden").equals("true"),
       "footer keeps its tint and blur in the decorative layer");
-    var footer = source.clone().empty();
-    footer.removeAttr("th:fragment");
-    for (String style : new String[] {null, "bottom", "side", "unknown"}) {
-      for (Boolean enabled : new Boolean[] {null, true, false}) {
-        var dock = map("dock_style", style, "enable_dock", enabled);
-        var theme = map("config", map("components", map("floating_dock", dock)));
-        var result = Jsoup.parse(render(footer.outerHtml(), map("theme", theme))).selectFirst("footer");
-        boolean hasDock = !Boolean.FALSE.equals(enabled);
-        String label = "footer dock style=" + style + " enabled=" + enabled;
-        check(result.hasClass("pb-16") == hasDock, label + " preserves bottom clearance");
-        check(result.hasClass("md:pb-0") == (hasDock && "side".equals(style)),
-          label + " only side dock resets clearance on desktop");
-        check(result.hasClass("overflow-hidden"),
-          label + " preserves footer appearance");
+    var styles = Files.readString(root.resolve("src/common/css/floating-dock.css"));
+    for (String fragment : List.of("floating-dock.html", "post/floating-dock.html", "doc/floating-dock.html")) {
+      var dock = parse(root, "modules/" + fragment);
+      for (String style : List.of("bottom", "side")) {
+        check(!dock.select("[data-sky-dock='" + style + "']").isEmpty(), fragment + " marks " + style + " dock");
+        check(styles.contains("#swup-page-extras [data-sky-dock=\"" + style + "\"]"), style + " spacing follows updated scene");
       }
     }
-    var theme = map("config", map("components", map("floating_dock", null)));
-    var result = Jsoup.parse(render(footer.outerHtml(), map("theme", theme))).selectFirst("footer");
-    check(result.hasClass("pb-16") && !result.hasClass("md:pb-0"),
-      "missing dock config retains default bottom dock clearance");
+  }
+
+  private static void postListRules(Path root) throws Exception {
+    var resolver = parse(root, "modules/component-settings.html")
+      .getElementsByAttributeValue("th:fragment", "postList(host, content)").first();
+    var fragment = parse(root, "modules/categories/post-list.html").getAllElements().stream()
+      .filter(el -> el.attr("th:fragment").startsWith("styledList(")).findFirst().orElseThrow();
+    var card = parse(root, "modules/categories/list-modern.html").getAllElements().stream()
+      .filter(el -> el.attr("th:with").contains("coverUrl=")).findFirst().orElseThrow();
+    var probe = new Element("div").attr("th:with", resolver.attr("th:with"));
+    probe.appendElement("p").attr("id", "navigation").attr("th:text", "${listNavigationStyle}");
+    var listing = probe.appendElement("div").attr("th:with", fragment.attr("th:with"));
+    listing.appendElement("p").attr("id", "style").attr("th:text", "${style}");
+    listing.appendElement("p").attr("id", "cover").attr("th:with", card.attr("th:with"))
+      .attr("th:text", "${coverUrl}");
+    var defaults = map("list_style", "modern", "navigation_style", "glass", "cover_mode", "missing_only", "cover_image", "/global.jpg");
+    var legacy = map("list_style", "magazine", "cover_fallback_enable", true, "cover_fallback_mode", "always",
+      "cover_fallback_url", "/old.jpg");
+    var groups = List.of(
+      map("hosts", List.of("index", "category"), "list_style_mode", "custom", "list_style", "media_text",
+        "navigation_style", "inherit", "cover_mode", "inherit"),
+      map("hosts", List.of("index", "category"), "list_style_mode", "custom", "list_style", "magazine",
+        "navigation_style", "chips", "cover_mode", "always", "cover_image", "/group.jpg"),
+      map("hosts", List.of("index", "category"), "navigation_style", "pills"));
+    var override = map("host", "index", "list_style_mode", "custom", "list_style", "minimal",
+      "navigation_style", "underline", "cover_mode", "off");
+    var inheritImage = map("host", "index", "list_style_mode", "inherit", "navigation_style", "unknown",
+      "cover_mode", "missing_only", "cover_image", "");
+    var active = map("defaults", defaults, "suites", groups, "overrides", List.of(override), "index", legacy);
+    var cleared = map("defaults", defaults, "suites", List.of(), "overrides", List.of(), "index", legacy);
+    var noImage = map("defaults", defaults, "suites", groups, "overrides", List.of(inheritImage));
+    var oldOnly = map("index", legacy, "category", map("list_style", "minimal",
+      "cover_fallback", map("enable", true, "mode", "always", "default_image", "/old-nested.jpg")));
+    var cases = List.of(
+      map("config", active, "host", "index", "navigation", "underline", "style", "minimal", "cover", "/original.jpg"),
+      map("config", active, "host", "category", "navigation", "chips", "style", "media_text", "cover", "/group.jpg?id=fixture"),
+      map("config", active, "host", "category", "forcedStyle", "magazine", "navigation", "chips",
+        "style", "magazine", "cover", "/group.jpg?id=fixture"),
+      map("config", active, "host", "tag", "navigation", "glass", "style", "modern", "cover", "/original.jpg"),
+      map("config", noImage, "host", "index", "original", "", "navigation", "chips", "style", "media_text", "cover", "/group.jpg?id=fixture"),
+      map("config", cleared, "host", "index", "original", "", "navigation", "glass", "style", "modern", "cover", "/global.jpg?id=fixture"),
+      map("config", oldOnly, "host", "index", "navigation", "chips", "style", "modern", "cover", "/old.jpg?id=fixture"),
+      map("config", oldOnly, "host", "category", "navigation", "chips", "style", "modern", "cover", "/old-nested.jpg?id=fixture"),
+      map("config", map("defaults", map("navigation_style", "inherit")), "host", "tag", "navigation", "chips",
+        "style", "modern", "cover", "/original.jpg")
+    );
+    for (var sample : cases) {
+      var theme = map("config", MAPPER.valueToTree(map("components", map("post_lists", sample.get("config")))));
+      var post = map("metadata", map("name", "fixture"), "spec", map("cover", sample.getOrDefault("original", "/original.jpg")));
+      var result = Jsoup.parse(render(probe.outerHtml(), map("theme", theme, "post", post,
+        "host", sample.get("host"), "forcedStyle", sample.get("forcedStyle"))));
+      check(result.select("#navigation").text().equals(sample.get("navigation")),
+        "list navigation priority " + sample.get("host"));
+      check(result.select("#style").text().equals(sample.get("style")), "list style priority " + sample.get("host"));
+      check(result.select("#cover").text().equals(sample.get("cover")), "list cover priority " + sample.get("host"));
+    }
+  }
+
+  public static class DisabledPluginFinder {
+    public boolean available(String name, String version) { return false; }
+  }
+
+  private static void sidebarVisibility(Path root) throws Exception {
+    var resolver = parse(root, "modules/component-settings.html")
+      .getElementsByAttributeValue("th:fragment", "sidebar(host, content)").first();
+    var aside = parse(root, "modules/index/content.html").selectFirst("aside").clone().empty();
+    var toc = parse(root, "modules/post/floating-dock.html").selectFirst("button[data-drawer-open=post-toc-drawer]").clone();
+    var probe = new Element("div").attr("th:with", resolver.attr("th:with"));
+    probe.appendChild(aside).appendChild(toc);
+    for (var sample : List.of(
+      map("host", "article", "widgets", List.of(), "sidebar", false, "toc", false),
+      map("host", "article", "widgets", List.of("author_card"), "sidebar", true, "toc", false),
+      map("host", "article", "widgets", List.of(map("widget", "toc")), "sidebar", true, "toc", true),
+      map("host", "index", "widgets", List.of("toc", "steam_card", "online_stats"), "sidebar", false, "toc", false)
+    )) {
+      var rule = map("host", sample.get("host"), "display", "inherit", "override_widgets", true, "widgets", sample.get("widgets"));
+      var config = MAPPER.valueToTree(map("components", map("sidebar_overrides", List.of(rule)),
+        "pages", map("article", map("dock_settings", map("enable_toc_drawer", true)))));
+      var rendered = Jsoup.parse(render(probe.outerHtml(), map("theme", map("config", config),
+        "host", sample.get("host"), "pluginFinder", new DisabledPluginFinder())));
+      check((rendered.selectFirst("aside") != null) == (boolean) sample.get("sidebar"),
+        "sidebar reserved only for available widgets " + sample.get("widgets"));
+      check(rendered.selectFirst("button[data-drawer-open]").hasClass("lg:hidden!") == (boolean) sample.get("toc"),
+        "desktop TOC button follows the actual sidebar TOC " + sample.get("widgets"));
+    }
+  }
+
+  private static void emptyHomeColumns(Path root) throws Exception {
+    var tabs = parse(root, "modules/widgets/tabs_group.html")
+      .getElementsByAttributeValue("th:fragment", "tabs_group(context)").first().clone().removeAttr("th:fragment");
+    var document = Jsoup.parse(render(tabs.outerHtml(), map("showPostsTab", false, "showMomentsTab", false)));
+    check(document.select("[role=tablist], [role=tabpanel], .mb-8").isEmpty(), "disabled homepage columns leave no empty toolbar");
   }
 
   private static void categorySwitch(Path root) throws Exception {
@@ -382,6 +465,58 @@ public class TemplateDataChecks {
           style + " selects the last child");
       }
     }
+  }
+
+  public static class AuthorPageFinder {
+    Map<?, ?> params;
+
+    public Map<String, Object> list(Map<?, ?> query) {
+      params = query;
+      return page((int) query.get("page"), (int) query.get("size"));
+    }
+
+    static Map<String, Object> page(int page, int size) {
+      long total = 21;
+      long totalPages = (total + size - 1) / size;
+      var items = java.util.Collections.nCopies((int) Math.max(0, Math.min(size, total - (page - 1L) * size)), "post");
+      return map("items", items, "size", size, "page", page, "totalPages", totalPages, "hasNext", page < totalPages,
+        "nextUrl", "/authors/owner/page/" + (page + 1), "prevUrl", "/authors/owner");
+    }
+  }
+
+  private static void authorPagination(Path root) throws Exception {
+    var source = parse(root, "modules/author/content.html");
+    var content = source.getElementsByAttributeValue("th:fragment", "author-content").first();
+    var pagination = source.getAllElements().stream().filter(el -> el.attr("th:with").contains("previousUrl="))
+      .findFirst().orElseThrow();
+    var probe = new Element("div").attr("th:with", content.attr("th:with"));
+    probe.appendElement("p").attr("th:text", "${#lists.size(authorPosts.items)}");
+    probe.appendChild(pagination.clone());
+    probe.appendChild(source.selectFirst("[data-author-page-recovery]").parent().clone());
+    var author = map("metadata", map("name", "owner"), "status", map("permalink", "/authors/owner"));
+    for (int size : List.of(5, 10, 50, 99)) {
+      var finder = new AuthorPageFinder();
+      var theme = map("config", MAPPER.valueToTree(map("pages", map("author", map("content_settings", map("page_size", size))))));
+      int page = size == 50 ? 1 : 2;
+      var rendered = Jsoup.parse(render(probe.outerHtml(), map("theme", theme, "author", author,
+        "posts", AuthorPageFinder.page(page, 10), "postFinder", finder)));
+      boolean usesFinder = size == 5 || size == 50;
+      check(usesFinder ? map("page", page, "size", size, "owner", "owner").equals(finder.params) : finder.params == null,
+        "author pagination query for size " + size);
+      check(rendered.select("p").text().equals(size == 5 ? "5" : size == 50 ? "21" : "10"),
+        "author renders configured page size " + size);
+      check(rendered.select("a[rel=next]").attr("href").equals(size == 50 ? "" : "/authors/owner/page/3"),
+        "author next link matches actual page count " + size);
+      check(rendered.select("a[rel=prev]").attr("href").equals(size == 50 ? "" : "/authors/owner"),
+        "author previous link retains core routes " + size);
+    }
+    var theme = map("config", MAPPER.valueToTree(map("pages", map("author", map("content_settings", map("page_size", 10))))));
+    var overflow = Jsoup.parse(render(probe.outerHtml(), map("theme", theme, "author", author,
+      "posts", AuthorPageFinder.page(4, 10))));
+    check(overflow.select("a[rel=prev], a[rel=next]").isEmpty() && overflow.text().contains("这一页已不存在"),
+      "out-of-range author page explains stale page index");
+    check(overflow.select("[data-author-page-recovery]").attr("href").equals("/authors/owner/page/3"),
+      "out-of-range author page returns to the last available page");
   }
 
   private static void doubanBanner(Path root) throws Exception {
@@ -716,6 +851,10 @@ public class TemplateDataChecks {
     categorySidebarWidth(root);
     categorySwitch(root);
     footerDockSpacing(root);
+    postListRules(root);
+    sidebarVisibility(root);
+    emptyHomeColumns(root);
+    authorPagination(root);
     doubanBanner(root);
     linksCover(root);
     linkGroupMarks(root);

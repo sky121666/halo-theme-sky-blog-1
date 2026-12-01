@@ -8,7 +8,7 @@ spec:
       label: 基础
       formSchema:
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: &sky_settings_segments_css |
             .sky-setting-segments > .formkit-fieldset {
               min-width: 0;
@@ -211,9 +211,9 @@ spec:
           ignore: true
           value: profile
           options:
-            - {label: 作者资料, value: profile}
-            - {label: GitHub, value: github}
-            - {label: 高级, value: maintenance}
+            - { label: 作者资料, value: profile }
+            - { label: GitHub, value: github }
+            - { label: 高级, value: maintenance }
         - $formkit: group
           name: profile
           label: 作者资料
@@ -265,8 +265,8 @@ spec:
           value:
             username: sky121666
             stats_host: https://github-readme-stats.xoku.cn
-            locale: ''
-            stats_theme: ''
+            locale: ""
+            stats_theme: ""
           children:
             - $el: p
               attrs:
@@ -285,7 +285,7 @@ spec:
                 - $el: summary
                   children: 统计服务、语言与主题
                 - $el: div
-                  attrs: {class: pt-2}
+                  attrs: { class: pt-2 }
                   children:
                     - $formkit: url
                       preserve: true
@@ -408,10 +408,10 @@ spec:
       label: 视觉系统
       formSchema:
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: *sky_settings_segments_css
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: |
             .sky-glow-fields:not([hidden]) {
               display: grid;
@@ -444,9 +444,9 @@ spec:
           label: 视觉设置
           value: palette
           options:
-            - {label: 主题配色, value: palette}
-            - {label: 背景与字体, value: look}
-            - {label: 光晕, value: glow}
+            - { label: 主题配色, value: palette }
+            - { label: 背景与字体, value: look }
+            - { label: 光晕, value: glow }
           ignore: true
           id: sky_visual_section
         - $cmp: SkyBlogSettingsFeedback
@@ -473,25 +473,25 @@ spec:
                 - label: 跟随系统
                   value: auto
             - $el: details
-              attrs: {class: "sky-settings-details sky-settings-palette-editor"}
+              attrs: { class: "sky-settings-details sky-settings-palette-editor" }
               children:
                 - $el: summary
                   children:
                     - $el: span
-                      attrs: {class: sky-settings-palette-heading}
+                      attrs: { class: sky-settings-palette-heading }
                       children:
                         - $el: span
                           children: 更换配色
                         - $el: span
-                          attrs: {class: sky-settings-palette-current}
+                          attrs: { class: sky-settings-palette-current }
                           children:
                             - $el: span
-                              attrs: {data-palette: $get(sky_palette_light).value}
+                              attrs: { data-palette: $get(sky_palette_light).value }
                               children: '$: "浅色 " + ($get(sky_palette_light).value || "light")'
                             - $el: span
                               children: '$: "深色 " + ($get(sky_palette_dark).value || "dark")'
                 - $el: div
-                  attrs: {class: sky-settings-palette-body}
+                  attrs: { class: sky-settings-palette-body }
                   children:
                     - $formkit: radio
                       id: sky_palette_preview_mode
@@ -504,8 +504,8 @@ spec:
                       ignore: true
                       value: light
                       options:
-                        - {label: 浅色, value: light}
-                        - {label: 深色, value: dark}
+                        - { label: 浅色, value: light }
+                        - { label: 深色, value: dark }
                     - $el: div
                       attrs:
                         class: sky-settings-palette
@@ -533,67 +533,67 @@ spec:
                           options:
                             - label: Light
                               value: light
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/light.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/light.svg }
                             - label: Cupcake
                               value: cupcake
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/cupcake.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/cupcake.svg }
                             - label: Bumblebee
                               value: bumblebee
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/bumblebee.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/bumblebee.svg }
                             - label: Emerald
                               value: emerald
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/emerald.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/emerald.svg }
                             - label: Corporate
                               value: corporate
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/corporate.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/corporate.svg }
                             - label: Retro
                               value: retro
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/retro.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/retro.svg }
                             - label: Cyberpunk
                               value: cyberpunk
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/cyberpunk.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/cyberpunk.svg }
                             - label: Valentine
                               value: valentine
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/valentine.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/valentine.svg }
                             - label: Garden
                               value: garden
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/garden.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/garden.svg }
                             - label: Lofi
                               value: lofi
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/lofi.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/lofi.svg }
                             - label: Pastel
                               value: pastel
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/pastel.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/pastel.svg }
                             - label: Fantasy
                               value: fantasy
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/fantasy.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/fantasy.svg }
                             - label: Wireframe
                               value: wireframe
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/wireframe.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/wireframe.svg }
                             - label: CMYK
                               value: cmyk
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/cmyk.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/cmyk.svg }
                             - label: Autumn
                               value: autumn
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/autumn.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/autumn.svg }
                             - label: Acid
                               value: acid
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/acid.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/acid.svg }
                             - label: Lemonade
                               value: lemonade
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/lemonade.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/lemonade.svg }
                             - label: Winter
                               value: winter
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/winter.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/winter.svg }
                             - label: Nord
                               value: nord
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/nord.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/nord.svg }
                             - label: Caramellatte
                               value: caramellatte
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/caramellatte.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/caramellatte.svg }
                             - label: Silk
                               value: silk
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/silk.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/silk.svg }
                     - $el: div
                       attrs:
                         class: sky-settings-palette
@@ -612,46 +612,46 @@ spec:
                           options:
                             - label: Dark
                               value: dark
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/dark.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/dark.svg }
                             - label: Synthwave
                               value: synthwave
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/synthwave.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/synthwave.svg }
                             - label: Halloween
                               value: halloween
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/halloween.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/halloween.svg }
                             - label: Forest
                               value: forest
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/forest.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/forest.svg }
                             - label: Aqua
                               value: aqua
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/aqua.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/aqua.svg }
                             - label: Black
                               value: black
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/black.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/black.svg }
                             - label: Luxury
                               value: luxury
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/luxury.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/luxury.svg }
                             - label: Dracula
                               value: dracula
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/dracula.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/dracula.svg }
                             - label: Business
                               value: business
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/business.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/business.svg }
                             - label: Night
                               value: night
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/night.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/night.svg }
                             - label: Coffee
                               value: coffee
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/coffee.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/coffee.svg }
                             - label: Dim
                               value: dim
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/dim.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/dim.svg }
                             - label: Sunset
                               value: sunset
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/sunset.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/sunset.svg }
                             - label: Abyss
                               value: abyss
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/abyss.svg}
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/abyss.svg }
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -717,7 +717,7 @@ spec:
                 - $el: summary
                   children: 字体 CDN 地址
                 - $el: div
-                  attrs: {class: pt-2}
+                  attrs: { class: pt-2 }
                   children:
                     - $formkit: text
                       name: font_cdn
@@ -744,7 +744,7 @@ spec:
               help: 控制继承全局的对象。已有定制按各自设置生效。
               value: true
             - $el: div
-              attrs: {class: "sky-glow-fields sky-glow-basics"}
+              attrs: { class: "sky-glow-fields sky-glow-basics" }
               children:
                 - $formkit: radio
                   __raw__outer-class: "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-setting-segments sky-settings-paired-field"
@@ -756,9 +756,9 @@ spec:
                   help: &visual_glow_color_help 中性色使用主题正文色。
                   value: neutral
                   options: &id003
-                    - {label: 主题主色, value: "primary"}
-                    - {label: 中性色, value: "neutral"}
-                    - {label: 自选颜色, value: "custom"}
+                    - { label: 主题主色, value: "primary" }
+                    - { label: 中性色, value: "neutral" }
+                    - { label: 自选颜色, value: "custom" }
                 - $formkit: number
                   name: strength
                   label: 基础强度（%）
@@ -772,7 +772,7 @@ spec:
             - $el: div
               key: card_glow_site_palette
               if: $get(card_glow_site_color).value === 'custom'
-              attrs: {class: "sky-glow-fields sky-glow-colors"}
+              attrs: { class: "sky-glow-fields sky-glow-colors" }
               children: &visual_glow_palette_fields
                 - $formkit: color
                   name: light_custom_color
@@ -798,7 +798,7 @@ spec:
                 stateId: sky_glow_site_advanced
                 label: >-
                   交互反馈与形状
-                expanded: '$get(sky_glow_site_advanced).value === true'
+                expanded: "$get(sky_glow_site_advanced).value === true"
                 aria-controls: "sky-glow-site-geometry sky-glow-site-feedback"
             - $el: div
               attrs:
@@ -819,7 +819,7 @@ spec:
                   preserve: true
                   children: &id004
                     - $el: div
-                      attrs: {class: "sky-glow-fields sky-glow-numbers"}
+                      attrs: { class: "sky-glow-fields sky-glow-numbers" }
                       children:
                         - $formkit: number
                           name: offset
@@ -856,7 +856,7 @@ spec:
             outer:
               attrs:
                 hidden: $get(sky_visual_section).value != 'glow'
-                data-sky-settings-reveal: 'sky_visual_section:glow'
+                data-sky-settings-reveal: "sky_visual_section:glow"
                 data-sky-settings-section: 光晕
         - $formkit: group
           name: interaction
@@ -872,10 +872,10 @@ spec:
               outer-class: sky-setting-segments
               value: standard
               options: &id005
-                - {label: 标准反馈, value: standard}
-                - {label: 固定强度, value: rest}
-                - {label: 仅交互时显示, value: interactive}
-                - {label: 分状态调整, value: custom}
+                - { label: 标准反馈, value: standard }
+                - { label: 固定强度, value: rest }
+                - { label: 仅交互时显示, value: interactive }
+                - { label: 分状态调整, value: custom }
             - $formkit: nativeGroup
               name: states
               key: card_glow_site_state_values
@@ -883,7 +883,7 @@ spec:
               preserve: true
               children: &id006
                 - $el: div
-                  attrs: {class: "sky-glow-fields sky-glow-numbers"}
+                  attrs: { class: "sky-glow-fields sky-glow-numbers" }
                   children:
                     - $formkit: number
                       name: default
@@ -936,13 +936,13 @@ spec:
                       step: 1
                       validation: number|between:0,200
                 - $el: p
-                  attrs: {class: "text-xs text-gray-500"}
+                  attrs: { class: "text-xs text-gray-500" }
                   children: 状态倍率作用于基础强度。0% 隐藏该状态的光晕。
           __raw__sectionsSchema:
             outer:
               attrs:
                 id: sky-glow-site-feedback
-                data-sky-settings-reveal: 'sky_visual_section:glow sky_glow_site_advanced'
+                data-sky-settings-reveal: "sky_visual_section:glow sky_glow_site_advanced"
                 data-sky-settings-section: 光晕 · 交互反馈
                 hidden: $get(sky_visual_section).value != 'glow' || $get(sky_glow_site_advanced).value !== true
         # The catalog is shared by the picker and the saved row labels.
@@ -950,41 +950,271 @@ spec:
           id: visual_glow_catalog
           ignore: true
           value: &id002
-            - {label: 组件_顶部导航组, value: nav, category: 组件, isGroup: true, keywords: "页头、菜单、Header", scope: 全站顶部栏外框、二级菜单、账号面板和移动导航抽屉。}
-            - {label: 组件_顶部栏, value: nav-bar, category: 组件, keywords: "页头、导航外框、Header", scope: 桌面与移动端的顶部栏外框。添加顶部导航组或本项定制后启用。, owner: nav}
-            - {label: 组件_导航下拉面板, value: nav-dropdown, category: 组件, keywords: "二级菜单、子菜单", scope: 桌面二级菜单的面板外框。, owner: nav}
-            - {label: 组件_顶部账号面板, value: nav-account, category: 组件, keywords: "头像、用户菜单", scope: 登录后点击顶部头像打开的面板。, owner: nav}
-            - {label: 组件_移动导航抽屉, value: nav-drawer, category: 组件, keywords: "手机菜单、移动端", scope: 移动端导航抽屉的外框。, owner: nav}
-            - {label: 侧边栏_全部小组件, value: widgets, category: 组件, isGroup: true, keywords: "侧栏、小工具、Sidebar", scope: 各页面侧边栏内的作者、天气、统计和其他已接入的小组件。}
-            - {label: 侧边栏_作者卡片, value: widget-author, category: 组件, keywords: "侧栏、个人资料", scope: 各页面侧边栏的作者资料卡片。, owner: widgets}
-            - {label: 侧边栏_天气卡片, value: widget-welcome, category: 组件, keywords: "侧栏、问候、欢迎卡片", scope: 各页面侧边栏的问候和天气卡片。, owner: widgets}
-            - {label: 侧边栏_Steam 卡片, value: widget-steam, category: 组件, keywords: "侧栏、游戏资料", scope: 各页面侧边栏的 Steam 资料卡片及其占位卡片。, owner: widgets}
-            - {label: 侧边栏_追番卡片, value: widget-bangumi, category: 组件, keywords: "侧栏、番剧、Bilibili、哔哩哔哩", scope: 各页面侧边栏的追番封面与列表入口。, owner: widgets}
-            - {label: 首页_内容组, value: home, category: 首页, isGroup: true, keywords: "栏目、Tab、文章列表、瞬间", scope: 首页栏目按钮、正文文章与瞬间卡片，以及热力图和预览模块。}
-            - {label: 首页_正文, value: home-page, category: 首页, keywords: "内容区、页面", scope: 覆盖首页正文内的内容组设置。, owner: home}
-            - {label: 首页_热力图, value: home-heatmap, category: 首页, keywords: "GitHub、贡献、文章发布", scope: 首页的文章发布热力图或 GitHub 热力图卡片。, owner: home, page: home-page}
-            - {label: 首页_文档中心, value: home-docs, category: 首页, keywords: "Docsme、文档列表", scope: 首页文档列表的外框。, owner: home, page: home-page}
-            - {label: 首页_图库模块, value: home-gallery, category: 首页, keywords: "相册、照片、图片", scope: 首页相册预览模块的外框。, owner: home, page: home-page}
-            - {label: 首页_友链模块, value: home-links, category: 首页, keywords: "链接、友情链接", scope: 首页友链预览模块的外框。, owner: home, page: home-page}
-            - {label: 文章_阅读区, value: post-page, category: 文章, keywords: "正文、版权、评论、操作栏", scope: 文章页的阅读区卡片，例如版权声明、文章操作和评论。, owner: reading}
-            - {label: 文章_目录卡片, value: post-toc, category: 文章, keywords: "大纲、TOC", scope: 文章右侧的目录卡片。, owner: reading, page: post-page}
-            - {label: 插件装备_展示区与分组, value: equipment-page, category: 插件, plugin: 装备, keywords: "3D、设备、分组按钮", scope: 装备页的 3D 展示区外框和分组按钮。, owner: integration}
-            - {label: 插件豆瓣_筛选面板, value: douban-page, category: 插件, plugin: 豆瓣, keywords: "电影、书籍、分类筛选", scope: 豆瓣页的筛选面板和按钮。, owner: integration}
-            - {label: 插件追番_页面卡片, value: bangumi-page, category: 插件, plugin: 追番, keywords: "番剧、Bilibili、哔哩哔哩", scope: 追番页的番剧卡片和空状态卡片。, owner: integration}
-            - {label: 插件Steam_游戏与统计, value: steam-page, category: 插件, plugin: Steam, keywords: "游戏库、徽章、游玩时间", scope: Steam 页的游戏、统计、徽章和热力图卡片。, owner: integration}
-            - {label: 插件Docsme_文档卡片, value: doc-page, category: 插件, plugin: Docsme, keywords: "文档中心、项目、阅读目录", scope: 文档中心的项目、文档目录和阅读页的目录卡片。, owner: reading}
-            - {label: 插件链接_友链页, value: links-page, category: 插件, plugin: 链接, keywords: "友情链接、订阅、朋友圈", scope: 友链页的链接卡片、筛选和弹窗外框。, owner: personal}
-            - {label: 插件瞬间_列表与详情, value: moments-page, category: 插件, plugin: 瞬间, keywords: "说说、动态、Moments", scope: 瞬间插件列表和详情页的卡片。, owner: personal}
-            - {label: 插件图库_列表与详情, value: photos-page, category: 插件, plugin: 图库, keywords: "相册、照片、Photos", scope: 图库页的相册卡片与照片详情的信息卡片。, owner: personal}
-            - {label: 分组_阅读内容, value: reading, category: 分组, isGroup: true, keywords: "文章、独立页、文档", scope: 文章、独立页和 Docsme 文档的阅读卡片。}
-            - {label: 分组_内容发现, value: discovery, category: 分组, isGroup: true, keywords: "分类、标签、归档、作者", scope: 分类、标签、归档和作者页的内容卡片。}
-            - {label: 分组_个人内容, value: personal, category: 分组, isGroup: true, keywords: "友链、关于、瞬间、图库", scope: 友链、关于、瞬间和图库页的卡片与控件。}
-            - {label: 分组_插件内容, value: integration, category: 分组, isGroup: true, keywords: "装备、豆瓣、追番、Steam", scope: 装备、豆瓣、追番和 Steam 的插件页卡片与筛选控件。}
-            - {label: 分组_系统页面, value: system, category: 分组, isGroup: true, keywords: "登录、认证、维护、错误页", scope: 认证、维护和错误页的卡片。}
+            - {
+                label: 组件_顶部导航组,
+                value: nav,
+                category: 组件,
+                isGroup: true,
+                keywords: "页头、菜单、Header",
+                scope: 全站顶部栏外框、二级菜单、账号面板和移动导航抽屉。,
+              }
+            - {
+                label: 组件_顶部栏,
+                value: nav-bar,
+                category: 组件,
+                keywords: "页头、导航外框、Header",
+                scope: 桌面与移动端的顶部栏外框。添加顶部导航组或本项定制后启用。,
+                owner: nav,
+              }
+            - {
+                label: 组件_导航下拉面板,
+                value: nav-dropdown,
+                category: 组件,
+                keywords: "二级菜单、子菜单",
+                scope: 桌面二级菜单的面板外框。,
+                owner: nav,
+              }
+            - {
+                label: 组件_顶部账号面板,
+                value: nav-account,
+                category: 组件,
+                keywords: "头像、用户菜单",
+                scope: 登录后点击顶部头像打开的面板。,
+                owner: nav,
+              }
+            - {
+                label: 组件_移动导航抽屉,
+                value: nav-drawer,
+                category: 组件,
+                keywords: "手机菜单、移动端",
+                scope: 移动端导航抽屉的外框。,
+                owner: nav,
+              }
+            - {
+                label: 侧边栏_全部小组件,
+                value: widgets,
+                category: 组件,
+                isGroup: true,
+                keywords: "侧栏、小工具、Sidebar",
+                scope: 各页面侧边栏内的作者、天气、统计和其他已接入的小组件。,
+              }
+            - {
+                label: 侧边栏_作者卡片,
+                value: widget-author,
+                category: 组件,
+                keywords: "侧栏、个人资料",
+                scope: 各页面侧边栏的作者资料卡片。,
+                owner: widgets,
+              }
+            - {
+                label: 侧边栏_天气卡片,
+                value: widget-welcome,
+                category: 组件,
+                keywords: "侧栏、问候、欢迎卡片",
+                scope: 各页面侧边栏的问候和天气卡片。,
+                owner: widgets,
+              }
+            - {
+                label: 侧边栏_Steam 卡片,
+                value: widget-steam,
+                category: 组件,
+                keywords: "侧栏、游戏资料",
+                scope: 各页面侧边栏的 Steam 资料卡片及其占位卡片。,
+                owner: widgets,
+              }
+            - {
+                label: 侧边栏_追番卡片,
+                value: widget-bangumi,
+                category: 组件,
+                keywords: "侧栏、番剧、Bilibili、哔哩哔哩",
+                scope: 各页面侧边栏的追番封面与列表入口。,
+                owner: widgets,
+              }
+            - {
+                label: 首页_内容组,
+                value: home,
+                category: 首页,
+                isGroup: true,
+                keywords: "栏目、Tab、文章列表、瞬间",
+                scope: 首页栏目按钮、正文文章与瞬间卡片，以及热力图和预览模块。,
+              }
+            - {
+                label: 首页_正文,
+                value: home-page,
+                category: 首页,
+                keywords: "内容区、页面",
+                scope: 覆盖首页正文内的内容组设置。,
+                owner: home,
+              }
+            - {
+                label: 首页_热力图,
+                value: home-heatmap,
+                category: 首页,
+                keywords: "GitHub、贡献、文章发布",
+                scope: 首页的文章发布热力图或 GitHub 热力图卡片。,
+                owner: home,
+                page: home-page,
+              }
+            - {
+                label: 首页_文档中心,
+                value: home-docs,
+                category: 首页,
+                keywords: "Docsme、文档列表",
+                scope: 首页文档列表的外框。,
+                owner: home,
+                page: home-page,
+              }
+            - {
+                label: 首页_图库模块,
+                value: home-gallery,
+                category: 首页,
+                keywords: "相册、照片、图片",
+                scope: 首页相册预览模块的外框。,
+                owner: home,
+                page: home-page,
+              }
+            - {
+                label: 首页_友链模块,
+                value: home-links,
+                category: 首页,
+                keywords: "链接、友情链接",
+                scope: 首页友链预览模块的外框。,
+                owner: home,
+                page: home-page,
+              }
+            - {
+                label: 文章_阅读区,
+                value: post-page,
+                category: 文章,
+                keywords: "正文、版权、评论、操作栏",
+                scope: 文章页的阅读区卡片，例如版权声明、文章操作和评论。,
+                owner: reading,
+              }
+            - {
+                label: 文章_目录卡片,
+                value: post-toc,
+                category: 文章,
+                keywords: "大纲、TOC",
+                scope: 文章右侧的目录卡片。,
+                owner: reading,
+                page: post-page,
+              }
+            - {
+                label: 插件装备_展示区与分组,
+                value: equipment-page,
+                category: 插件,
+                plugin: 装备,
+                keywords: "3D、设备、分组按钮",
+                scope: 装备页的 3D 展示区外框和分组按钮。,
+                owner: integration,
+              }
+            - {
+                label: 插件豆瓣_筛选面板,
+                value: douban-page,
+                category: 插件,
+                plugin: 豆瓣,
+                keywords: "电影、书籍、分类筛选",
+                scope: 豆瓣页的筛选面板和按钮。,
+                owner: integration,
+              }
+            - {
+                label: 插件追番_页面卡片,
+                value: bangumi-page,
+                category: 插件,
+                plugin: 追番,
+                keywords: "番剧、Bilibili、哔哩哔哩",
+                scope: 追番页的番剧卡片和空状态卡片。,
+                owner: integration,
+              }
+            - {
+                label: 插件Steam_游戏与统计,
+                value: steam-page,
+                category: 插件,
+                plugin: Steam,
+                keywords: "游戏库、徽章、游玩时间",
+                scope: Steam 页的游戏、统计、徽章和热力图卡片。,
+                owner: integration,
+              }
+            - {
+                label: 插件Docsme_文档卡片,
+                value: doc-page,
+                category: 插件,
+                plugin: Docsme,
+                keywords: "文档中心、项目、阅读目录",
+                scope: 文档中心的项目、文档目录和阅读页的目录卡片。,
+                owner: reading,
+              }
+            - {
+                label: 插件链接_友链页,
+                value: links-page,
+                category: 插件,
+                plugin: 链接,
+                keywords: "友情链接、订阅、朋友圈",
+                scope: 友链页的链接卡片、筛选和弹窗外框。,
+                owner: personal,
+              }
+            - {
+                label: 插件瞬间_列表与详情,
+                value: moments-page,
+                category: 插件,
+                plugin: 瞬间,
+                keywords: "说说、动态、Moments",
+                scope: 瞬间插件列表和详情页的卡片。,
+                owner: personal,
+              }
+            - {
+                label: 插件图库_列表与详情,
+                value: photos-page,
+                category: 插件,
+                plugin: 图库,
+                keywords: "相册、照片、Photos",
+                scope: 图库页的相册卡片与照片详情的信息卡片。,
+                owner: personal,
+              }
+            - {
+                label: 分组_阅读内容,
+                value: reading,
+                category: 分组,
+                isGroup: true,
+                keywords: "文章、独立页、文档",
+                scope: 文章、独立页和 Docsme 文档的阅读卡片。,
+              }
+            - {
+                label: 分组_内容发现,
+                value: discovery,
+                category: 分组,
+                isGroup: true,
+                keywords: "分类、标签、归档、作者",
+                scope: 分类、标签、归档和作者页的内容卡片。,
+              }
+            - {
+                label: 分组_个人内容,
+                value: personal,
+                category: 分组,
+                isGroup: true,
+                keywords: "友链、关于、瞬间、图库",
+                scope: 友链、关于、瞬间和图库页的卡片与控件。,
+              }
+            - {
+                label: 分组_插件内容,
+                value: integration,
+                category: 分组,
+                isGroup: true,
+                keywords: "装备、豆瓣、追番、Steam",
+                scope: 装备、豆瓣、追番和 Steam 的插件页卡片与筛选控件。,
+              }
+            - {
+                label: 分组_系统页面,
+                value: system,
+                category: 分组,
+                isGroup: true,
+                keywords: "登录、认证、维护、错误页",
+                scope: 认证、维护和错误页的卡片。,
+              }
         - $formkit: hidden
-          for: [target, '$get(visual_glow_catalog).value']
+          for: [target, "$get(visual_glow_catalog).value"]
           id: '$: "visual_glow_target_" + $target.value'
-          key: '$target.value'
+          key: "$target.value"
           ignore: true
           modelValue: $target
         - $el: div
@@ -999,7 +1229,7 @@ spec:
                 description: 为组件、页面或分组单独设置光晕。
                 listLabel: 定制列表
                 emptyText: 暂无定制，使用继承设置。
-                count: '$get(visual_glow_components).value && $get(visual_glow_components).value.length'
+                count: "$get(visual_glow_components).value && $get(visual_glow_components).value.length"
                 priority: 删除定制并保存，恢复继承。
               children:
                 - $formkit: array
@@ -1013,13 +1243,13 @@ spec:
                   max: $get(visual_glow_catalog).value.length
                   emptyText: ""
                   itemLabels:
-                    - {type: text, label: '$value.id'}
-                    - {type: text, label: '$value.mode'}
+                    - { type: text, label: "$value.id" }
+                    - { type: text, label: "$value.mode" }
                   children:
                     # Halo reads this hidden field's options to resolve saved card labels.
                     - $formkit: nativeSelect
                       name: id
-                      if: '$value == undefined'
+                      if: "$value == undefined"
                       key: visual_glow_target_label
                       options: *id002
                     - $el: div
@@ -1031,7 +1261,7 @@ spec:
                         aria-label: 筛选待添加对象
                         class: "mb-3 flex flex-col gap-y-2"
                         # Keep the category widths from sizing the dialog.
-                        style: {contain: inline-size}
+                        style: { contain: inline-size }
                       children:
                         - $el: style
                           key: visual_glow_category_scroll_style
@@ -1146,12 +1376,12 @@ spec:
                                   paddingInline: 4px
                           value: 全部
                           options:
-                            - {label: 全部, value: 全部, attrs: {id: visual_glow_category_all}}
-                            - {label: 组件, value: 组件, attrs: {id: visual_glow_category_components}}
-                            - {label: 首页, value: 首页, attrs: {id: visual_glow_category_home}}
-                            - {label: 文章, value: 文章, attrs: {id: visual_glow_category_article}}
-                            - {label: 插件, value: 插件, attrs: {id: visual_glow_category_plugins}}
-                            - {label: 分组, value: 分组, attrs: {id: visual_glow_category_groups}}
+                            - { label: 全部, value: 全部, attrs: { id: visual_glow_category_all } }
+                            - { label: 组件, value: 组件, attrs: { id: visual_glow_category_components } }
+                            - { label: 首页, value: 首页, attrs: { id: visual_glow_category_home } }
+                            - { label: 文章, value: 文章, attrs: { id: visual_glow_category_article } }
+                            - { label: 插件, value: 插件, attrs: { id: visual_glow_category_plugins } }
+                            - { label: 分组, value: 分组, attrs: { id: visual_glow_category_groups } }
                         # Keep catalog indexes stable and use an empty slot for configured targets.
                         - $formkit: list
                           id: visual_glow_pending
@@ -1160,11 +1390,11 @@ spec:
                           __raw__sectionsSchema: &sky_hidden_option_list
                             outer:
                               $el: div
-                              attrs: {hidden: true}
+                              attrs: { hidden: true }
                               children: $slots.default
                           children:
                             - $formkit: hidden
-                              for: [target, index, '$get(visual_glow_catalog).value']
+                              for: [target, index, "$get(visual_glow_catalog).value"]
                               index: $index
                               key: $target.value
                               modelValue:
@@ -1191,11 +1421,11 @@ spec:
                           __raw__sectionsSchema:
                             inner:
                               attrs:
-                                style: {maxWidth: none}
+                                style: { maxWidth: none }
                           searchable: true
                           autoSelect: false
                           validation: required
-                          options: '$get(visual_glow_pending).value.flat()'
+                          options: "$get(visual_glow_pending).value.flat()"
                     - $formkit: hidden
                       name: id
                       if: &visual_glow_editing '$value.id && $get("visual_glow_source_" + $value.id).value'
@@ -1207,17 +1437,17 @@ spec:
                       ignore: true
                       modelValue: '$get("visual_glow_target_" + ($value.id || $get(visual_glow_target_selector).value)).value'
                     - $el: div
-                      if: &visual_glow_has_target '$value && $get(visual_glow_selected).value'
+                      if: &visual_glow_has_target "$value && $get(visual_glow_selected).value"
                       key: visual_glow_component_heading
-                      attrs: {class: "mb-4 space-y-1"}
+                      attrs: { class: "mb-4 space-y-1" }
                       children:
                         - if: *visual_glow_editing
                           then:
                             $el: h3
-                            attrs: {class: "text-sm font-semibold text-gray-900"}
+                            attrs: { class: "text-sm font-semibold text-gray-900" }
                             children: $get(visual_glow_selected).value.label
                         - $el: p
-                          attrs: {class: "text-xs text-gray-500"}
+                          attrs: { class: "text-xs text-gray-500" }
                           children: $get(visual_glow_selected).value.scope
                     - $formkit: hidden
                       id: visual_glow_parent
@@ -1232,7 +1462,7 @@ spec:
                           then: '$get("visual_glow_source_" + $get(visual_glow_selected).value.owner).value'
                           else:
                             mode:
-                              if: '$get(visual_glow_global_appearance).value.enabled === false'
+                              if: "$get(visual_glow_global_appearance).value.enabled === false"
                               then: "off"
                               else: custom
                             appearance:
@@ -1245,28 +1475,28 @@ spec:
                                 advanced_geometry: $get(visual_glow_global_appearance).value.advanced_geometry
                                 geometry:
                                   offset: -1
-                                  blur: '$get(visual_glow_global_appearance).value.geometry && $get(visual_glow_global_appearance).value.geometry.blur'
-                                  spread: '$get(visual_glow_global_appearance).value.geometry && $get(visual_glow_global_appearance).value.geometry.spread'
+                                  blur: "$get(visual_glow_global_appearance).value.geometry && $get(visual_glow_global_appearance).value.geometry.blur"
+                                  spread: "$get(visual_glow_global_appearance).value.geometry && $get(visual_glow_global_appearance).value.geometry.spread"
                               else: $get(visual_glow_global_appearance).value
                             interaction: $get(visual_glow_global_interaction).value
                     # Halo resolves array labels from the child field rendered without an item.
                     - $formkit: nativeSelect
                       name: mode
-                      if: '$value == undefined'
+                      if: "$value == undefined"
                       key: visual_glow_mode_label
                       options:
-                        - {label: "· 自定义", value: "custom"}
-                        - {label: "· 已关闭", value: "off"}
+                        - { label: "· 自定义", value: "custom" }
+                        - { label: "· 已关闭", value: "off" }
                     - $formkit: radio
                       name: mode
-                      if: '$value && $get(visual_glow_selected).value && $get(visual_glow_parent).value'
+                      if: "$value && $get(visual_glow_selected).value && $get(visual_glow_parent).value"
                       key: visual_glow_mode
                       id: visual_glow_mode
                       label: 光晕设置
                       outer-class: sky-setting-segments
                       options:
-                        - {label: 自定义, value: custom}
-                        - {label: 关闭光晕, value: "off"}
+                        - { label: 自定义, value: custom }
+                        - { label: 关闭光晕, value: "off" }
                       value:
                         if: '$get(visual_glow_parent).value.mode === "off"'
                         then: "off"
@@ -1279,7 +1509,7 @@ spec:
                       value: $value.appearance || $get(visual_glow_parent).value.appearance || $get(visual_glow_global_appearance).value
                       children:
                         - $el: div
-                          attrs: {class: "sky-glow-fields sky-glow-basics"}
+                          attrs: { class: "sky-glow-fields sky-glow-basics" }
                           children:
                             - $formkit: radio
                               __raw__outer-class: "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-setting-segments sky-settings-paired-field"
@@ -1304,7 +1534,7 @@ spec:
                         - $el: div
                           key: visual_glow_component_palette
                           if: $get(visual_glow_component_color).value === 'custom'
-                          attrs: {class: "sky-glow-fields sky-glow-colors"}
+                          attrs: { class: "sky-glow-fields sky-glow-colors" }
                           children: *visual_glow_palette_fields
                         - $formkit: hidden
                           id: sky_glow_component_advanced
@@ -1316,7 +1546,7 @@ spec:
                             stateId: sky_glow_component_advanced
                             label: >-
                               交互反馈与形状
-                            expanded: '$get(sky_glow_component_advanced).value === true'
+                            expanded: "$get(sky_glow_component_advanced).value === true"
                             aria-controls: "sky-glow-component-geometry sky-glow-component-feedback"
                         - $el: div
                           attrs:
@@ -1367,7 +1597,7 @@ spec:
                         data-sky-settings-array: visual_glow_components
         # Index the current draft so the picker excludes configured targets.
         - $formkit: hidden
-          for: [profile, '$get(visual_glow_components).value']
+          for: [profile, "$get(visual_glow_components).value"]
           if: '$profile.mode === "custom" || $profile.mode === "off"'
           id: '$: "visual_glow_source_" + $profile.id'
           key: '$: "visual_glow_source_" + $profile.id'
@@ -1378,7 +1608,7 @@ spec:
       label: 公共组件
       formSchema:
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: *sky_settings_segments_css
         - $formkit: radio
           outer-class: sky-setting-segments
@@ -1386,12 +1616,12 @@ spec:
           label: 公共组件
           value: sidebar
           options:
-            - {label: 侧边栏, value: sidebar}
-            - {label: 悬浮栏, value: dock}
-            - {label: 分享平台, value: share}
-            - {label: 列表样式与封面, value: lists}
-            - {label: 顶部, value: nav}
-            - {label: 页脚, value: footer}
+            - { label: 侧边栏, value: sidebar }
+            - { label: 悬浮栏, value: dock }
+            - { label: 分享平台, value: share }
+            - { label: 列表展示, value: lists }
+            - { label: 顶部, value: nav }
+            - { label: 页脚, value: footer }
           ignore: true
           id: sky_component_section
         - $cmp: SkyBlogSettingsFeedback
@@ -1411,7 +1641,7 @@ spec:
           __raw__sectionsSchema: *sky_hidden_option_list
           children:
             - $formkit: hidden
-              for: [entry, index, '$get($overrideArray).value']
+              for: [entry, index, "$get($overrideArray).value"]
               index: $index
               key: $index
               modelValue: $entry.host
@@ -1419,9 +1649,39 @@ spec:
           id: sky_post_list_scopes
           ignore: true
           value:
-            - {label: 首页, value: index}
-            - {label: 分类, value: category}
-            - {label: 标签, value: tag}
+            - { label: 首页, value: index }
+            - { label: 分类, value: category }
+            - { label: 标签, value: tag }
+        - $formkit: hidden
+          id: sky_post_list_navigation_rule_options
+          ignore: true
+          value:
+            - {
+                label: 独立胶囊,
+                value: pills,
+                attrs:
+                  { dataPreview: &sky_list_nav_pills /themes/theme-sky-blog-1/assets/previews/home-tabs/pills.svg },
+              }
+            - {
+                label: 分段按钮,
+                value: chips,
+                attrs:
+                  { dataPreview: &sky_list_nav_chips /themes/theme-sky-blog-1/assets/previews/home-tabs/chips.svg },
+              }
+            - {
+                label: 下划线,
+                value: underline,
+                attrs:
+                  {
+                    dataPreview: &sky_list_nav_underline /themes/theme-sky-blog-1/assets/previews/home-tabs/underline.svg,
+                  },
+              }
+            - {
+                label: 半透明浮层,
+                value: glass,
+                attrs:
+                  { dataPreview: &sky_list_nav_glass /themes/theme-sky-blog-1/assets/previews/home-tabs/glass.svg },
+              }
         - $formkit: group
           name: sidebar_settings
           label: 全站默认
@@ -1476,16 +1736,16 @@ spec:
               clearable: true
               placeholder: 添加小工具
               options:
-                - {label: &widget_welcome_card 欢迎卡片（天气）, value: welcome_card}
-                - {label: &widget_author_card 作者卡片, value: author_card}
-                - {label: &widget_blog_stats 博客统计, value: blog_stats}
-                - {label: &widget_categories 文章分类, value: categories}
-                - {label: &widget_tags 标签云, value: tags}
-                - {label: &widget_popular_posts 热门文章, value: popular_posts}
-                - {label: &widget_recent_posts 最新文章, value: recent_posts}
-                - {label: &widget_steam_card Steam 卡片, value: steam_card}
-                - {label: &widget_bangumi_card 追番卡片, value: bangumi_card}
-                - {label: &widget_online_stats 在线统计, value: online_stats}
+                - { label: &widget_welcome_card 欢迎卡片（天气）, value: welcome_card }
+                - { label: &widget_author_card 作者卡片, value: author_card }
+                - { label: &widget_blog_stats 博客统计, value: blog_stats }
+                - { label: &widget_categories 文章分类, value: categories }
+                - { label: &widget_tags 标签云, value: tags }
+                - { label: &widget_popular_posts 热门文章, value: popular_posts }
+                - { label: &widget_recent_posts 最新文章, value: recent_posts }
+                - { label: &widget_steam_card Steam 卡片, value: steam_card }
+                - { label: &widget_bangumi_card 追番卡片, value: bangumi_card }
+                - { label: &widget_online_stats 在线统计, value: online_stats }
             - $el: details
               attrs:
                 class: sky-settings-details
@@ -1503,11 +1763,11 @@ spec:
                       ignore: true
                       value: posts
                       options:
-                        - {label: 文章数量, value: posts}
-                        - {label: 欢迎天气, value: welcome}
-                        - {label: 在线统计, value: online}
-                        - {label: 归档导航, value: archives}
-                        - {label: 追番卡片, value: bangumi}
+                        - { label: 文章数量, value: posts }
+                        - { label: 欢迎天气, value: welcome }
+                        - { label: 在线统计, value: online }
+                        - { label: 归档导航, value: archives }
+                        - { label: 追番卡片, value: bangumi }
                     - $formkit: number
                       name: popular_posts_count
                       label: 热门文章数量
@@ -1664,16 +1924,16 @@ spec:
                   itemLabels:
                     - type: text
                       label: $value.title
-                    - {type: text, label: '$value.hosts.0'}
-                    - {type: text, label: '$value.hosts.1'}
-                    - {type: text, label: '$value.hosts.2'}
-                    - {type: text, label: '$value.hosts.3'}
-                    - {type: text, label: '$value.hosts.4'}
-                    - {type: text, label: '$value.hosts.5'}
-                    - {type: text, label: '$value.hosts.6'}
-                    - {type: text, label: '$value.hosts.7'}
-                    - {type: text, label: '$value.hosts.8'}
-                    - {type: text, label: '$value.position'}
+                    - { type: text, label: "$value.hosts.0" }
+                    - { type: text, label: "$value.hosts.1" }
+                    - { type: text, label: "$value.hosts.2" }
+                    - { type: text, label: "$value.hosts.3" }
+                    - { type: text, label: "$value.hosts.4" }
+                    - { type: text, label: "$value.hosts.5" }
+                    - { type: text, label: "$value.hosts.6" }
+                    - { type: text, label: "$value.hosts.7" }
+                    - { type: text, label: "$value.hosts.8" }
+                    - { type: text, label: "$value.position" }
                   emptyText: ""
                   children:
                     - $formkit: text
@@ -1688,15 +1948,15 @@ spec:
                       sortable: false
                       searchable: true
                       options: &sidebar_hosts
-                        - {label: 首页, value: index}
-                        - {label: 文章详情页, value: article}
-                        - {label: 分类页, value: category}
-                        - {label: 标签页, value: tag}
-                        - {label: 归档页, value: archive}
-                        - {label: 作者页, value: author}
-                        - {label: 友链页, value: links}
-                        - {label: 瞬间页, value: moments}
-                        - {label: 装备页, value: equipment}
+                        - { label: 首页, value: index }
+                        - { label: 文章详情页, value: article }
+                        - { label: 分类页, value: category }
+                        - { label: 标签页, value: tag }
+                        - { label: 归档页, value: archive }
+                        - { label: 作者页, value: author }
+                        - { label: 友链页, value: links }
+                        - { label: 瞬间页, value: moments }
+                        - { label: 装备页, value: equipment }
                       multiple: true
                       clearable: true
                       value: []
@@ -1716,9 +1976,9 @@ spec:
                       key: sidebar_suite_position_label
                       if: $value == undefined
                       options:
-                        - {label: "", value: "inherit"}
-                        - {label: "左侧", value: "left"}
-                        - {label: "右侧", value: "right"}
+                        - { label: "", value: "inherit" }
+                        - { label: "左侧", value: "left" }
+                        - { label: "右侧", value: "right" }
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -1730,9 +1990,9 @@ spec:
                       label: 位置
                       value: inherit
                       options:
-                        - {label: 跟随上级, value: inherit}
-                        - {label: 左侧, value: left}
-                        - {label: 右侧, value: right}
+                        - { label: 跟随上级, value: inherit }
+                        - { label: 左侧, value: left }
+                        - { label: 右侧, value: right }
                     - $formkit: switch
                       name: override_widgets
                       id: sidebar_suites_use_widgets
@@ -1756,18 +2016,18 @@ spec:
                       placeholder: 添加小工具
                       value: []
                       options: &sidebar_override_widgets
-                        - {label: *widget_welcome_card, value: welcome_card}
-                        - {label: *widget_author_card, value: author_card}
-                        - {label: *widget_blog_stats, value: blog_stats}
-                        - {label: *widget_categories, value: categories}
-                        - {label: *widget_tags, value: tags}
-                        - {label: *widget_popular_posts, value: popular_posts}
-                        - {label: *widget_recent_posts, value: recent_posts}
-                        - {label: *widget_steam_card, value: steam_card}
-                        - {label: *widget_bangumi_card, value: bangumi_card}
-                        - {label: *widget_online_stats, value: online_stats}
-                        - {label: 文章目录（文章页）, value: toc}
-                        - {label: 归档导航（归档页）, value: archive_sidebar}
+                        - { label: *widget_welcome_card, value: welcome_card }
+                        - { label: *widget_author_card, value: author_card }
+                        - { label: *widget_blog_stats, value: blog_stats }
+                        - { label: *widget_categories, value: categories }
+                        - { label: *widget_tags, value: tags }
+                        - { label: *widget_popular_posts, value: popular_posts }
+                        - { label: *widget_recent_posts, value: recent_posts }
+                        - { label: *widget_steam_card, value: steam_card }
+                        - { label: *widget_bangumi_card, value: bangumi_card }
+                        - { label: *widget_online_stats, value: online_stats }
+                        - { label: 文章目录（文章页）, value: toc }
+                        - { label: 归档导航（归档页）, value: archive_sidebar }
                       if: $value && $get(sidebar_suites_use_widgets).value
                       key: sidebar_suites_widgets_field
                       preserve: true
@@ -1810,10 +2070,10 @@ spec:
                   addLabel: 添加单规则
                   sortable: true
                   itemLabels:
-                    - {type: text, label: '$value.host'}
-                    - {type: text, label: '$value.display'}
-                    - {type: text, label: '$value.position'}
-                    - {type: text, label: '$value.widgets.length'}
+                    - { type: text, label: "$value.host" }
+                    - { type: text, label: "$value.display" }
+                    - { type: text, label: "$value.position" }
+                    - { type: text, label: "$value.widgets.length" }
                   emptyText: ""
                   children:
                     - $formkit: nativeSelect
@@ -1826,17 +2086,17 @@ spec:
                       if: $value == undefined
                       key: sidebar_override_display_label
                       options:
-                        - {label: "", value: inherit}
-                        - {label: 显示侧边栏, value: "on"}
-                        - {label: 隐藏侧边栏, value: "off"}
+                        - { label: "", value: inherit }
+                        - { label: 显示侧边栏, value: "on" }
+                        - { label: 隐藏侧边栏, value: "off" }
                     - $formkit: nativeSelect
                       name: position
                       if: $value == undefined
                       key: sidebar_override_position_label
                       options:
-                        - {label: "", value: inherit}
-                        - {label: 左侧, value: left}
-                        - {label: 右侧, value: right}
+                        - { label: "", value: inherit }
+                        - { label: 左侧, value: left }
+                        - { label: 右侧, value: right }
                     - $formkit: hidden
                       id: sidebar_override_original_host
                       key: sidebar_override_original_host
@@ -1855,7 +2115,7 @@ spec:
                           index: $index
                           key: $page.value
                           modelValue:
-                            if: '$get(sidebar_overrides_assigned_hosts).value.includes($page.value) && $get(sidebar_override_original_host).value !== $page.value'
+                            if: "$get(sidebar_overrides_assigned_hosts).value.includes($page.value) && $get(sidebar_override_original_host).value !== $page.value"
                             then: []
                             else: $page
                     - $formkit: select
@@ -1865,10 +2125,10 @@ spec:
                       if: $value
                       searchable: true
                       autoSelect: false
-                      options: '$get(sidebar_available_override_pages).value.flat()'
+                      options: "$get(sidebar_available_override_pages).value.flat()"
                       validation: required
                       placeholder:
-                        if: '$get(sidebar_available_override_pages).value.flat().length === 0'
+                        if: "$get(sidebar_available_override_pages).value.flat().length === 0"
                         then: 所有可选页面均已设置
                         else: 搜索页面
                     - $formkit: radio
@@ -1883,9 +2143,9 @@ spec:
                       label: 显示侧边栏
                       value: inherit
                       options: &component_display_modes
-                        - {label: 跟随上级, value: inherit}
-                        - {label: 显示, value: "on"}
-                        - {label: 隐藏, value: "off"}
+                        - { label: 跟随上级, value: inherit }
+                        - { label: 显示, value: "on" }
+                        - { label: 隐藏, value: "off" }
                     - $el: div
                       attrs:
                         class: sky-component-rule-options
@@ -1900,9 +2160,9 @@ spec:
                           label: 位置
                           value: inherit
                           options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 左侧, value: left}
-                            - {label: 右侧, value: right}
+                            - { label: 跟随上级, value: inherit }
+                            - { label: 左侧, value: left }
+                            - { label: 右侧, value: right }
                         - $formkit: switch
                           name: override_widgets
                           id: sidebar_overrides_use_widgets
@@ -2010,22 +2270,22 @@ spec:
                   itemLabels:
                     - type: text
                       label: $value.title
-                    - {type: text, label: '$value.hosts.0'}
-                    - {type: text, label: '$value.hosts.1'}
-                    - {type: text, label: '$value.hosts.2'}
-                    - {type: text, label: '$value.hosts.3'}
-                    - {type: text, label: '$value.hosts.4'}
-                    - {type: text, label: '$value.hosts.5'}
-                    - {type: text, label: '$value.hosts.6'}
-                    - {type: text, label: '$value.hosts.7'}
-                    - {type: text, label: '$value.hosts.8'}
-                    - {type: text, label: '$value.hosts.9'}
-                    - {type: text, label: '$value.hosts.10'}
-                    - {type: text, label: '$value.hosts.11'}
-                    - {type: text, label: '$value.hosts.12'}
-                    - {type: text, label: '$value.hosts.13'}
-                    - {type: text, label: '$value.style'}
-                    - {type: text, label: '$value.back_to_top'}
+                    - { type: text, label: "$value.hosts.0" }
+                    - { type: text, label: "$value.hosts.1" }
+                    - { type: text, label: "$value.hosts.2" }
+                    - { type: text, label: "$value.hosts.3" }
+                    - { type: text, label: "$value.hosts.4" }
+                    - { type: text, label: "$value.hosts.5" }
+                    - { type: text, label: "$value.hosts.6" }
+                    - { type: text, label: "$value.hosts.7" }
+                    - { type: text, label: "$value.hosts.8" }
+                    - { type: text, label: "$value.hosts.9" }
+                    - { type: text, label: "$value.hosts.10" }
+                    - { type: text, label: "$value.hosts.11" }
+                    - { type: text, label: "$value.hosts.12" }
+                    - { type: text, label: "$value.hosts.13" }
+                    - { type: text, label: "$value.style" }
+                    - { type: text, label: "$value.back_to_top" }
                   emptyText: ""
                   children:
                     - $formkit: text
@@ -2040,20 +2300,20 @@ spec:
                       sortable: false
                       searchable: true
                       options: &dock_hosts
-                        - {label: 首页, value: index}
-                        - {label: 文章详情页, value: article}
-                        - {label: 分类页, value: category}
-                        - {label: 标签页, value: tag}
-                        - {label: 归档页, value: archive}
-                        - {label: 作者页, value: author}
-                        - {label: 友链页, value: links}
-                        - {label: 瞬间页, value: moments}
-                        - {label: 装备页, value: equipment}
-                        - {label: 关于页, value: about}
-                        - {label: 图库页, value: photos}
-                        - {label: 文档列表, value: docsList}
-                        - {label: 文档目录, value: docsCatalog}
-                        - {label: 文档正文, value: docsBody}
+                        - { label: 首页, value: index }
+                        - { label: 文章详情页, value: article }
+                        - { label: 分类页, value: category }
+                        - { label: 标签页, value: tag }
+                        - { label: 归档页, value: archive }
+                        - { label: 作者页, value: author }
+                        - { label: 友链页, value: links }
+                        - { label: 瞬间页, value: moments }
+                        - { label: 装备页, value: equipment }
+                        - { label: 关于页, value: about }
+                        - { label: 图库页, value: photos }
+                        - { label: 文档列表, value: docsList }
+                        - { label: 文档目录, value: docsCatalog }
+                        - { label: 文档正文, value: docsBody }
                       multiple: true
                       clearable: true
                       value: []
@@ -2073,9 +2333,9 @@ spec:
                       key: dock_suite_style_label
                       if: $value == undefined
                       options: &dock_rule_style_labels
-                        - {label: "", value: "inherit"}
-                        - {label: "底部居中", value: "bottom"}
-                        - {label: "右侧折叠", value: "side"}
+                        - { label: "", value: "inherit" }
+                        - { label: "底部居中", value: "bottom" }
+                        - { label: "右侧折叠", value: "side" }
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -2087,9 +2347,9 @@ spec:
                       label: 摆放位置
                       value: inherit
                       options:
-                        - {label: 跟随上级, value: inherit}
-                        - {label: 底部居中, value: bottom}
-                        - {label: 右侧折叠, value: side}
+                        - { label: 跟随上级, value: inherit }
+                        - { label: 底部居中, value: bottom }
+                        - { label: 右侧折叠, value: side }
                     - $formkit: switch
                       name: override_menu
                       id: dock_suites_use_menu
@@ -2109,9 +2369,9 @@ spec:
                       key: dock_suite_back_to_top_label
                       if: $value == undefined
                       options: &dock_rule_back_labels
-                        - {label: "", value: "inherit"}
-                        - {label: "显示返回顶部", value: "on"}
-                        - {label: "隐藏返回顶部", value: "off"}
+                        - { label: "", value: "inherit" }
+                        - { label: "显示返回顶部", value: "on" }
+                        - { label: "隐藏返回顶部", value: "off" }
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -2138,10 +2398,10 @@ spec:
                   addLabel: 添加单规则
                   sortable: true
                   itemLabels:
-                    - {type: text, label: '$value.host'}
-                    - {type: text, label: '$value.display'}
-                    - {type: text, label: '$value.style'}
-                    - {type: text, label: '$value.back_to_top'}
+                    - { type: text, label: "$value.host" }
+                    - { type: text, label: "$value.display" }
+                    - { type: text, label: "$value.style" }
+                    - { type: text, label: "$value.back_to_top" }
                   emptyText: ""
                   children:
                     - $formkit: nativeSelect
@@ -2154,9 +2414,9 @@ spec:
                       if: $value == undefined
                       key: dock_override_display_label
                       options:
-                        - {label: "", value: inherit}
-                        - {label: 显示悬浮栏, value: "on"}
-                        - {label: 隐藏悬浮栏, value: "off"}
+                        - { label: "", value: inherit }
+                        - { label: 显示悬浮栏, value: "on" }
+                        - { label: 隐藏悬浮栏, value: "off" }
                     - $formkit: nativeSelect
                       name: style
                       if: $value == undefined
@@ -2185,7 +2445,7 @@ spec:
                           index: $index
                           key: $page.value
                           modelValue:
-                            if: '$get(dock_overrides_assigned_hosts).value.includes($page.value) && $get(dock_override_original_host).value !== $page.value'
+                            if: "$get(dock_overrides_assigned_hosts).value.includes($page.value) && $get(dock_override_original_host).value !== $page.value"
                             then: []
                             else: $page
                     - $formkit: select
@@ -2195,10 +2455,10 @@ spec:
                       if: $value
                       searchable: true
                       autoSelect: false
-                      options: '$get(dock_available_override_pages).value.flat()'
+                      options: "$get(dock_available_override_pages).value.flat()"
                       validation: required
                       placeholder:
-                        if: '$get(dock_available_override_pages).value.flat().length === 0'
+                        if: "$get(dock_available_override_pages).value.flat().length === 0"
                         then: 所有可选页面均已设置
                         else: 搜索页面
                     - $formkit: radio
@@ -2227,9 +2487,9 @@ spec:
                           label: 摆放位置
                           value: inherit
                           options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 底部居中, value: bottom}
-                            - {label: 右侧折叠, value: side}
+                            - { label: 跟随上级, value: inherit }
+                            - { label: 底部居中, value: bottom }
+                            - { label: 右侧折叠, value: side }
                         - $formkit: switch
                           name: override_menu
                           id: dock_overrides_use_menu
@@ -2332,20 +2592,20 @@ spec:
                   addLabel: 添加组规则
                   sortable: true
                   itemLabels:
-                    - {type: text, label: '$value.title'}
-                    - {type: text, label: '$value.hosts.0'}
-                    - {type: text, label: '$value.hosts.1'}
-                    - {type: text, label: '$value.hosts.2'}
-                    - {type: text, label: '$value.share_item_ids.0'}
-                    - {type: text, label: '$value.share_item_ids.1'}
-                    - {type: text, label: '$value.share_item_ids.2'}
-                    - {type: text, label: '$value.share_item_ids.3'}
-                    - {type: text, label: '$value.share_item_ids.4'}
-                    - {type: text, label: '$value.share_item_ids.5'}
-                    - {type: text, label: '$value.share_item_ids.6'}
-                    - {type: text, label: '$value.share_item_ids.7'}
-                    - {type: text, label: '$value.share_item_ids.8'}
-                    - {type: text, label: '$value.share_item_ids'}
+                    - { type: text, label: "$value.title" }
+                    - { type: text, label: "$value.hosts.0" }
+                    - { type: text, label: "$value.hosts.1" }
+                    - { type: text, label: "$value.hosts.2" }
+                    - { type: text, label: "$value.share_item_ids.0" }
+                    - { type: text, label: "$value.share_item_ids.1" }
+                    - { type: text, label: "$value.share_item_ids.2" }
+                    - { type: text, label: "$value.share_item_ids.3" }
+                    - { type: text, label: "$value.share_item_ids.4" }
+                    - { type: text, label: "$value.share_item_ids.5" }
+                    - { type: text, label: "$value.share_item_ids.6" }
+                    - { type: text, label: "$value.share_item_ids.7" }
+                    - { type: text, label: "$value.share_item_ids.8" }
+                    - { type: text, label: "$value.share_item_ids" }
                   emptyText: ""
                   children:
                     - $formkit: text
@@ -2360,9 +2620,9 @@ spec:
                       sortable: false
                       searchable: true
                       options: &share_hosts
-                        - {label: 文章详情页, value: article}
-                        - {label: 瞬间详情, value: momentsDetail}
-                        - {label: 文档正文, value: docsBody}
+                        - { label: 文章详情页, value: article }
+                        - { label: 瞬间详情, value: momentsDetail }
+                        - { label: 文档正文, value: docsBody }
                       multiple: true
                       clearable: true
                       value: []
@@ -2378,9 +2638,9 @@ spec:
                           name: '$: "" + $index'
                           key: $index
                           options:
-                            - {label: 文章详情页, value: article}
-                            - {label: 瞬间详情, value: momentsDetail}
-                            - {label: 文档正文, value: docsBody}
+                            - { label: 文章详情页, value: article }
+                            - { label: 瞬间详情, value: momentsDetail }
+                            - { label: 文档正文, value: docsBody }
                     - &share_rule_platform_labels
                       $formkit: nativeGroup
                       name: share_item_ids
@@ -2392,15 +2652,15 @@ spec:
                           name: '$: "" + $index'
                           key: $index
                           options:
-                            - {label: 微信, value: wechat}
-                            - {label: X (Twitter), value: x}
-                            - {label: Telegram, value: telegram}
-                            - {label: Facebook, value: facebook}
-                            - {label: QQ, value: qq}
-                            - {label: QQ 空间, value: qzone}
-                            - {label: 微博, value: weibo}
-                            - {label: 豆瓣, value: douban}
-                            - {label: 系统分享, value: native}
+                            - { label: 微信, value: wechat }
+                            - { label: X (Twitter), value: x }
+                            - { label: Telegram, value: telegram }
+                            - { label: Facebook, value: facebook }
+                            - { label: QQ, value: qq }
+                            - { label: QQ 空间, value: qzone }
+                            - { label: 微博, value: weibo }
+                            - { label: 豆瓣, value: douban }
+                            - { label: 系统分享, value: native }
                     - $formkit: select
                       id: sky_share_suite_platforms
                       __raw__sectionsSchema:
@@ -2437,17 +2697,17 @@ spec:
                   addLabel: 添加单规则
                   sortable: true
                   itemLabels:
-                    - {type: text, label: '$value.host'}
-                    - {type: text, label: '$value.share_item_ids.0'}
-                    - {type: text, label: '$value.share_item_ids.1'}
-                    - {type: text, label: '$value.share_item_ids.2'}
-                    - {type: text, label: '$value.share_item_ids.3'}
-                    - {type: text, label: '$value.share_item_ids.4'}
-                    - {type: text, label: '$value.share_item_ids.5'}
-                    - {type: text, label: '$value.share_item_ids.6'}
-                    - {type: text, label: '$value.share_item_ids.7'}
-                    - {type: text, label: '$value.share_item_ids.8'}
-                    - {type: text, label: '$value.share_item_ids'}
+                    - { type: text, label: "$value.host" }
+                    - { type: text, label: "$value.share_item_ids.0" }
+                    - { type: text, label: "$value.share_item_ids.1" }
+                    - { type: text, label: "$value.share_item_ids.2" }
+                    - { type: text, label: "$value.share_item_ids.3" }
+                    - { type: text, label: "$value.share_item_ids.4" }
+                    - { type: text, label: "$value.share_item_ids.5" }
+                    - { type: text, label: "$value.share_item_ids.6" }
+                    - { type: text, label: "$value.share_item_ids.7" }
+                    - { type: text, label: "$value.share_item_ids.8" }
+                    - { type: text, label: "$value.share_item_ids" }
                   emptyText: ""
                   children:
                     - *share_rule_platform_labels
@@ -2456,9 +2716,9 @@ spec:
                       if: $value == undefined
                       key: share_overrides_label
                       options:
-                        - {label: 文章详情页, value: article}
-                        - {label: 瞬间详情, value: momentsDetail}
-                        - {label: 文档正文, value: docsBody}
+                        - { label: 文章详情页, value: article }
+                        - { label: 瞬间详情, value: momentsDetail }
+                        - { label: 文档正文, value: docsBody }
                     - $formkit: hidden
                       id: share_override_original_host
                       key: share_override_original_host
@@ -2477,7 +2737,7 @@ spec:
                           index: $index
                           key: $page.value
                           modelValue:
-                            if: '$get(share_overrides_assigned_hosts).value.includes($page.value) && $get(share_override_original_host).value !== $page.value'
+                            if: "$get(share_overrides_assigned_hosts).value.includes($page.value) && $get(share_override_original_host).value !== $page.value"
                             then: []
                             else: $page
                     - $formkit: select
@@ -2487,10 +2747,10 @@ spec:
                       if: $value
                       searchable: true
                       autoSelect: false
-                      options: '$get(share_available_override_pages).value.flat()'
+                      options: "$get(share_available_override_pages).value.flat()"
                       validation: required
                       placeholder:
-                        if: '$get(share_available_override_pages).value.flat().length === 0'
+                        if: "$get(share_available_override_pages).value.flat().length === 0"
                         then: 所有可选页面均已设置
                         else: 搜索页面
                     - $formkit: select
@@ -2522,15 +2782,16 @@ spec:
                         data-sky-settings-array: share_overrides
         - $formkit: group
           name: post_lists
-          label: 列表样式与封面
+          label: 列表展示
           fieldset-class: &sky_settings_scope_fieldset "$reset formkit-fieldset min-w-0 max-w-lg"
           legend-class: &sky_settings_scope_legend "$reset sr-only"
           inner-class: &sky_settings_scope_inner "$reset formkit-inner"
           value:
             defaults:
               list_style: modern
+              navigation_style: chips
               cover_mode: "off"
-              cover_image: ''
+              cover_image: ""
             suites: []
             overrides:
               - host: index
@@ -2542,33 +2803,40 @@ spec:
                 list_style_mode: custom
                 list_style: modern
                 cover_mode: "off"
-                cover_image: ''
+                cover_image: ""
               - host: tag
                 list_style_mode: custom
                 list_style: minimal
                 cover_mode: "off"
-                cover_image: ''
+                cover_image: ""
           children:
             - $formkit: group
               name: defaults
               label: 全站默认
-              help: 全站默认用于尚未设置场景规则的列表页。分类使用自定义模板时，模板样式优先。
+              help: 全站默认补齐规则未设置的选项。分类专用模板可指定样式。
               inner-class: "$reset sky-post-list-scene"
               __raw__sectionsSchema:
                 fieldset:
-                  attrs: {class: &sky_settings_group_class "formkit-fieldset sky-settings-group border border-gray-300 rounded-base px-2 py-2 focus-within:border-primary max-w-lg"}
+                  attrs:
+                    {
+                      class: &sky_settings_group_class "formkit-fieldset sky-settings-group border border-gray-300 rounded-base px-2 py-2 focus-within:border-primary max-w-lg",
+                    }
                 legend:
-                  attrs: {class: &sky_settings_group_legend_class "formkit-legend block px-2 text-sm font-medium text-gray-700"}
+                  attrs:
+                    {
+                      class: &sky_settings_group_legend_class "formkit-legend block px-2 text-sm font-medium text-gray-700",
+                    }
                 help:
-                  attrs: {class: sky-settings-note}
+                  attrs: { class: sky-settings-note }
               value:
                 list_style: modern
+                navigation_style: chips
                 cover_mode: "off"
-                cover_image: ''
+                cover_image: ""
               children:
                 - $formkit: radio
                   __raw__outer-class: &sky_settings_preview_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker"
-                  fieldset-class: *sky_settings_preview_fieldset_class
+                  fieldset-class: &sky_settings_list_display_fieldset_class "$reset sky-settings-list-display-group"
                   __raw__legend-class: &sky_settings_preview_legend_class "$remove:px-2"
                   options-class: &sky_settings_preview_options_class sky-settings-preview-options
                   wrapper-class: &sky_settings_preview_wrapper_class sky-settings-preview-option
@@ -2580,16 +2848,44 @@ spec:
                   options: &id023
                     - label: 卡片 · 上图下文
                       value: modern
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/modern.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/modern.svg }
                     - label: 列表 · 左图右文
                       value: media_text
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/media-text.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/media-text.svg }
                     - label: 杂志 · 封面叠字
                       value: magazine
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/magazine.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/magazine.svg }
                     - label: 极简 · 纯文字
                       value: minimal
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/minimal.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/minimal.svg }
+                - $formkit: radio
+                  id: sky_list_navigation_style
+                  name: navigation_style
+                  label: 导航样式
+                  help: 用于首页栏目、分类和标签的页面内切换。
+                  value: chips
+                  __raw__outer-class: &sky_settings_navigation_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker sky-settings-navigation-picker"
+                  fieldset-class: *sky_settings_list_display_fieldset_class
+                  __raw__legend-class: *sky_settings_preview_legend_class
+                  options-class: *sky_settings_preview_options_class
+                  wrapper-class: *sky_settings_preview_wrapper_class
+                  __raw__sectionsSchema: &sky_settings_navigation_preview_label
+                    label:
+                      children:
+                        - $el: img
+                          key: navigation_preview_image
+                          if: $option.attrs && $option.attrs.dataPreview
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
+                  options:
+                    - { label: 独立胶囊, value: pills, attrs: { dataPreview: *sky_list_nav_pills } }
+                    - { label: 分段按钮, value: chips, attrs: { dataPreview: *sky_list_nav_chips } }
+                    - { label: 下划线, value: underline, attrs: { dataPreview: *sky_list_nav_underline } }
+                    - { label: 半透明浮层, value: glass, attrs: { dataPreview: *sky_list_nav_glass } }
                 - $formkit: radio
                   __raw__outer-class: *sky_settings_choice_outer_class
                   fieldset-class: *sky_settings_choice_fieldset_class
@@ -2598,14 +2894,15 @@ spec:
                   id: post_list_default_cover_mode
                   name: cover_mode
                   label: 替代封面
+                  help: 适用于显示封面的列表样式。
                   __raw__sectionsSchema:
                     help:
-                      attrs: {style: "grid-area: 2 / 2"}
+                      attrs: { style: "grid-area: 2 / 2" }
                   value: "off"
                   options:
-                    - {label: 关闭, value: "off"}
-                    - {label: 无封面时, value: missing_only}
-                    - {label: 始终使用, value: always}
+                    - { label: 关闭, value: "off" }
+                    - { label: 无封面时, value: missing_only }
+                    - { label: 始终使用, value: always }
                 - $formkit: attachment
                   preserve: true
                   name: cover_image
@@ -2619,12 +2916,12 @@ spec:
                     - image/webp
                     - image/gif
             - $el: div
-              attrs: {class: pb-4}
+              attrs: { class: pb-4 }
               children:
                 - $cmp: SkyBlogSettingsRules
                   props:
                     sectionId: sky-post-list-rules
-                    description: 按页面设置文章列表样式和替代封面。组规则供多个页面共用，单规则用于一个页面。
+                    description: 按页面设置导航样式、文章列表和替代封面。组规则供多个页面共用，单规则用于一个页面。
                     count: $get(sky_rule_count_post_list).value
                     priority: 每项设置优先用单规则，其次从上到下匹配组规则，最后用全站默认。
                   children:
@@ -2637,10 +2934,10 @@ spec:
                       addLabel: 添加组规则
                       sortable: true
                       itemLabels:
-                        - {type: text, label: '$value.title'}
-                        - {type: text, label: '$value.hosts.0'}
-                        - {type: text, label: '$value.list_style_mode'}
-                        - {type: text, label: '$value.cover_mode'}
+                        - { type: text, label: "$value.title" }
+                        - { type: text, label: "$value.hosts.0" }
+                        - { type: text, label: "$value.list_style_mode" }
+                        - { type: text, label: "$value.cover_mode" }
                       emptyText: ""
                       children:
                         - $formkit: text
@@ -2659,31 +2956,55 @@ spec:
                           value: []
                           validation: required
                           options: $get(sky_post_list_scopes).value
-                        - $formkit: radio
-                          __raw__outer-class: *sky_settings_choice_outer_class
-                          fieldset-class: *sky_settings_choice_fieldset_class
-                          __raw__legend-class: *sky_settings_choice_legend_class
-                          options-class: *sky_settings_choice_options_class
-                          name: list_style_mode
-                          key: post_list_suite_style_mode
-                          label: 列表样式
-                          value: inherit
-                          options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 自定义, value: custom}
-                        - $formkit: radio
-                          __raw__outer-class: *sky_settings_preview_outer_class
-                          fieldset-class: *sky_settings_preview_fieldset_class
-                          __raw__legend-class: *sky_settings_preview_legend_class
-                          options-class: *sky_settings_preview_options_class
-                          wrapper-class: *sky_settings_preview_wrapper_class
-                          __raw__sectionsSchema: *sky_settings_preview_label
-                          name: list_style
-                          key: post_list_suite_style
-                          if: $value && $value.list_style_mode === 'custom'
-                          label: 样式
-                          value: modern
-                          options: *id023
+                        - $el: fieldset
+                          attrs: { class: sky-settings-list-display-group }
+                          children:
+                            - $el: legend
+                              attrs: { class: sky-settings-group-title }
+                              children: 列表样式
+                            - $formkit: radio
+                              __raw__outer-class: *sky_settings_choice_outer_class
+                              fieldset-class: *sky_settings_choice_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_choice_options_class
+                              name: list_style_mode
+                              key: post_list_suite_style_mode
+                              label: 列表样式
+                              value: inherit
+                              options:
+                                - { label: 跟随上级, value: inherit }
+                                - { label: 自定义, value: custom }
+                            - $formkit: radio
+                              __raw__outer-class: *sky_settings_preview_outer_class
+                              fieldset-class: *sky_settings_preview_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_preview_options_class
+                              wrapper-class: *sky_settings_preview_wrapper_class
+                              __raw__sectionsSchema: *sky_settings_preview_label
+                              name: list_style
+                              key: post_list_suite_style
+                              if: $value && $value.list_style_mode === 'custom'
+                              label: 样式
+                              value: modern
+                              options: *id023
+                        - $cmp: SkyBlogRuleNavigationStyle
+                          props:
+                            fieldId: post_list_suite_navigation_style
+                            selected: $get(post_list_suite_navigation_style).value
+                          children:
+                            - $formkit: radio
+                              name: navigation_style
+                              id: post_list_suite_navigation_style
+                              key: post_list_suite_navigation_style
+                              label: 导航样式预览
+                              value: inherit
+                              __raw__outer-class: *sky_settings_navigation_outer_class
+                              fieldset-class: *sky_settings_preview_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_preview_options_class
+                              wrapper-class: *sky_settings_preview_wrapper_class
+                              __raw__sectionsSchema: *sky_settings_navigation_preview_label
+                              options: $get(sky_post_list_navigation_rule_options).value
                         - $formkit: radio
                           __raw__outer-class: *sky_settings_choice_outer_class
                           fieldset-class: *sky_settings_choice_fieldset_class
@@ -2695,10 +3016,10 @@ spec:
                           label: 替代封面
                           value: inherit
                           options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 关闭, value: "off"}
-                            - {label: 无封面时, value: missing_only}
-                            - {label: 始终使用, value: always}
+                            - { label: 跟随上级, value: inherit }
+                            - { label: 关闭, value: "off" }
+                            - { label: 无封面时, value: missing_only }
+                            - { label: 始终使用, value: always }
                         - $formkit: attachment
                           preserve: true
                           name: cover_image
@@ -2731,18 +3052,18 @@ spec:
                           list_style_mode: custom
                           list_style: modern
                           cover_mode: "off"
-                          cover_image: ''
+                          cover_image: ""
                         - host: tag
                           list_style_mode: custom
                           list_style: minimal
                           cover_mode: "off"
-                          cover_image: ''
+                          cover_image: ""
                       addLabel: 添加单规则
                       sortable: false
                       itemLabels:
-                        - {type: text, label: '$value.host'}
-                        - {type: text, label: '$value.list_style_mode'}
-                        - {type: text, label: '$value.cover_mode'}
+                        - { type: text, label: "$value.host" }
+                        - { type: text, label: "$value.list_style_mode" }
+                        - { type: text, label: "$value.cover_mode" }
                       emptyText: ""
                       children:
                         - $formkit: nativeSelect
@@ -2755,17 +3076,17 @@ spec:
                           if: $value == undefined
                           key: post_list_override_style_mode_label
                           options:
-                            - {label: 样式跟随上级, value: inherit}
-                            - {label: 自定义样式, value: custom}
+                            - { label: 样式跟随上级, value: inherit }
+                            - { label: 自定义样式, value: custom }
                         - $formkit: nativeSelect
                           name: cover_mode
                           if: $value == undefined
                           key: post_list_override_cover_mode_label
                           options:
-                            - {label: 封面跟随上级, value: inherit}
-                            - {label: 关闭替代封面, value: "off"}
-                            - {label: 无封面时替代, value: missing_only}
-                            - {label: 始终使用替代封面, value: always}
+                            - { label: 封面跟随上级, value: inherit }
+                            - { label: 关闭替代封面, value: "off" }
+                            - { label: 无封面时替代, value: missing_only }
+                            - { label: 始终使用替代封面, value: always }
                         - $formkit: hidden
                           id: post_list_override_original_host
                           key: post_list_override_original_host
@@ -2780,11 +3101,11 @@ spec:
                           __raw__sectionsSchema: *sky_hidden_option_list
                           children:
                             - $formkit: hidden
-                              for: [page, index, '$get(sky_post_list_scopes).value']
+                              for: [page, index, "$get(sky_post_list_scopes).value"]
                               index: $index
                               key: $page.value
                               modelValue:
-                                if: '$get(post_list_overrides_assigned_hosts).value.includes($page.value) && $get(post_list_override_original_host).value !== $page.value'
+                                if: "$get(post_list_overrides_assigned_hosts).value.includes($page.value) && $get(post_list_override_original_host).value !== $page.value"
                                 then: []
                                 else: $page
                         - $formkit: select
@@ -2794,38 +3115,65 @@ spec:
                           if: $value
                           searchable: true
                           autoSelect: false
-                          options: '$get(post_list_available_override_pages).value.flat()'
+                          options: "$get(post_list_available_override_pages).value.flat()"
                           validation: required
                           placeholder:
-                            if: '$get(post_list_available_override_pages).value.flat().length === 0'
+                            if: "$get(post_list_available_override_pages).value.flat().length === 0"
                             then: 所有可选页面均已设置
                             else: 搜索页面
-                        - $formkit: radio
-                          __raw__outer-class: *sky_settings_choice_outer_class
-                          fieldset-class: *sky_settings_choice_fieldset_class
-                          __raw__legend-class: *sky_settings_choice_legend_class
-                          options-class: *sky_settings_choice_options_class
-                          name: list_style_mode
-                          key: post_list_override_style_mode
-                          label: 列表样式
+                        - $el: fieldset
+                          key: post_list_override_list_style_group
                           if: $value
-                          value: inherit
-                          options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 自定义, value: custom}
-                        - $formkit: radio
-                          __raw__outer-class: *sky_settings_preview_outer_class
-                          fieldset-class: *sky_settings_preview_fieldset_class
-                          __raw__legend-class: *sky_settings_preview_legend_class
-                          options-class: *sky_settings_preview_options_class
-                          wrapper-class: *sky_settings_preview_wrapper_class
-                          __raw__sectionsSchema: *sky_settings_preview_label
-                          name: list_style
-                          key: post_list_override_style
-                          if: $value && $value.list_style_mode === 'custom'
-                          label: 样式
-                          value: modern
-                          options: *id023
+                          attrs: { class: sky-settings-list-display-group }
+                          children:
+                            - $el: legend
+                              attrs: { class: sky-settings-group-title }
+                              children: 列表样式
+                            - $formkit: radio
+                              __raw__outer-class: *sky_settings_choice_outer_class
+                              fieldset-class: *sky_settings_choice_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_choice_options_class
+                              name: list_style_mode
+                              key: post_list_override_style_mode
+                              label: 列表样式
+                              value: inherit
+                              options:
+                                - { label: 跟随上级, value: inherit }
+                                - { label: 自定义, value: custom }
+                            - $formkit: radio
+                              __raw__outer-class: *sky_settings_preview_outer_class
+                              fieldset-class: *sky_settings_preview_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_preview_options_class
+                              wrapper-class: *sky_settings_preview_wrapper_class
+                              __raw__sectionsSchema: *sky_settings_preview_label
+                              name: list_style
+                              key: post_list_override_style
+                              if: $value.list_style_mode === 'custom'
+                              label: 样式
+                              value: modern
+                              options: *id023
+                        - $cmp: SkyBlogRuleNavigationStyle
+                          key: post_list_override_navigation_style_preview
+                          if: $value
+                          props:
+                            fieldId: post_list_override_navigation_style
+                            selected: $get(post_list_override_navigation_style).value
+                          children:
+                            - $formkit: radio
+                              name: navigation_style
+                              id: post_list_override_navigation_style
+                              key: post_list_override_navigation_style
+                              label: 导航样式预览
+                              value: inherit
+                              __raw__outer-class: *sky_settings_navigation_outer_class
+                              fieldset-class: *sky_settings_preview_fieldset_class
+                              legend-class: "$reset sr-only"
+                              options-class: *sky_settings_preview_options_class
+                              wrapper-class: *sky_settings_preview_wrapper_class
+                              __raw__sectionsSchema: *sky_settings_navigation_preview_label
+                              options: $get(sky_post_list_navigation_rule_options).value
                         - $formkit: radio
                           __raw__outer-class: *sky_settings_choice_outer_class
                           fieldset-class: *sky_settings_choice_fieldset_class
@@ -2838,10 +3186,10 @@ spec:
                           if: $value
                           value: inherit
                           options:
-                            - {label: 跟随上级, value: inherit}
-                            - {label: 关闭, value: "off"}
-                            - {label: 无封面时, value: missing_only}
-                            - {label: 始终使用, value: always}
+                            - { label: 跟随上级, value: inherit }
+                            - { label: 关闭, value: "off" }
+                            - { label: 无封面时, value: missing_only }
+                            - { label: 始终使用, value: always }
                         - $formkit: attachment
                           preserve: true
                           name: cover_image
@@ -2859,33 +3207,6 @@ spec:
                           attrs:
                             id: post-list-overrides-panel
                             data-sky-settings-array: post_list_overrides
-            # 过渡兼容：前端解析器接入前保留现有运行字段。
-            - $formkit: hidden
-              id: post_lists_legacy_index
-              name: index
-              value:
-                list_style: magazine
-                cover_fallback_enable: true
-                cover_fallback_mode: missing_only
-                cover_fallback_url: https://www.dmoe.cc/random.php
-            - $formkit: hidden
-              id: post_lists_legacy_category
-              name: category
-              value:
-                list_style: modern
-                cover_fallback:
-                  enable: false
-                  mode: missing_only
-                  default_image: ''
-            - $formkit: hidden
-              id: post_lists_legacy_tag
-              name: tag
-              value:
-                list_style: minimal
-                cover_fallback:
-                  enable: false
-                  mode: missing_only
-                  default_image: ''
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -2907,11 +3228,11 @@ spec:
               login_icon:
             logo_settings:
               logo_type: system
-              logo_icon_html: ''
+              logo_icon_html: ""
               show_logo_title: true
               logo_icon:
-              logo_image: ''
-              custom_logo_title: ''
+              logo_image: ""
+              custom_logo_title: ""
           children:
             - $formkit: radio
               id: sky_nav_section
@@ -2921,9 +3242,9 @@ spec:
               ignore: true
               value: menu
               options:
-                - {label: 菜单, value: menu}
-                - {label: 标识, value: brand}
-                - {label: 右侧按钮, value: actions}
+                - { label: 菜单, value: menu }
+                - { label: 标识, value: brand }
+                - { label: 右侧按钮, value: actions }
             - $formkit: group
               name: menu_settings
               label: 主菜单
@@ -3100,36 +3421,39 @@ spec:
           value:
             brand_settings:
               brand_icon_type: iconify
-              brand_icon_html: ''
+              brand_icon_html: ""
               show_brand_title: true
               show_brand_subtitle: true
               show_site_days: true
               brand_icon:
-              brand_icon_image: ''
-              custom_brand_title: ''
+              brand_icon_image: ""
+              custom_brand_title: ""
               brand_subtitle: 现代博客主题
-              site_start_date: '2024-01-01'
+              site_start_date: "2024-01-01"
             navigation_settings:
               show_quick_nav: true
               nav_title: 底部导航
-              nav_menu: ''
+              nav_menu: ""
             social_settings:
               show_social_links: true
               social_title: 关注我们
               social_links:
                 - name: GitHub
                   url: https://github.com/sky121666/halo-theme-sky-blog-1
-                  icon: <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84
+                  icon:
+                    <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84
                     9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07
                     2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1
                     2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
                 - name: Twitter
                   url: https://twitter.com/username
-                  icon: <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161
+                  icon:
+                    <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161
                     17.52h1.833L7.045 4.126H5.078z"/></svg>
                 - name: Telegram
                   url: https://t.me/username
-                  icon: <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19c-.14.75-.42 1-.68
+                  icon:
+                    <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19c-.14.75-.42 1-.68
                     1.03c-.58.05-1.02-.38-1.58-.75c-.88-.58-1.38-.94-2.23-1.5c-.99-.65-.35-1.01.22-1.59c.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02c-.09.02-1.49.95-4.22
                     2.79c-.4.27-.76.41-1.08.4c-.36-.01-1.04-.2-1.55-.37c-.63-.2-1.12-.31-1.08-.66c.02-.18.27-.36.74-.55c2.92-1.27 4.86-2.11 5.83-2.51c2.78-1.16 3.35-1.36 3.73-1.36c.08 0 .27.02.39.12c.1.08.13.19.14.27c-.01.06.01.24 0
                     .38"/></svg>
@@ -3138,7 +3462,8 @@ spec:
                   icon: <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4l-8 5l-8-5V6l8 5l8-5z"/></svg>
                 - name: RSS 订阅
                   url: /rss.xml
-                  icon: <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56
+                  icon:
+                    <svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56
                     20h-2.83A12.73 12.73 0 0 0 4 7.27zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"/></svg>
             copyright_settings:
               show_legal_links: true
@@ -3157,7 +3482,7 @@ spec:
               icp_number: 京ICP备2024001234号-1
               police_icon:
               police_number: 京公网安备11010802024567号
-              police_url: ''
+              police_url: ""
               hosting_links:
                 - name: CloudFlare CDN
                   url: https://www.cloudflare.com
@@ -3174,10 +3499,10 @@ spec:
               ignore: true
               value: brand
               options:
-                - {label: 品牌, value: brand}
-                - {label: 导航, value: menu}
-                - {label: 社交链接, value: social}
-                - {label: 版权与备案, value: legal}
+                - { label: 品牌, value: brand }
+                - { label: 导航, value: menu }
+                - { label: 社交链接, value: social }
+                - { label: 版权与备案, value: legal }
             - $formkit: group
               name: brand_settings
               label: 页脚品牌
@@ -3317,16 +3642,19 @@ spec:
                 social_links:
                   - name: "GitHub"
                     url: "https://github.com/sky121666/halo-theme-sky-blog-1"
-                    icon: '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1
+                    icon:
+                      '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1
                       .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29
                       2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>'
                   - name: "Twitter"
                     url: "https://twitter.com/username"
-                    icon: '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161 17.52h1.833L7.045
+                    icon:
+                      '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161 17.52h1.833L7.045
                       4.126H5.078z"/></svg>'
                   - name: "Telegram"
                     url: "https://t.me/username"
-                    icon: '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19c-.14.75-.42 1-.68 1.03c-.58.05-1.02-.38-1.58-.75c-.88-.58-1.38-.94-2.23-1.5c-.99-.65-.35-1.01.22-1.59c.15-.15
+                    icon:
+                      '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19c-.14.75-.42 1-.68 1.03c-.58.05-1.02-.38-1.58-.75c-.88-.58-1.38-.94-2.23-1.5c-.99-.65-.35-1.01.22-1.59c.15-.15
                       2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02c-.09.02-1.49.95-4.22 2.79c-.4.27-.76.41-1.08.4c-.36-.01-1.04-.2-1.55-.37c-.63-.2-1.12-.31-1.08-.66c.02-.18.27-.36.74-.55c2.92-1.27 4.86-2.11 5.83-2.51c2.78-1.16
                       3.35-1.36 3.73-1.36c.08 0 .27.02.39.12c.1.08.13.19.14.27c-.01.06.01.24 0 .38"/></svg>'
                   - name: "邮箱"
@@ -3334,7 +3662,8 @@ spec:
                     icon: '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4l-8 5l-8-5V6l8 5l8-5z"/></svg>'
                   - name: "RSS 订阅"
                     url: "/rss.xml"
-                    icon: '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56
+                    icon:
+                      '<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56
                       20h-2.83A12.73 12.73 0 0 0 4 7.27zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"/></svg>'
               children:
                 - $formkit: switch
@@ -3420,10 +3749,10 @@ spec:
                     class: py-4
                   children:
                     - $el: fieldset
-                      attrs: {class: *sky_settings_group_class}
+                      attrs: { class: *sky_settings_group_class }
                       children:
                         - $el: legend
-                          attrs: {class: *sky_settings_group_legend_class}
+                          attrs: { class: *sky_settings_group_legend_class }
                           children: 版权与法律链接
                         - $formkit: switch
                           id: show_legal_links
@@ -3468,13 +3797,13 @@ spec:
                     class: py-4
                   children:
                     - $el: fieldset
-                      attrs: {class: *sky_settings_group_class}
+                      attrs: { class: *sky_settings_group_class }
                       children:
                         - $el: legend
-                          attrs: {class: *sky_settings_group_legend_class}
+                          attrs: { class: *sky_settings_group_legend_class }
                           children: 备案与托管
                         - $el: p
-                          attrs: {class: sky-settings-note}
+                          attrs: { class: sky-settings-note }
                           children: 备案号和服务商链接显示在页脚底部。
                         - $el: details
                           attrs:
@@ -3483,7 +3812,7 @@ spec:
                             - $el: summary
                               children: '$: "ICP备案" + ($get(show_icp_info).value === true && " · 已开启" || " · 已关闭")'
                             - $el: div
-                              attrs: {class: pt-2}
+                              attrs: { class: pt-2 }
                               children:
                                 - $formkit: switch
                                   id: show_icp_info
@@ -3522,7 +3851,7 @@ spec:
                             - $el: summary
                               children: '$: "公安备案" + ($get(show_police_info).value === true && " · 已开启" || " · 已关闭")'
                             - $el: div
-                              attrs: {class: pt-2}
+                              attrs: { class: pt-2 }
                               children:
                                 - $formkit: switch
                                   id: show_police_info
@@ -3560,7 +3889,7 @@ spec:
                             - $el: summary
                               children: '$: "托管与 CDN" + ($get(show_hosting_info).value === true && " · 已开启" || " · 已关闭")'
                             - $el: div
-                              attrs: {class: pt-2}
+                              attrs: { class: pt-2 }
                               children:
                                 - $formkit: switch
                                   id: show_hosting_info
@@ -3610,26 +3939,24 @@ spec:
       label: 页面
       formSchema:
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: *sky_settings_segments_css
         - $el: p
           attrs:
             class: mb-3 max-w-lg text-sm text-gray-600
-          children: 页面内容与布局。侧边栏、悬浮栏、分享和文章列表样式在「公共组件」。
+          children: 页面内容与布局。侧边栏、悬浮栏、分享和列表展示在「公共组件」。
         - $formkit: radio
           outer-class: sky-setting-segments sky-settings-subnav
           legend-class: "$reset sr-only"
           label: 页面
           value: index
           options:
-            - {label: 首页, value: index}
-            - {label: 文章, value: article}
-            - {label: 分类, value: category}
-            - {label: 标签, value: tag}
-            - {label: 归档, value: archive}
-            - {label: 作者, value: author}
-            - {label: 关于, value: about}
-            - {label: 登录外观, value: auth}
+            - { label: 首页, value: index }
+            - { label: 文章, value: article }
+            - { label: 归档, value: archive }
+            - { label: 作者, value: author }
+            - { label: 关于, value: about }
+            - { label: 登录外观, value: auth }
           ignore: true
           id: sky_page_section
         - $cmp: SkyBlogSettingsFeedback
@@ -3650,9 +3977,9 @@ spec:
               background_type: effect
               effect_style: starry-sky
               light_scheme: black
-              light_custom_color: '#000000'
+              light_custom_color: "#000000"
               dark_scheme: black
-              dark_custom_color: '#000000'
+              dark_custom_color: "#000000"
               background_image: https://www.dmoe.cc/random.php
             title_settings:
               show_title: true
@@ -3665,7 +3992,7 @@ spec:
               show_subtitle: true
               subtitle_font: font-default
               subtitle_effect: typewriter
-              subtitle_color: ''
+              subtitle_color: ""
               subtitle_text: 记录生活，分享思考，探索无限可能
             wave_transition_settings:
               show_wave_transition: true
@@ -3676,7 +4003,6 @@ spec:
             content_settings:
               show_heatmap: true
               heatmap_type: github
-              tab_style: chips
               tabs_order:
                 - tab: posts
                 - tab: moments
@@ -3711,9 +4037,9 @@ spec:
               ignore: true
               value: modules
               options:
-                - {label: 内容模块, value: modules}
-                - {label: 模块排序, value: layout}
-                - {label: 横幅, value: hero}
+                - { label: 内容模块, value: modules }
+                - { label: 模块排序, value: layout }
+                - { label: 横幅, value: hero }
             - $formkit: group
               name: index_layout
               label: 首页模块排序
@@ -3742,31 +4068,31 @@ spec:
                     fieldId: sky_home_layout_order
                     label: 模块与顺序
                     help: 拖动左侧手柄或点击箭头调整顺序。图库和友链会移入正文列。
-                    selected: '$get(sky_home_layout_order).value'
+                    selected: "$get(sky_home_layout_order).value"
                     options: &sky_home_layout_options
-                      - {label: 热力图, value: heatmap}
-                      - {label: 文档中心, value: docs}
-                      - {label: 文章与瞬间, value: tabs_group}
-                      - {label: 图库, value: gallery}
-                      - {label: 友链, value: links}
+                      - { label: 热力图, value: heatmap }
+                      - { label: 文档中心, value: docs }
+                      - { label: 文章与瞬间, value: tabs_group }
+                      - { label: 图库, value: gallery }
+                      - { label: 友链, value: links }
                 - $cmp: SkyBlogHomeLayoutNotice
                   if: $get(index_enable_custom_layout).value === true
                   key: sky_home_layout_excluded_summary
                   props:
-                    selected: '$get(sky_home_layout_order).value'
+                    selected: "$get(sky_home_layout_order).value"
                     options: *sky_home_layout_options
                     enabled:
-                      heatmap: '$get(index_show_heatmap).value === true'
-                      docs: '$get(enable_docs).value === true'
-                      tabs_group: '$get(show_posts_tab).value === true || $get(show_moments_tab).value === true'
-                      gallery: '$get(enable_gallery).value === true'
-                      links: '$get(enable_links).value === true'
+                      heatmap: "$get(index_show_heatmap).value === true"
+                      docs: "$get(enable_docs).value === true"
+                      tabs_group: "$get(show_posts_tab).value === true || $get(show_moments_tab).value === true"
+                      gallery: "$get(enable_gallery).value === true"
+                      links: "$get(enable_links).value === true"
               __raw__sectionsSchema:
                 outer:
                   attrs:
                     hidden: $get(sky_home_section).value !== 'layout'
 
-        # 头部背景设置（包含总开关）
+            # 头部背景设置（包含总开关）
             - $formkit: group
               name: background_settings
               label: 横幅背景
@@ -3836,7 +4162,7 @@ spec:
                       value: neon-lines
                     - label: 深邃星空
                       value: starry-sky
-            # 蒙版渐变设置 - 扁平化到 background_settings 中
+                # 蒙版渐变设置 - 扁平化到 background_settings 中
                 - $formkit: radio
                   outer-class: sky-setting-segments sky-settings-swatches
                   __raw__sectionsSchema: &sky_settings_swatch_label
@@ -3860,16 +4186,16 @@ spec:
                   options:
                     - label: 黑色
                       value: black
-                      attrs: {dataColor: "#1a1a1a"}
+                      attrs: { dataColor: "#1a1a1a" }
                     - label: 白色
                       value: white
-                      attrs: {dataColor: "#ffffff"}
+                      attrs: { dataColor: "#ffffff" }
                     - label: 主题背景色
                       value: theme
-                      attrs: {dataColor: "#e5e7eb"}
+                      attrs: { dataColor: "#e5e7eb" }
                     - label: 自定义
                       value: custom
-                      attrs: {dataColor: "#6366f1"}
+                      attrs: { dataColor: "#6366f1" }
                 - $formkit: color
                   preserve: true
                   name: light_custom_color
@@ -3890,16 +4216,16 @@ spec:
                   options:
                     - label: 黑色
                       value: black
-                      attrs: {dataColor: "#1a1a1a"}
+                      attrs: { dataColor: "#1a1a1a" }
                     - label: 白色
                       value: white
-                      attrs: {dataColor: "#ffffff"}
+                      attrs: { dataColor: "#ffffff" }
                     - label: 主题背景色
                       value: theme
-                      attrs: {dataColor: "#374151"}
+                      attrs: { dataColor: "#374151" }
                     - label: 自定义
                       value: custom
-                      attrs: {dataColor: "#6366f1"}
+                      attrs: { dataColor: "#6366f1" }
                 - $formkit: color
                   preserve: true
                   name: dark_custom_color
@@ -3917,10 +4243,10 @@ spec:
                 hidden: $get(sky_home_section).value !== 'hero' || $get(index_enable_header).value !== true
               children:
                 - $el: fieldset
-                  attrs: {class: *sky_settings_group_class}
+                  attrs: { class: *sky_settings_group_class }
                   children:
                     - $el: legend
-                      attrs: {class: *sky_settings_group_legend_class}
+                      attrs: { class: *sky_settings_group_legend_class }
                       children: 横幅内容与过渡
                     - $el: details
                       attrs:
@@ -3930,7 +4256,7 @@ spec:
                         - $el: summary
                           children: '$: "主标题" + ($get(show_title).value === true && " · 已开启" || " · 已关闭")'
                         - $el: div
-                          attrs: {class: pt-2}
+                          attrs: { class: pt-2 }
                           children:
                             - $formkit: group
                               preserve: true
@@ -4038,7 +4364,7 @@ spec:
                         - $el: summary
                           children: '$: "副标题" + ($get(show_subtitle).value === true && " · 已开启" || " · 已关闭")'
                         - $el: div
-                          attrs: {class: pt-2}
+                          attrs: { class: pt-2 }
                           children:
                             - $formkit: group
                               preserve: true
@@ -4124,7 +4450,7 @@ spec:
                         - $el: summary
                           children: '$: "底部波浪过渡" + ($get(show_wave_transition).value === true && " · 已开启" || " · 已关闭")'
                         - $el: div
-                          attrs: {class: pt-2}
+                          attrs: { class: pt-2 }
                           children:
                             - $formkit: group
                               preserve: true
@@ -4159,7 +4485,7 @@ spec:
                         - $el: summary
                           children: '$: "横幅内的瞬间" + ($get(show_moment).value === true && " · 已开启" || " · 已关闭")'
                         - $el: div
-                          attrs: {class: pt-2}
+                          attrs: { class: pt-2 }
                           children:
                             - $formkit: group
                               preserve: true
@@ -4194,7 +4520,7 @@ spec:
                 - $formkit: hidden
                   id: sky_home_content_status
                   ignore: true
-                  value: {pluginsLoaded: false, githubConfigured: null, moments: '', photos: '', links: '', docs: ''}
+                  value: { pluginsLoaded: false, githubConfigured: null, moments: "", photos: "", links: "", docs: "" }
                 - $cmp: SkyBlogHomeContentStatus
                   props:
                     stateId: sky_home_content_status
@@ -4205,7 +4531,7 @@ spec:
                     class: sky-settings-details sky-home-content-card
                     open: true
                     data-sky-home-card: channels
-                    data-sky-settings-reveal: 'sky_home_section:modules'
+                    data-sky-settings-reveal: "sky_home_section:modules"
                     data-sky-settings-section: 首页 · 文章与瞬间
                   children:
                     - $el: summary
@@ -4213,12 +4539,12 @@ spec:
                         - $el: span
                           children: 文章与瞬间
                         - $el: span
-                          attrs: {class: sky-home-content-state}
+                          attrs: { class: sky-home-content-state }
                           children: >-
                             $: (($get(show_posts_tab).value === true || ($get(show_moments_tab).value === true && $get(sky_home_content_status).value.moments === "")) &&
                             (($get(show_posts_tab).value === true && $get(show_moments_tab).value === true && $get(sky_home_content_status).value.moments === "") && "2 个栏目已开启" || "1 个栏目已开启")) || "已关闭"
                     - $el: div
-                      attrs: {class: sky-home-content-panel}
+                      attrs: { class: sky-home-content-panel }
                       children:
                         - $formkit: group
                           name: post_settings
@@ -4232,7 +4558,7 @@ spec:
                               children: $slots.default
                           children:
                             - $el: div
-                              attrs: {class: sky-settings-switch-number-row}
+                              attrs: { class: sky-settings-switch-number-row }
                               children:
                                 - $formkit: switch
                                   id: show_posts_tab
@@ -4264,7 +4590,7 @@ spec:
                           __raw__sectionsSchema: *sky_home_content_group
                           children:
                             - $el: div
-                              attrs: {class: sky-settings-switch-number-row}
+                              attrs: { class: sky-settings-switch-number-row }
                               children:
                                 - $formkit: switch
                                   id: show_moments_tab
@@ -4305,7 +4631,7 @@ spec:
                             - $el: p
                               if: $get(sky_home_content_status).value.moments !== ""
                               key: index_moments_plugin_notice
-                              attrs: {class: sky-settings-note}
+                              attrs: { class: sky-settings-note }
                               children: '$: "瞬间 · " + $get(sky_home_content_status).value.moments'
                         - $el: div
                           attrs:
@@ -4316,7 +4642,6 @@ spec:
                   value:
                     show_heatmap: true
                     heatmap_type: github
-                    tab_style: chips
                   __raw__sectionsSchema: *sky_home_content_group
                   children:
                     - $cmp: SkyBlogHomeTabOptions
@@ -4340,19 +4665,27 @@ spec:
                               __raw__legend-class: *sky_settings_choice_legend_class
                               options-class: *sky_settings_choice_options_class
                               label: 默认打开
-                              value: {tab: posts}
+                              value: { tab: posts }
                               options:
                                 if: $get(sky_home_tab_priority).value === 'posts' || $get(sky_home_tab_priority).value === 'moments'
                                 then:
-                                  - {label: 文章, value: posts, attrs: {id: sky_home_tab_priority-option-posts}}
-                                  - {label: 瞬间, value: moments, attrs: {id: sky_home_tab_priority-option-moments}}
+                                  - { label: 文章, value: posts, attrs: { id: sky_home_tab_priority-option-posts } }
+                                  - { label: 瞬间, value: moments, attrs: { id: sky_home_tab_priority-option-moments } }
                                 else:
-                                  - {label: 文章, value: {tab: posts}, attrs: {id: sky_home_tab_priority-option-posts}}
-                                  - {label: 瞬间, value: {tab: moments}, attrs: {id: sky_home_tab_priority-option-moments}}
+                                  - {
+                                      label: 文章,
+                                      value: { tab: posts },
+                                      attrs: { id: sky_home_tab_priority-option-posts },
+                                    }
+                                  - {
+                                      label: 瞬间,
+                                      value: { tab: moments },
+                                      attrs: { id: sky_home_tab_priority-option-moments },
+                                    }
                             - $formkit: hidden
                               id: sky_home_second_tab
                               index: 1
-                              value: {tab: moments}
+                              value: { tab: moments }
                               modelValue:
                                 if: $get(sky_home_tab_priority).value === 'moments'
                                 then: posts
@@ -4361,43 +4694,20 @@ spec:
                                   then: moments
                                   else:
                                     if: $get(sky_home_tab_priority).value && $get(sky_home_tab_priority).value.tab === 'moments'
-                                    then: {tab: posts}
-                                    else: {tab: moments}
-                        - $formkit: radio
-                          __raw__outer-class: *sky_settings_preview_outer_class
-                          fieldset-class: *sky_settings_preview_fieldset_class
-                          __raw__legend-class: *sky_settings_preview_legend_class
-                          options-class: *sky_settings_preview_options_class
-                          wrapper-class: *sky_settings_preview_wrapper_class
-                          __raw__sectionsSchema: *sky_settings_preview_label
-                          name: tab_style
-                          label: 切换样式
-                          value: chips
-                          options:
-                            - label: 独立胶囊
-                              value: pills
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/pills.svg}
-                            - label: 分段按钮
-                              value: chips
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/chips.svg}
-                            - label: 下划线
-                              value: underline
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/underline.svg}
-                            - label: 半透明浮层
-                              value: glass
-                              attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/glass.svg}
+                                    then: { tab: posts }
+                                    else: { tab: moments }
                     - $el: details
-                      attrs: {class: 'sky-settings-details sky-home-content-card', data-sky-home-card: heatmap}
+                      attrs: { class: "sky-settings-details sky-home-content-card", data-sky-home-card: heatmap }
                       children:
                         - $el: summary
                           children:
                             - $el: span
                               children: 热力图
                             - $el: span
-                              attrs: {class: sky-home-content-state}
+                              attrs: { class: sky-home-content-state }
                               children: '$: $get(index_show_heatmap).value === true && ($get(sky_home_heatmap_type).value === "article" && "文章发布" || "GitHub 贡献") || "已关闭"'
                         - $el: div
-                          attrs: {class: sky-home-content-panel}
+                          attrs: { class: sky-home-content-panel }
                           children:
                             - $formkit: switch
                               id: index_show_heatmap
@@ -4421,17 +4731,17 @@ spec:
                             - $el: p
                               if: $get(index_show_heatmap).value === true && $get(sky_home_heatmap_type).value === "github" && $get(sky_home_content_status).value.githubConfigured === false
                               key: index_heatmap_github_notice
-                              attrs: {class: sky-settings-note, role: status}
+                              attrs: { class: sky-settings-note, role: status }
                               children: 未配置 GitHub 用户名。请在「基础 → GitHub」填写。
                 - $el: fieldset
-                  attrs: {class: *sky_settings_group_class, data-sky-home-plugins: ''}
+                  attrs: { class: *sky_settings_group_class, data-sky-home-plugins: "" }
                   children:
                     - $el: legend
-                      attrs: {class: *sky_settings_group_legend_class}
+                      attrs: { class: *sky_settings_group_legend_class }
                       children:
                         - 插件模块
                         - $el: span
-                          attrs: {class: sky-home-content-state}
+                          attrs: { class: sky-home-content-state }
                           children: >-
                             $: " · " + (($get(enable_gallery).value === true && $get(sky_home_content_status).value.photos === "" && 1 || 0) +
                             ($get(enable_links).value === true && $get(sky_home_content_status).value.links === "" && 1 || 0) +
@@ -4448,7 +4758,7 @@ spec:
                           attrs:
                             class: sky-settings-details sky-home-content-card
                             data-sky-home-card: gallery
-                            data-sky-settings-reveal: 'sky_home_section:modules'
+                            data-sky-settings-reveal: "sky_home_section:modules"
                             data-sky-settings-section: 首页 · 图库
                           children:
                             - $el: summary
@@ -4456,10 +4766,10 @@ spec:
                                 - $el: span
                                   children: 图库 · Photos
                                 - $el: span
-                                  attrs: {class: sky-home-content-state}
+                                  attrs: { class: sky-home-content-state }
                                   children: '$: $get(sky_home_content_status).value.photos || ($get(enable_gallery).value === true && "已开启" || "已关闭")'
                             - $el: div
-                              attrs: {class: sky-home-content-panel}
+                              attrs: { class: sky-home-content-panel }
                               children:
                                 - $formkit: switch
                                   id: enable_gallery
@@ -4494,7 +4804,7 @@ spec:
                           attrs:
                             class: sky-settings-details sky-home-content-card
                             data-sky-home-card: links
-                            data-sky-settings-reveal: 'sky_home_section:modules'
+                            data-sky-settings-reveal: "sky_home_section:modules"
                             data-sky-settings-section: 首页 · 友链
                           children:
                             - $el: summary
@@ -4502,10 +4812,10 @@ spec:
                                 - $el: span
                                   children: 友链 · Links
                                 - $el: span
-                                  attrs: {class: sky-home-content-state}
+                                  attrs: { class: sky-home-content-state }
                                   children: '$: $get(sky_home_content_status).value.links || ($get(enable_links).value === true && "已开启" || "已关闭")'
                             - $el: div
-                              attrs: {class: sky-home-content-panel}
+                              attrs: { class: sky-home-content-panel }
                               children:
                                 - $formkit: switch
                                   id: enable_links
@@ -4571,7 +4881,7 @@ spec:
                           attrs:
                             class: sky-settings-details sky-home-content-card
                             data-sky-home-card: docs
-                            data-sky-settings-reveal: 'sky_home_section:modules'
+                            data-sky-settings-reveal: "sky_home_section:modules"
                             data-sky-settings-section: 首页 · 文档中心
                           children:
                             - $el: summary
@@ -4579,13 +4889,13 @@ spec:
                                 - $el: span
                                   children: 文档中心 · Docsme
                                 - $el: span
-                                  attrs: {class: sky-home-content-state}
+                                  attrs: { class: sky-home-content-state }
                                   children: '$: $get(sky_home_content_status).value.docs || ($get(enable_docs).value === true && "已开启" || "已关闭")'
                             - $el: div
-                              attrs: {class: sky-home-content-panel}
+                              attrs: { class: sky-home-content-panel }
                               children:
                                 - $el: div
-                                  attrs: {class: sky-settings-switch-number-row}
+                                  attrs: { class: sky-settings-switch-number-row }
                                   children:
                                     - $formkit: switch
                                       id: enable_docs
@@ -4624,7 +4934,7 @@ spec:
             outer:
               attrs:
                 hidden: $get(sky_page_section).value != 'index'
-                data-sky-settings-reveal: 'sky_page_section:index'
+                data-sky-settings-reveal: "sky_page_section:index"
         - $formkit: group
           name: article
           label: 文章
@@ -4633,20 +4943,20 @@ spec:
               background_type: cover
               enable_fallback: true
               fallback_image: https://www.dmoe.cc/random.php
-              custom_image: ''
+              custom_image: ""
             content_settings:
               show_excerpt: true
             copyright_notice:
               enable: true
               type: original
-              source_title: ''
-              source_url: ''
-              source_author: ''
-              ai_tool: ''
-              ai_usage: ''
+              source_title: ""
+              source_url: ""
+              source_author: ""
+              ai_tool: ""
+              ai_usage: ""
               license_name: CC BY-NC-SA 4.0
               license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
-              note: ''
+              note: ""
             post_interaction:
               enable_like: true
               enable_share: true
@@ -4662,9 +4972,9 @@ spec:
               ignore: true
               value: appearance
               options:
-                - {label: 阅读外观, value: appearance}
-                - {label: 版权声明, value: copyright}
-                - {label: 互动与目录, value: interaction}
+                - { label: 阅读外观, value: appearance }
+                - { label: 版权声明, value: copyright }
+                - { label: 互动与目录, value: interaction }
             - $formkit: group
               name: header_background
               label: 文章页首
@@ -4888,77 +5198,6 @@ spec:
               attrs:
                 hidden: $get(sky_page_section).value != 'article'
         - $formkit: group
-          name: category
-          label: 分类
-          value:
-            basic_info:
-              category_display_style: chips
-          children:
-            - $formkit: group
-              name: basic_info
-              value:
-                category_display_style: chips
-              children:
-                - $formkit: radio
-                  outer-class: sky-settings-preview
-                  __raw__sectionsSchema: *sky_settings_preview_label
-                  name: category_display_style
-                  id: sky_category_navigation_style
-                  label: 分类导航样式
-                  value: chips
-                  options:
-                    - label: 独立胶囊
-                      value: pills
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/pills.svg}
-                    - label: 分段按钮
-                      value: chips
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/chips.svg}
-                    - label: 下划线
-                      value: underline
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/underline.svg}
-                    - label: 半透明浮层
-                      value: glass
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/glass.svg}
-          __raw__sectionsSchema:
-            outer:
-              attrs:
-                hidden: $get(sky_page_section).value !== 'category'
-        - $formkit: group
-          name: tag
-          label: 标签
-          value:
-            basic_info:
-              tag_display_style: underline
-          children:
-            - $formkit: group
-              name: basic_info
-              value:
-                tag_display_style: underline
-              children:
-                - $formkit: radio
-                  outer-class: sky-settings-preview
-                  __raw__sectionsSchema: *sky_settings_preview_label
-                  name: tag_display_style
-                  label: 标签导航样式
-                  value: underline
-                  options:
-                    - label: 独立胶囊
-                      value: pills
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/pills.svg}
-                    - label: 分段按钮
-                      value: chips
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/chips.svg}
-                    - label: 下划线
-                      value: underline
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/underline.svg}
-                    - label: 半透明浮层
-                      value: glass
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/home-tabs/glass.svg}
-          __raw__sectionsSchema:
-            outer:
-              attrs:
-                hidden: $get(sky_page_section).value !== 'tag'
-        - $formkit: group
           name: archive
           label: 归档
           value:
@@ -4975,7 +5214,7 @@ spec:
                   label: 启用评论
                   value: false
 
-        # ===== 侧边栏设置 =====
+          # ===== 侧边栏设置 =====
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -5003,7 +5242,7 @@ spec:
                   min: 5
                   max: 50
                   step: 5
-        # 悬浮控制栏设置
+          # 悬浮控制栏设置
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -5018,20 +5257,23 @@ spec:
             social_links:
               - name: GitHub
                 url: https://github.com/sky121666
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84
                   9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07
                   2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1
                   2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
               - name: Twitter
                 url: https://twitter.com/yourname
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161
                   17.52h1.833L7.045 4.126H5.078z"/></svg>
               - name: 邮箱
                 url: mailto:sky@example.com
                 icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4l-8 5l-8-5V6l8 5l8-5z"/></svg>
               - name: 微博
                 url: https://weibo.com/yourname
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M9.82 13.87c-.34.71-.97 1.19-1.4 1.06c-.43-.13-.53-.88-.18-1.59c.34-.72.97-1.19 1.41-1.06c.43.13.52.88.17
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M9.82 13.87c-.34.71-.97 1.19-1.4 1.06c-.43-.13-.53-.88-.18-1.59c.34-.72.97-1.19 1.41-1.06c.43.13.52.88.17
                   1.59m1.27-2.38c-.14.15-.36.21-.49.13s-.15-.28 0-.43c.14-.15.35-.21.49-.13c.13.08.14.28 0 .43M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12S6.48 2 12 2s10 4.48 10 10M9.99 17.11c3.08 0 5.58-1.75
                   5.58-3.92c0-2.17-2.5-3.92-5.58-3.92S4.41 11.02 4.41 13.19c0 2.17 2.5 3.92 5.58 3.92m8.36-5.08c-.28-1.67-1.71-2.87-3.38-2.87c-.22 0-.43.03-.64.07c.95.77 1.52 1.82 1.52 2.97c0 2.41-2.39 4.36-5.33 4.36c-1.41
                   0-2.68-.5-3.61-1.29c-.46.91-.24 1.94.69 2.61c1.32.95 3.13 1.16 4.7.62c1.57-.54 2.76-1.77 3.06-3.17c.26-1.23-.11-2.43-.97-3.3"/></svg>
@@ -5039,15 +5281,18 @@ spec:
               - name: Vue.js
                 icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3h3.5L12 15l6.5-12H22L12 21zm4.5 0h3L12 7.58L14.5 3h3L12 13.08z"/></svg>
               - name: TypeScript
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h18v18H3zm10.71 14.86c.5.98 1.51 1.73 3.09 1.73c1.6 0 2.8-.83
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h18v18H3zm10.71 14.86c.5.98 1.51 1.73 3.09 1.73c1.6 0 2.8-.83
                   2.8-2.36c0-1.41-.81-2.04-2.25-2.66l-.42-.18c-.73-.31-1.04-.52-1.04-1.02c0-.41.31-.73.81-.73c.48 0 .8.21 1.09.73l1.31-.87c-.55-.96-1.33-1.33-2.4-1.33c-1.51 0-2.48.96-2.48 2.23c0 1.38.81 2.03 2.03 2.55l.42.18c.78.34 1.24.55
                   1.24 1.13c0 .48-.45.83-1.15.83c-.83 0-1.31-.43-1.67-1.03zM13 11.25H8v1.5h1.5V20h1.75v-7.25H13z"/></svg>
               - name: Tailwind CSS
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.31.74 1.91 1.35c.98 1 2.09 2.15 4.59 2.15c2.67 0 4.33-1.33 5-4c-1 1.33-2.17
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.31.74 1.91 1.35c.98 1 2.09 2.15 4.59 2.15c2.67 0 4.33-1.33 5-4c-1 1.33-2.17
                   1.83-3.5 1.5c-.76-.19-1.3-.74-1.91-1.35C15.61 7.15 14.5 6 12 6m-5 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.3.74 1.91 1.35C8.39 16.85 9.5 18 12 18c2.67 0 4.33-1.33 5-4c-1 1.33-2.17 1.83-3.5
                   1.5c-.76-.19-1.3-.74-1.91-1.35C10.61 13.15 9.5 12 7 12"/></svg>
               - name: Java
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211c0 0 .552.346 1.321.646c-4.699
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211c0 0 .552.346 1.321.646c-4.699
                   2.013-10.633-.118-6.943-1.149m-.575-2.627s-1.028.761.542.924c2.032.209 3.636.227 6.413-.308c0 0 .384.389.987.602c-5.679 1.661-12.007.13-7.942-1.218m4.84-4.458c1.158 1.333-.304 2.533-.304 2.533s2.939-1.518
                   1.589-3.418c-1.261-1.772-2.228-2.652 3.007-5.688c0-.001-8.216 2.051-4.292 6.573M19.116 19.679s.679.559-.747.991c-2.712.822-11.288 1.069-13.669.033c-.856-.373.75-.89 1.254-.998c.527-.114.828-.093.828-.093c-.953-.671-6.156
                   1.317-2.643 1.887c9.58 1.553 17.462-.7 14.977-1.82M9.292 13.21s-4.362 1.036-1.544 1.412c1.189.159 3.561.123 5.77-.062c1.806-.152 3.618-.477 3.618-.477s-.637.272-1.098.587c-4.429 1.165-12.986.623-10.522-.568c2.082-1.006
@@ -5055,7 +5300,8 @@ spec:
                   4.832 0 6.836c-2.274-2.053-3.943-3.858-2.824-5.539c1.644-2.469 6.197-3.665 5.189-7.627M9.734 23.924c4.322.277 10.959-.153 11.116-2.198c0 0-.302.775-3.572 1.391c-3.688.694-8.239.613-10.937.168c0-.001.553.457
                   3.393.639"/></svg>
               - name: Docker
-                icon: <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0
+                icon:
+                  <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0
                   .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 0 0 .186-.186V3.574a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 0 0 .186-.186V6.29a.186.186 0 0
                   0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 0 0 .184-.186V6.29a.185.185 0 0 0-.185-.185H8.1a.185.185 0 0 0-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0
                   0 0 .185-.186V6.29a.186.186 0 0 0-.185-.185H5.136a.186.186 0 0 0-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.118a.185.185 0 0 0-.185.185v1.888c0
@@ -5084,21 +5330,21 @@ spec:
               primary_group:
                 show_primary: true
                 primary_text: 查看作品
-                primary_link: '#sf-projects'
+                primary_link: "#sf-projects"
               secondary_group:
                 show_secondary: true
                 secondary_text: 联系我
               show_primary: true
               primary_text: 查看作品
-              primary_link: '#sf-projects'
+              primary_link: "#sf-projects"
               show_secondary: true
               secondary_text: 联系我
-              secondary_link: ''
+              secondary_link: ""
             cta:
               show_cta: true
               title: 让我们一起打造卓越的数字体验 — 立即开始您的下一个项目
               button_text: 立即开始
-              button_link: '#sf-comments'
+              button_link: "#sf-comments"
             display:
               show_site_stats: true
               show_article_heatmap: true
@@ -5106,7 +5352,7 @@ spec:
               enable_comment: true
             location:
               show_location: true
-              tencent_map_key: ''
+              tencent_map_key: ""
               latitude: 39.9042
               longitude: 116.4074
               location_name: 北京·中国
@@ -5120,9 +5366,9 @@ spec:
               ignore: true
               value: display
               options:
-                - {label: 展示与按钮, value: display}
-                - {label: 链接与技术栈, value: resources}
-                - {label: 位置, value: location}
+                - { label: 展示与按钮, value: display }
+                - { label: 链接与技术栈, value: resources }
+                - { label: 位置, value: location }
             - $formkit: group
               name: github
               label: GitHub 展示
@@ -5163,19 +5409,22 @@ spec:
               value:
                 - name: "GitHub"
                   url: "https://github.com/sky121666"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1
                     .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29
                     2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>'
                 - name: "Twitter"
                   url: "https://twitter.com/yourname"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161 17.52h1.833L7.045
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M18.205 2.25h3.308l-7.227 8.26l8.502 11.24H16.13l-5.214-6.817L4.95 21.75H1.64l7.73-8.835L1.215 2.25H8.04l4.713 6.231zm-1.161 17.52h1.833L7.045
                     4.126H5.078z"/></svg>'
                 - name: "邮箱"
                   url: "mailto:sky@example.com"
                   icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4l-8 5l-8-5V6l8 5l8-5z"/></svg>'
                 - name: "微博"
                   url: "https://weibo.com/yourname"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M9.82 13.87c-.34.71-.97 1.19-1.4 1.06c-.43-.13-.53-.88-.18-1.59c.34-.72.97-1.19 1.41-1.06c.43.13.52.88.17 1.59m1.27-2.38c-.14.15-.36.21-.49.13s-.15-.28
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M9.82 13.87c-.34.71-.97 1.19-1.4 1.06c-.43-.13-.53-.88-.18-1.59c.34-.72.97-1.19 1.41-1.06c.43.13.52.88.17 1.59m1.27-2.38c-.14.15-.36.21-.49.13s-.15-.28
                     0-.43c.14-.15.35-.21.49-.13c.13.08.14.28 0 .43M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12S6.48 2 12 2s10 4.48 10 10M9.99 17.11c3.08 0 5.58-1.75 5.58-3.92c0-2.17-2.5-3.92-5.58-3.92S4.41 11.02 4.41 13.19c0 2.17 2.5 3.92 5.58 3.92m8.36-5.08c-.28-1.67-1.71-2.87-3.38-2.87c-.22
                     0-.43.03-.64.07c.95.77 1.52 1.82 1.52 2.97c0 2.41-2.39 4.36-5.33 4.36c-1.41 0-2.68-.5-3.61-1.29c-.46.91-.24 1.94.69 2.61c1.32.95 3.13 1.16 4.7.62c1.57-.54 2.76-1.77 3.06-3.17c.26-1.23-.11-2.43-.97-3.3"/></svg>'
               children:
@@ -5215,21 +5464,25 @@ spec:
                 - name: "Vue.js"
                   icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3h3.5L12 15l6.5-12H22L12 21zm4.5 0h3L12 7.58L14.5 3h3L12 13.08z"/></svg>'
                 - name: "TypeScript"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h18v18H3zm10.71 14.86c.5.98 1.51 1.73 3.09 1.73c1.6 0 2.8-.83 2.8-2.36c0-1.41-.81-2.04-2.25-2.66l-.42-.18c-.73-.31-1.04-.52-1.04-1.02c0-.41.31-.73.81-.73c.48
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h18v18H3zm10.71 14.86c.5.98 1.51 1.73 3.09 1.73c1.6 0 2.8-.83 2.8-2.36c0-1.41-.81-2.04-2.25-2.66l-.42-.18c-.73-.31-1.04-.52-1.04-1.02c0-.41.31-.73.81-.73c.48
                     0 .8.21 1.09.73l1.31-.87c-.55-.96-1.33-1.33-2.4-1.33c-1.51 0-2.48.96-2.48 2.23c0 1.38.81 2.03 2.03 2.55l.42.18c.78.34 1.24.55 1.24 1.13c0 .48-.45.83-1.15.83c-.83 0-1.31-.43-1.67-1.03zM13 11.25H8v1.5h1.5V20h1.75v-7.25H13z"/></svg>'
                 - name: "Tailwind CSS"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.31.74 1.91 1.35c.98 1 2.09 2.15 4.59 2.15c2.67 0 4.33-1.33 5-4c-1 1.33-2.17 1.83-3.5
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.31.74 1.91 1.35c.98 1 2.09 2.15 4.59 2.15c2.67 0 4.33-1.33 5-4c-1 1.33-2.17 1.83-3.5
                     1.5c-.76-.19-1.3-.74-1.91-1.35C15.61 7.15 14.5 6 12 6m-5 6c-2.67 0-4.33 1.33-5 4c1-1.33 2.17-1.83 3.5-1.5c.76.19 1.3.74 1.91 1.35C8.39 16.85 9.5 18 12 18c2.67 0 4.33-1.33 5-4c-1 1.33-2.17 1.83-3.5 1.5c-.76-.19-1.3-.74-1.91-1.35C10.61
                     13.15 9.5 12 7 12"/></svg>'
                 - name: "Java"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211c0 0 .552.346 1.321.646c-4.699 2.013-10.633-.118-6.943-1.149m-.575-2.627s-1.028.761.542.924c2.032.209
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M8.851 18.56s-.917.534.653.714c1.902.218 2.874.187 4.969-.211c0 0 .552.346 1.321.646c-4.699 2.013-10.633-.118-6.943-1.149m-.575-2.627s-1.028.761.542.924c2.032.209
                     3.636.227 6.413-.308c0 0 .384.389.987.602c-5.679 1.661-12.007.13-7.942-1.218m4.84-4.458c1.158 1.333-.304 2.533-.304 2.533s2.939-1.518 1.589-3.418c-1.261-1.772-2.228-2.652 3.007-5.688c0-.001-8.216 2.051-4.292 6.573M19.116 19.679s.679.559-.747.991c-2.712.822-11.288
                     1.069-13.669.033c-.856-.373.75-.89 1.254-.998c.527-.114.828-.093.828-.093c-.953-.671-6.156 1.317-2.643 1.887c9.58 1.553 17.462-.7 14.977-1.82M9.292 13.21s-4.362 1.036-1.544 1.412c1.189.159 3.561.123 5.77-.062c1.806-.152 3.618-.477
                     3.618-.477s-.637.272-1.098.587c-4.429 1.165-12.986.623-10.522-.568c2.082-1.006 3.776-.892 3.776-.892m7.824 4.374c4.503-2.34 2.421-4.589.968-4.285c-.355.074-.515.138-.515.138s.132-.207.385-.297c2.875-1.011 5.086 2.981-.928
                     4.562c0-.001.07-.062.09-.118M14.401 0s2.494 2.494-2.365 6.33c-3.896 3.077-.889 4.832 0 6.836c-2.274-2.053-3.943-3.858-2.824-5.539c1.644-2.469 6.197-3.665 5.189-7.627M9.734 23.924c4.322.277 10.959-.153 11.116-2.198c0 0-.302.775-3.572
                     1.391c-3.688.694-8.239.613-10.937.168c0-.001.553.457 3.393.639"/></svg>'
                 - name: "Docker"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186
                     0 0 0 .186-.186V3.574a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 0 0 .186-.186V6.29a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.887c0 .102.082.185.185.186m-2.93
                     0h2.12a.186.186 0 0 0 .184-.186V6.29a.185.185 0 0 0-.185-.185H8.1a.185.185 0 0 0-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 0 0 .185-.186V6.29a.186.186 0 0 0-.185-.185H5.136a.186.186 0 0 0-.186.185v1.887c0
                     .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185
@@ -5238,7 +5491,8 @@ spec:
                     1.882.403 2.661c-.595.332-1.55.413-1.744.42H.751a.751.751 0 0 0-.75.748a11.4 11.4 0 0 0 .692 4.062c.545 1.428 1.355 2.48 2.41 3.124c1.18.723 3.1 1.137 5.275 1.137a15.7 15.7 0 0 0 2.93-.266a12 12 0 0 0 3.823-1.389a10.5 10.5
                     0 0 0 2.61-2.136c1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009c.309-.293.55-.65.707-1.046l.098-.288Z"/></svg>'
                 - name: "MySQL"
-                  icon: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M5.462 5.11c-.102 0-.17.013-.238.026v.026h.013c.047.093.128.153.187.233l.133.28l.013-.013c.082-.058.12-.15.12-.297c-.034-.036-.04-.08-.068-.116c-.034-.047-.106-.073-.16-.14M23.6
+                  icon:
+                    '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M5.462 5.11c-.102 0-.17.013-.238.026v.026h.013c.047.093.128.153.187.233l.133.28l.013-.013c.082-.058.12-.15.12-.297c-.034-.036-.04-.08-.068-.116c-.034-.047-.106-.073-.16-.14M23.6
                     17.428c-.627-.385-1.35-.606-2.016-.845c-.156-.056-.327-.086-.47-.17l-.086-.17c.053-.11.04-.28.086-.418c.166-.51.506-.96.838-1.356c.263-.313.537-.68.74-1.038c.108-.19.16-.38.263-.575l-.153-.085c-.2.127-.467.2-.65.345c-.273.218-.513.478-.753.73c-.24.25-.453.52-.706.73l-.39-.263c.12-.37.406-.65.56-1.01c.093-.22.136-.44.226-.66l-.17-.085c-.266.24-.47.56-.7.845c-.23.286-.46.56-.74.78l-.086-.043c-.046-.093-.02-.22-.043-.345c-.073-.37-.14-.75-.263-.093c-.093-.14-.36-.22-.56-.3c-.22-.086-.48-.12-.66-.213c-.086-.047-.2-.153-.263-.153l-.086.17c.1.1.12.253.213.345c.066.066.18.1.263.153c.18.12.38.2.56.3c.086.047.233.1.263.17c.06.14-.013.3-.043.433c-.1.3-.2.56-.3.86c-.1.28-.2.56-.346.8c-.073.12-.346.186-.52.26c-.2.086-.42.133-.62.213c-.1.04-.26.08-.3.17c.093.1.113.26.213.346c.16.14.34.26.52.39c.16.113.42.18.52.346c-.12.36-.14.76-.26
                     1.13c-.12.36-.34.72-.52 1.08l.17.17c.36-.24.66-.56.87-.95c.1-.186.14-.4.26-.56c.22.06.46.26.65.39c.28.186.54.39.82.56c.14.086.4.14.43.26c-.08.2-.12.42-.21.61c-.1.2-.26.38-.35.58l.13.17c.44-.2.8-.54 1.13-.91c.16-.18.3-.4.52-.52c.2.1.4.3.56.43c.3.24.58.52.91.73c.17.1.58.32.61.1c.02-.14-.15-.26-.26-.35c-.2-.16-.42-.3-.61-.48c-.2-.18-.38-.4-.56-.6l.26-.35c.2.1.34.3.52.43c.3.22.6.42.95.56c.18.07.5.2.61.04c.04-.06-.02-.14-.09-.17m-4.17-1.74c.04-.14.14-.24.22-.35c.14.1.32.16.43.3c.12.14.18.32.26.48l-.35.17c-.14-.14-.36-.26-.43-.43c-.04-.08
                     0-.12-.13-.17m-9.78 1.18c-.36-.12-.63-.36-.86-.65c-.24-.3-.42-.66-.56-1.04c-.3-.8-.42-1.74-.43-2.77c0-.54.04-.1.1-1.56c.04-.3.04-.6.13-.86l-.09-.09c-.16.1-.3.3-.43.48c-.2.28-.38.58-.52.91c-.28.66-.44 1.4-.52 2.25c-.04.42-.02.84
@@ -5271,7 +5525,7 @@ spec:
                   attrs:
                     hidden: $get(sky_about_section).value !== 'resources'
                     data-sky-settings-array: about_tech_stack
-        # ========== Hero 按钮配置 ==========
+            # ========== Hero 按钮配置 ==========
             - $formkit: group
               name: hero_actions
               label: 页首操作
@@ -5337,7 +5591,7 @@ spec:
                 outer:
                   attrs:
                     hidden: $get(sky_about_section).value !== 'display'
-        # ========== CTA 区域配置 ==========
+            # ========== CTA 区域配置 ==========
             - $formkit: group
               name: cta
               label: 页尾行动区
@@ -5379,7 +5633,7 @@ spec:
                 outer:
                   attrs:
                     hidden: $get(sky_about_section).value !== 'display'
-        # ========== 显示开关 ==========
+            # ========== 显示开关 ==========
             - $formkit: group
               name: display
               label: 内容与评论
@@ -5479,7 +5733,7 @@ spec:
                 outer:
                   attrs:
                     hidden: $get(sky_about_section).value !== 'location'
-        # ========== 其他设置 ==========
+          # ========== 其他设置 ==========
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -5528,13 +5782,13 @@ spec:
                   options:
                     - label: 系统默认
                       value: default
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/login/default.png}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/login/default.png }
                     - label: 分屏布局
                       value: split
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/login/split.png}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/login/split.png }
                     - label: 居中卡片
                       value: centered
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/login/centered.png}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/login/centered.png }
                 - $formkit: radio
                   outer-class: sky-setting-segments
                   preserve: true
@@ -5626,7 +5880,7 @@ spec:
                     - $el: summary
                       children: '$: "第 1 张 · " + ($get(sky_login_feature_1_title).value || "安全可靠")'
                     - $el: div
-                      attrs: {class: pt-2}
+                      attrs: { class: pt-2 }
                       children:
                         - $formkit: iconify
                           preserve: true
@@ -5658,7 +5912,7 @@ spec:
                     - $el: summary
                       children: '$: "第 2 张 · " + ($get(sky_login_feature_2_title).value || "内容推荐")'
                     - $el: div
-                      attrs: {class: pt-2}
+                      attrs: { class: pt-2 }
                       children:
                         - $formkit: iconify
                           preserve: true
@@ -5690,7 +5944,7 @@ spec:
                     - $el: summary
                       children: '$: "第 3 张 · " + ($get(sky_login_feature_3_title).value || "多端同步")'
                     - $el: div
-                      attrs: {class: pt-2}
+                      attrs: { class: pt-2 }
                       children:
                         - $formkit: iconify
                           preserve: true
@@ -5721,7 +5975,7 @@ spec:
       label: 插件
       formSchema:
         - $el: style
-          attrs: {hidden: true}
+          attrs: { hidden: true }
           children: *sky_settings_segments_css
         - $formkit: radio
           id: sky_plugin_settings_section
@@ -5731,8 +5985,8 @@ spec:
           ignore: true
           value: editor
           options:
-            - {label: 插件配置, value: editor}
-            - {label: 设置入口管理, value: visibility}
+            - { label: 插件配置, value: editor }
+            - { label: 设置入口管理, value: visibility }
         - $cmp: SkyBlogSettingsFeedback
         - $formkit: list
           id: sky_plugin_available_options
@@ -5743,14 +5997,14 @@ spec:
               for:
                 - plugin
                 - index
-                - - {label: 友链, value: links}
-                  - {label: 图库, value: photos}
-                  - {label: 瞬间, value: moments}
-                  - {label: 文档, value: docsme}
-                  - {label: 豆瓣, value: douban}
-                  - {label: 追番, value: bangumi}
-                  - {label: 装备, value: equipment}
-                  - {label: 网抑云, value: ncm}
+                - - { label: 友链, value: links }
+                  - { label: 图库, value: photos }
+                  - { label: 瞬间, value: moments }
+                  - { label: 文档, value: docsme }
+                  - { label: 豆瓣, value: douban }
+                  - { label: 追番, value: bangumi }
+                  - { label: 装备, value: equipment }
+                  - { label: 网抑云, value: ncm }
               index: $index
               key: $plugin.value
               modelValue:
@@ -5765,8 +6019,8 @@ spec:
           label: 插件
           ignore: true
           if: "$get(sky_plugin_settings_section).value === 'editor' && $get(sky_plugin_available_options).value.flat().length > 0"
-          options: '$get(sky_plugin_available_options).value.flat()'
-          value: '$get(sky_plugin_available_options).value.flat().at(0).value'
+          options: "$get(sky_plugin_available_options).value.flat()"
+          value: "$get(sky_plugin_available_options).value.flat().at(0).value"
         - $el: p
           if: "$get(sky_plugin_settings_section).value === 'editor' && $get(sky_plugin_available_options).value.flat().length === 0"
           key: sky_plugin_no_visible_settings
@@ -5843,7 +6097,7 @@ spec:
               children:
                 - $formkit: radio
                   __raw__outer-class: *sky_settings_preview_outer_class
-                  fieldset-class: "$reset sky-settings-list-display-group"
+                  fieldset-class: *sky_settings_list_display_fieldset_class
                   __raw__legend-class: *sky_settings_preview_legend_class
                   options-class: *sky_settings_preview_options_class
                   wrapper-class: *sky_settings_preview_wrapper_class
@@ -6017,13 +6271,13 @@ spec:
                 class: py-4
               children:
                 - $el: fieldset
-                  attrs: {class: *sky_settings_group_class}
+                  attrs: { class: *sky_settings_group_class }
                   children:
                     - $el: legend
-                      attrs: {class: *sky_settings_group_legend_class}
+                      attrs: { class: *sky_settings_group_legend_class }
                       children: 页面内容
                     - $el: p
-                      attrs: {class: sky-settings-note}
+                      attrs: { class: sky-settings-note }
                       children: 显示在图库页顶部的标题与介绍。
                     - $formkit: text
                       name: page_title
@@ -6040,13 +6294,13 @@ spec:
                 class: py-4
               children:
                 - $el: fieldset
-                  attrs: {class: *sky_settings_group_class}
+                  attrs: { class: *sky_settings_group_class }
                   children:
                     - $el: legend
-                      attrs: {class: *sky_settings_group_legend_class}
+                      attrs: { class: *sky_settings_group_legend_class }
                       children: 图片展示
                     - $el: p
-                      attrs: {class: sky-settings-note}
+                      attrs: { class: sky-settings-note }
                       children: 设置图片卡片的信息与操作。
                     - $formkit: switch
                       name: show_photo_info
@@ -6058,7 +6312,7 @@ spec:
                       label: 显示下载按钮
                       help: 鼠标悬浮时显示图片下载按钮
                       value: true
-        # ========== 布局外观 ==========
+            # ========== 布局外观 ==========
             - $formkit: group
               name: layout
               label: 网格布局
@@ -6119,7 +6373,7 @@ spec:
                       min: 0
                       max: 32
                       step: 4
-        # 悬浮控制栏设置
+          # 悬浮控制栏设置
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -6145,13 +6399,13 @@ spec:
                 class: py-4
               children:
                 - $el: fieldset
-                  attrs: {class: *sky_settings_group_class}
+                  attrs: { class: *sky_settings_group_class }
                   children:
                     - $el: legend
-                      attrs: {class: *sky_settings_group_legend_class}
+                      attrs: { class: *sky_settings_group_legend_class }
                       children: 页面内容与互动
                     - $el: p
-                      attrs: {class: sky-settings-note}
+                      attrs: { class: sky-settings-note }
                       children: 设置瞬间页的介绍、点赞、评论和详情分享。
                     - $formkit: group
                       name: basic_info
@@ -6281,7 +6535,7 @@ spec:
                   name: enable_sidebar_drawer
                   label: 显示文档树入口
                   value: true
-        # 文档列表页设置 (docs.html)
+            # 文档列表页设置 (docs.html)
             - $formkit: group
               name: doc_catalog_settings
               label: 文档目录页
@@ -6402,7 +6656,7 @@ spec:
                   placeholder: "页面描述信息"
                   rows: 2
 
-        # ===== 风格设置 =====
+            # ===== 风格设置 =====
             - $formkit: group
               name: style_settings
               label: 卡片与分组
@@ -6422,10 +6676,10 @@ spec:
                   options:
                     - label: 3D 卡片
                       value: tech
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/tech.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/tech.svg }
                     - label: 带页首背景图的卡片
                       value: simple
-                      attrs: {dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/simple.svg}
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/simple.svg }
                 - $formkit: radio
                   outer-class: sky-setting-segments
                   name: tab_style
@@ -6452,7 +6706,7 @@ spec:
                   accepts:
                     - "image/*"
 
-        # ===== 侧边栏设置 =====
+          # ===== 侧边栏设置 =====
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -6473,9 +6727,9 @@ spec:
               outer-class: sky-setting-segments
               value: theme
               options:
-                - {label: 跟随主题, value: theme}
-                - {label: 插件默认, value: plugin}
-                - {label: 自定义, value: custom}
+                - { label: 跟随主题, value: theme }
+                - { label: 插件默认, value: plugin }
+                - { label: 自定义, value: custom }
             - $formkit: color
               name: light_custom_color
               key: sky_ncm_light_custom_color

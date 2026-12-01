@@ -26,7 +26,7 @@
 <!-- ========================================== -->
 
 <th:block th:fragment="bottomDock">
-  <div x-data="floatingDock" @toggle-comment-drawer.window="toggleCommentDrawer()"
+  <div data-sky-dock="bottom" x-data="floatingDock" @toggle-comment-drawer.window="toggleCommentDrawer()"
     th:attr="data-post-name=${post.metadata.name},data-upvote-count=${post.stats.upvote ?: 0},data-comment-count=${post.stats.comment ?: 0}"
     x-show="isVisible" x-transition:enter="transition ease-in-out duration-400"
     x-transition:enter-start="opacity-0 translate-y-8" x-transition:enter-end="opacity-100 translate-y-0"
@@ -65,12 +65,12 @@
 
           <!-- 分隔线（目录按钮前） - 跟随目录按钮显示逻辑 -->
           <div th:if="${theme.config.pages.article.dock_settings?.enable_toc_drawer}"
-            th:classappend="${showSidebar} ? 'lg:hidden!' : ''"
+            th:classappend="${sidebarHasToc} ? 'lg:hidden!' : ''"
             class="w-px h-6 bg-base-300/50"></div>
 
           <!-- 目录按钮 - 仅移动端或隐藏侧边栏时显示 -->
           <button th:if="${theme.config.pages.article.dock_settings?.enable_toc_drawer}"
-            th:classappend="${showSidebar} ? 'lg:hidden!' : ''"
+            th:classappend="${sidebarHasToc} ? 'lg:hidden!' : ''"
             data-drawer-open="post-toc-drawer" aria-controls="post-toc-drawer" aria-expanded="false" class="dock-item dock-btn group relative" title="目录">
             <span class="icon-[heroicons--list-bullet] w-4 h-4 transition-transform duration-200 group-hover:scale-110">
             </span>
@@ -101,7 +101,7 @@
 <!-- ========================================== -->
 
 <th:block th:fragment="sideDock">
-  <div x-data="sideFloatingDock"
+  <div data-sky-dock="side" x-data="sideFloatingDock"
     th:attr="data-post-name=${post.metadata.name},data-upvote-count=${post.stats.upvote ?: 0},data-comment-count=${post.stats.comment ?: 0}"
     x-show="isVisible" class="fixed right-4 bottom-6 z-40">
 
@@ -141,7 +141,7 @@
 
       <!-- 目录按钮 - 仅移动端或隐藏侧边栏时显示 -->
       <div th:if="${theme.config.pages.article.dock_settings?.enable_toc_drawer}"
-        th:classappend="${showSidebar} ? 'lg:hidden!' : ''">
+        th:classappend="${sidebarHasToc} ? 'lg:hidden!' : ''">
         <span class="text-sm whitespace-nowrap hidden sm:block">目录</span>
         <button class="btn btn-circle" data-drawer-open="post-toc-drawer" aria-controls="post-toc-drawer" aria-expanded="false" aria-label="打开文章目录">
           <span class="icon-[heroicons--list-bullet] w-5 h-5"></span>

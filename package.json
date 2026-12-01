@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "pnpm run build-only && theme-package && pnpm run verify:seo:package",
-    "build-only": "pnpm run typecheck && pnpm run typecheck:config && pnpm run verify:core-compatibility && pnpm run verify:template-data --when-configured && pnpm run verify:global-content && pnpm run verify:ui-actions && pnpm run verify:doc-navigation && pnpm run verify:photos-lifecycle && pnpm run verify:page-cover && pnpm run verify:about-location && pnpm run verify:contact-form-lifecycle && pnpm run verify:restricted-reading-lifecycle && pnpm run verify:plugin-script-lifecycle && pnpm run verify:shiki-normalization && pnpm run verify:plugin-contracts && pnpm run verify:plugin-scope && pnpm run verify:links-runtime && pnpm run verify:plugin-upgrades && pnpm run verify:plugin-evidence && pnpm run verify:seo && pnpm run verify:heatmap && pnpm run verify:steam-heatmap && vite build && pnpm run build:settings && pnpm run verify:build-artifacts",
+    "build-only": "pnpm run typecheck && pnpm run typecheck:config && pnpm run verify:core-compatibility && pnpm run verify:theme-settings && pnpm run verify:global-content && pnpm run verify:ui-actions && pnpm run verify:doc-navigation && pnpm run verify:photos-lifecycle && pnpm run verify:page-cover && pnpm run verify:about-location && pnpm run verify:contact-form-lifecycle && pnpm run verify:restricted-reading-lifecycle && pnpm run verify:plugin-script-lifecycle && pnpm run verify:shiki-normalization && pnpm run verify:plugin-contracts && pnpm run verify:plugin-scope && pnpm run verify:links-runtime && pnpm run verify:plugin-upgrades && pnpm run verify:plugin-evidence && pnpm run verify:seo && pnpm run verify:heatmap && pnpm run verify:steam-heatmap && vite build && pnpm run build:settings && pnpm run verify:build-artifacts",
     "build:settings": "vite build --config ui-plugin/vite.config.ts",
     "dev": "vite build --watch",
     "lint": "eslint src scripts vite.config.ts ui-plugin/vite.config.ts eslint.config.js prettier.config.js postcss.config.cjs --max-warnings 0",
@@ -42,6 +42,7 @@
     "verify:plugin-script-lifecycle": "node scripts/verify-plugin-script-lifecycle.mjs",
     "verify:steam-heatmap": "node scripts/verify-steam-heatmap-pagination.mjs && node scripts/verify-steam-pagination.mjs",
     "verify:equipment-route": "node scripts/verify-equipment-route.mjs",
+    "verify:theme-settings": "node scripts/verify-theme-settings.mjs && node scripts/verify-template-data.mjs --when-configured",
     "verify:template-data": "node scripts/verify-template-data.mjs",
     "verify:comment-contracts": "node scripts/verify-comment-contracts.mjs",
     "verify:plugin-scope": "node scripts/verify-plugin-pages-scope.mjs",

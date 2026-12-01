@@ -135,6 +135,55 @@ const SkyBlogSettingsRules = defineComponent({
   },
 });
 
+const SkyBlogRuleNavigationStyle = defineComponent({
+  props: { fieldId: { type: String, required: true }, selected: String },
+  setup(props, { slots }) {
+    const modes = [
+      { value: "inherit", label: "跟随上级" },
+      { value: "custom", label: "自定义" },
+    ];
+    let customStyle = "chips";
+
+    function selectMode(mode) {
+      const field = getNode(props.fieldId);
+      if (!field || field.context?.disabled) return;
+      const current = field._value;
+      if (mode === "inherit" && current && current !== "inherit") customStyle = current;
+      void field.input(mode === "custom" ? customStyle : "inherit", false);
+    }
+
+    return () => {
+      const mode = props.selected && props.selected !== "inherit" ? "custom" : "inherit";
+      const disabled = getNode(props.fieldId)?.context?.disabled;
+
+      return h("fieldset", { class: "sky-settings-list-display-group" }, [
+        h("legend", { class: "sky-settings-group-title" }, "导航样式"),
+        h("div", { class: "sky-setting-segments sky-settings-choice-row" }, [
+          h(
+            "div",
+            { class: "sky-settings-choice-options", role: "radiogroup", "aria-label": "导航样式模式" },
+            modes.map(({ value, label }) =>
+              h("label", { key: value, class: "formkit-wrapper cursor-pointer" }, [
+                h("input", {
+                  class: "formkit-input",
+                  type: "radio",
+                  name: `${props.fieldId}-mode`,
+                  value,
+                  checked: mode === value,
+                  disabled,
+                  onChange: () => selectMode(value),
+                }),
+                h("span", { class: "formkit-label text-sm" }, label),
+              ]),
+            ),
+          ),
+        ]),
+        h("div", { hidden: mode === "inherit" }, slots.default?.()),
+      ]);
+    };
+  },
+});
+
 const SkyBlogHomeLayoutNotice = defineComponent({
   props: { selected: Array, options: Array, enabled: Object },
   setup(props) {
@@ -151,39 +200,6 @@ const SkyBlogHomeLayoutNotice = defineComponent({
     };
   },
 });
-
-function mountCategoryNavigationPreview() {
-  const id = "sky_category_navigation_style";
-  let unsubscribe;
-
-  function bind(node) {
-    unsubscribe?.();
-    unsubscribe = undefined;
-    const options = node?.props.options;
-    if (!Array.isArray(options)) return;
-    let displayedFallback = "pills";
-
-    function sync() {
-      const value = node.value;
-      // The public template renders pills for unknown values. Show that choice without editing the saved value.
-      const fallback = typeof value === "string" && !options.some((option) => option.value === value) ? value : "pills";
-      if (fallback === displayedFallback) return;
-      displayedFallback = fallback;
-      node.props.options = options.map((option) => (option.value === "pills" ? { ...option, value: fallback } : option));
-    }
-
-    const receipt = node.on("commit", sync);
-    unsubscribe = () => node.off(receipt);
-    sync();
-  }
-
-  const registry = watchRegistry(id, (event) => bind(event.payload));
-  bind(getNode(id));
-  return () => {
-    stopWatch(registry);
-    unsubscribe?.();
-  };
-}
 
 const SkyBlogSettingsFeedback = defineComponent({
   setup() {
@@ -225,17 +241,14 @@ const SkyBlogSettingsFeedback = defineComponent({
       const registry = watchRegistry(id, (event) => bindRoot(event.payload));
       bindRoot(getNode(id));
       let disposeCards;
-      let disposeCategoryPreview;
       void nextTick(() => {
         if (!mounted) return;
         disposeCards = mountSettingsArrays(form);
-        if (id === "pages") disposeCategoryPreview = mountCategoryNavigationPreview();
       });
       dispose = () => {
         stopWatch(registry);
         bindRoot(undefined);
         disposeCards?.();
-        disposeCategoryPreview?.();
       };
     });
 
@@ -296,6 +309,7 @@ export default {
     SkyBlogHomeLayoutNotice,
     SkyBlogHomeModuleOrder,
     SkyBlogHomeTabOptions,
+    SkyBlogRuleNavigationStyle,
     SkyBlogSettingsDisclosure,
     SkyBlogSettingsFeedback,
     SkyBlogSettingsRules,

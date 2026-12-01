@@ -7,10 +7,20 @@
            applicable=${suites == null ? null : suites.?[#this['hosts'] != null and #lists.contains(#this['hosts'], #vars.host)]},
            positionSuite=${applicable == null ? null : applicable.^[#this['position'] != null and #this['position'] != 'inherit']},
            widgetsSuite=${applicable == null ? null : applicable.^[#this['override_widgets'] == true]},
-           sidebarHost=${host},
-           showSidebar=${local?.display != 'off' and local?.display != false},
            sidebarPosition=${local?.position != null and local.position != 'inherit' ? local.position : (positionSuite?.position ?: (defaults?.position ?: 'right'))},
-           sidebarWidgets=${local?.override_widgets == true ? local.widgets : (widgetsSuite != null ? widgetsSuite.widgets : defaults?.widgets)}">
+           configuredWidgets=${local?.override_widgets == true ? (local.widgets ?: {}) : (widgetsSuite != null ? (widgetsSuite.widgets ?: {}) : defaults?.widgets)},
+           widgetIds=${configuredWidgets == null ? {'author_card', 'blog_stats', 'categories', 'tags', 'popular_posts'} : configuredWidgets.![#this instanceof T(java.lang.String) ? #this : #this?.widget]},
+           coreWidgets=${ {'welcome_card', 'author_card', 'blog_stats', 'categories', 'tags', 'popular_posts', 'recent_posts'} },
+           sidebarWidgets=${widgetIds.?[
+             #lists.contains(#vars.coreWidgets, #this) or
+             (#this == 'toc' and #vars.host == 'article') or
+             (#this == 'archive_sidebar' and #vars.host == 'archive') or
+             (#this == 'steam_card' and #vars.pluginFinder.available('steam', '>=1.0.0')) or
+             (#this == 'bangumi_card' and #vars.pluginFinder.available('plugin-bilibili-bangumi', '>=1.4.0')) or
+             (#this == 'online_stats' and #vars.pluginFinder.available('online', '>=1.0.5'))
+           ]},
+           showSidebar=${local?.display != 'off' and local?.display != false and !#lists.isEmpty(sidebarWidgets)},
+           sidebarHasToc=${showSidebar and #lists.contains(sidebarWidgets, 'toc')}">
   <th:block th:replace="${content}" />
 </th:block>
 
@@ -40,5 +50,19 @@
            local=${overrides == null ? null : overrides.^[#this['host'] == #vars.host and #this['share_item_ids'] != null]},
            suite=${suites == null ? null : suites.^[#this['hosts'] != null and #lists.contains(#this['hosts'], #vars.host) and #this['share_item_ids'] != null]},
            shareItemIds=${local != null ? local.share_item_ids : (suite != null ? suite.share_item_ids : settings?.share_settings?.share_item_ids)}">
+  <th:block th:replace="${content}" />
+</th:block>
+
+<th:block th:fragment="postList(host, content)"
+  th:with="postLists=${theme.config?.components?.post_lists},
+           listDefaults=${postLists?.defaults},
+           overrides=${postLists?.overrides},
+           suites=${postLists?.suites},
+           listOverride=${overrides == null ? null : overrides.^[#this['host'] == #vars.host]},
+           listSuites=${suites == null ? null : suites.?[#this['hosts'] != null and #lists.contains(#this['hosts'], #vars.host)]},
+           navigationStyles=${ {'pills', 'chips', 'underline', 'glass'} },
+           navigationSuite=${listSuites == null ? null : listSuites.^[#lists.contains(#vars.navigationStyles, #this['navigation_style'])]},
+           listNavigationStyle=${#lists.contains(navigationStyles, listOverride?.navigation_style) ? listOverride.navigation_style
+             : (navigationSuite?.navigation_style ?: (#lists.contains(navigationStyles, listDefaults?.navigation_style) ? listDefaults.navigation_style : 'chips'))}">
   <th:block th:replace="${content}" />
 </th:block>

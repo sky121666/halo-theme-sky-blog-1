@@ -111,14 +111,19 @@ if (/\$\{[^}]*\b(?:post|singlePage)\??\./.test(publicLayout)) {
 if (!publicLayout.includes('th:if="${head == null}"') || !publicLayout.includes('th:replace="${head}"')) {
   fail("public plugin layout must accept caller head and provide a title only when it is null");
 }
-if (!publicLayout.includes("modules/footer :: footer") ||
-    !publicLayout.includes('id="swup" data-page="page"') ||
-    !publicLayout.includes('id="swup-page-extras"')) {
+if (
+  !publicLayout.includes("modules/footer :: footer") ||
+  !publicLayout.includes('id="swup" data-page="page"') ||
+  !publicLayout.includes('id="swup-page-extras"')
+) {
   fail("public plugin layout must include the Swup containers and footer injection");
 }
 const errorTemplate = read("templates/error/error.html");
-if (!errorTemplate.includes('error.status == 404') ||
-    !errorTemplate.includes('~{layout :: html(') || !errorTemplate.includes('data-theme-swup')) {
+if (
+  !errorTemplate.includes("error.status == 404") ||
+  !errorTemplate.includes("~{layout :: html(") ||
+  !errorTemplate.includes("data-theme-swup")
+) {
   fail("recoverable 404 must opt into the public Swup layout");
 }
 const authorContent = read("templates/modules/author/content.html");
@@ -381,6 +386,7 @@ if (!docsme.includes("name=${docTree.metadata.name}")) {
 
 const steam = read("templates/modules/steam/content.html");
 const sidebarTemplate = read("templates/modules/widgets/sidebar.html");
+const sidebarSettings = read("templates/modules/component-settings.html");
 const steamCard = read("src/common/js/widget-components.js");
 if (!steam.includes("game.delisted")) fail("Steam 1.0 contract must render delisted state");
 if (/games\.items\.filter\([^\n]*headerImageUrl/.test(steam)) {
@@ -389,8 +395,17 @@ if (/games\.items\.filter\([^\n]*headerImageUrl/.test(steam)) {
 if (steam.includes('th:if="${enableGameLink}"')) {
   fail("Steam cards must remain visible when external game links are disabled");
 }
-if (!sidebarTemplate.includes("widgetType eq 'steam_card' and pluginFinder.available('steam', '>=1.0.0')")) {
-  fail("Steam sidebar card must be gated by the Steam plugin runtime name at >=1.0.0");
+for (const [widget, plugin, version] of [
+  ["steam_card", "steam", "1.0.0"],
+  ["bangumi_card", "plugin-bilibili-bangumi", "1.4.0"],
+  ["online_stats", "online", "1.0.5"],
+]) {
+  if (
+    !sidebarTemplate.includes(`widgetType eq '${widget}'`) ||
+    !sidebarSettings.includes(`#this == '${widget}' and #vars.pluginFinder.available('${plugin}', '>=${version}')`)
+  ) {
+    fail(`Sidebar widget ${widget} must be gated by ${plugin} at >=${version}`);
+  }
 }
 for (const marker of ["new AbortController()", "controller.signal", "destroy()", "this._abortController?.abort()"]) {
   if (!steamCard.includes(marker)) fail(`Steam sidebar PJAX cancellation marker is missing: ${marker}`);
@@ -464,7 +479,7 @@ for (const marker of [
 if (!articleCss.includes("#article-content text-diagram")) {
   fail("Text Diagram 1.5.2 content container styling is missing");
 }
-if (!themeScript.includes('setAttribute("data-color-scheme", themeMode)')) {
+if (!themeScript.includes('setAttribute("data-color-scheme", dark ? "dark" : "light")')) {
   fail("Text Diagram dark selector contract requires html[data-color-scheme]");
 }
 if (!articleScript.includes("/plugins/text-diagram/assets/static/mermaid.min.js")) {
@@ -648,7 +663,8 @@ for (const file of pjaxLayouts) {
   const fontCount = source.split(fontFragmentMarker).length - 1;
   if (
     extrasIndex === -1 ||
-    entryIndex === -1 || !/id="swup" data-page="[^"]+"/.test(source) ||
+    entryIndex === -1 ||
+    !/id="swup" data-page="[^"]+"/.test(source) ||
     gridCount !== 1 ||
     gridIndex < extrasIndex ||
     gridIndex > entryIndex
@@ -764,16 +780,6 @@ for (const variable of [
 }
 if (!postCss.includes('html[data-color-scheme="dark"] ai-summary-widget')) {
   fail("AI Assistant summary dark color-scheme selector is missing");
-}
-
-const sidebar = read("templates/modules/widgets/sidebar.html");
-if (
-  !sidebar.includes("widgetType eq 'bangumi_card' and pluginFinder.available('plugin-bilibili-bangumi', '>=1.4.0')")
-) {
-  fail("Bangumi sidebar widget must not render when plugin-bilibili-bangumi is unavailable or disabled");
-}
-if (!sidebar.includes("widgetType eq 'online_stats' and pluginFinder.available('online', '>=1.0.5')")) {
-  fail("Online stats widget must not render when plugin-online is unavailable or disabled");
 }
 
 const pageVerifier = read("scripts/verify-plugin-pages.mjs");

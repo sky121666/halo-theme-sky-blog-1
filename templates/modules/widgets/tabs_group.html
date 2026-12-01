@@ -1,5 +1,5 @@
 <!-- 首页 Tab 只展示文章和瞬间；友链动态由 PluginLinks 的 /links?view=friends 提供。 -->
-<th:block th:fragment="tabs_group(context)">
+<th:block th:fragment="tabs_group(context)" th:if="${showPostsTab or showMomentsTab}">
   <th:block
     th:with="
             postCardGlowOwner = 'home',
@@ -239,23 +239,7 @@
           x-show="tab === 'site'"
           th:with="sitePosts = ${postFinder.list({page: 1, size: postCount})}"
         >
-          <th:block th:switch="${listStyle}">
-            <th:block th:case="'modern'">
-              <th:block th:replace="~{modules/categories/list-modern :: modern(${sitePosts}, ${theme.config.components.post_lists.index})}" />
-            </th:block>
-            <th:block th:case="'media_text'">
-              <th:block th:replace="~{modules/categories/list-media :: media_text(${sitePosts}, ${theme.config.components.post_lists.index})}" />
-            </th:block>
-            <th:block th:case="'magazine'">
-              <th:block th:replace="~{modules/categories/list-magazine :: magazine(${sitePosts}, ${theme.config.components.post_lists.index})}" />
-            </th:block>
-            <th:block th:case="'minimal'">
-              <th:block th:replace="~{modules/categories/list-minimal :: minimal(${sitePosts}, ${theme.config.components.post_lists.index})}" />
-            </th:block>
-            <th:block th:case="*">
-              <th:block th:replace="~{modules/categories/list-modern :: modern(${sitePosts}, ${theme.config.components.post_lists.index})}" />
-            </th:block>
-          </th:block>
+          <th:block th:replace="~{modules/categories/post-list :: render('index', ${sitePosts}, null)}" />
           <div class="mt-10 text-center">
             <a
               th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
@@ -271,7 +255,7 @@
       </th:block>
 
       <!-- 瞬间说说 -->
-      <th:block th:if="${showMomentsTab and momentFinder != null}">
+      <th:block th:if="${showMomentsTab}">
         <div
           id="home-panel-moments"
           role="tabpanel"
