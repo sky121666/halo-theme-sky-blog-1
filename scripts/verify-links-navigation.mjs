@@ -64,6 +64,18 @@ test("auth, independent apps, and opt-out links retain a full-document lifecycle
   assert.equal(ignoreDocumentVisit("/links", origin, { closest: () => ({}) }), true);
 });
 
+test("XML feeds and sitemaps open as documents while content links still use Swup", () => {
+  for (const route of [
+    "/feed.xml", "/rss.xml", "/feed/categories/news.xml", "/feed/authors/sky.xml",
+    "/sitemap.xml", "/sitemap-posts.XML?v=1", "/updates.atom", "/site.rss",
+  ]) {
+    assert.equal(ignoreDocumentVisit(route, origin), true, route);
+  }
+  for (const route of ["/links?view=friends", "/archives?download=sitemap.xml", "/sitemap.xml-preview"]) {
+    assert.equal(ignoreDocumentVisit(route, origin), false, route);
+  }
+});
+
 test("collection canonical follows the actual server page and ignores malformed aliases", () => {
   const content = (data, sections = []) => ({
     dataset: data,

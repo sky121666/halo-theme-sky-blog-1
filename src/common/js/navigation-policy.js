@@ -10,8 +10,11 @@ export function ignoreDocumentVisit(url, base, element) {
   if (element?.closest("[data-no-swup]")) return true;
   const target = new URL(url, base);
   const origin = new URL(base).origin;
-  return target.origin !== origin || documentRoutes.some((path) =>
-    target.pathname === path || target.pathname.startsWith(path + "/"));
+  return (
+    target.origin !== origin ||
+    /\.(?:xml|rss|atom)$/i.test(target.pathname) ||
+    documentRoutes.some((path) => target.pathname === path || target.pathname.startsWith(path + "/"))
+  );
 }
 
 export function resolveThemeUrl(input, origin) {
