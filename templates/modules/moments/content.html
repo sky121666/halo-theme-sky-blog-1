@@ -14,7 +14,7 @@
   <th:block th:replace="~{:: publish-settings(~{:: moment-list})}" />
 </th:block>
 
-<div th:fragment="moment-list" th:with="rootCfg=${theme.config.plugins.moments},
+<div  th:fragment="moment-list" th:with="rootCfg=${theme.config.plugins.moments},
     cfg=${rootCfg.basic_info},
     pageTitle=${cfg?.page_title ?: '瞬间'},
     enableUpvote=${cfg?.enable_upvote != false},

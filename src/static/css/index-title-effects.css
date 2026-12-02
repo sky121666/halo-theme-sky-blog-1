@@ -192,7 +192,7 @@
  */
 .effect-diagonal-split {
   color: transparent;
-  background: linear-gradient(5deg, #fff 50%, var(--title-color, var(--color-primary)) 50%);
+  background: linear-gradient(5deg, var(--index-hero-ink, #fff) 50%, var(--index-title-accent, var(--title-color, var(--color-primary))) 50%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -204,13 +204,15 @@
  * 文字透明，渐变背景流动
  */
 .gradient-flow {
+  --title-flow-color: var(--index-title-accent, var(--title-color, var(--color-primary)));
+  --title-flow-highlight: color-mix(in srgb, var(--title-flow-color) 70%, var(--index-hero-ink, white) 30%);
   background: linear-gradient(
     90deg, 
-    var(--title-color, var(--color-primary)) 0%,
-    color-mix(in srgb, var(--title-color, var(--color-primary)) 70%, white 30%) 25%,
-    var(--title-color, var(--color-primary)) 50%,
-    color-mix(in srgb, var(--title-color, var(--color-primary)) 70%, white 30%) 75%,
-    var(--title-color, var(--color-primary)) 100%
+    var(--title-flow-color) 0%,
+    var(--title-flow-highlight) 25%,
+    var(--title-flow-color) 50%,
+    var(--title-flow-highlight) 75%,
+    var(--title-flow-color) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -231,7 +233,7 @@
  * 文字白色，描边和光晕使用特效色，带丝滑呼吸动画
  */
 .stroke-glow {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--index-hero-ink, rgba(255, 255, 255, 0.95));
   -webkit-text-stroke: 2px var(--title-color, var(--color-primary));
   position: relative;
 }
@@ -271,7 +273,7 @@
  * 文字白色，多层柔和光晕，带丝滑呼吸动画
  */
 .text-glow {
-  color: rgba(255, 255, 255, 0.98);
+  color: var(--index-hero-ink, rgba(255, 255, 255, 0.98));
   text-shadow:
     0 0 18px var(--title-color, var(--color-primary)),
     0 0 35px var(--title-color, var(--color-primary)),
@@ -318,7 +320,7 @@
  * 文字使用特效色，带阴影和光晕
  */
 .simple-shadow {
-  color: var(--title-color, var(--color-primary));
+  color: var(--index-title-accent, var(--title-color, var(--color-primary)));
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.3),
     0 4px 8px rgba(0, 0, 0, 0.2),

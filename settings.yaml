@@ -434,10 +434,6 @@ spec:
             @media (min-width: 640px) {
               .sky-glow-basics { grid-template-columns: minmax(0, 1fr) 104px; }
             }
-        - $el: p
-          attrs:
-            class: mb-3 max-w-lg text-sm text-gray-600
-          children: 全站配色、背景、字体与光晕。
         - $formkit: radio
           outer-class: sky-setting-segments
           legend-class: "$reset sr-only"
@@ -445,7 +441,8 @@ spec:
           value: palette
           options:
             - { label: 主题配色, value: palette }
-            - { label: 背景与字体, value: look }
+            - { label: 壁纸外观, value: wallpaper }
+            - { label: 正文字体, value: look }
             - { label: 光晕, value: glow }
           ignore: true
           id: sky_visual_section
@@ -657,39 +654,374 @@ spec:
               attrs:
                 hidden: $get(sky_visual_section).value != 'palette'
         - $formkit: group
+          id: sky_bg_settings
           name: global_background
-          label: 全局背景
+          label: 页面背景
           value:
             enable_custom: false
-            background_style: base-200
           children:
             - $formkit: switch
               id: enable_custom_bg
               name: enable_custom
               label: 启用自定义背景
+              help: 关闭后，各页恢复主题原有背景。
               value: false
             - $formkit: radio
-              outer-class: sky-setting-segments
-              preserve: true
-              help: 底色随主题配色变化。
-              name: background_style
-              key: general_global_background_background_style_field
-              if: $get(enable_custom_bg).value
-              label: 底色与纹理
-              value: base-200
+              id: sky_bg_scope
+              name: sky_bg_scope_tab
+              ignore: true
+              value: site
+              label: 设置范围
+              outer-class: sky-setting-segments sky-wallpaper-scope
+              legend-class: "$reset sr-only"
+              __raw__sectionsSchema:
+                outer:
+                  attrs: { hidden: "$get(enable_custom_bg).value !== true" }
               options:
-                - label: 最浅
-                  value: base-100
-                - label: 默认
-                  value: base-200
-                - label: 较深
-                  value: base-300
-                - label: 网格
-                  value: grid
+                - { label: 全站默认, value: site }
+                - { label: 页面定制, value: page }
+            - $el: div
+              attrs:
+                hidden: "$get(enable_custom_bg).value !== true || $get(sky_bg_scope).value !== 'site'"
+                data-sky-settings-reveal: sky_bg_scope:site
+                data-sky-settings-section: 壁纸外观 · 全站默认
+              children:
+                - $formkit: radio
+                  id: sky_bg_mode
+                  name: wallpaper_mode
+                  key: global_wallpaper_mode
+                  if: $get(enable_custom_bg).value
+                  preserve: true
+                  outer-class: sky-setting-segments
+                  label: 背景样式
+                  value:
+                    if: "$get(sky_bg_settings).value.image_source === 'home' || $get(sky_bg_settings).value.image_source === 'custom'"
+                    then: image
+                    else:
+                      if: "$get(sky_bg_settings).value.background_style === 'grid'"
+                      then: grid
+                      else: solid
+                  options:
+                    - { label: 纯色, value: solid }
+                    - { label: 网格, value: grid }
+                    - { label: 图片壁纸, value: image }
+                - $formkit: radio
+                  id: sky_bg_surface
+                  name: surface
+                  key: global_wallpaper_surface
+                  if: $get(enable_custom_bg).value
+                  preserve: true
+                  outer-class: sky-setting-segments
+                  label: 主题底色
+                  value:
+                    if: "$get(sky_bg_settings).value.background_style === 'base-100' || $get(sky_bg_settings).value.background_style === 'grid'"
+                    then: base-100
+                    else:
+                      if: "$get(sky_bg_settings).value.background_style === 'base-300'"
+                      then: base-300
+                      else: base-200
+                  options:
+                    - { label: 最浅, value: base-100 }
+                    - { label: 默认, value: base-200 }
+                    - { label: 较深, value: base-300 }
+                - $formkit: radio
+                  id: sky_bg_image_source
+                  name: wallpaper_source
+                  key: global_wallpaper_source
+                  if: "$get(enable_custom_bg).value && $get(sky_bg_mode).value === 'image'"
+                  preserve: true
+                  outer-class: sky-setting-segments
+                  label: 壁纸来源
+                  help: 首页没有静态图片时使用主题底色。
+                  value:
+                    if: "$get(sky_bg_settings).value.image_source === 'custom'"
+                    then: custom
+                    else: home
+                  options:
+                    - { label: 跟随首页 Banner, value: home }
+                    - { label: 自定义图片, value: custom }
+                - $formkit: attachment
+                  id: sky_bg_image_url
+                  name: image_url
+                  key: global_wallpaper_upload
+                  if: "$get(enable_custom_bg).value && $get(sky_bg_mode).value === 'image' && $get(sky_bg_image_source).value === 'custom'"
+                  preserve: true
+                  label: 全站壁纸
+                  help: 可上传、从附件库选择或输入图片地址。
+                  accepts: ["image/*"]
+                  width: 10rem
+                  aspectRatio: 16/9
+                - $el: details
+                  key: wallpaper_site_appearance
+                  if: >-
+                    $get(enable_custom_bg).value && ($get(sky_bg_mode).value === 'image'
+                    || $get(sky_bg_links_source).value === 'banner' || $get(sky_bg_links_source).value === 'custom'
+                    || $get(sky_bg_douban_source).value === 'banner' || $get(sky_bg_douban_source).value === 'custom'
+                    || $get(sky_bg_article_source).value === 'banner' || $get(sky_bg_article_source).value === 'custom'
+                    || $get(sky_bg_equipment_source).value === 'banner' || $get(sky_bg_equipment_source).value === 'custom')
+                  attrs: { class: sky-settings-details }
+                  children:
+                    - $el: summary
+                      children:
+                        if: $get(sky_bg_mode).value === 'image'
+                        then: 默认图片外观
+                        else: 使用壁纸的页面 · 默认外观
+                    - $el: p
+                      attrs: { class: sky-settings-note }
+                      children: 使用图片壁纸的页面默认继承这里的可见度和取景。
+                    - $el: div
+                      attrs: { class: sky-bg-setting-pair }
+                      children:
+                        - $formkit: number
+                          id: sky_bg_light_strength
+                          name: image_light_strength
+                          preserve: true
+                          key: global_wallpaper_light_strength
+                          label: 浅色图片可见度（%）
+                          value: 45
+                          min: 0
+                          max: 100
+                          step: 1
+                          validation: &wallpaper_visibility_rule 'number|between:0,100|matches:/^(?!0[0-9])[0-9]+$/'
+                          validationMessages: { matches: &wallpaper_integer_hint 请输入 0 到 100 的整数。 }
+                        - $formkit: number
+                          id: sky_bg_dark_strength
+                          name: image_dark_strength
+                          preserve: true
+                          key: global_wallpaper_dark_strength
+                          label: 深色图片可见度（%）
+                          value: 32
+                          min: 0
+                          max: 100
+                          step: 1
+                          validation: *wallpaper_visibility_rule
+                          validationMessages: { matches: *wallpaper_integer_hint }
+                    - $formkit: radio
+                      id: sky_bg_image_focus
+                      name: image_focus
+                      preserve: true
+                      label: 桌面取景焦点
+                      value: center
+                      outer-class: sky-setting-segments sky-bg-focus
+                      options:
+                        - { label: 左上, value: top-left }
+                        - { label: 正上, value: top }
+                        - { label: 右上, value: top-right }
+                        - { label: 左侧, value: left }
+                        - { label: 居中, value: center }
+                        - { label: 右侧, value: right }
+                        - { label: 左下, value: bottom-left }
+                        - { label: 正下, value: bottom }
+                        - { label: 右下, value: bottom-right }
+                    - $formkit: select
+                      id: sky_bg_image_focus_mobile
+                      name: image_focus_mobile
+                      preserve: true
+                      label: 手机取景焦点
+                      help: 默认沿用桌面焦点。
+                      value: inherit
+                      options:
+                        - { label: 跟随桌面, value: inherit }
+                        - { label: 左上, value: top-left }
+                        - { label: 正上, value: top }
+                        - { label: 右上, value: top-right }
+                        - { label: 左侧, value: left }
+                        - { label: 居中, value: center }
+                        - { label: 右侧, value: right }
+                        - { label: 左下, value: bottom-left }
+                        - { label: 正下, value: bottom }
+                        - { label: 右下, value: bottom-right }
+                - $cmp: SkyBlogBackgroundPreview
+                  key: global_wallpaper_preview
+                  if: "$get(sky_visual_section).value === 'wallpaper' && $get(enable_custom_bg).value && $get(sky_bg_scope).value === 'site' && $get(sky_bg_mode).value === 'image'"
+                  props:
+                    source: $get(sky_bg_image_source).value
+                    url: $get(sky_bg_image_url).value
+                    surface: $get(sky_bg_surface).value
+                    globalFocus: $get(sky_bg_image_focus).value
+                    globalMobileFocus: $get(sky_bg_image_focus_mobile).value
+                    lightTheme: $get(sky_palette_light).value
+                    darkTheme: $get(sky_palette_dark).value
+                    lightStrength: $get(sky_bg_light_strength).value
+                    darkStrength: $get(sky_bg_dark_strength).value
+            - $el: div
+              attrs:
+                hidden: "$get(enable_custom_bg).value !== true || $get(sky_bg_scope).value !== 'page'"
+                data-sky-settings-reveal: sky_bg_scope:page
+                data-sky-settings-section: 壁纸外观 · 页面定制
+              children:
+                - $formkit: radio
+                  id: sky_bg_page
+                  name: sky_bg_page_tab
+                  ignore: true
+                  outer-class: sky-setting-segments
+                  label: 选择页面
+                  value: links
+                  options:
+                    - { label: 友链, value: links }
+                    - { label: 豆瓣, value: douban }
+                    - { label: 文章, value: article }
+                    - { label: 装备, value: equipment }
+                - $formkit: nativeGroup
+                  name: overrides
+                  children:
+                    - $el: div
+                      for: [host, "$get(sky_bg_page).options"]
+                      key: $host.value
+                      attrs:
+                        hidden: $get(sky_bg_page).value !== $host.value
+                        data-sky-settings-reveal: '$: "sky_bg_page:" + $host.value'
+                        data-sky-settings-section: '$: "壁纸外观 · " + $host.label'
+                      children:
+                        - $formkit: nativeGroup
+                          name: $host.value
+                          id: '$: "sky_bg_page_" + $host.value'
+                          children:
+                            - $formkit: radio
+                              id: '$: "sky_bg_" + $host.value + "_source"'
+                              name: source
+                              label: '$: $host.label + "背景"'
+                              outer-class: sky-setting-segments sky-wallpaper-source
+                              value: inherit
+                              options:
+                                - { label: 跟随全站, value: inherit }
+                                - { label: 使用本页 Banner, value: banner }
+                                - { label: 自定义图片, value: custom }
+                                - { label: 仅主题底色, value: solid }
+                            - $formkit: attachment
+                              name: image
+                              id: '$: "sky_bg_" + $host.value + "_image"'
+                              key: '$: "wallpaper_upload_" + $host.value'
+                              if: '$get(enable_custom_bg).value && $get("sky_bg_" + $host.value + "_source").value === "custom"'
+                              preserve: true
+                              label: 本页壁纸
+                              help: 可上传、选用附件或输入图片地址。
+                              accepts: ["image/*"]
+                              width: 10rem
+                              aspectRatio: 16/9
+                            - $el: div
+                              key: '$: "wallpaper_appearance_" + $host.value'
+                              if: >-
+                                $get(enable_custom_bg).value && ($get("sky_bg_" + $host.value + "_source").value === "banner" ||
+                                $get("sky_bg_" + $host.value + "_source").value === "custom" ||
+                                ($get("sky_bg_" + $host.value + "_source").value === "inherit" && $get(sky_bg_mode).value === "image"))
+                              children:
+                                - $formkit: radio
+                                  id: '$: "sky_bg_" + $host.value + "_appearance"'
+                                  name: appearance_mode
+                                  preserve: true
+                                  label: 本页图片外观
+                                  outer-class: sky-setting-segments
+                                  # Existing pages may already have independent crops, without an appearance mode.
+                                  value:
+                                    if: >-
+                                      $get("sky_bg_page_" + $host.value).value &&
+                                      (($get("sky_bg_page_" + $host.value).value.focus && $get("sky_bg_page_" + $host.value).value.focus !== "inherit") ||
+                                      ($get("sky_bg_page_" + $host.value).value.focus_mobile && $get("sky_bg_page_" + $host.value).value.focus_mobile !== "inherit")) &&
+                                      $get("sky_bg_" + $host.value + "_source").value !== "inherit"
+                                    then: custom
+                                    else: inherit
+                                  options:
+                                    - { label: 跟随全站外观, value: inherit }
+                                    - { label: 单独设置, value: custom }
+                                - $el: div
+                                  key: '$: "wallpaper_fields_" + $host.value'
+                                  if: '$get("sky_bg_" + $host.value + "_appearance").value === "custom"'
+                                  children:
+                                    - $el: p
+                                      attrs: { class: sky-settings-note }
+                                      children: 可见度留空时跟随全站，填 0 可隐藏图片。
+                                    - $el: div
+                                      attrs: { class: sky-bg-setting-pair }
+                                      children:
+                                        - $formkit: number
+                                          name: light_strength
+                                          id: '$: "sky_bg_" + $host.value + "_light"'
+                                          label: 浅色图片可见度（%）
+                                          placeholder: $get(sky_bg_light_strength).value
+                                          preserve: true
+                                          min: 0
+                                          max: 100
+                                          step: 1
+                                          validation: *wallpaper_visibility_rule
+                                          validationMessages: { matches: *wallpaper_integer_hint }
+                                        - $formkit: number
+                                          name: dark_strength
+                                          id: '$: "sky_bg_" + $host.value + "_dark"'
+                                          label: 深色图片可见度（%）
+                                          placeholder: $get(sky_bg_dark_strength).value
+                                          preserve: true
+                                          min: 0
+                                          max: 100
+                                          step: 1
+                                          validation: *wallpaper_visibility_rule
+                                          validationMessages: { matches: *wallpaper_integer_hint }
+                                    - $el: div
+                                      attrs: { class: sky-bg-setting-pair }
+                                      children:
+                                        - $formkit: select
+                                          name: focus
+                                          id: '$: "sky_bg_" + $host.value + "_focus"'
+                                          preserve: true
+                                          label: 桌面取景
+                                          value: inherit
+                                          options:
+                                            - { label: 跟随全站桌面, value: inherit }
+                                            - { label: 左上, value: top-left }
+                                            - { label: 正上, value: top }
+                                            - { label: 右上, value: top-right }
+                                            - { label: 左侧, value: left }
+                                            - { label: 居中, value: center }
+                                            - { label: 右侧, value: right }
+                                            - { label: 左下, value: bottom-left }
+                                            - { label: 正下, value: bottom }
+                                            - { label: 右下, value: bottom-right }
+                                        - $formkit: select
+                                          name: focus_mobile
+                                          id: '$: "sky_bg_" + $host.value + "_focus_mobile"'
+                                          preserve: true
+                                          label: 手机取景
+                                          value: inherit
+                                          options:
+                                            - { label: 继承手机取景, value: inherit }
+                                            - { label: 跟随本页桌面, value: desktop }
+                                            - { label: 左上, value: top-left }
+                                            - { label: 正上, value: top }
+                                            - { label: 右上, value: top-right }
+                                            - { label: 左侧, value: left }
+                                            - { label: 居中, value: center }
+                                            - { label: 右侧, value: right }
+                                            - { label: 左下, value: bottom-left }
+                                            - { label: 正下, value: bottom }
+                                            - { label: 右下, value: bottom-right }
+                            - $cmp: SkyBlogBackgroundPreview
+                              key: '$: "wallpaper_preview_" + $host.value'
+                              if: "$get(sky_visual_section).value === 'wallpaper' && $get(enable_custom_bg).value && $get(sky_bg_scope).value === 'page' && $get(sky_bg_page).value === $host.value"
+                              props:
+                                page: $host.value
+                                source: '$get("sky_bg_" + $host.value + "_source").value'
+                                url: '$get("sky_bg_" + $host.value + "_image").value'
+                                appearance: '$get("sky_bg_" + $host.value + "_appearance").value'
+                                focus: '$get("sky_bg_" + $host.value + "_focus").value'
+                                mobileFocus: '$get("sky_bg_" + $host.value + "_focus_mobile").value'
+                                pageLight: '$get("sky_bg_" + $host.value + "_light").value'
+                                pageDark: '$get("sky_bg_" + $host.value + "_dark").value'
+                                surface: $get(sky_bg_surface).value
+                                globalFocus: $get(sky_bg_image_focus).value
+                                globalMobileFocus: $get(sky_bg_image_focus_mobile).value
+                                globalMode: $get(sky_bg_mode).value
+                                globalSource: $get(sky_bg_image_source).value
+                                globalUrl: $get(sky_bg_image_url).value
+                                lightTheme: $get(sky_palette_light).value
+                                darkTheme: $get(sky_palette_dark).value
+                                lightStrength: $get(sky_bg_light_strength).value
+                                darkStrength: $get(sky_bg_dark_strength).value
           __raw__sectionsSchema:
             outer:
               attrs:
-                hidden: $get(sky_visual_section).value != 'look'
+                hidden: $get(sky_visual_section).value !== 'wallpaper'
+                data-sky-settings-reveal: sky_visual_section:wallpaper
+                data-sky-settings-section: 壁纸外观
         - $formkit: group
           name: font_settings
           label: 正文字体
@@ -4108,7 +4440,7 @@ spec:
               value:
                 enable_header: true
                 background_type: effect
-                background_image: "https://www.dmoe.cc/random.php"
+                background_image: ""
                 effect_style: starry-sky
                 light_scheme: black
                 light_custom_color: "#000000"
@@ -4129,10 +4461,10 @@ spec:
                   key: index_background_settings_background_type_field
                   if: $get(index_enable_header).value
                   label: 背景类型
-                  help: 天气联动使用侧边栏的天气小组件。
+                  help: 无独立背景时使用精简页首，可显示已配置的全局图片。天气联动使用侧边栏的天气小组件。
                   value: effect
                   options:
-                    - label: 无
+                    - label: 无独立背景
                       value: none
                     - label: 背景图片
                       value: image
@@ -6573,8 +6905,8 @@ spec:
               key: sky_douban_banner_source
               id: sky_douban_banner_source
               outer-class: sky-setting-segments
-              label: Banner 背景图
-              help: 首页关闭横幅或未设置图片时，使用默认云景。
+              label: 页头 Banner 图片
+              help: 全屏铺图请在「壁纸外观 → 页面定制 → 豆瓣」选「使用本页 Banner」。首页没有静态图片时，Banner 使用默认云景。
               value:
                 if: "$get(sky_douban_settings).value.banner_image"
                 then: custom

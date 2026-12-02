@@ -35,7 +35,7 @@
 <!-- ===================== -->
 <!-- 药丸风格 - 胶囊徽章 -->
 <!-- ===================== -->
-<div th:fragment="pills(categories, currentCategory)" class="categories-switch-pills mb-8"
+<div th:fragment="pills(categories, currentCategory)" class="categories-switch-pills mb-8" data-sky-art-filters
   data-visible-limit="6" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-category-item]'));
@@ -72,7 +72,7 @@
 <!-- ===================== -->
 <!-- 芯片风格 - 边框卡片   -->
 <!-- ===================== -->
-<div th:fragment="chips(categories, currentCategory)" class="categories-switch-chips mb-8"
+<div th:fragment="chips(categories, currentCategory)" class="categories-switch-chips mb-8" data-sky-art-filters
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-category-item]'));
@@ -109,7 +109,7 @@
 <!-- ===================== -->
 <!-- 下划线风格 - 极简     -->
 <!-- ===================== -->
-<div th:fragment="underline(categories, currentCategory)" class="categories-switch-underline mb-8"
+<div th:fragment="underline(categories, currentCategory)" class="categories-switch-underline mb-8" data-sky-art-filters
   data-visible-limit="12" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-category-item]'));
@@ -144,7 +144,7 @@
 <!-- ===================== -->
 <!-- 玻璃拟态风格 - 轻量   -->
 <!-- ===================== -->
-<div th:fragment="glass(categories, currentCategory)" class="categories-switch-glass mb-8"
+<div th:fragment="glass(categories, currentCategory)" class="categories-switch-glass mb-8" data-sky-art-filters
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-category-item]'));

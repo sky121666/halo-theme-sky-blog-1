@@ -138,6 +138,10 @@ export default defineConfig({
             }
             return `css/${name}.css`;
           }
+          // These scenes are also selected server-side as full-screen wallpapers.
+          if (/^(land-mountain|silk-wisteria|avatars-gallery|editorial-scene|stars-atmosphere)\.webp$/.test(assetInfo.name ?? "")) {
+            return `assets/[name]-${assetVersion}[extname]`;
+          }
           if (assetInfo.originalFileNames.some((file) => normalizePath(file).includes("/links/layouts/"))) {
             return "assets/[name]-[hash][extname]";
           }

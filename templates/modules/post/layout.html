@@ -23,19 +23,24 @@
   </head>
 
   <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
+    th:with="postBanner=${theme.config?.['pages']?.['article']?.['header_background']},
+             postCover=${postBanner?.['background_type'] == 'cover' ? post.spec.cover : postBanner?.['custom_image']},
+             postFallback=${postBanner?.['enable_fallback'] != false ? postBanner?.['fallback_image'] : ''},
+             bgConfig = ${theme.config.visual.global_background},
                  enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('article', 'custom', ${postCover}, ${postFallback}, ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <!-- 导航栏 -->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="post" class="-mt-16 flex-1">
+      <main id="swup" data-page="post" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="-mt-16 flex-1">
         <th:block th:replace="~{modules/component-settings :: sidebar('article', ~{modules/post/content})}" />
       </main>
 
@@ -44,7 +49,7 @@
     </div>
 
     <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
       <!-- 悬浮 Dock 控制栏（文章页版本） -->
       <th:block th:replace="~{modules/post/floating-dock :: dock}" />
 
@@ -58,5 +63,7 @@
     <!-- JavaScript 文件 - 使用 ES Module -->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

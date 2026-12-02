@@ -23,9 +23,12 @@
   --silk-hover: color-mix(in oklab, var(--silk-tone) 10%, transparent);
 }
 
+[data-links-directory-layout="silk"] {
+  --links-scene-depth: clamp(350px, 33vw, 470px);
+  --links-scene-top: -100px;
+}
+
 [data-links-directory-layout="silk"] .links-page-scene {
-  block-size: clamp(350px, 33vw, 470px);
-  inset-block-start: -100px;
   mask-image: linear-gradient(transparent, #000 8% 30%, #000b 57%, #0002 85%, transparent);
   opacity: var(--silk-scene-opacity, 1);
 }
@@ -323,11 +326,8 @@
 @media (width <= 640px) {
   [data-links-directory-layout="silk"] {
     --silk-scene-position: 72% top;
-  }
-
-  [data-links-directory-layout="silk"] .links-page-scene {
-    block-size: 338px;
-    inset-block-start: -80px;
+    --links-scene-depth: 338px;
+    --links-scene-top: -80px;
   }
 
   [data-links-directory-layout="silk"] .links-page-head {

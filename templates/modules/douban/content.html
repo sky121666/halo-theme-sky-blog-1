@@ -1,24 +1,15 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <div class="douban-page" th:fragment="douban-content">
+  <div class="douban-page" th:fragment="douban-content"
+    th:data-douban-background="${enabled == true ? (#strings.isEmpty(chosenPicture) ? 'site' : 'wallpaper') : null}">
     <header class="douban-sky">
-      <div
-        class="douban-sky-scene"
-        aria-hidden="true"
-        th:with="doubanSettings = ${theme.config?.['plugins']?.['douban']},
-                 bannerSource = ${doubanSettings?.['banner_source']},
-                 homeHeader = ${theme.config?.['pages']?.['index']?.['background_settings']},
-                 homeImage = ${homeHeader?.['enable_header'] != false and homeHeader?.['background_type'] == 'image'},
-                 bannerImage = ${#strings.trim(bannerSource == 'home' and homeImage ? homeHeader?.['background_image'] : (bannerSource == 'custom' or #strings.isEmpty(bannerSource) ? doubanSettings?.['banner_image'] : ''))},
-                 bannerPath = ${#strings.isEmpty(bannerImage) ? '' : #strings.toLowerCase(bannerImage.replaceFirst('[?#].*', ''))}"
-      >
-        <img
-          th:if="${not #strings.isEmpty(bannerPath) and bannerImage.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*') and !bannerPath.matches('.*[.](mp4|webm|ogg|ogv|mov|m4v)')}"
-          th:src="${bannerImage}"
+      <div class="douban-sky-scene" aria-hidden="true">
+        <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerCover)}" th:src="${bannerCover}"
           class="douban-sky-image"
           alt=""
           decoding="async"
-          fetchpriority="high"
+          th:loading="${#strings.isEmpty(chosenPicture) ? 'eager' : 'lazy'}"
+          th:fetchpriority="${#strings.isEmpty(chosenPicture) ? 'high' : null}"
           onerror="this.remove()"
         />
       </div>

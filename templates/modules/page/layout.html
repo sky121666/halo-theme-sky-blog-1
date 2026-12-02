@@ -28,8 +28,8 @@
   <body
     th:with="bgConfig = ${theme.config.visual.global_background},
                  enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen relative flex flex-col ' + ${bgClass}"
   >
     <div class="relative z-10">
@@ -47,7 +47,7 @@
     </div>
 
     <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
       <!-- 悬浮 Dock -->
       <th:block th:replace="~{modules/floating-dock :: dock}" />
     </div>

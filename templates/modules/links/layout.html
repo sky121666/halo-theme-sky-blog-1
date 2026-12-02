@@ -2,11 +2,11 @@
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html"
   th:with="requestedMode=${#strings.trim(theme.config?.['plugins']?.['links']?.['display_settings']?.['layout_mode'])},
     registry=${({
-      'land': {'overview': 'modules/links/layouts/land', 'preview': 8, 'mastheadSearch': true},
-      'silk': {'overview': 'modules/links/layouts/silk', 'preview': 6, 'mastheadSearch': true},
-      'avatars': {'overview': 'modules/links/layouts/avatars', 'preview': 6},
-      'editorial': {'overview': 'modules/links/layouts/editorial', 'preview': 6, 'mastheadSearch': true},
-      'stars': {'overview': 'modules/links/layouts/stars', 'preview': 6}
+      'land': {'scene': 'land-mountain', 'overview': 'modules/links/layouts/land', 'preview': 8, 'mastheadSearch': true},
+      'silk': {'scene': 'silk-wisteria', 'overview': 'modules/links/layouts/silk', 'preview': 6, 'mastheadSearch': true},
+      'avatars': {'scene': 'avatars-gallery', 'overview': 'modules/links/layouts/avatars', 'preview': 6},
+      'editorial': {'scene': 'editorial-scene', 'overview': 'modules/links/layouts/editorial', 'preview': 6, 'mastheadSearch': true},
+      'stars': {'scene': 'stars-atmosphere', 'overview': 'modules/links/layouts/stars', 'preview': 6}
     })},
     directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
     directorySpec=${registry.get(directoryMode)}">
@@ -41,19 +41,22 @@
   </head>
 
   <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
+    th:with="linkDisplay=${theme.config?.['plugins']?.['links']?.['display_settings']},
+             bgConfig = ${theme.config.visual.global_background},
                  enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('links', ${linkDisplay?.['cover_source']}, ${linkDisplay?.['cover_image']}, @{'/assets/assets/' + ${directorySpec['scene']} + '-' + ${theme.spec.version} + '.webp'(v=${theme.spec.version})}, ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <!-- 导航栏 -->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="links" data-page-entry="links"
+      <main id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
         th:data-page-entry-version="${theme.spec.version}" class="mt-6 flex-1 md:mt-8">
         <th:block th:replace="~{modules/component-settings :: sidebar('links',
           ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
@@ -64,7 +67,7 @@
     </div>
 
     <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
       <!-- 悬浮 Dock 控制栏 -->
       <th:block th:replace="~{modules/links/content :: dock}" />
     </div>
@@ -72,5 +75,7 @@
     <!-- JavaScript -->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

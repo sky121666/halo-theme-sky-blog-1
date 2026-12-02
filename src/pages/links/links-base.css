@@ -2,6 +2,8 @@
 :where([data-links-page]) {
   --links-banner-height: clamp(216px, 18.7vw, 288px);
   --links-banner-rise: 42px;
+  --links-scene-top: calc(-1 * var(--links-banner-rise));
+  --links-scene-depth: calc(var(--links-banner-height) + var(--links-banner-rise) + 22px);
   --muted: color-mix(
     in srgb,
     var(--color-base-content) 88%,
@@ -757,8 +759,8 @@
 :where([data-links-page]) .links-page-scene {
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--links-banner-rise)) 0 auto;
-  block-size: calc(var(--links-banner-height) + var(--links-banner-rise) + 22px);
+  inset: var(--links-scene-top) 0 auto;
+  block-size: var(--links-scene-depth);
   mask-image: linear-gradient(180deg,
     transparent 0%, rgb(0 0 0 / 70%) 15%, #000 32% 57%,
     rgb(0 0 0 / 62%) 75%, rgb(0 0 0 / 12%) 93%, transparent);
@@ -1448,3 +1450,12 @@
     padding-block: 10px 14px;
   }
 }
+
+/* Page art can yield to the single, full-viewport wallpaper while controls keep their own surfaces. */
+body:has(.sky-wallpaper:not([data-failed])) [data-links-page] {
+  background-color: transparent;
+}
+body:has(.sky-wallpaper:not([data-failed])) [data-links-page]::before {
+  opacity: 0.18;
+}
+.links-page-scene[data-links-scene-source="wallpaper"] { display: none; }

@@ -35,10 +35,12 @@
   <body
     th:with="bgConfig = ${theme.config.visual.global_background},
                  enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <!-- 导航栏 -->
@@ -56,7 +58,7 @@
     <div id="swup-page-extras">
       <!-- 页面专属 Alpine 状态必须跟随 页面附属区域进入和离开。 -->
       <div
-        x-data="{ gameBg: null, backgroundFallback: false }"
+        th:if="${!enabled}" x-data="{ gameBg: null, backgroundFallback: false }"
         x-init="(async () => { for (const url of ['/apis/api.steam.timxs.com/v1alpha1/profile', '/apis/api.steam.halo.run/v1alpha1/profile']) { try { const r = await fetch(url); if (!r.ok) continue; const d = await r.json(); const gameId = d.summary?.gameId || d.summary?.gameid; if (d.playing && gameId) gameBg = gameId; break; } catch {} } })()"
       >
         <div x-show="gameBg" x-cloak class="steam-game-bg pointer-events-none fixed inset-0 z-0">
@@ -70,7 +72,7 @@
           <div class="via-base-100/80 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
         </div>
       </div>
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
 
       <!-- 悬浮 Dock 控制栏 -->
       <th:block th:replace="~{modules/floating-dock :: dock}" />
@@ -79,5 +81,7 @@
     <!-- JavaScript -->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

@@ -7,6 +7,14 @@
  * 0. 蒙版主题切换
  * 根据 data-color-scheme 属性切换明暗主题蒙版显示
  * ==================================================*/
+body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="index"] {
+  --sky-index-wave-color: color-mix(in srgb, var(--sky-page-surface) 40%, transparent);
+}
+
+body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-light {
+  background: radial-gradient(ellipse at 50% 54%, color-mix(in srgb, var(--index-cover-scrim) 46%, transparent), transparent 74%);
+}
+
 .overlay-light {
   display: block;
   /* Keep the upper artwork clear and place the shade behind the text. */
@@ -106,8 +114,48 @@
 .effect-base {
   position: relative;
   display: inline-block;
-  color: white;
+  color: var(--index-hero-ink, white);
   transition: all 0.3s ease;
+}
+
+.index-hero-plain {
+  --index-hero-ink: var(--color-base-content);
+}
+
+.index-hero-plain .index-hero-title {
+  gap: clamp(0.5rem, 1vw, 0.875rem);
+  padding-block: clamp(1.75rem, 4svh, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.index-hero-plain .index-hero-title:not(:has(#main-title, #subtitle)) {
+  display: none;
+}
+
+.index-hero-plain #main-title {
+  --index-title-accent: color-mix(in srgb, var(--color-base-content) 68%, var(--title-color, var(--color-primary)));
+  margin-block-end: 0;
+  font-size: clamp(2.4rem, 5.25vw, 4.25rem);
+  line-height: 1.08;
+}
+
+.index-hero-plain .index-hero-subtitle {
+  margin-block-end: 0;
+  color: color-mix(in srgb, var(--color-base-content) 85%, var(--sky-page-surface));
+}
+
+.index-hero-plain .index-hero-moments {
+  padding-block: 0.75rem;
+}
+
+.index-hero-plain .index-hero-moments :is(.text-white, .text-white\/80, .text-white\/70, .text-white\/60) {
+  color: var(--index-hero-ink);
+}
+
+.index-hero-plain .moment-card {
+  background: color-mix(in srgb, var(--color-base-100) 88%, transparent);
+  border-color: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  box-shadow: none;
 }
 
 /* 副标题效果已移至 index-subtitle-effects.css */

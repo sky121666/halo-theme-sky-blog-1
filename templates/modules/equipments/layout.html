@@ -1,5 +1,6 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
+<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
+  th:with="equipmentMode=${theme.config?.['plugins']?.['equipment']?.['style_settings']?.['mode'] == 'simple' ? 'simple' : 'tech'}">
   <!-- ========================================== -->
   <!--        装备页面布局                         -->
   <!-- 路由：/equipments                            -->
@@ -41,19 +42,22 @@
   </head>
 
   <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
+    th:with="eqBanner=${equipmentMode == 'simple' and !#lists.isEmpty(groups)},
+             bgConfig = ${theme.config.visual.global_background},
                enableCustomBg = ${bgConfig?.enable_custom == true},
-               bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-               bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+               bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+               bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('equipment', 'custom', ${eqBanner ? theme.config?.['plugins']?.['equipment']?.['style_settings']?.['hero_background'] : ''}, ${eqBanner ? 'https://www.dmoe.cc/random.php' : ''}, ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <!-- 导航栏 -->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="equipment" class="mt-6 flex-1 md:mt-8">
+      <main id="swup" data-page="equipment" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="mt-6 flex-1 md:mt-8">
         <th:block th:replace="~{modules/component-settings :: sidebar('equipment', ${content})}" />
       </main>
 
@@ -62,7 +66,7 @@
     </div>
 
     <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
       <!-- 悬浮 Dock 控制栏 -->
       <th:block th:replace="~{modules/floating-dock :: dockWithConfig('equipment', 'basic')}" />
     </div>
@@ -70,5 +74,7 @@
     <!-- JavaScript -->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

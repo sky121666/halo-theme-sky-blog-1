@@ -24,6 +24,18 @@
   opacity: 0.5;
 }
 
+body:has(.sky-wallpaper:not([data-failed])) .bangumi-page {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--sky-page-surface) 72%, transparent) 15rem
+  );
+}
+
+body:has(.sky-wallpaper:not([data-failed])) .bangumi-subtitle {
+  opacity: 0.76;
+}
+
 /* ========================================== */
 /*     导航筛选栏                             */
 /* ========================================== */
@@ -39,6 +51,10 @@
   background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
   border-radius: 1rem;
   backdrop-filter: blur(8px);
+}
+
+body:has(.sky-wallpaper:not([data-failed])) .bangumi-nav {
+  background: color-mix(in oklab, var(--sky-page-surface) 78%, transparent);
 }
 
 .bangumi-nav-group {

@@ -4,6 +4,23 @@
  */
 
 /* ==================== 分类切换按钮组 ==================== */
+body:has(.sky-wallpaper:not([data-failed])) #swup [data-sky-art-filters] {
+  --sky-filter-ink: color-mix(in srgb, var(--color-base-content) 87%, var(--sky-page-surface));
+  --sky-filter-accent: color-mix(in srgb, var(--color-base-content) 64%, var(--color-primary));
+
+  :is(a, button, .text-xs) {
+    color: var(--sky-filter-ink);
+  }
+
+  .text-xs {
+    opacity: 1;
+  }
+
+  :is(a, button):is(:hover, :focus-visible, [aria-current="page"], .text-primary) {
+    color: var(--sky-filter-accent);
+  }
+}
+
 .categories-switch {
   display: flex;
   flex-wrap: wrap;

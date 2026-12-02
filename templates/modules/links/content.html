@@ -54,18 +54,11 @@
     th:data-feed-prefetch-next-published-at="${linkFeedPage != null ? linkFeedPage.nextBeforePublishedAt : ''}"
     th:data-feed-prefetch-next-id="${linkFeedPage != null ? linkFeedPage.nextBeforeId : ''}"
   >
-    <th:block th:with="homeHeader = ${theme.config?.['pages']?.['index']?.['background_settings']},
-        coverMode = ${displayCfg?.['cover_source']},
-        homeImage = ${homeHeader?.['enable_header'] != false and homeHeader?.['background_type'] == 'image'},
-        cover = ${#strings.trim(coverMode == 'custom' ? displayCfg?.['cover_image'] : (coverMode == 'home' and homeImage ? homeHeader?.['background_image'] : ''))},
-        coverPath = ${#strings.isEmpty(cover) ? '' : #strings.toLowerCase(cover.replaceFirst('[?#].*', ''))},
-        showCover = ${!#strings.isEmpty(coverPath) and cover.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*') and !coverPath.matches('.*[.](mp4|webm|ogg|ogv|mov|m4v)')}">
-      <div class="links-page-scene"
-        th:data-links-scene-source="${showCover ? 'cover' : 'layout'}" aria-hidden="true">
-        <img th:if="${showCover}" class="links-hero-art size-full object-cover" th:src="${cover}" width="1600" height="900"
-          alt="" decoding="async" onerror="this.parentElement.dataset.linksSceneSource = 'layout'; this.remove()" />
-      </div>
-    </th:block>
+    <div class="links-page-scene" data-sky-banner-art
+      th:data-links-scene-source="${sharedBanner == true ? 'wallpaper' : (!#strings.isEmpty(bannerCover) ? 'cover' : 'layout')}" aria-hidden="true">
+      <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerCover)}" class="links-hero-art size-full object-cover" th:src="${bannerCover}" width="1600" height="900"
+        alt="" decoding="async" onerror="this.parentElement.dataset.linksSceneSource = 'layout'; this.remove()" />
+    </div>
     <div class="mx-auto max-w-7xl px-4 pt-1 pb-12 sm:px-6 sm:pt-3">
       <div class="flex gap-9" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
         <section class="links-main @container min-w-0 flex-1"

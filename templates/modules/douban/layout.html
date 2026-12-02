@@ -25,23 +25,26 @@
 
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/douban.css?v={version}(version=${theme.spec.version + '-banner-background'})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/douban.css?v={version}(version=${theme.spec.version + '-wallpaper-2'})}" />
 
   </head>
 
   <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
+    th:with="dbCfg=${theme.config?.['plugins']?.['douban']}, dbSource=${dbCfg?.['banner_source'] ?: 'custom'},
+             bgConfig = ${theme.config.visual.global_background},
              enableCustomBg = ${bgConfig?.enable_custom == true},
-             bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-             bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'}"
+             bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+             bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     class="text-base-content relative min-h-screen"
     th:classappend="${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('douban', ${dbSource}, ${dbCfg?.['banner_image']}, @{/assets/assets/douban-cloud-hero.jpg?v={version}(version=${theme.spec.version})}, ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <th:block th:replace="~{modules/nav :: navbar}" />
 
-      <main id="swup" data-page="douban" class="flex-1 -mt-16">
+      <main id="swup" data-page="douban" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="flex-1 -mt-16">
         <th:block th:replace="${content}" />
       </main>
 
@@ -49,11 +52,13 @@
     </div>
 
     <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
       <th:block th:replace="~{modules/douban/content :: dock}" />
     </div>
 
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

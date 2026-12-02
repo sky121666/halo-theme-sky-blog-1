@@ -35,7 +35,7 @@
 <!-- ===================== -->
 <!-- 药丸风格 - 胶囊徽章 -->
 <!-- ===================== -->
-<div th:fragment="pills(tags, currentTag)" class="tags-switch-pills mb-8"
+<div th:fragment="pills(tags, currentTag)" class="tags-switch-pills mb-8" data-sky-art-filters
   th:with="maxVisible = 6, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="6" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
@@ -84,7 +84,7 @@
 <!-- ===================== -->
 <!-- 芯片风格 - 边框卡片   -->
 <!-- ===================== -->
-<div th:fragment="chips(tags, currentTag)" class="tags-switch-chips mb-8"
+<div th:fragment="chips(tags, currentTag)" class="tags-switch-chips mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
@@ -133,7 +133,7 @@
 <!-- ===================== -->
 <!-- 下划线风格 - 极简     -->
 <!-- ===================== -->
-<div th:fragment="underline(tags, currentTag)" class="tags-switch-underline mb-8"
+<div th:fragment="underline(tags, currentTag)" class="tags-switch-underline mb-8" data-sky-art-filters
   th:with="maxVisible = 12, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="12" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="
@@ -180,7 +180,7 @@
 <!-- ===================== -->
 <!-- 玻璃拟态风格 - 轻量   -->
 <!-- ===================== -->
-<div th:fragment="glass(tags, currentTag)" class="tags-switch-glass mb-8"
+<div th:fragment="glass(tags, currentTag)" class="tags-switch-glass mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
   x-init="

@@ -19,6 +19,10 @@
   padding-top: 1.5rem;
 }
 
+body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
+  background: transparent;
+}
+
 @media (min-width: 768px) {
   .about-squareform {
     margin-top: -2rem;

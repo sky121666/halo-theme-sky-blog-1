@@ -2,7 +2,8 @@
 
 <!-- 瞬间模块 - 统一布局方案 -->
 <div
-  class="absolute inset-x-0 bottom-0 z-30 flex items-end justify-center px-4 pb-20"
+  class="index-hero-moments z-30 flex items-end justify-center px-4"
+  th:classappend="${indexHasScene} ? 'absolute inset-x-0 bottom-0 pb-20' : 'relative'"
   th:if="${theme.config.pages.index.moment_settings.show_moment}"
 >
   <!-- 瞬间卡片容器 -->

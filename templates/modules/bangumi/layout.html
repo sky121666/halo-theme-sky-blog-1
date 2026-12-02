@@ -30,19 +30,21 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version + '-wallpaper'})}" />
 
   </head>
 
   <body
     th:with="bgConfig = ${theme.config.visual.global_background},
                enableCustomBg = ${bgConfig?.enable_custom == true},
-               bgStyle = ${bgConfig?.background_style ?: 'base-200'},
-               bgClass = ${enableCustomBg ? (bgStyle == 'grid' ? 'bg-base-100' : 'bg-' + bgStyle) : 'bg-base-200'},
+               bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
+               bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'},
                firstBangumi = ${bangumis != null && bangumis.items != null && bangumis.items.size() > 0} ? ${bangumis.items.get(0)} : null,
                bgCover = ${firstBangumi != null} ? ${firstBangumi.spec.cover} : null"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
+    <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{::wallpaperContent})}">
+    <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
       <!-- 导航栏 -->
@@ -58,8 +60,8 @@
     </div>
 
     <div id="swup-page-extras">
-      <!-- 页面专属背景必须跟随 页面附属区域进入和离开。 -->
-      <div th:if="${bgCover != null}" class="pointer-events-none fixed inset-0 z-0" id="bangumi-bg-container">
+      <!-- 关闭全局背景时沿用追番封面。 -->
+      <div th:if="${!enabled and !#strings.isEmpty(bgCover)}" class="pointer-events-none fixed inset-0 z-0" id="bangumi-bg-container">
         <img
           th:src="${#strings.contains(bgCover, '@') ? #strings.substringBefore(bgCover, '@') : bgCover}"
           class="h-full w-full object-cover object-top transition-opacity duration-500"
@@ -70,7 +72,7 @@
         />
         <div class="via-base-100/50 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
       </div>
-      <th:block th:replace="~{modules/global-background :: grid(${enableCustomBg}, ${bgStyle})}" />
+      <th:block th:replace="~{modules/global-background :: layer}" />
 
       <!-- 悬浮 Dock 控制栏 -->
       <th:block th:replace="~{modules/floating-dock :: dock}" />
@@ -79,5 +81,7 @@
     <!-- JavaScript -->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
+    </th:block>
   </body>
 </html>

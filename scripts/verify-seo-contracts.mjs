@@ -672,7 +672,7 @@ function verifyHeadings(context) {
     const fallbackHeading = findStartTags(indexLayout, "h1").some(
       (entry) =>
         /\bsr-only\b/.test(entry.tag) &&
-        /background_settings\?\.enable_header\s*==\s*false/.test(entry.tag) &&
+        /!indexHeaderEnabled/.test(entry.tag) &&
         /title_settings\?\.show_title\s*!=\s*true/.test(entry.tag),
     );
     if (!fallbackHeading) fail("templates/modules/index/layout.html：首页缺少互补条件的 sr-only H1");

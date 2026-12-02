@@ -12,6 +12,8 @@
   --avatars-serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
   --avatars-hero-height: 181px;
   --avatars-scene-height: 310px;
+  --links-scene-depth: var(--avatars-scene-height);
+  --links-scene-top: -64px;
   --avatars-scene-opacity: 0.14;
   --avatars-control-height: 52px;
   --avatars-group-gap: 29px;
@@ -49,8 +51,6 @@
   }
 
   .links-page-scene {
-    inset-block-start: -64px;
-    block-size: var(--avatars-scene-height);
     mask-image: linear-gradient(#000, transparent 85%);
     filter: blur(16px);
     opacity: var(--avatars-scene-opacity);

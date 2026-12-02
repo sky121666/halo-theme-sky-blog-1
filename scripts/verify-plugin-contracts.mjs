@@ -313,7 +313,7 @@ if (indexMomentsHeader.includes(")} hidden h-24")) {
 }
 if (
   !indexContent.includes(
-    "th:class=\"${theme.config.pages.index.background_settings?.enable_header != false} ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 lg:pt-24 lg:pb-12' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 lg:pt-8 lg:pb-12'\"",
+    "th:class=\"${indexHasScene} ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 lg:pt-24 lg:pb-12' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 lg:pt-8 lg:pb-12'\"",
   )
 ) {
   fail("Home shell conditional class expression must remain valid after formatting");
@@ -652,7 +652,7 @@ const pjaxLayouts = [
   "templates/modules/steam/layout.html",
   "templates/modules/tags/layout.html",
 ];
-const gridFragmentMarker = "modules/global-background :: grid(${enableCustomBg}, ${bgStyle})";
+const gridFragmentMarker = "modules/global-background :: layer";
 const fontFragmentMarker = "modules/font-loader :: fonts";
 for (const file of pjaxLayouts) {
   const source = read(file);
@@ -669,7 +669,7 @@ for (const file of pjaxLayouts) {
     gridIndex < extrasIndex ||
     gridIndex > entryIndex
   ) {
-    fail(`${file}: global grid fragment must appear exactly once inside #swup-page-extras`);
+    fail(`${file}: shared background layer must appear exactly once inside #swup-page-extras`);
   }
   if (fontCount !== 1) {
     fail(`${file}: global font-loader must appear exactly once`);

@@ -1,0 +1,13 @@
+.sky-wallpaper-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--wallpaper-x, 50%) var(--wallpaper-y, 50%);
+}
+
+.sky-wallpaper-image[hidden] { display: none; }
+[data-wallpaper-focus$="left"] { --wallpaper-x: 15%; }
+[data-wallpaper-focus$="right"] { --wallpaper-x: 85%; }
+[data-wallpaper-focus^="top"] { --wallpaper-y: 10%; }
+[data-wallpaper-focus^="bottom"] { --wallpaper-y: 90%; }

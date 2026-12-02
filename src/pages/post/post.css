@@ -11,6 +11,19 @@
 /* 导入公共文章内容样式 */
 @import "../../static/css/article-content.css";
 
+.post-stage {
+  --post-banner-height: clamp(320px, 50vh, 450px);
+}
+
+.post-banner-media {
+  height: var(--post-banner-height, clamp(320px, 50vh, 450px));
+}
+
+.post-banner-shade {
+  background: linear-gradient(to bottom, transparent,
+    color-mix(in srgb, var(--sky-page-surface) 50%, transparent), var(--sky-page-surface));
+}
+
 /* ===================================================
  * 1. 文章容器 - 统一布局控制
  * ==================================================*/
@@ -192,4 +205,16 @@ html[data-color-scheme="dark"] ai-summary-widget {
     color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
     opacity: 1;
   }
+}
+
+body:has(.sky-wallpaper:not([data-failed])) .post-banner-shade {
+  background: linear-gradient(transparent 25%, color-mix(in srgb, var(--sky-page-surface) 64%, transparent) 78%, transparent);
+}
+body:has(.sky-wallpaper:not([data-failed])) #article-content {
+  --reading-surface: color-mix(in srgb, var(--sky-page-surface) 70%, transparent);
+  background: linear-gradient(transparent, var(--reading-surface) 3rem, var(--reading-surface) calc(100% - 3rem), transparent);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+body:has(.sky-wallpaper:not([data-failed])) .post-banner-cover {
+  mask-image: linear-gradient(#000 84%, transparent);
 }

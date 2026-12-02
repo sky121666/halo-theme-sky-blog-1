@@ -68,7 +68,7 @@
                       <span
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-base-200/80 text-base-content shadow-sm">
                         <span th:text="${monthData.month + ' 月'}"></span>
-                        <span class="text-xs opacity-60 font-medium"
+                        <span class="archive-month-count text-xs opacity-60 font-medium"
                           th:text="'本页 ' + ${#lists.size(monthData.posts)} + ' 篇'"></span>
                       </span>
                     </div>
@@ -108,7 +108,7 @@
                               <span class="icon-[heroicons--lock-closed] w-2.5 h-2.5"></span>
                             </span>
                           </div>
-                          <div class="flex flex-wrap items-center gap-3 text-xs text-base-content/60">
+                          <div class="archive-post-meta flex flex-wrap items-center gap-3 text-xs text-base-content/60">
                             <!-- 分类 -->
                             <span th:if="${!#lists.isEmpty(post.categories)}" class="inline-flex items-center gap-1">
                               <span class="icon-[heroicons--folder] w-3.5 h-3.5"></span>

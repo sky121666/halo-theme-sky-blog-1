@@ -30,8 +30,11 @@
   content: none;
 }
 
+[data-links-directory-layout="editorial"]:has(> .links-page-scene[data-links-scene-source="layout"]) {
+  --links-scene-depth: clamp(15rem, 24vw, 21.5rem);
+}
+
 [data-links-directory-layout="editorial"] .links-page-scene[data-links-scene-source="layout"] {
-  block-size: clamp(15rem, 24vw, 21.5rem);
   background: url("./media/editorial-scene.webp") right top / cover no-repeat;
   mask-image: linear-gradient(100deg, transparent 13%, #0004 40%, #000 76%),
     linear-gradient(transparent, #000 20px, #000 12%, #000a 42%, transparent 93%);

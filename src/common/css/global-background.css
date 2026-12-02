@@ -1,0 +1,41 @@
+@import "./wallpaper-image.css";
+
+/* The viewport owns the artwork. Page content, drawers and navigation keep their own stacking order. */
+body:has(> #swup-page-extras > :is(.sky-wallpaper, .sky-global-grid)) {
+  isolation: isolate;
+}
+
+.sky-wallpaper,
+.sky-global-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-wallpaper-image { opacity: var(--wallpaper-light, 45%); }
+[data-color-scheme="dark"] .sky-wallpaper-image { opacity: var(--wallpaper-dark, 32%); }
+
+@media (width < 640px) {
+  .sky-wallpaper[data-wallpaper-mobile-focus] {
+    --wallpaper-x: 50%;
+    --wallpaper-y: 50%;
+  }
+  .sky-wallpaper[data-wallpaper-mobile-focus$="left"] { --wallpaper-x: 15%; }
+  .sky-wallpaper[data-wallpaper-mobile-focus$="right"] { --wallpaper-x: 85%; }
+  .sky-wallpaper[data-wallpaper-mobile-focus^="top"] { --wallpaper-y: 10%; }
+  .sky-wallpaper[data-wallpaper-mobile-focus^="bottom"] { --wallpaper-y: 90%; }
+}
+
+/* A failed page-specific image can fall back to the very picture shown by the banner. */
+body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-sky-banner-art] { display: none; }
+
+body:has(.sky-wallpaper:not([data-failed])) .sky-footer-backdrop {
+  background-color: color-mix(in srgb, var(--sky-page-surface) 60%, transparent);
+  backdrop-filter: blur(7px);
+}
+
+@media (forced-colors: active), print {
+  .sky-wallpaper, .sky-global-grid { display: none; }
+}

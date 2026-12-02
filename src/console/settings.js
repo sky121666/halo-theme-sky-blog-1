@@ -1,5 +1,6 @@
 import { getNode, stopWatch, watchRegistry } from "@formkit/core";
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import SkyBlogBackgroundPreview from "./background-preview.js";
 import { SkyBlogHomeContentStatus, SkyBlogHomeTabOptions } from "./home-content-settings.js";
 import SkyBlogHomeModuleOrder from "./home-module-order.js";
 import { mountSettingsArrays } from "./settings-arrays.js";
@@ -305,6 +306,7 @@ const SkyBlogSettingsFeedback = defineComponent({
 
 export default {
   components: {
+    SkyBlogBackgroundPreview,
     SkyBlogHomeContentStatus,
     SkyBlogHomeLayoutNotice,
     SkyBlogHomeModuleOrder,

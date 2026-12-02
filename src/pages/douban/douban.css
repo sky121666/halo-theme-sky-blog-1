@@ -60,7 +60,8 @@
   pointer-events: none;
 }
 
-.douban-sky-scene:not(:has(> img)) {
+.douban-page:not([data-douban-background="wallpaper"]) .douban-sky-scene:not(:has(> img)),
+body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallpaper"] .douban-sky-scene:not(:has(> img)) {
   background: url("./douban-cloud-hero.jpg") var(--douban-hero-position) / cover no-repeat;
 }
 
@@ -90,7 +91,7 @@
   background: var(--douban-wash);
 }
 
-.douban-exhibit::before {
+:where(.douban-page:not([data-douban-background])) .douban-exhibit::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1805,4 +1806,32 @@
   .douban-pager {
     gap: 4px;
   }
+}
+
+.douban-page[data-douban-background] {
+  --douban-wash: var(--sky-page-surface, var(--color-base-200));
+}
+
+.douban-page[data-douban-background] :is(.douban-sky, .douban-exhibit) {
+  background: transparent;
+}
+
+.douban-page[data-douban-background="wallpaper"] {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--douban-wash) 24%, transparent),
+    color-mix(in oklab, var(--douban-wash) 68%, transparent) clamp(14rem, 26vw, 22rem)
+  );
+}
+
+.douban-page[data-douban-background="wallpaper"] .douban-sky-scene {
+  display: none;
+}
+
+body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallpaper"] {
+  background: transparent;
+}
+
+body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallpaper"] .douban-sky-scene {
+  display: block;
 }

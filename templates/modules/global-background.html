@@ -1,10 +1,89 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- 全局网格背景跟随 #swup-page-extras 替换，避免 Swup 切换后丢失或重复。 -->
-  <th:block th:fragment="grid(enableCustomBg, bgStyle)">
-    <div
-      th:if="${enableCustomBg and bgStyle == 'grid'}"
-      class="bg-grid-pattern pointer-events-none fixed inset-0 z-[1]"
-    ></div>
+  <!-- One server decision serves both the page banner and the viewport wallpaper. -->
+  <th:block th:fragment="scope(host, bannerSource, candidate, defaultBanner, contents)"
+    th:with="config = ${theme.config?.['visual']?.['global_background']},
+      home = ${theme.config?.['pages']?.['index']?.['background_settings']},
+      staticImage = ${'(?i)(?![^?#]*[.](?:mp4|webm|ogg|ogv|mov|m4v|avi|mkv)(?:[?#]|$))(?:https?://[^/\s?#\\&quot;]+[^\s\\&quot;]*|/(?!/)[^\s\\&quot;]*)'},
+      homeCandidate = ${home?.['enable_header'] != false and home?.['background_type'] == 'image' ? #strings.trim(home?.['background_image']) : ''},
+      homePicture = ${!#strings.isEmpty(homeCandidate) and homeCandidate.matches(staticImage) ? homeCandidate : ''},
+      rawBanner = ${bannerSource == 'home' ? homePicture : (bannerSource == 'custom' ? #strings.trim(candidate) : '')},
+      bannerCover = ${!#strings.isEmpty(rawBanner) and rawBanner.matches(staticImage) ? rawBanner : ''},
+      defaultCover = ${#strings.trim(defaultBanner)},
+      bannerPicture = ${!#strings.isEmpty(bannerCover) ? bannerCover : (!#strings.isEmpty(defaultCover) and defaultCover.matches(staticImage) ? defaultCover : '')},
+      enabled = ${config?.['enable_custom'] == true},
+      oldSource = ${config?.['image_source']},
+      globalSource = ${config?.['wallpaper_source'] ?: oldSource},
+      rawGlobal = ${globalSource == 'custom' ? #strings.trim(config?.['image_url']) : homePicture},
+      validGlobal = ${!#strings.isEmpty(rawGlobal) and rawGlobal.matches(staticImage)},
+      mode = ${config?.['wallpaper_mode'] ?: ((oldSource == 'home' or oldSource == 'custom') ? 'image' : (config?.['background_style'] == 'grid' ? 'grid' : 'solid'))},
+      globalPicture = ${enabled and mode == 'image' and validGlobal ? rawGlobal : ''},
+      override = ${config?.['overrides']?.[#vars.host]},
+      localSource = ${override?.['source'] ?: 'inherit'},
+      localSolid = ${localSource == 'solid'},
+      rawLocal = ${localSource == 'banner' ? bannerPicture : (localSource == 'custom' ? #strings.trim(override?.['image']) : '')},
+      hasLocalPicture = ${enabled and !#strings.isEmpty(rawLocal) and rawLocal.matches(staticImage)},
+      chosenPicture = ${localSolid ? '' : (hasLocalPicture ? rawLocal : globalPicture)},
+      sharedBanner = ${!#strings.isEmpty(chosenPicture) and chosenPicture == bannerPicture},
+      wallpaperGrid = ${enabled and mode == 'grid' and !localSolid},
+      focusOptions = ${'center|top|bottom|left|right|(top|bottom)-(left|right)'},
+      savedFocus = ${#strings.toString(config?.['image_focus'])},
+      globalFocus = ${!#strings.isEmpty(savedFocus) and savedFocus.matches(focusOptions) ? savedFocus : 'center'},
+      savedMobileFocus = ${#strings.toString(config?.['image_focus_mobile'])},
+      globalMobileFocus = ${!#strings.isEmpty(savedMobileFocus) and savedMobileFocus.matches(focusOptions) ? savedMobileFocus : ''},
+      appearanceMode = ${override?.['appearance_mode']},
+      pageAppearance = ${!#strings.isEmpty(chosenPicture) and ((appearanceMode == 'custom' and (localSource == 'inherit' or hasLocalPicture)) or (appearanceMode == null and hasLocalPicture))},
+      localFocus = ${#strings.toString(override?.['focus'])},
+      localMobileFocus = ${#strings.toString(override?.['focus_mobile'])},
+      focus = ${pageAppearance and !#strings.isEmpty(localFocus) and localFocus.matches(focusOptions) ? localFocus : globalFocus},
+      mobileFocus = ${pageAppearance and localMobileFocus == 'desktop' ? focus : (pageAppearance and !#strings.isEmpty(localMobileFocus) and localMobileFocus.matches(focusOptions) ? localMobileFocus : (globalMobileFocus ?: focus))}">
+    <th:block th:replace="${contents}" />
+  </th:block>
+
+  <th:block th:fragment="layer">
+    <div th:if="${wallpaperGrid and #strings.isEmpty(chosenPicture)}"
+      class="sky-global-grid bg-grid-pattern" aria-hidden="true"></div>
+    <div th:if="${!#strings.isEmpty(chosenPicture)}" class="sky-wallpaper" aria-hidden="true"
+      th:with="percent='[0-9]|[1-9][0-9]|100',
+               siteLight=${#strings.toString(config?.['image_light_strength'])}, siteDark=${#strings.toString(config?.['image_dark_strength'])},
+               globalLight=${siteLight != null and siteLight.matches(percent) ? siteLight : '45'},
+               globalDark=${siteDark != null and siteDark.matches(percent) ? siteDark : '32'},
+               pageLight=${appearanceMode == 'custom' and pageAppearance ? #strings.toString(override?.['light_strength']) : null},
+               pageDark=${appearanceMode == 'custom' and pageAppearance ? #strings.toString(override?.['dark_strength']) : null},
+               hasFallback=${!#strings.isEmpty(globalPicture) and chosenPicture != globalPicture}"
+      th:data-wallpaper-focus="${focus}"
+      th:data-wallpaper-mobile-focus="${mobileFocus}"
+      th:data-shared-banner="${sharedBanner ? 'true' : null}"
+      th:data-fallback="${hasFallback ? globalPicture : null}"
+      th:data-fallback-focus="${hasFallback ? globalFocus : null}"
+      th:data-fallback-mobile-focus="${hasFallback ? (globalMobileFocus ?: globalFocus) : null}"
+      th:data-fallback-light="${hasFallback ? globalLight + '%' : null}"
+      th:data-fallback-dark="${hasFallback ? globalDark + '%' : null}"
+      th:data-fallback-shared="${hasFallback and globalPicture == bannerPicture ? 'true' : null}"
+      th:data-fallback-grid="${wallpaperGrid ? 'true' : null}"
+      th:style="|--wallpaper-light:${pageLight != null and pageLight.matches(percent) ? pageLight : globalLight}%;--wallpaper-dark:${pageDark != null and pageDark.matches(percent) ? pageDark : globalDark}%;|">
+      <img class="sky-wallpaper-image" alt="" decoding="async" th:src="${chosenPicture}"
+        th:data-swup-persist="${'sky-wallpaper:' + chosenPicture}"
+        onerror="
+          const layer = this.parentElement;
+          if (!layer) return;
+          delete this.dataset.swupPersist;
+          if (layer.dataset.fallback) {
+            const fallback = layer.dataset.fallback;
+            delete layer.dataset.fallback;
+            layer.dataset.wallpaperFocus = layer.dataset.fallbackFocus;
+            layer.dataset.wallpaperMobileFocus = layer.dataset.fallbackMobileFocus;
+            layer.style.setProperty('--wallpaper-light', layer.dataset.fallbackLight);
+            layer.style.setProperty('--wallpaper-dark', layer.dataset.fallbackDark);
+            layer.toggleAttribute('data-shared-banner', layer.hasAttribute('data-fallback-shared'));
+            this.removeAttribute('srcset');
+            this.removeAttribute('sizes');
+            this.src = fallback;
+          } else {
+            this.hidden = true;
+            layer.dataset.failed = '';
+            if (layer.hasAttribute('data-fallback-grid')) layer.classList.add('bg-grid-pattern');
+          }" />
+    </div>
   </th:block>
 </html>

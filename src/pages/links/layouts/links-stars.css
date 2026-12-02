@@ -1,4 +1,9 @@
 /* Sky-Links-星幕.html · star curtain scene, reading index and points of light. */
+[data-links-page][data-links-directory-layout="stars"]:has(> .links-page-scene[data-links-scene-source="layout"]) {
+  --links-scene-depth: var(--stars-scene-height);
+  --links-scene-top: calc(-1 * var(--stars-scene-rise));
+}
+
 [data-links-page][data-links-directory-layout="stars"] {
   --stars-tone: #66799f;
   --stars-paper: color-mix(in oklab, var(--color-base-100) 96%, #c9d6ec);
@@ -50,8 +55,6 @@
   }
 
   .links-page-scene[data-links-scene-source="layout"] {
-    inset: calc(-1 * var(--stars-scene-rise)) 0 auto;
-    block-size: var(--stars-scene-height);
     mask-image: linear-gradient(#000 0% 30%, #000b 56%, #0004 79%, transparent);
     opacity: var(--stars-scene-opacity);
 

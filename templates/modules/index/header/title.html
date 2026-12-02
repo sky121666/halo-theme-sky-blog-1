@@ -1,9 +1,8 @@
 <!-- 标题内容模块 -->
 <!-- 中层：标题内容 - 统一布局方案 -->
-<div class="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center
-            pb-32 sm:pb-36 md:pb-24 lg:pb-0
-            transition-all duration-700 ease-out"
-    :style="`transform: translateY(${scrollOffset * 0.3}px); opacity: ${1 - scrollOffset * 0.001}`">
+<div class="index-hero-title z-20 flex flex-col items-center justify-center px-4 text-center"
+    th:classappend="${indexHasScene} ? 'absolute inset-0 pb-32 sm:pb-36 md:pb-24 lg:pb-0 transition-all duration-700 ease-out' : 'relative'"
+    :style="$data.scrollOffset == null ? {} : { transform: 'translateY(' + $data.scrollOffset * 0.3 + 'px)', opacity: 1 - $data.scrollOffset * 0.001 }">
 
     <!-- 主标题 - 增强特效 -->
     <h1 id="main-title" th:if="${theme.config.pages.index.title_settings.show_title}"
@@ -19,7 +18,7 @@
 
     <!-- 副标题 - 增强特效 -->
     <div th:if="${theme.config.pages.index.subtitle_settings.show_subtitle}"
-        class="text-base sm:text-lg md:text-xl lg:text-2xl mb-4 sm:mb-6 md:mb-8 max-w-xs sm:max-w-md md:max-w-2xl animate-in text-white fade-in slide-in-from-bottom-4 duration-700 transition-all"
+        class="index-hero-subtitle text-base sm:text-lg md:text-xl lg:text-2xl mb-4 sm:mb-6 md:mb-8 max-w-xs sm:max-w-md md:max-w-2xl animate-in text-white fade-in slide-in-from-bottom-4 duration-700 transition-all"
         style="animation-delay: 0.4s;">
         <p id="subtitle"
             th:class="${'transition-all duration-300 ' + theme.config.pages.index.subtitle_settings.subtitle_font + ' ' + theme.config.pages.index.subtitle_settings.subtitle_effect}"

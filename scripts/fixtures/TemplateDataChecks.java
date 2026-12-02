@@ -525,8 +525,20 @@ public class TemplateDataChecks {
       "out-of-range author page returns to the last available page");
   }
 
+  // Render the same resolver and its consumer together, including the JSON-backed Halo config.
+  private static Element wallpaperScope(Path root, String bindings, Element contents) throws Exception {
+    var scope = parse(root, "modules/global-background.html").getElementsByAttributeValueStarting("th:fragment", "scope(")
+      .first().clone().removeAttr("th:fragment").empty();
+    scope.appendChild(contents.clone().removeAttr("th:fragment"));
+    return new Element("th:block").attr("th:with", bindings).appendChild(scope);
+  }
+
   private static void doubanBanner(Path root) throws Exception {
-    var scene = parse(root, "modules/douban/content.html").selectFirst(".douban-sky-scene");
+    var content = parse(root, "modules/douban/content.html");
+    var page = content.selectFirst(".douban-page").clone().empty()
+      .appendChild(content.selectFirst(".douban-sky-scene").clone());
+    var scene = wallpaperScope(root, "host='douban', db=${theme.config?.['plugins']?.['douban']}, bannerSource=${db?.['banner_source'] ?: 'custom'}, candidate=${db?.['banner_image']}, defaultBanner='/cloud.jpg'",
+      page);
     var existingUrl = "https://fixture.test/banner?size=large&format=webp";
     record BannerCase(Map<String, Object> config, String expected) {}
     var cases = new ArrayList<BannerCase>(List.of(
@@ -567,6 +579,38 @@ public class TemplateDataChecks {
           "Douban banner " + sample.config() + " " + config.getClass().getSimpleName());
       }
     }
+    var override = map("source", "inherit");
+    var bg = map("enable_custom", true, "wallpaper_mode", "image", "wallpaper_source", "home", "overrides", map("douban", override));
+    var config = map("pages", pages, "plugins", map("douban", map("banner_source", "custom", "banner_image", existingUrl)),
+      "visual", map("global_background", bg));
+    var vars = map("theme", map("config", config));
+    check(Jsoup.parse(render(scene.outerHtml(), vars)).select(".douban-page[data-douban-background=wallpaper] .douban-sky-image[loading=lazy]:not([fetchpriority])").size() == 1,
+      "Douban loads a different banner lazily when a wallpaper owns the scene");
+    override.put("source", "banner");
+    check(Jsoup.parse(render(scene.outerHtml(), vars)).select(".douban-sky-image").isEmpty(), "Douban does not duplicate its shared picture");
+    override.put("source", "solid");
+    check(Jsoup.parse(render(scene.outerHtml(), vars)).select(".douban-page[data-douban-background=site] .douban-sky-image[loading=eager]").size() == 1,
+      "Douban keeps the banner when the body uses the site color");
+  }
+
+  private static void pluginBackgrounds(Path root) throws Exception {
+    var bg = map("enable_custom", true, "wallpaper_mode", "image", "wallpaper_source", "home");
+    var vars = map("theme", map("config", map("visual", map("global_background", bg))));
+    var layouts = Map.of("bangumi", "#bangumi-bg-container", "steam", "[x-data*=gameBg]");
+    for (var entry : layouts.entrySet()) {
+      var layout = parse(root, "modules/" + entry.getKey() + "/layout.html");
+      var fallback = layout.selectFirst(entry.getValue()).clone().empty();
+      var scope = wallpaperScope(root, "host='page',bannerSource='default',candidate='',defaultBanner='',bgCover='/cover.webp'", fallback);
+      for (var mode : List.of("image", "solid", "grid")) {
+        bg.put("enable_custom", true);
+        bg.put("wallpaper_mode", mode);
+        check(Jsoup.parse(render(scope.outerHtml(), vars)).select(entry.getValue()).isEmpty(),
+          entry.getKey() + " reserves the background for the enabled site setting: " + mode);
+      }
+      bg.put("enable_custom", false);
+      check(Jsoup.parse(render(scope.outerHtml(), vars)).select(entry.getValue()).size() == 1,
+        entry.getKey() + " retains its own visual fallback when site styling is disabled");
+    }
   }
 
   private static void linksCover(Path root) throws Exception {
@@ -574,7 +618,8 @@ public class TemplateDataChecks {
 
     var template = parse(root, "modules/links/content.html");
     var header = template.selectFirst(".links-page-head");
-    var scene = template.selectFirst(".links-page-scene").parent();
+    var scene = wallpaperScope(root, "host='links', bannerSource=${displayCfg?.['cover_source']}, candidate=${displayCfg?.['cover_image']}, defaultBanner='/scenery.webp'",
+      template.selectFirst(".links-page-scene"));
     var attachment = "/upload/cover.webp";
     var sharedUrl = "https://fixture.test/cover?width=1200&format=webp";
     var cases = new ArrayList<CoverCase>(List.of(
@@ -842,6 +887,162 @@ public class TemplateDataChecks {
       "public feed shows the same publication time before the interactive list is mounted");
   }
 
+  private static void indexWithoutScene(Path root) throws Exception {
+    var scope = parse(root, "modules/index/layout.html").selectFirst("html").clone().empty()
+      .removeAttr("th:fragment").removeAttr("th:lang");
+    var banner = parse(root, "modules/index/header.html").selectFirst(".index-hero").clone().empty();
+    var title = parse(root, "modules/index/header/title.html").selectFirst(".index-hero-title").clone().empty();
+    scope.appendChild(banner.appendChild(title));
+
+    for (var settings : List.of(
+      map("background_type", "image", "background_image", "  "),
+      map("background_type", "none", "background_image", "/old-cover.webp"),
+      map("background_type", "image", "background_image", "/valid-cover.webp"),
+      map("background_type", "effect", "effect_style", "starry-sky"),
+      map("background_type", "weather"),
+      map("enable_header", false, "background_type", "image", "background_image", "/valid-cover.webp")
+    )) {
+      boolean sceneExpected = !Boolean.FALSE.equals(settings.get("enable_header")) &&
+        ("weather".equals(settings.get("background_type")) || "effect".equals(settings.get("background_type")) ||
+         ("image".equals(settings.get("background_type")) && !settings.get("background_image").toString().isBlank()));
+      var config = map("pages", map("index", map("background_settings", settings)));
+      for (boolean json : new boolean[] {false, true}) {
+        var result = Jsoup.parse(render(scope.outerHtml(), map("theme", map("config", json ? MAPPER.valueToTree(config) : config))));
+        var hero = result.selectFirst(".index-hero");
+        check(hero != null && hero.hasAttr("x-data") == sceneExpected &&
+          hero.hasClass("index-hero-plain") != sceneExpected &&
+          hero.selectFirst(".index-hero-title").hasClass("absolute") == sceneExpected,
+          "homepage uses one scene decision for layout and parallax, " + settings.get("background_type") + ", json=" + json);
+      }
+    }
+  }
+
+  private static void globalBackground(Path root) throws Exception {
+    var layer = parse(root, "modules/global-background.html").getElementsByAttributeValue("th:fragment", "layer").first();
+    var fragment = wallpaperScope(root, "host='links', bannerSource='custom', candidate='/local-banner.webp', defaultBanner=''", layer).outerHtml();
+    var home = map("enable_header", true, "background_type", "image", "background_image", "https://example.test/sky?id=1");
+    var bg = map("enable_custom", true, "image_source", "custom", "background_style", "grid", "image_url", "/sky.webp",
+      "image_layout", "edges", "image_light_strength", 0, "image_dark_strength", 101, "image_focus", "invalid");
+    var config = map("visual", map("global_background", bg), "pages", map("index", map("background_settings", home)));
+    for (boolean json : new boolean[] {false, true}) {
+      var doc = Jsoup.parse(render(fragment, map("theme", map("config", json ? MAPPER.valueToTree(config) : config))));
+      var art = doc.selectFirst(".sky-wallpaper");
+      check(art != null && art.select("img[src=/sky.webp]").size() == 1 && doc.select(".bg-grid-pattern").isEmpty()
+        && art.select("img").attr("data-swup-persist").equals("sky-wallpaper:/sky.webp")
+        && art.attr("style").contains("--wallpaper-light:0%;") && art.attr("style").contains("--wallpaper-dark:32%;")
+        && art.attr("data-wallpaper-focus").equals("center") && art.attr("data-wallpaper-mobile-focus").equals("center"),
+        "legacy image wins once over grid/edges, with the same default crop on both devices, json=" + json);
+    }
+    var vars = map("theme", map("config", config));
+    bg.put("wallpaper_mode", "image");
+    for (String invalid : List.of("", "//example.test/sky.webp", "/media.MP4?v=1", "/invalid\".jpg", "data:image/png;base64,abc")) {
+      bg.put("image_url", invalid);
+      check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.bg-grid-pattern").isEmpty(), "invalid full-screen source falls back to solid");
+    }
+    bg.put("image_source", "home");
+    for (boolean legacy : new boolean[] {false, true}) {
+      if (legacy) {
+        bg.remove("wallpaper_mode");
+        bg.remove("wallpaper_source");
+      } else {
+        bg.put("wallpaper_source", "home");
+      }
+      home.put("enable_header", true);
+      home.put("background_type", "image");
+      check(Jsoup.parse(render(fragment, vars)).select("img").attr("src").equals(home.get("background_image")),
+        "extensionless homepage image is supported, legacy=" + legacy);
+      Object picture = home.put("background_image", "");
+      check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.sky-global-grid").isEmpty(),
+        "empty homepage image falls back to theme color, legacy=" + legacy);
+      home.put("background_image", picture);
+      for (String type : List.of("none", "effect", "weather")) {
+        home.put("background_type", type);
+        check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.sky-global-grid").isEmpty(),
+          "non-image homepage falls back to theme color: " + type + ", legacy=" + legacy);
+      }
+      home.put("background_type", "image");
+      home.put("enable_header", false);
+      check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.sky-global-grid").isEmpty(),
+        "disabled homepage banner falls back to theme color, legacy=" + legacy);
+    }
+    home.put("enable_header", true);
+    bg.put("wallpaper_mode", "image");
+    bg.put("wallpaper_source", "home");
+    bg.put("image_focus_mobile", "right");
+    var override = map("source", "banner", "focus", "top-left", "image", "/special.webp");
+    bg.put("overrides", map("links", override));
+    var selected = Jsoup.parse(render(fragment, vars));
+    check(selected.select(".sky-wallpaper[data-shared-banner][data-wallpaper-focus=top-left][data-wallpaper-mobile-focus=right] img").attr("src").equals("/local-banner.webp")
+      && selected.select("img").attr("data-swup-persist").equals("sky-wallpaper:/local-banner.webp")
+      && !selected.select("img").hasAttr("data-fallback")
+      && selected.select(".sky-wallpaper").attr("data-fallback").equals(home.get("background_image")),
+      "the image can persist while the destination page owns its fallback");
+    override.put("focus_mobile", "bottom");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper[data-wallpaper-mobile-focus=bottom][data-fallback-mobile-focus=right]").size() == 1,
+      "local mobile crop overrides the global choice and failed art can restore the global mobile crop");
+    bg.put("image_focus_mobile", "invalid");
+    override.put("focus_mobile", "inherit");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper[data-wallpaper-mobile-focus=top-left][data-fallback-mobile-focus=center]").size() == 1,
+      "mobile inherits the resolved desktop crop when there is no mobile preference");
+    override.put("source", "solid");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.sky-global-grid").isEmpty(), "local theme color suppresses global image");
+    override.put("source", "custom");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper:not([data-shared-banner]) img").attr("src").equals("/special.webp"), "custom per-page image");
+    home.put("background_image", "/local-banner.webp");
+    bg.put("image_focus", "bottom-right");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper[data-wallpaper-focus=top-left][data-fallback-shared][data-fallback-focus=bottom-right] img").size() == 1,
+      "network fallback restores the global crop and suppresses duplicate banner art");
+    bg.put("image_light_strength", 61);
+    bg.put("image_dark_strength", 23);
+    bg.put("image_focus_mobile", "right");
+    override.put("focus_mobile", "desktop");
+    override.put("light_strength", 0);
+    override.put("dark_strength", "");
+    for (boolean json : new boolean[] {false, true}) {
+      for (String source : List.of("custom", "inherit")) {
+        override.put("source", source);
+        for (String appearance : List.of("custom", "inherit")) {
+          override.put("appearance_mode", appearance);
+          var result = Jsoup.parse(render(fragment, map("theme", map("config", json ? MAPPER.valueToTree(config) : config))));
+          var image = result.selectFirst(".sky-wallpaper");
+          boolean own = appearance.equals("custom");
+          check(image.select("img").attr("src").equals(source.equals("custom") ? "/special.webp" : "/local-banner.webp") &&
+            image.attr("style").contains(own ? "--wallpaper-light:0%;" : "--wallpaper-light:61%;") &&
+            image.attr("style").contains("--wallpaper-dark:23%;") &&
+            image.attr("data-wallpaper-focus").equals(own ? "top-left" : "bottom-right") &&
+            image.attr("data-wallpaper-mobile-focus").equals(own ? "top-left" : "right"),
+            "wallpaper source and appearance inherit independently: " + source + "/" + appearance + ", json=" + json);
+          if (source.equals("custom")) check(image.attr("data-fallback-light").equals("61%") &&
+            image.attr("data-fallback-dark").equals("23%") && image.attr("data-fallback-mobile-focus").equals("right"),
+            "image failures restore the entire site appearance, json=" + json);
+        }
+      }
+    }
+    override.put("appearance_mode", "custom");
+    override.put("source", "custom");
+    override.put("dark_strength", 101);
+    override.put("image", "");
+    var missing = Jsoup.parse(render(fragment, vars)).selectFirst(".sky-wallpaper");
+    check(missing.attr("style").contains("--wallpaper-light:61%;") && missing.attr("data-wallpaper-mobile-focus").equals("right"),
+      "missing page picture restores site appearance before rendering");
+    override.put("image", "/special.webp");
+    check(Jsoup.parse(render(fragment, vars)).selectFirst(".sky-wallpaper").attr("style").contains("--wallpaper-dark:23%;"),
+      "out-of-range page visibility inherits site visibility");
+    bg.put("wallpaper_mode", "grid");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper[data-fallback-grid] img").size() == 1, "page image supersedes grid");
+    override.put("source", "solid");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-wallpaper,.sky-global-grid").isEmpty(), "local theme color suppresses global grid");
+    override.put("source", "inherit");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-global-grid").size() == 1, "plain grid remains exclusive");
+    bg.remove("wallpaper_mode");
+    bg.remove("wallpaper_source");
+    bg.remove("image_source");
+    check(Jsoup.parse(render(fragment, vars)).select(".sky-global-grid").size() == 1, "an older grid-only setup remains grid");
+    override.put("source", "custom");
+    bg.put("enable_custom", false);
+    check(Jsoup.parse(render(fragment, vars)).select("img,.bg-grid-pattern").isEmpty(), "global disable wins over all page preferences");
+  }
+
   public static void main(String[] args) throws Exception {
     Path root = Path.of(args[0]);
     counts(root);
@@ -860,6 +1061,9 @@ public class TemplateDataChecks {
     postListRules(root);
     sidebarVisibility(root);
     emptyHomeColumns(root);
+    indexWithoutScene(root);
+    globalBackground(root);
+    pluginBackgrounds(root);
     authorPagination(root);
     doubanBanner(root);
     linksCover(root);

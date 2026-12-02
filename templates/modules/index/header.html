@@ -1,12 +1,11 @@
 <!--  Header - 模块化版本 -->
-<div class="relative 
-            min-h-[75vh] max-h-[85vh] 
-            md:min-h-[80vh] md:max-h-[85vh]
-            lg:min-h-screen lg:max-h-screen  
-            overflow-hidden z-10 
-            transition-all duration-500 ease-out" x-data="headerController()">
+<div class="index-hero relative overflow-hidden z-10"
+    th:classappend="${indexHasScene} ? 'min-h-[75vh] max-h-[85vh] md:min-h-[80vh] md:max-h-[85vh] lg:min-h-screen lg:max-h-screen transition-all duration-500 ease-out' : 'index-hero-plain'"
+    th:attr="x-data=${indexHasScene ? 'headerController()' : null}">
     <!-- 背景模块 -->
-    <th:block th:replace="~{modules/index/header/background}"></th:block>
+    <th:block th:if="${indexHasScene}">
+        <th:block th:replace="~{modules/index/header/background}"></th:block>
+    </th:block>
 
     <!-- 标题模块 -->
     <th:block th:replace="~{modules/index/header/title}"></th:block>
@@ -15,6 +14,8 @@
     <th:block th:replace="~{modules/index/header/moments}"></th:block>
 
     <!-- 过渡动画模块 -->
-    <th:block th:replace="~{modules/index/header/transition}"></th:block>
+    <th:block th:if="${indexHasScene}">
+        <th:block th:replace="~{modules/index/header/transition}"></th:block>
+    </th:block>
 
 </div>

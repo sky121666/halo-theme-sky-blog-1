@@ -4,6 +4,24 @@
  */
 
 /* 归档时间线基础样式 */
+body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="archives"] {
+  --sky-archive-muted: color-mix(in srgb, var(--color-base-content) 84%, var(--sky-page-surface));
+  --sky-archive-accent: color-mix(in srgb, var(--color-base-content) 60%, var(--color-primary));
+
+  :is(.archive-sidebar-widget h3, .archive-month-link, .archive-post-meta, .archive-month-count) {
+    color: var(--sky-archive-muted);
+  }
+
+  .archive-month-count {
+    opacity: 1;
+  }
+
+  .archive-month-link:is(:hover, :focus-visible),
+  .archive-sidebar-widget .text-primary {
+    color: var(--sky-archive-accent);
+  }
+}
+
 .archive-timeline {
   position: relative;
 }

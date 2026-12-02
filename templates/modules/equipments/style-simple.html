@@ -12,8 +12,8 @@
                                  currentGroup=${param.group != null and !#lists.isEmpty(param.group) and !#strings.isEmpty(#strings.trim(param.group[0])) ? param.group[0] : ''}">
 
         <!-- ========== Hero 区域 ========== -->
-        <section class="eq-hero" th:with="heroBg=${styleCfg?.hero_background ?: 'https://www.dmoe.cc/random.php'}"
-            th:style="'--hero-bg: url(' + ${heroBg} + ')'">
+        <section class="eq-hero">
+            <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerPicture)}" th:src="${bannerPicture}" class="eq-hero-picture" data-sky-banner-art alt="">
             <div class="eq-hero-overlay"></div>
             <div class="eq-hero-content">
                 <span class="eq-hero-subtitle" th:text="${cfg?.page_subtitle ?: '好物分享'}">好物</span>

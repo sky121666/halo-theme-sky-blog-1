@@ -633,3 +633,85 @@ form[id^="array-item-form-"]:has(> .sky-settings-list-display-group)
     opacity: 1;
   }
 }
+
+.sky-setting-segments.sky-wallpaper-scope .formkit-options {
+  margin: 0;
+  gap: 1.25rem;
+  border-bottom: 1px solid #dfe3e8;
+}
+
+.sky-setting-segments.sky-wallpaper-scope .formkit-wrapper {
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.sky-setting-segments.sky-wallpaper-scope .formkit-wrapper:has(input:checked) {
+  border-bottom-color: #28966e;
+  background: transparent;
+  color: #146846;
+}
+
+.sky-wallpaper-source { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .sky-setting-segments.sky-wallpaper-source .formkit-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sky-setting-segments.sky-wallpaper-source .formkit-wrapper { justify-content: center; }
+}
+
+.sky-bg-setting-pair,
+.sky-bg-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sky-bg-setting-pair > .formkit-outer + .formkit-outer {
+  padding-block-start: 0;
+}
+
+.sky-bg-focus .formkit-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 16rem);
+}
+
+.sky-bg-focus .formkit-wrapper {
+  justify-content: center;
+  width: 100%;
+}
+
+.sky-bg-preview {
+  margin-block: 0.825rem 0.25rem;
+}
+
+.sky-preview-schemes { display: flex; gap: .25rem; margin-block-end: .625rem; }
+.sky-preview-schemes button { padding: .2rem .65rem; border-radius: .375rem; }
+.sky-preview-schemes [aria-pressed="true"] { background: #e7eef4; color: #233649; }
+.sky-bg-preview .sky-bg-samples { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: start; gap: .75rem; }
+.sky-bg-sample { margin: 0; min-width: 0; }
+.sky-bg-sample figcaption { margin-top: .25rem; font-size: .75rem; }
+.sky-art-preview {
+  position: relative; overflow: hidden; aspect-ratio: 16/10;
+  border: 1px solid color-mix(in srgb, var(--sky-preview-ink) 15%, var(--sky-preview-surface));
+  border-radius: .5rem; background: var(--sky-preview-surface); color: var(--sky-preview-ink);
+}
+.sky-art-preview[data-device="phone"] { aspect-ratio: 390/844; }
+.sky-art-preview[data-grid] {
+  background-image: linear-gradient(90deg, #8882 1px, transparent 1px), linear-gradient(#8882 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.sky-art-preview .sky-wallpaper-image { position: absolute; inset: 0; }
+.sky-bg-sample-content { position: relative; padding: 8%; display: grid; gap: .5rem; }
+.sky-bg-sample-content strong { font: 600 .85rem/1.5 ui-serif, serif; }
+.sky-bg-sample-content span { height: .3rem; width: 65%; opacity: .35; background: currentColor; border-radius: 1rem; }
+.sky-bg-sample-content span:last-child { width: 42%; }
+
+.sky-bg-preview-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}

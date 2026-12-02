@@ -1,5 +1,6 @@
 [data-links-directory-layout="land"] {
   --links-mobile-heading-height: clamp(112px, 32vw, 128px);
+  --links-scene-depth: clamp(330px, 29vw, 445px);
   --land-canvas: color-mix(in oklab, var(--color-base-100) 92%, #aec4d9);
   --land-contour: color-mix(in oklab, var(--links-accent-ink) 20%, transparent);
   --land-hover: color-mix(in oklab, var(--land-canvas) 93%, var(--links-focus));
@@ -22,7 +23,6 @@
 }
 
 [data-links-directory-layout="land"] .links-page-scene {
-  block-size: clamp(330px, 29vw, 445px);
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -307,10 +307,7 @@
 @media (max-width: 640px) {
   [data-links-directory-layout="land"] {
     --land-scene-position: 66% top;
-  }
-
-  [data-links-directory-layout="land"] .links-page-scene {
-    block-size: clamp(220px, 64vw, 292px);
+    --links-scene-depth: clamp(220px, 64vw, 292px);
   }
 
   [data-links-directory-layout="land"] .links-page-head :is(h1, p) {

@@ -5,27 +5,23 @@
 <!--           文章页头部 Banner - 苹果风        -->
 <!-- ========================================== -->
 
-<header th:fragment="banner" class="post-banner relative w-full" th:with="headerBgSettings=${theme.config.pages.article.header_background},
-           fallbackImage=${headerBgSettings.enable_fallback != false and headerBgSettings.fallback_image != null and !headerBgSettings.fallback_image.isEmpty() ? headerBgSettings.fallback_image : ''},
-           primaryImage=${headerBgSettings.background_type == 'cover' ? post.spec.cover : headerBgSettings.custom_image},
-           hasPrimaryImage=${primaryImage != null and !primaryImage.isEmpty()},
-           finalImage=${hasPrimaryImage ? primaryImage : fallbackImage}">
+<header th:fragment="banner" class="post-banner relative w-full">
 
   <!-- 背景图片区域 -->
-  <div class="relative h-[50vh] min-h-[320px] max-h-[450px] overflow-hidden">
+  <div class="post-banner-media relative overflow-hidden">
     <!-- 背景图片 -->
-    <div class="absolute inset-0">
-      <img th:if="${finalImage != null and !finalImage.isEmpty()}" class="w-full h-full object-cover object-center"
-        th:src="${finalImage}" alt="文章背景图">
+    <div class="post-banner-cover absolute inset-0" data-sky-banner-art>
+      <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerPicture)}" class="w-full h-full object-cover object-center"
+        th:src="${bannerPicture}" alt="文章背景图">
 
       <!-- 无图片时的渐变背景 -->
-      <div th:unless="${finalImage != null and !finalImage.isEmpty()}"
+      <div th:if="${#strings.isEmpty(bannerPicture)}"
         class="w-full h-full bg-gradient-to-br from-primary/90 via-primary/70 to-secondary/90">
       </div>
     </div>
 
     <!-- 渐变蒙版 - 底部融合 -->
-    <div class="absolute inset-0 bg-gradient-to-t from-base-100 via-base-100/50 to-transparent"></div>
+    <div class="post-banner-shade absolute inset-0"></div>
 
     <!-- 内容定位在底部 -->
     <div class="absolute inset-x-0 bottom-0">
