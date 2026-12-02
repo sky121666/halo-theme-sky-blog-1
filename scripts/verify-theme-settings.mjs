@@ -96,6 +96,20 @@ test("旧列表和导航样式不生成规则，现有 3.0 规则保持有效", 
   assert.deepEqual(migrateThemeSettings(migrated), migrated);
 });
 
+test("首页底部过渡迁移保留旧波浪开关、显式模式、颜色和高度", () => {
+  for (const [old, expected] of [
+    [{ show_wave_transition: true }, "wave"], [{ show_wave_transition: false }, "none"],
+    [{ show_wave_transition: "false", mode: "invalid" }, "none"],
+    [{ show_wave_transition: true, mode: "none" }, "none"],
+    [{ show_wave_transition: false, mode: "blur" }, "blur"], [{}, undefined],
+  ]) {
+    const preferences = { wave_color: "#8493ad", blur_above: 0, blur_below: 160 };
+    const result = migrateThemeSettings({ pages: { index: { wave_transition_settings: { ...old, ...preferences } } } });
+    assert.deepEqual(result.pages.index.wave_transition_settings, expected ? { ...preferences, mode: expected } : preferences);
+    assert.deepEqual(migrateThemeSettings(result), result);
+  }
+});
+
 test("装备页旧布局归入收藏卡并保留材质、配色和分组偏好", () => {
   for (const [legacy, expected] of [["pills", "directory"], ["chips", "tabs"], ["underline", "tabs"], ["glass", "index"], ["unknown", "directory"]]) {
     const style = { mode: "simple", hero_background: "/hero.jpg", tab_style: legacy, card_finish: "etched", color_source: "custom", custom_color: "#ca876a" };

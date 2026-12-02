@@ -2,20 +2,16 @@
 <div class="index-hero relative overflow-hidden z-10"
     th:classappend="${indexHasScene} ? 'min-h-[75vh] max-h-[85vh] md:min-h-[80vh] md:max-h-[85vh] lg:min-h-screen lg:max-h-screen transition-all duration-500 ease-out' : 'index-hero-plain'"
     th:attr="x-data=${indexHasScene ? 'headerController()' : null}">
-    <!-- 背景模块 -->
-    <th:block th:if="${indexHasScene}">
+    <div th:if="${indexHasScene}" class="index-hero-scenery" aria-hidden="true">
         <th:block th:replace="~{modules/index/header/background}"></th:block>
-    </th:block>
+        <th:block th:if="${indexTransitionMode == 'wave'}">
+            <th:block th:replace="~{modules/index/header/transition}"></th:block>
+        </th:block>
+    </div>
 
-    <!-- 标题模块 -->
-    <th:block th:replace="~{modules/index/header/title}"></th:block>
-
-    <!-- 瞬间模块 -->
-    <th:block th:replace="~{modules/index/header/moments}"></th:block>
-
-    <!-- 过渡动画模块 -->
-    <th:block th:if="${indexHasScene}">
-        <th:block th:replace="~{modules/index/header/transition}"></th:block>
-    </th:block>
-
+    <div class="index-hero-foreground" th:remove="${indexHasScene ? 'none' : 'tag'}">
+        <th:block th:replace="~{modules/index/header/title}"></th:block>
+        <th:block th:replace="~{modules/index/header/moments}"></th:block>
+    </div>
 </div>
+<div th:if="${indexTransitionMode == 'blur'}" class="index-hero-seam" aria-hidden="true"></div>

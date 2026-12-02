@@ -9,7 +9,13 @@
              (indexBackgroundType == 'image' and !#strings.isEmpty(indexMedia)) or
              (indexBackgroundType == 'effect' and
                (indexEffect == 'fluid-gradient' or indexEffect == 'neon-lines' or indexEffect == 'starry-sky')) or
-             indexBackgroundType == 'weather')}">
+             indexBackgroundType == 'weather')},
+           indexTransition = ${theme.config?.['pages']?.['index']?.['wave_transition_settings']},
+           savedTransition = ${indexTransition?.['mode']},
+           legacyWave = ${#strings.toString(indexTransition?.['show_wave_transition'])},
+           indexTransitionMode = ${!indexHasScene ? 'none' :
+             ((savedTransition == 'wave' or savedTransition == 'none' or savedTransition == 'blur') ? savedTransition :
+             (legacyWave == 'true' ? 'wave' : (legacyWave == 'false' ? 'none' : 'blur')))}">
   <!-- 页面头部 -->
 
   <head
@@ -32,7 +38,7 @@
     <th:block th:replace="~{modules/font-loader :: index-fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version}, rev=1)}" />
+    <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version}, rev=8)}" />
     <!-- 以下样式仅在启用首页头部时加载 -->
     <th:block th:if="${indexHeaderEnabled}">
       <!-- 背景特效样式 - 只在选择 CSS 特效时加载 -->
@@ -81,6 +87,12 @@
       <!-- Swup 替换时，Alpine 以此根节点清理首页组件。 -->
       <main
         id="swup" data-page="index" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}"
+        th:data-index-transition="${indexTransitionMode}"
+        th:with="above = ${#strings.toString(indexTransition?.['blur_above'])},
+                 below = ${#strings.toString(indexTransition?.['blur_below'])},
+                 blurAbove = ${above != null and above.matches('[0-9]|[12][0-9]|3[0-2]') ? above : '12'},
+                 blurBelow = ${below != null and below.matches('[0-9]|[1-9][0-9]|1[0-5][0-9]|160') ? below : '72'}"
+        th:style="${indexTransitionMode == 'blur'} ? |--index-blur-above:${blurAbove}px;--index-blur-below:${blurBelow}px| : null"
         x-data
         th:class="${indexHasScene} ? 'flex-1 -mt-16' : 'flex-1'"
       >

@@ -4338,8 +4338,9 @@ spec:
               subtitle_color: ""
               subtitle_text: 记录生活，分享思考，探索无限可能
             wave_transition_settings:
-              show_wave_transition: true
               wave_color: var(--sky-container)
+              blur_above: 12
+              blur_below: 72
             moment_settings:
               show_moment: true
               moment_title: 瞬间
@@ -4788,34 +4789,85 @@ spec:
                     - $el: details
                       attrs:
                         class: sky-settings-details
-                        hidden: $get(sky_home_section).value !== 'hero'
+                        hidden: $get(sky_home_section).value !== 'hero' || $get(index_header_background_type).value === 'none'
                       children:
                         - $el: summary
-                          children: '$: "底部波浪过渡" + ($get(show_wave_transition).value === true && " · 已开启" || " · 已关闭")'
+                          children:
+                            - 底部过渡
+                            - if: $get(index_transition_mode).value === 'wave'
+                              then: " · 波浪"
+                              else:
+                                if: $get(index_transition_mode).value === 'none'
+                                then: " · 无"
+                                else: " · 柔焦"
                         - $el: div
                           attrs: { class: pt-2 }
                           children:
                             - $formkit: group
                               preserve: true
                               name: wave_transition_settings
+                              id: index_transition_settings
                               key: index_wave_transition_settings_field
                               if: $get(index_enable_header).value
                               value:
-                                show_wave_transition: true
                                 wave_color: "var(--sky-container)"
+                                blur_above: 12
+                                blur_below: 72
                               children:
-                                - $formkit: switch
-                                  id: show_wave_transition
-                                  name: show_wave_transition
-                                  label: 显示波浪过渡
-                                  value: true
+                                - $formkit: radio
+                                  id: index_transition_mode
+                                  name: mode
+                                  outer-class: sky-setting-segments
+                                  label: 过渡方式
+                                  value:
+                                    if: "$get(index_transition_settings).value.show_wave_transition === true || $get(index_transition_settings).value.show_wave_transition === 'true'"
+                                    then: wave
+                                    else:
+                                      if: "$get(index_transition_settings).value.show_wave_transition === false || $get(index_transition_settings).value.show_wave_transition === 'false'"
+                                      then: none
+                                      else: blur
+                                  options:
+                                    - { label: 无, value: none }
+                                    - { label: 波浪, value: wave }
+                                    - { label: 柔焦, value: blur }
                                 - $formkit: text
                                   preserve: true
                                   name: wave_color
                                   key: wave_color_field
-                                  if: $get(show_wave_transition).value
+                                  if: $get(index_transition_mode).value === 'wave'
                                   label: 波浪颜色
+                                  placeholder: "var(--sky-container)"
                                   help: 支持 CSS 颜色和变量。
+                                - $el: p
+                                  key: index_transition_blur_note
+                                  if: $get(index_transition_mode).value === 'blur'
+                                  attrs: { class: sky-settings-note }
+                                  children: 沿用横幅的明暗蒙版，手机会自动缩短过渡距离。
+                                - $el: div
+                                  key: index_transition_blur_dimensions
+                                  if: $get(index_transition_mode).value === 'blur'
+                                  attrs: { class: sky-bg-setting-pair }
+                                  children:
+                                    - $formkit: number
+                                      name: blur_above
+                                      key: index_transition_blur_above
+                                      preserve: true
+                                      label: 向上延伸（px）
+                                      value: 12
+                                      min: 0
+                                      max: 32
+                                      step: 1
+                                      validation: "required|number|between:0,32|matches:/^(?!0[0-9])[0-9]+$/"
+                                    - $formkit: number
+                                      name: blur_below
+                                      key: index_transition_blur_below
+                                      preserve: true
+                                      label: 向下延伸（px）
+                                      value: 72
+                                      min: 0
+                                      max: 160
+                                      step: 1
+                                      validation: "required|number|between:0,160|matches:/^(?!0[0-9])[0-9]+$/"
                               __raw__sectionsSchema:
                                 outer:
                                   attrs:

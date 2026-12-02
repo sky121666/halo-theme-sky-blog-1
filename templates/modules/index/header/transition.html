@@ -1,6 +1,5 @@
-<div class="absolute bottom-0 left-0 right-0 z-20 overflow-hidden"
-    th:if="${theme.config.pages.index.wave_transition_settings.show_wave_transition}"
-    th:with="waveColor = ${theme.config.pages.index.wave_transition_settings.wave_color}">
+<div class="index-hero-waves pointer-events-none absolute bottom-0 left-0 right-0 z-20 overflow-hidden" aria-hidden="true"
+    th:with="waveColor = ${indexTransition?.['wave_color'] ?: 'var(--sky-container)'}">
     <!-- 波浪动画层 -->
     <div class="wave-container"
         th:style="${'color: ' + (waveColor == 'var(--sky-container)' ? 'var(--sky-index-wave-color, var(--sky-container))' : waveColor)}">

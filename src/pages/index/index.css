@@ -8,11 +8,23 @@
  * 根据 data-color-scheme 属性切换明暗主题蒙版显示
  * ==================================================*/
 body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="index"] {
-  --sky-index-wave-color: color-mix(in srgb, var(--sky-page-surface) 40%, transparent);
+  --sky-index-wave-color: color-mix(in srgb, var(--sky-page-surface) var(--index-auto-wave-strength, 40%), transparent);
 }
 
-body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-light {
-  background: radial-gradient(ellipse at 50% 54%, color-mix(in srgb, var(--index-cover-scrim) 46%, transparent), transparent 74%);
+html[data-color-scheme="light"] body:has(.sky-wallpaper[data-shared-banner]) #swup[data-page="index"] {
+  --index-auto-wave-strength: 24%;
+}
+
+[data-index-media-cover] {
+  --index-cover-height: calc(100% - var(--seam-below, 0px));
+}
+
+body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-media-cover] .overlay-light {
+  background:
+    radial-gradient(ellipse at 50% calc(var(--index-cover-height) * 0.54),
+      color-mix(in srgb, var(--index-cover-scrim) 46%, transparent), transparent 74%),
+    linear-gradient(to bottom, transparent calc(var(--index-cover-height) * 0.7),
+      color-mix(in srgb, var(--index-cover-scrim) 11%, transparent) var(--index-cover-height));
 }
 
 .overlay-light {
@@ -23,18 +35,22 @@ body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-l
       ellipse 42% 32% at var(--index-cover-scrim-center, 50% 52%),
       color-mix(in srgb, var(--index-cover-scrim) 32%, transparent),
       transparent 92%
-    ),
+    ) top / 100% var(--index-cover-height) no-repeat,
     linear-gradient(
       to bottom,
-      transparent 18%,
-      color-mix(in srgb, var(--index-cover-scrim) 16%, transparent) 46%,
-      color-mix(in srgb, var(--index-cover-scrim) 47%, transparent) 74%,
-      color-mix(in srgb, var(--index-cover-scrim) 67%, transparent)
+      transparent calc(var(--index-cover-height) * 0.18),
+      color-mix(in srgb, var(--index-cover-scrim) 16%, transparent) calc(var(--index-cover-height) * 0.46),
+      color-mix(in srgb, var(--index-cover-scrim) 47%, transparent) calc(var(--index-cover-height) * 0.74),
+      color-mix(in srgb, var(--index-cover-scrim) 67%, transparent) var(--index-cover-height)
     );
 }
 
 .overlay-dark {
   display: none;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--index-cover-scrim) 10%, transparent),
+    color-mix(in srgb, var(--index-cover-scrim) 50%, transparent) calc(var(--index-cover-height) * 0.5),
+    color-mix(in srgb, var(--index-cover-scrim) 80%, transparent) var(--index-cover-height));
 }
 
 [data-color-scheme="dark"] .overlay-light {
@@ -233,26 +249,120 @@ body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-l
 }
 
 /* ===================================================
- * 4. 波浪过渡效果
+ * 4. 横幅底部过渡
  * ==================================================*/
 
 /**
- * 4.1 波浪容器和动画
- * 底部弧形过渡的波浪动画效果
+ * 装饰与前景分层，过渡只作用于横幅画面。
  */
-.wave-container {
-  position: relative;
-  width: 100%;
-  height: 120px;
+.index-hero-scenery,
+.index-hero-foreground {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-
 }
 
-.wave {
+.index-hero-scenery {
+  z-index: 0;
+  pointer-events: none;
+}
+
+#swup[data-index-transition="wave"] {
+  --index-wave-height: 120px;
+}
+
+/* 在浪形处裁出真实的正文背景，壁纸也能从波谷透出来。 */
+[data-index-transition="wave"] .index-hero-scenery {
+  mask:
+    linear-gradient(white, white) top / 100% calc(100% - var(--index-wave-height) + 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H1440V107C1250 87 1140 85 950 99S668 123 480 103 185 76 0 110Z'/%3E%3C/svg%3E")
+      bottom / 100% var(--index-wave-height) no-repeat;
+}
+
+@supports (backdrop-filter: blur(1px)) and (mask-image: linear-gradient(black, transparent)) {
+  /* 进场结束后释放合成层，柔焦才能同时采到横幅和 main 外的全屏壁纸。 */
+  #swup[data-index-transition="blur"] {
+    --seam-above: var(--index-blur-above, 12px);
+    --seam-below: var(--index-blur-below, 72px);
+    animation-fill-mode: backwards;
+  }
+
+  @media (width < 48rem) {
+    #swup[data-index-transition="blur"] {
+      --seam-above: calc(var(--index-blur-above, 12px) / 2);
+      --seam-below: calc(var(--index-blur-below, 72px) * 5 / 9);
+    }
+  }
+
+  [data-index-transition="blur"] .index-hero {
+    overflow: visible;
+  }
+
+  /* 图像与当前明暗蒙版一起越过接缝，逐渐露出正文背景。 */
+  [data-index-transition="blur"] .index-hero-scenery {
+    bottom: calc(0px - var(--seam-below));
+    mask-image: linear-gradient(to bottom,
+      black calc(100% - var(--seam-below)),
+      rgb(0 0 0 / 0.94) calc(100% - var(--seam-below) * 0.84),
+      rgb(0 0 0 / 0.5) calc(100% - var(--seam-below) * 0.49),
+      rgb(0 0 0 / 0.09) calc(100% - var(--seam-below) * 0.18),
+      transparent);
+  }
+
+  /* 正文排在柔焦层上方，延长的过渡可以经过卡片背后的壁纸。 */
+  .index-hero-seam,
+  .index-hero-seam + [data-index-content] {
+    position: relative;
+    z-index: 10;
+  }
+
+  .index-hero-seam {
+    height: 0;
+    pointer-events: none;
+  }
+
+  .index-hero-seam::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(0px - var(--seam-above));
+    height: calc(var(--seam-above) + var(--seam-below));
+    backdrop-filter: blur(clamp(8px, 0.95vw, 14px));
+    mask-image: linear-gradient(to bottom, transparent,
+      black calc(var(--seam-above) * 0.7), black calc(var(--seam-above) + var(--seam-below) * 0.2),
+      rgb(0 0 0 / 0.5) calc(var(--seam-above) + var(--seam-below) * 0.62), transparent);
+  }
+
+  /* 接缝进入视口才显出柔焦；手机首屏已经露出正文时，直接按实际位置显示。 */
+  @supports (animation-timeline: view()) and (animation-range: entry 10px entry 32px) {
+    @media (prefers-reduced-motion: no-preference) {
+      .index-hero-seam::after {
+        animation: index-seam-focus auto linear both;
+        animation-timeline: view(block);
+        animation-range: entry var(--seam-above) entry calc(var(--seam-above) + 24px);
+      }
+    }
+  }
+
+  @keyframes index-seam-focus {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+.index-hero-waves > .wave-container {
+  position: relative;
+  width: 100%;
+  height: var(--index-wave-height);
+  overflow: hidden;
+}
+
+.index-hero-waves .wave {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100%;
+  /* 预留四分之一屏，让波形移动到最远时右侧仍铺满。 */
+  width: 125%;
   height: 100%;
 }
 
@@ -268,9 +378,8 @@ body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-l
   animation: wave-animation 8s linear infinite;
 }
 
-.wave-base {
-  position: absolute;
-  bottom: 0;
+.index-hero-waves .wave-base {
+  width: 100%;
 }
 
 @keyframes wave-animation {
@@ -279,7 +388,7 @@ body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-l
   }
 
   50% {
-    transform: translateX(-25%);
+    transform: translateX(-20%);
   }
 
   100% {
@@ -363,6 +472,10 @@ body:has(.sky-wallpaper[data-shared-banner]) [data-index-media-cover] .overlay-l
  * 针对动画和特效的性能优化
  */
 @media (prefers-reduced-motion: reduce) {
+
+  .index-hero-waves .wave {
+    width: 100%;
+  }
 
   .wave,
   .wave-dot {

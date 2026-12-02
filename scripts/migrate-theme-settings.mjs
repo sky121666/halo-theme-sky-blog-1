@@ -121,6 +121,13 @@ function normalizeCurrentSettings(config, policy) {
     normalizeIdList(row, "widgets", "widget");
   }
   normalizeIdList(pages.index?.index_layout, "modules", "id");
+  const transition = pages.index?.wave_transition_settings;
+  if (isRecord(transition) && Object.hasOwn(transition, "show_wave_transition")) {
+    const legacy = String(take(transition, "show_wave_transition"));
+    if (!["none", "wave", "blur"].includes(transition.mode)) {
+      transition.mode = legacy === "true" ? "wave" : legacy === "false" ? "none" : "blur";
+    }
+  }
   normalizeDisplayModes(components.sidebar_overrides, ["display"]);
   normalizeDisplayModes(components.dock_suites, ["back_to_top"]);
   normalizeDisplayModes(components.dock_overrides, ["display", "back_to_top"]);

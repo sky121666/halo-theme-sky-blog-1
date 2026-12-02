@@ -884,9 +884,11 @@ public class TemplateDataChecks {
   private static void indexWithoutScene(Path root) throws Exception {
     var scope = parse(root, "modules/index/layout.html").selectFirst("html").clone().empty()
       .removeAttr("th:fragment").removeAttr("th:lang");
-    var banner = parse(root, "modules/index/header.html").selectFirst(".index-hero").clone().empty();
+    var header = parse(root, "modules/index/header.html");
+    var banner = header.selectFirst(".index-hero").clone().empty();
     var title = parse(root, "modules/index/header/title.html").selectFirst(".index-hero-title").clone().empty();
     scope.appendChild(banner.appendChild(title));
+    scope.appendChild(header.selectFirst(".index-hero-seam").clone());
 
     for (var settings : List.of(
       map("background_type", "image", "background_image", "  "),
@@ -907,6 +909,76 @@ public class TemplateDataChecks {
           hero.hasClass("index-hero-plain") != sceneExpected &&
           hero.selectFirst(".index-hero-title").hasClass("absolute") == sceneExpected,
           "homepage uses one scene decision for layout and parallax, " + settings.get("background_type") + ", json=" + json);
+        check((result.selectFirst(".index-hero-seam") != null) == sceneExpected,
+          "the default blur follows the banner scene, " + settings.get("background_type") + ", json=" + json);
+      }
+    }
+  }
+
+  private static void indexTransitions(Path root) throws Exception {
+    var layout = parse(root, "modules/index/layout.html");
+    var scope = layout.selectFirst("html").clone().empty().removeAttr("th:fragment").removeAttr("th:lang");
+    var host = layout.selectFirst("#swup").clone().empty().removeAttr("th:data-sky-banner-image");
+    var header = parse(root, "modules/index/header.html");
+    var wave = header.selectFirst(".index-hero-scenery").getElementsByAttribute("th:if").stream()
+      .filter(node -> node.attr("th:if").contains("indexTransitionMode")).findFirst().orElseThrow().clone().empty();
+    wave.appendChild(parse(root, "modules/index/header/transition.html").selectFirst(".index-hero-waves").clone());
+    host.appendChild(wave).appendChild(header.selectFirst(".index-hero-seam").clone());
+    scope.appendChild(host);
+    record Scenario(Map<String, Object> settings, String mode, String heights) {}
+    for (var scenario : List.of(
+      new Scenario(map(), "blur", "12,72"),
+      new Scenario(map("show_wave_transition", true, "wave_color", "#546a83"), "wave", ""),
+      new Scenario(map("show_wave_transition", false), "none", ""),
+      new Scenario(map("mode", "none", "show_wave_transition", true), "none", ""),
+      new Scenario(map("mode", "blur", "show_wave_transition", true, "blur_above", 0, "blur_below", 0), "blur", "0,0"),
+      new Scenario(map("mode", "blur", "blur_above", "32", "blur_below", 160), "blur", "32,160"),
+      new Scenario(map("mode", "unknown", "blur_above", "2px", "blur_below", 161), "blur", "12,72"),
+      new Scenario(map("mode", "unknown", "show_wave_transition", "false"), "none", ""),
+      new Scenario(map("mode", "wave", "show_wave_transition", false), "wave", "")
+    )) {
+      for (boolean scene : new boolean[] {true, false}) {
+        var index = map("background_settings", map("background_type", scene ? "weather" : "none"),
+          "wave_transition_settings", scenario.settings());
+        var config = map("pages", map("index", index));
+        for (boolean json : new boolean[] {false, true}) {
+          var result = Jsoup.parse(render(scope.outerHtml(), map("theme", map("config", json ? MAPPER.valueToTree(config) : config))));
+          var main = result.selectFirst("#swup");
+          var mode = scene ? scenario.mode() : "none";
+          check(main.attr("data-index-transition").equals(mode) &&
+            main.select(".index-hero-waves").size() == (mode.equals("wave") ? 1 : 0) &&
+            main.select(".index-hero-seam").size() == (mode.equals("blur") ? 1 : 0),
+            "one transition per rendered scene: " + mode + ", json=" + json);
+          if (mode.equals("blur")) {
+            var heights = scenario.heights().split(",");
+            check(main.attr("style").equals("--index-blur-above:" + heights[0] + "px;--index-blur-below:" + heights[1] + "px"),
+              "blur accepts bounded integer lengths including zero: " + scenario.heights());
+          } else {
+            check(!main.hasAttr("style"), "blur settings do not affect " + mode);
+          }
+          if (mode.equals("wave") && scenario.settings().containsKey("wave_color"))
+            check(main.selectFirst(".wave-container").attr("style").contains("#546a83"), "legacy wave colour survives");
+        }
+      }
+    }
+  }
+
+  private static void indexCoverMasks(Path root) throws Exception {
+    var cover = parse(root, "modules/index/header/background.html");
+    var masks = cover.selectFirst(".overlay-light").parents().stream()
+      .filter(parent -> parent.hasAttr("th:with")).findFirst().orElseThrow().outerHtml();
+    for (String[] colors : new String[][] {
+      {"", "", "#000000", "#000000"},
+      {"white", "custom", "#ffffff", "#905320"},
+      {"custom", "theme", "#245780", "var(--color-base-300)"}
+    }) {
+      var settings = map("light_scheme", colors[0], "light_custom_color", "#245780",
+        "dark_scheme", colors[1], "dark_custom_color", "#905320");
+      for (boolean json : new boolean[] {false, true}) {
+        var result = Jsoup.parse(render(masks, map("indexCover", json ? MAPPER.valueToTree(settings) : settings)));
+        check(result.selectFirst(".overlay-light").attr("style").equals("--index-cover-scrim: " + colors[2])
+          && result.selectFirst(".overlay-dark").attr("style").equals("--index-cover-scrim: " + colors[3]),
+          "banner keeps independent light and dark mask colours, " + colors[0] + "/" + colors[1] + ", json=" + json);
       }
     }
   }
@@ -1056,6 +1128,8 @@ public class TemplateDataChecks {
     sidebarVisibility(root);
     emptyHomeColumns(root);
     indexWithoutScene(root);
+    indexTransitions(root);
+    indexCoverMasks(root);
     globalBackground(root);
     pluginBackgrounds(root);
     authorPagination(root);
