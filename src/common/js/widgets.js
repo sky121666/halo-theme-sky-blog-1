@@ -4,16 +4,23 @@ import { mountArchiveSidebar } from "./archive-sidebar.js";
 const widgetRegistrations = new Set();
 
 export async function prepareWidgets(doc, alpine) {
-  const requested = Array.from(doc.querySelectorAll("[data-widget]"),
-    (element) => element.dataset.widget).filter((name) => !widgetRegistrations.has(name));
-  if (!requested.length) return;
+  const requested = new Set(Array.from(doc.querySelectorAll("[data-widget]"),
+    (element) => element.dataset.widget).filter((name) => !widgetRegistrations.has(name)));
+  if (requested.delete("bangumiCarousel")) {
+    const { bangumiCarousel } = await import("./bangumi-carousel.js");
+    if (!widgetRegistrations.has("bangumiCarousel")) {
+      alpine.data("bangumiCarousel", bangumiCarousel);
+      widgetRegistrations.add("bangumiCarousel");
+    }
+  }
+  if (!requested.size) return;
   const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard } = await import("./widget-components.js");
   const widgets = {
     githubHeatmap: registerGithubHeatmap,
     articleHeatmap: registerArticleHeatmap,
     steamCard: registerSteamCard,
   };
-  for (const name of new Set(requested)) {
+  for (const name of requested) {
     if (!Object.hasOwn(widgets, name) || widgetRegistrations.has(name)) continue;
     widgets[name](alpine);
     widgetRegistrations.add(name);

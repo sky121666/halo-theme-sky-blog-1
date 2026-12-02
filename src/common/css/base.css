@@ -478,6 +478,33 @@ html.theme-transitioning * {
  * 公共组件样式 - 替代内联 CSS
  * ==================================================*/
 
+/* 海报共用一层底部渐变，与片名长度和轮播进度无关。 */
+.bangumi-poster-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 94%), rgb(0 0 0 / 75%) 2.25rem, rgb(0 0 0 / 58%) 5.25rem, rgb(0 0 0 / 20%) 8rem, transparent max(11rem, 50%));
+}
+
+.bangumi-poster-stage [data-active="false"] > .bangumi-poster-caption {
+  visibility: hidden;
+}
+
+.bangumi-poster-stage [data-active="false"] > .bangumi-poster-art {
+  opacity: 0;
+}
+
+@supports (mix-blend-mode: plus-lighter) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bangumi-poster-art {
+      mix-blend-mode: plus-lighter;
+      transition: opacity 400ms ease-in-out;
+    }
+  }
+}
+
 /* 侧边栏卡片过渡效果 */
 .sidebar-card {
   transition: box-shadow 0.2s ease;

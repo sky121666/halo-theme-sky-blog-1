@@ -1,150 +1,116 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--   追番轮播卡片 - 自动轮播番剧               -->
-  <!--   竖版海报风格，淡入淡出切换                 -->
-  <!--   兼容基线：plugin-bilibili-bangumi v1.4.0；本地兼容测 v1.4.1；使用 bangumiFinder.list({page,size,typeNum,status})。 -->
-  <!-- ========================================== -->
+  <th:block th:fragment="card"
+    th:with="cfg=${theme.config.components.sidebar_settings?.bangumi_card_config},
+             typeNum=${cfg?.type_num ?: 1}, status=${cfg?.status ?: 2}, size=${cfg?.size ?: 6},
+             layout=${cfg?.layout == 'shelf' ? 'shelf' : 'poster'},
+             statusLabels=${ {'全部','想看','在看','已看'} },
+             collectionUrl=@{/bangumis(typeNum=${typeNum},status=${status})},
+             records=${bangumiFinder.list({page: 1, size: size, typeNum: typeNum, status: status})}">
+    <section th:if="${records != null and !#lists.isEmpty(records.items)}"
+      th:with="allRecords=${status == 0 ? records : bangumiFinder.list({page: 1, size: 1, typeNum: typeNum, status: 0})}"
+      data-glow-owner="widgets" data-glow-component="widget-bangumi" data-glow-interaction="hover focus"
+      th:aria-label="${typeNum == 1 ? '追番' : '追剧'}"
+      th:data-bangumi-layout="${layout}"
+      class="sky-glow-card overflow-hidden rounded-2xl bg-base-100/90 text-base-content shadow-lg">
+      <th:block th:replace="${layout == 'shelf'} ? ~{:: shelf} : ~{:: poster}" />
+      <dl class="flex items-center divide-x divide-base-content/10 px-2 pb-3 text-center"
+        th:classappend="${layout == 'shelf' ? 'border-t border-base-content/10 pt-3' : (#lists.size(records.items) > 1 ? 'pt-1' : 'pt-3')}">
+        <div class="flex-1">
+          <dt class="text-[11px] leading-4 text-base-content/65">总数</dt>
+          <dd class="text-base leading-5 font-semibold tabular-nums" th:text="${allRecords?.total ?: 0}">0</dd>
+        </div>
+        <div th:if="${status != 0}" class="flex-1">
+          <dt class="text-[11px] leading-4 text-base-content/65" th:text="${statusLabels[status]}">在看</dt>
+          <dd class="text-base leading-5 font-semibold tabular-nums text-primary" th:text="${records.total}">0</dd>
+        </div>
+        <div class="flex-1">
+          <dt class="text-[11px] leading-4 text-base-content/65">类型</dt>
+          <dd class="text-sm leading-5 font-medium" th:text="${typeNum == 1 ? '番剧' : '剧集'}">番剧</dd>
+        </div>
+      </dl>
+    </section>
+  </th:block>
 
-  <th:block th:fragment="card">
-    <!-- 读取配置 -->
-    <th:block
-      th:with="cardCfg = ${theme.config.components.sidebar_settings?.bangumi_card_config},
-                     typeNum = ${cardCfg?.type_num ?: 1},
-                     status = ${cardCfg?.status ?: 2},
-                     size = ${cardCfg?.size ?: 6},
-                     statusLabels = ${ {'全部', '想看', '在看', '已看'} },
-                     typeLabels = ${ {'', '追番', '追剧'} }"
-    >
-      <th:block
-        th:with="bangumiList = ${bangumiFinder.list({page: 1, size: size, typeNum: typeNum, status: status})},
-                       allStats = ${bangumiFinder.list({page: 1, size: 1, typeNum: typeNum, status: 0})}"
-      >
-        <div
-          th:if="${bangumiList != null && bangumiList.items != null && !bangumiList.items.isEmpty()}"
-          data-glow-owner="widgets" data-glow-component="widget-bangumi" class="sky-glow-card bangumi-carousel-card"
-          x-data="{
-             current: 0, 
-             total: 0,
-             timer: null,
-             paused: false,
-             reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-             init() {
-               this.total = this.$refs.slides.children.length;
-               if (this.total > 1 && !this.reducedMotion) this.autoPlay();
-             },
-             autoPlay() {
-               this.stopAutoPlay();
-               this.timer = setInterval(() => {
-                 if (!this.paused) this.next();
-               }, 4000);
-             },
-             stopAutoPlay() {
-               if (this.timer) clearInterval(this.timer);
-               this.timer = null;
-             },
-             next() {
-               if (this.total > 0) this.current = (this.current + 1) % this.total;
-             },
-             goTo(i) {
-               this.current = i;
-             },
-             destroy() {
-               this.stopAutoPlay();
-             }
-           }"
-          @mouseenter="paused = true"
-          @mouseleave="paused = false"
-        >
-          <!-- 主卡片区域 -->
-          <a th:href="@{/bangumis}" data-glow-owner="widgets" data-glow-component="widget-bangumi" data-glow-interaction="hover press focus" class="sky-glow-card group relative block aspect-[3/4] overflow-hidden rounded-2xl shadow-lg">
-            <!-- 轮播封面容器 -->
-            <div class="absolute inset-0" x-ref="slides">
-              <th:block th:each="bangumi, iter : ${bangumiList.items}" th:with="cover=${bangumi.spec.cover ?: ''}">
-                <div
-                  class="absolute inset-0 transition-opacity duration-700"
-                  th:data-index="${iter.index}"
-                  x-bind:class="current == $el.dataset.index ? 'opacity-100 z-10' : 'opacity-0 z-0'"
-                >
-                  <img
-                    th:if="${!cover.isEmpty()}"
-                    th:src="${#strings.contains(cover, '@') ? #strings.substringBefore(cover, '@') : cover}"
-                    th:alt="${bangumi.spec.title}"
-                    class="h-full w-full object-cover"
-                    referrerpolicy="no-referrer"
-                    onerror="
-                      this.hidden = true;
-                      this.nextElementSibling.hidden = false;
-                    "
-                    loading="lazy"
-                  />
-                  <div
-                    th:hidden="${!cover.isEmpty()}"
-                    class="bg-base-200 text-base-content/20 absolute inset-0 flex items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    <span class="icon-[heroicons--film] h-12 w-12"></span>
-                  </div>
-                  <!-- 渐变遮罩 -->
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
-                  <!-- 番剧信息 -->
-                  <div class="absolute right-0 bottom-0 left-0 p-4">
-                    <h3 class="truncate text-base font-bold text-white" th:text="${bangumi.spec.title}">番剧名称</h3>
-                    <div class="mt-1 flex items-center gap-2 text-xs text-white/80">
-                      <span th:if="${bangumi.spec.totalCount}" th:text="${bangumi.spec.totalCount}">全12话</span>
-                      <span th:if="${bangumi.spec.score}" class="text-warning flex items-center gap-0.5">
-                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
-                          <path
-                            d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                          />
-                        </svg>
-                        <span th:text="${bangumi.spec.score}">9.0</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </th:block>
-            </div>
-
-            <!-- 顶部标签 - 仅显示轮播进度 -->
-            <div class="absolute top-3 right-3 z-20">
-              <span class="rounded-full bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm">
-                <span x-text="current + 1">1</span>/<span th:text="${#lists.size(bangumiList.items)}">1</span>
-              </span>
-            </div>
-          </a>
-
-          <!-- 指示器 -->
-          <div th:if="${#lists.size(bangumiList.items) > 1}" class="mt-3 flex justify-center gap-1.5">
-            <th:block th:each="bangumi, iter : ${bangumiList.items}">
-              <button
-                th:data-idx="${iter.index}"
-                @click="goTo(parseInt($el.dataset.idx))"
-                class="h-1.5 rounded-full transition-all duration-300"
-                x-bind:class="current == $el.dataset.idx ? 'w-5 bg-primary' : 'w-1.5 bg-base-content/20 hover:bg-base-content/40'"
-              ></button>
-            </th:block>
+  <div th:fragment="poster" class="bangumi-carousel-card" data-widget="bangumiCarousel" x-data="bangumiCarousel">
+    <a th:href="${collectionUrl}" data-glow-trigger class="relative block aspect-[3/4] overflow-hidden rounded-b-2xl bg-black focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+      <span class="sr-only" th:text="|${typeNum == 1 ? '打开追番' : '打开追剧'} · ${statusLabels[status]}|">打开追番</span>
+      <div x-ref="slides" class="bangumi-poster-stage absolute inset-0 isolate">
+        <div th:each="record,iter : ${records.items}" th:data-index="${iter.index}"
+          th:data-active="${iter.first}" :data-active="current === Number($el.dataset.index) ? 'true' : 'false'"
+          th:aria-hidden="${!iter.first}" :aria-hidden="current !== Number($el.dataset.index)">
+          <div class="bangumi-poster-art absolute inset-0">
+            <th:block th:replace="~{:: cover(${record})}" />
           </div>
-
-          <!-- 统计栏 -->
-          <div class="bg-base-200/60 mt-3 flex items-center justify-around rounded-xl py-2.5 text-xs">
-            <div class="text-center">
-              <div class="text-base-content/50 text-[10px]">总数</div>
-              <div class="font-bold" th:text="${allStats?.total ?: 0}">0</div>
-            </div>
-            <div class="bg-base-content/10 h-5 w-px"></div>
-            <div class="text-center">
-              <div class="text-base-content/50 text-[10px]" th:text="${statusLabels[status]}">在看</div>
-              <div class="text-primary font-bold" th:text="${bangumiList.total}">0</div>
-            </div>
-            <div class="bg-base-content/10 h-5 w-px"></div>
-            <div class="text-center">
-              <div class="text-base-content/50 text-[10px]">类型</div>
-              <div class="font-bold" th:text="${typeNum == 1 ? '番剧' : '剧集'}">番剧</div>
-            </div>
+          <div class="bangumi-poster-caption absolute inset-x-0 bottom-0 z-10 px-4.5 py-4 text-white">
+            <h3 class="line-clamp-2 text-lg leading-tight font-bold [overflow-wrap:anywhere]" th:text="${record.spec.title}">番名</h3>
+            <th:block th:replace="~{:: details(${record})}" />
           </div>
         </div>
+      </div>
+      <span th:if="${#lists.size(records.items) > 1}" aria-hidden="true"
+        class="absolute end-3 top-3 z-20 rounded-full bg-black/55 px-2.5 py-1 text-[11px] leading-none font-medium tabular-nums text-white">
+        <span x-text="current + 1">1</span> / <span th:text="${#lists.size(records.items)}">1</span>
+      </span>
+    </a>
+    <div th:if="${#lists.size(records.items) > 1}" x-cloak class="relative flex min-h-9 items-center justify-center px-9">
+      <th:block th:if="${#lists.size(records.items) <= 7}">
+        <button th:each="record,iter : ${records.items}" type="button" th:data-idx="${iter.index}"
+          th:aria-label="|显示：${record.spec.title}|" th:aria-current="${iter.first}" :aria-current="current === Number($el.dataset.idx) ? 'true' : 'false'"
+          @click="go(Number($el.dataset.idx))" class="group grid h-9 w-7 min-w-0 place-items-center rounded focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+          <span class="h-1 w-1.5 rounded-full bg-base-content/25 group-aria-[current=true]:w-4 group-aria-[current=true]:bg-primary motion-safe:transition-[width,background-color]"></span>
+        </button>
       </th:block>
-    </th:block>
+      <th:block th:if="${#lists.size(records.items) > 7}">
+        <button type="button" aria-label="上一张" @click="go(current - 1)" class="btn btn-ghost btn-sm btn-square"><span class="icon-[heroicons--chevron-left] size-4"></span></button>
+        <button type="button" aria-label="下一张" @click="go(current + 1)" class="btn btn-ghost btn-sm btn-square"><span class="icon-[heroicons--chevron-right] size-4"></span></button>
+      </th:block>
+      <button type="button" :aria-label="paused ? '播放轮播' : '暂停轮播'" @click="toggle()"
+        class="absolute end-1.5 grid size-8 place-items-center rounded text-base-content/65 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary">
+        <span :class="paused ? 'icon-[heroicons--play]' : 'icon-[heroicons--pause]'" class="size-3.5"></span>
+      </button>
+    </div>
+  </div>
+
+  <div th:fragment="shelf" class="px-4 pt-4 pb-1">
+    <header class="mb-2 flex items-center justify-between gap-3">
+      <h3 class="text-base font-bold" th:text="${typeNum == 1 ? '我的追番' : '我的追剧'}">我的追番</h3>
+      <a th:href="${collectionUrl}" class="inline-flex min-h-8 items-center gap-1 rounded text-xs text-base-content/65 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+        查看列表<span aria-hidden="true" class="icon-[heroicons--arrow-right] size-3.5"></span>
+      </a>
+    </header>
+    <ul class="max-h-[19rem] overflow-y-auto divide-y divide-base-content/10">
+      <li th:each="record : ${records.items}">
+        <a th:with="url=${record.spec.url ?: ''}, external=${#strings.startsWith(url,'https://') or #strings.startsWith(url,'http://')}"
+          th:href="${external ? url : collectionUrl}" th:target="${external ? '_blank' : null}" th:rel="${external ? 'noopener noreferrer' : null}"
+          class="group flex items-center gap-3 rounded-sm py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+          <span class="relative block h-16 w-12 shrink-0 overflow-hidden rounded-md bg-base-200"><th:block th:replace="~{:: cover(${record})}" /></span>
+          <span class="min-w-0 flex-1">
+            <span class="line-clamp-2 text-sm leading-snug font-semibold [overflow-wrap:anywhere] group-hover:text-primary group-focus-visible:text-primary" th:text="${record.spec.title}">番名</span>
+            <th:block th:replace="~{:: details(${record})}" />
+          </span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <th:block th:fragment="cover(record)" th:with="cover=${record.spec.cover ?: ''}">
+    <img th:if="${!cover.isEmpty()}" th:src="${#strings.contains(cover, '@') ? #strings.substringBefore(cover, '@') : cover}"
+      alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover"
+      onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+    <span th:hidden="${!cover.isEmpty()}" aria-hidden="true" class="absolute inset-0 grid place-items-center bg-base-200 text-base-content/35">
+      <span class="icon-[heroicons--film] size-6"></span>
+    </span>
+  </th:block>
+  <th:block th:fragment="details(record)"
+    th:with="count=${#strings.trim(record.spec.totalCount ?: '')}, score=${#strings.trim(record.spec.score ?: '')},
+             showCount=${!#strings.isEmpty(count) and !{'0','全0话','全0集'}.contains(count)},
+             showScore=${!#strings.isEmpty(score) and !{'0','0.0'}.contains(score)}">
+    <span th:if="${showCount or showScore}" class="mt-1 flex items-center gap-2 text-xs opacity-80">
+      <span th:if="${showCount}" th:text="${count}">集数</span>
+      <span th:if="${showScore}" class="inline-flex items-center gap-0.5">
+        <span aria-hidden="true" class="icon-[heroicons--star-16-solid] size-3 text-warning"></span><span class="sr-only">评分</span><span th:text="${score}">评分</span>
+      </span>
+    </span>
   </th:block>
 </html>

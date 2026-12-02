@@ -2198,6 +2198,17 @@ spec:
                           fieldset-class: *sky_settings_choice_fieldset_class
                           __raw__legend-class: *sky_settings_choice_legend_class
                           options-class: *sky_settings_choice_options_class
+                          name: layout
+                          label: 展示样式
+                          value: poster
+                          options:
+                            - { label: 海报轮播, value: poster }
+                            - { label: 封面片单, value: shelf }
+                        - $formkit: radio
+                          __raw__outer-class: *sky_settings_choice_outer_class
+                          fieldset-class: *sky_settings_choice_fieldset_class
+                          __raw__legend-class: *sky_settings_choice_legend_class
+                          options-class: *sky_settings_choice_options_class
                           name: type_num
                           label: 列表类型
                           value: 1

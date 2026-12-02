@@ -40,6 +40,7 @@ const logicalChunks = [
   "page",
   "toc-utils",
   "widget-components",
+  "bangumi-carousel",
 ];
 
 const copiedTopLevelCss = [
