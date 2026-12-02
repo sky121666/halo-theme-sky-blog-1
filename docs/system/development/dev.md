@@ -22,10 +22,16 @@
 
 普通提交推送到 `main` 不会自动运行 GitHub Quality Gate；推送匹配 `v*` 的版本标签才会自动运行，也可在 Actions 手动触发。标签必须与 `package.json` 版本一致。发布顺序是先推送版本标签、等该标签的 Quality Gate 通过，再手动发布对应的 GitHub Release；Release 的 `published` 事件才会触发 CD 打包并上传 GitHub/Halo App Store 资产。GitHub 不会自动阻止你在 Quality Gate 失败时点击发布，发版前需要核对该标签的检查结果。
 
-默认 smoke 目标是 `http://localhost:8090`，页面与版本脚本都会自动读取 `.env.local` / `.env` 中的 `HALO_BASE_URL`。如果本地端口不同，也可以单次覆盖：
+## 本地开发实例
+
+直接在当前工作目录和现有的 `http://localhost:8090` 开发实例验证，使用站内现有内容与配置。不要为回归另起预览服务或另建数据库。主题由 `pnpm dev` 持续构建，需要时在 Console 对当前主题执行「重载」。开发插件沿用已连接该实例的开发监听或原地重载；若新构建未被加载，先查挂载、产物和日志。
+
+**开发实例禁用主题和插件的「升级」操作。** Console、CLI、API、应用市场或本地 ZIP/JAR 都可能通过替换安装目录使 Git 之外的文件丢失。不得用覆盖安装、卸载重装、清空目录或数据库、重建数据卷来使改动生效。
+
+页面与版本脚本读取 `.env.local` / `.env` 中的 `HALO_BASE_URL`。要显式指定当前开发实例，可执行：
 
 ```bash
-HALO_BASE_URL=http://localhost:8091 pnpm verify:plugins
+HALO_BASE_URL=http://localhost:8090 pnpm verify:plugins
 ```
 
 `SMOKE_BASE_URL` 仅作为旧命令兼容别名。Dishes 与 Schedule Calendar 的自动门禁固定检查默认 `/dishes`、`/schedule-calendar`；若在插件后台改路由，菜单链接必须标记 `data-no-swup`，并对自定义路由另做浏览器回归。
@@ -78,7 +84,7 @@ pnpm verify:plugin-versions
 | `ok`       | 安装版本等于主题契约版本          | 不需要改文档                                  |
 | `tested`   | 安装版本等于已标记测试版本        | 不需要改契约版本                              |
 | `newer`    | 安装版本高于契约或已测版本        | 跑页面 smoke 和人工验收，通过后再标记已测版本 |
-| `older`    | 安装版本低于主题契约版本          | 升级插件，或确认主题是否还能兼容旧版本        |
+| `older`    | 安装版本低于主题契约版本          | 核对已安装版本的接口，实测受影响页面          |
 | `inactive` | 插件已安装但不是运行状态          | 先看插件后台错误、依赖插件和启动日志          |
 | `missing`  | 当前站点没装该插件或 API 名称变化 | 确认插件是否启用，或更新脚本 aliases          |
 
@@ -114,7 +120,7 @@ AI 判断规则：
 | --------------------- | ------------------------------------------------------------ |
 | 只有 `newer`          | 不直接改契约版本，先跑 smoke；页面通过后记录“已兼容测试版本” |
 | 有 `inactive`         | 先修插件启动状态；页面 404 通常不是主题模板问题              |
-| 有 `older`            | 优先升级插件；不要为了旧插件降低主题契约                     |
+| 有 `older`            | 保留已安装版本，核实回退并记录兼容性缺口                     |
 | 页面 smoke 失败       | 先看模板变量、插件路由、Finder/API 是否变更                  |
 | 只有文档改动          | 不需要构建前台资源，但仍要检查 Markdown 格式和链接           |
 | 涉及 JS/CSS/Swup/灯箱 | 必须 `pnpm lint`、`pnpm build-only`，再浏览器回归            |
