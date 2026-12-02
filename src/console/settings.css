@@ -40,11 +40,36 @@
   border-radius: 4px;
 }
 
+[data-sky-settings-choices] [data-sky-settings-order-item] {
+  cursor: grab;
+}
+
+[data-sky-settings-choices] [data-sky-settings-order-item]:active {
+  cursor: grabbing;
+}
+
+/* Keep pointer focus on the chip so Halo can start its native drag. */
+[data-sky-settings-choices] [data-sky-settings-order-item] .select-item {
+  pointer-events: none;
+}
+
 .sky-settings-order-help {
   margin-block-start: 6px;
   color: #4b5563;
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* Keep the description available to assistive technology when visually hidden. */
+:is([data-sky-settings-choices], [data-sky-settings-array]):not(:has([data-sky-settings-order-item]:focus-visible))
+  > .sky-settings-order-help {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sky-settings-field-row:not([hidden]) {

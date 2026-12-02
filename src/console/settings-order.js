@@ -34,7 +34,8 @@ function syncOrder(list) {
     const help = list.ownerDocument.createElement("p");
     help.id = helpId;
     help.className = "sky-settings-order-help";
-    help.textContent = choices ? "← / → 切换已选项，Alt + ↑ / ↓ 排序。" : "聚焦条目后按 Alt + ↑ / ↓ 排序。";
+    const instructions = choices ? "← / → 切换已选项。" : "";
+    help.textContent = `${instructions}按 Alt + ↑ / ↓（Windows）或 ⌥ Option + ↑ / ↓（Mac）排序。`;
     list.append(help);
   } else if (!sortable) {
     previousHelp?.remove();
