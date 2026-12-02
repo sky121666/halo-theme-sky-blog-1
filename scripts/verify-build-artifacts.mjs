@@ -36,6 +36,7 @@ const logicalChunks = [
   "debug",
   "gallery",
   "modal-focus",
+  "navigation-policy",
   "page",
   "toc-utils",
   "widget-components",

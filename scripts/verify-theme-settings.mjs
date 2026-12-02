@@ -96,6 +96,16 @@ test("旧列表和导航样式不生成规则，现有 3.0 规则保持有效", 
   assert.deepEqual(migrateThemeSettings(migrated), migrated);
 });
 
+test("装备页旧布局归入收藏卡并保留材质、配色和分组偏好", () => {
+  for (const [legacy, expected] of [["pills", "directory"], ["chips", "tabs"], ["underline", "tabs"], ["glass", "index"], ["unknown", "directory"]]) {
+    const style = { mode: "simple", hero_background: "/hero.jpg", tab_style: legacy, card_finish: "etched", color_source: "custom", custom_color: "#ca876a" };
+    const settings = { plugins: { equipment: { style_settings: style } } };
+    const migrated = migrateThemeSettings(settings);
+    assert.deepEqual(migrated.plugins.equipment.style_settings, { group_navigation: expected, card_finish: "etched", color_source: "custom", custom_color: "#ca876a" });
+    assert.deepEqual(migrateThemeSettings(migrated), migrated);
+  }
+});
+
 test("友链配置迁移将停用布局改为开放远景，并保留其他展示设置", () => {
   for (const [mode, expected] of [
     ["modern", "land"], ["celestial", "land"], ["folio", "land"], ["terrain", "land"],

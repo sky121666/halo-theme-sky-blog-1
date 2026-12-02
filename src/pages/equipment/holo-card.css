@@ -1,0 +1,509 @@
+/* 卡轴和投影读取同一个翻面角度。 */
+@property --folio-turn {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+}
+.holo-scene:has(> .holo-switch:checked) { --folio-turn: 180deg; }
+
+/* 静止的命中区域包住投影、卡体和内部的视差层。 */
+.holo-scene {
+    --edge-top: #becaff;
+    --edge-mid: #465796;
+    --edge-base: #18224c;
+    --rim-flash: #e1f8ff;
+    --plating: var(--edge-mid);
+    --printed-ground: var(--print-base);
+    --plated-edge: color-mix(in srgb, var(--edge-mid) 62%, var(--plating));
+    --plated-light: color-mix(in srgb, var(--edge-top) 64%, var(--plating));
+    --ink: #f4f6ff;
+    --ink-muted: #cdd7f4;
+    --print-base: #071442;
+    --product-shadow: #06092694;
+    --case: linear-gradient(157deg, #284bad, #122a74 49%, #101b47);
+    --bounce: var(--edge-mid);
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+    perspective: 1600px;
+    border-radius: 6.5% / 4.65%;
+    color: var(--ink);
+    text-decoration: none;
+    touch-action: pan-y pinch-zoom;
+    transition: --folio-turn .66s cubic-bezier(.24,.72,.22,1.015);
+    transition-timing-function: linear(0, .065 8%, .26 19%, .58 34%, .84 49%, .965 61%, 1.012 76%, 1.005 88%, 1);
+}
+/* 色源独立于材质，镀层和印字底保留各自的明暗层次。 */
+:is(.holo-scene, .folio-atmosphere)[data-style="theme"] { --plating: var(--color-primary); }
+:is(.holo-scene, .folio-atmosphere)[data-style="custom"] { --plating: var(--custom-color, #8b5cf6); }
+.holo-scene:is([data-style="theme"], [data-style="custom"]) {
+    --plated-edge: color-mix(in srgb, var(--plating) 82%, var(--edge-base));
+    --plated-light: color-mix(in srgb, var(--plating) 65%, var(--rim-flash));
+    --printed-ground: color-mix(in srgb, var(--print-base) 82%, var(--plating));
+}
+.holo-scene:has(.holo-switch:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 6px; }
+.holo-scene:is([data-equipment-light], [data-equipment-idle], :focus-visible) { z-index: 1; }
+
+.holo-shadow {
+    position: absolute;
+    inset: auto 8% -6%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #060913a3 10%, #090b1e58 42%, transparent 73%);
+    --turn-lift: abs(sin(var(--folio-turn)));
+    filter: blur(3.5cqi);
+    translate: var(--shadow-x, 0px) calc(var(--shadow-y, 0px) + 14px * var(--turn-lift));
+    scale: calc(1 - .45 * var(--turn-lift)) calc(1 - .17 * var(--turn-lift));
+    pointer-events: none;
+}
+.holo-shadow::after {
+    content: "";
+    position: absolute;
+    inset: 24% 14%;
+    border-radius: 50%;
+    background: var(--bounce);
+    opacity: calc(.045 + .16 * var(--shadow-on, 0));
+}
+.holo-card {
+    display: grid;
+    position: relative;
+    min-width: 0;
+    border-radius: inherit;
+    transform-style: preserve-3d;
+}
+.holo-scene:is([data-equipment-light], [data-equipment-idle]) .holo-card { will-change: transform; }
+.holo-edges, .holo-edges > i, .holo-rim {
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.holo-edges { transform-style: preserve-3d; }
+.holo-edges > i {
+    --band: var(--plated-edge);
+    opacity: min(1, calc(abs(sin(var(--folio-turn))) * 5));
+    transform: translate3d(0, calc(.1px * var(--depth)), calc(5.5px - 1px * var(--depth)));
+    background: linear-gradient(128deg, var(--edge-top), var(--band) 22%, var(--edge-base) 55%, var(--band) 84%, var(--edge-top));
+}
+.holo-edges > i:nth-child(3n) { --band: var(--edge-base); }
+.holo-edges > i:nth-child(4n + 1) { --band: var(--plated-light); }
+
+:is(.holo-face, .holo-back) {
+    --lx: 34%; --ly: 22%; --rx: 0deg; --ry: 0deg; --lit: 0;
+    --ref-x: calc(100% - var(--lx)); --ref-y: calc(100% - var(--ly));
+    --foil-x: var(--lx);
+    --pan-x: sin(var(--ry)); --pan-y: sin(var(--rx));
+    min-width: 0; overflow: hidden; isolation: isolate; border-radius: inherit;
+    background: var(--case); color: var(--ink); backface-visibility: hidden;
+    font-family: "Helvetica Neue", "PingFang SC", system-ui, sans-serif;
+}
+.holo-face {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    aspect-ratio: 5 / 7;
+    transform: translateZ(5px);
+}
+.holo-media { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
+.holo-window { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--case); }
+.holo-field, .holo-foil, .holo-diffraction, .holo-window::after {
+    position: absolute; inset: 0; pointer-events: none;
+}
+.holo-field {
+    inset: -11%;
+    background: var(--field, none);
+    transform: translate(calc(-90px * var(--pan-x)), calc(90px * var(--pan-y)));
+}
+.holo-window::after {
+    content: "";
+    background: radial-gradient(farthest-corner at var(--lx) var(--ly), #fff9, #fff2 28%, transparent 58%, #08081147 95%);
+    mix-blend-mode: soft-light;
+    opacity: calc(.3 + .53 * var(--lit));
+}
+
+/* 镀膜只覆盖材质层。color 保留光栅、刻线与镜面原有的亮度，掠射光再反映颜色的明暗。 */
+.holo-scene:is([data-style="custom"], [data-style="theme"]) .holo-window::before {
+    content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+    background: var(--plating); mix-blend-mode: color; opacity: .78;
+}
+.holo-scene:is([data-style="custom"], [data-style="theme"]) .holo-window::after {
+    z-index: 2;
+    background: radial-gradient(farthest-corner at var(--lx) var(--ly), var(--plated-light),
+        color-mix(in srgb, var(--plating) 68%, transparent) 28%, transparent 67%, #08081150);
+}
+
+.holo-group {
+    position: absolute; inset: 6.8cqi auto auto 7.2cqi;
+    max-width: 76%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--ink); font-size: clamp(.74rem, 3.35cqi, .88rem); line-height: 1.35;
+    text-shadow: 0 1px .55em var(--print-base);
+}
+.holo-print { z-index: 1; min-width: 0; }
+.holo-product {
+    position: absolute;
+    inset: 14.5% 8.5% 27.5%;
+    display: grid;
+    place-items: center;
+    transform: translate(calc(12px * var(--pan-x)), calc(-12px * var(--pan-y)));
+}
+.holo-product img {
+    display: block;
+    width: 100%; height: 100%; min-height: 0;
+    object-fit: contain;
+    filter: drop-shadow(calc(-35px * var(--pan-x)) calc(11px - 21px * var(--pan-y)) 7px var(--product-shadow));
+}
+.holo-media:not([data-cover="photo"]) .holo-product img {
+    max-width: var(--cover-max-width, 100%); max-height: var(--cover-max-height, 100%);
+    transform: scale(var(--cutout-scale, 1)) translate(var(--cutout-x, 0%), var(--cutout-y, 0%));
+}
+.holo-placeholder {
+    display: grid; place-items: center; width: 24%; aspect-ratio: 1; border-radius: 24%;
+    color: var(--ink); background: color-mix(in srgb, var(--print-base) 68%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.holo-placeholder > span { width: 45%; height: 45%; }
+.holo-print {
+    grid-row: 2; align-self: end; display: grid; align-items: end;
+    padding: 10cqi calc(7.2cqi + 44px + 2cqi) 7cqi 7.2cqi;
+    min-height: calc(7cqi + 48px);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--printed-ground) 84%, transparent) 48%, var(--printed-ground));
+}
+.holo-print h2 {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    text-wrap: balance;
+    align-self: center; min-width: 0; margin: 0; overflow: hidden; overflow-wrap: anywhere;
+    color: var(--ink); font: 550 clamp(1.5rem, 9.4cqi, 2.6rem)/1.04 "Helvetica Neue", "PingFang SC", system-ui, sans-serif;
+    letter-spacing: -.044em; font-synthesis: none;
+}
+.holo-rim {
+    z-index: 2;
+    padding: clamp(1.4px, .53cqi, 2px);
+    background: radial-gradient(farthest-corner at var(--lx) var(--ly), #fffe, var(--plated-light) 11%, transparent 40%),
+        linear-gradient(145deg, var(--plated-light), transparent 24% 42%, var(--plated-edge) 62%, transparent 76%, var(--plated-light));
+    opacity: calc(.65 + .32 * var(--lit));
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+}
+/* 手持倾斜在外层，卡轴在内层。厚度只在翻转时露出来。 */
+.holo-rotor {
+    position: relative; display: grid; width: 100%; min-width: 0; border-radius: inherit;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(40px * abs(sin(var(--folio-turn))))) rotateY(var(--folio-turn));
+}
+.holo-front-toggle {
+    position: absolute; z-index: 3; inset: 0; display: block; border-radius: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+
+.holo-flip-cue, .holo-return {
+    position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+    color: var(--ink); cursor: pointer; border-radius: 50%;
+}
+.holo-flip-cue::before, .holo-return::before {
+    content: ""; position: absolute; inset: 5px; border-radius: inherit; pointer-events: none;
+    border: 1px solid color-mix(in srgb, var(--plated-light) 78%, transparent);
+    background: color-mix(in srgb, var(--printed-ground) 85%, var(--plating));
+    transition: background-color .2s, border-color .2s;
+}
+.holo-flip-cue { position: absolute; right: 7.2cqi; bottom: 6cqi; }
+.holo-turn-glyph { position: relative; width: 23px; height: 23px; fill: none; }
+.holo-return .holo-turn-glyph { transform: scaleX(-1); }
+.holo-turn-hint {
+    position: absolute; inset-inline-end: 100%; inset-block-start: 50%;
+    opacity: 0; translate: .25em -50%; pointer-events: none;
+    color: var(--ink); font-size: .75rem; line-height: 1; white-space: nowrap;
+    padding: .42em .58em; border-radius: .35em;
+    background: color-mix(in srgb, var(--print-base) 93%, transparent);
+    transition: opacity .17s ease, translate .17s ease;
+}
+.holo-turn-plane { fill: color-mix(in srgb, var(--plating) 64%, transparent); transform-box: fill-box; transform-origin: left; transition: scale .2s ease-out; }
+.holo-front-toggle:active .holo-flip-cue::before, .holo-return:active::before { border-color: var(--ink); }
+@media (hover: hover) {
+    .holo-front-toggle:hover .holo-flip-cue::before, .holo-return:hover::before {
+        background: color-mix(in srgb, var(--plating) 32%, var(--printed-ground));
+        border-color: color-mix(in srgb, var(--plated-light) 92%, transparent);
+    }
+    .holo-front-toggle:hover .holo-turn-plane, .holo-return:hover .holo-turn-plane { scale: .66 1; }
+    .holo-flip-cue:hover .holo-turn-hint, .holo-return:hover .holo-turn-hint { opacity: 1; translate: 0 -50%; }
+}
+.holo-switch:focus-visible ~ .holo-card .holo-turn-hint { opacity: 1; translate: 0 -50%; }
+.holo-switch:focus-visible ~ .holo-card :is(.holo-flip-cue, .holo-return) { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.holo-back {
+    /* 光点用屏幕方向，镭射膜的色带沿翻转后的方向滑动。 */
+    --foil-x: var(--ref-x);
+    position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+    box-sizing: border-box; padding: 7cqi 7.2cqi 6cqi; min-height: 0;
+    transform: rotateY(180deg) translateZ(5px);
+}
+.holo-back .holo-window { z-index: -2; }
+.holo-back::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background:
+        linear-gradient(122deg, var(--printed-ground) 0%, color-mix(in srgb, var(--printed-ground) 93%, transparent) 31%,
+            color-mix(in srgb, var(--printed-ground) 62%, transparent) 62%, color-mix(in srgb, var(--printed-ground) 28%, transparent)),
+        linear-gradient(0deg, color-mix(in srgb, var(--printed-ground) 86%, transparent), transparent 70%);
+    mask-image: radial-gradient(ellipse 37% 33% at var(--lx) var(--ly),
+        rgb(0 0 0 / calc(1 - .54 * var(--lit))), #000 85%);
+}
+.holo-back, .holo-switch:checked ~ .holo-card .holo-face { visibility: hidden; pointer-events: none; transition: visibility 0s .66s; }
+.holo-face, .holo-switch:checked ~ .holo-card .holo-back { visibility: visible; pointer-events: auto; transition: visibility 0s; }
+.exhibit-notes {
+    display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: clamp(12px, 4.4cqi, 18px);
+    overflow: auto; overflow-wrap: anywhere; scrollbar-width: thin; touch-action: pan-y pinch-zoom;
+    scrollbar-color: color-mix(in srgb, var(--ink) 34%, transparent) transparent;
+}
+.exhibit-notes:focus-visible, .holo-source:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.holo-back-identity { min-width: 0; flex: none; }
+.exhibit-notes h3 {
+    margin: 0; color: var(--ink); font-family: inherit;
+    font-size: clamp(1.24rem, 7.2cqi, 1.95rem); font-weight: 550; letter-spacing: -.038em; line-height: 1.12;
+}
+.exhibit-specification, .exhibit-description { margin: 0; color: var(--ink-muted); font-size: clamp(.74rem, 3.5cqi, .94rem); line-height: 1.55; }
+.exhibit-specification { margin-block-start: 1.5cqi; }
+.holo-feature { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.holo-feature:not(:has(img, dl, p)) { display: none; }
+.holo-feature:has(.holo-proof) { grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); gap: 3cqi; }
+.holo-feature-copy { min-width: 0; }
+.holo-feature-copy:not(:has(> *)) { display: none; }
+.holo-feature:has(.holo-proof):not(:has(.holo-feature-copy > *)) .holo-proof {
+    grid-column: 1 / -1; justify-self: center; width: 72%; height: 44cqi;
+}
+.holo-proof {
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+    width: 100%; height: 38cqi; min-height: 90px; position: relative; isolation: isolate;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--rim-flash) 17%, transparent), transparent 71%);
+}
+.holo-proof img { display: block; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+.holo-back .holo-proof img, .holo-media:not([data-cover="photo"]) .holo-product img { background: transparent; }
+.holo-proof[data-detail] {
+    overflow: hidden; align-self: stretch; height: auto; min-height: 36cqi; max-height: 48cqi;
+    mask-image: linear-gradient(90deg, transparent, #000 16% 88%, transparent),
+        linear-gradient(0deg, transparent, #000 13% 89%, transparent);
+    mask-composite: intersect;
+}
+.holo-proof[data-detail] img {
+    position: absolute; top: 50%; left: 50%; width: 100%; height: auto; max-width: none;
+    transform: translate(calc(-1 * var(--detail-x)), calc(-1 * var(--detail-y))) scale(3.05);
+    transform-origin: var(--detail-x) var(--detail-y);
+}
+.holo-meter { min-width: 0; margin: 0; }
+.holo-meter dt, .exhibit-notes .data-grid dt { margin: 0; color: var(--ink-muted); font-size: clamp(.75rem, 3.6cqi, .9rem); line-height: 1.4; }
+.holo-meter dd {
+    margin: 1.4cqi 0 0; color: var(--ink); line-height: 1.12; font-weight: 550; letter-spacing: -.034em;
+    font-size: clamp(1.12rem, 6.8cqi, 1.64rem);
+}
+.holo-meter dd:has(.meter-reading) {
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .24em;
+    font-size: clamp(.77rem, 3.75cqi, .94rem); line-height: 1.35; letter-spacing: 0;
+}
+.holo-meter .meter-value {
+    font-size: clamp(1.85rem, 11.4cqi, 3.15rem); line-height: .99; letter-spacing: -.055em;
+    font-weight: 480; font-variant-numeric: lining-nums tabular-nums;
+}
+.holo-meter-wide .meter-value { font-size: clamp(1.5rem, 9.15cqi, 2.5rem); }
+.holo-meter .meter-qualifier, .holo-meter .meter-detail { color: var(--ink-muted); font-weight: 450; }
+.holo-meter .meter-reading { white-space: nowrap; }
+.holo-meter .meter-unit { margin-inline-start: .12em; font-weight: 550; white-space: pre; }
+.exhibit-description { white-space: pre-line; }
+.holo-meter + .exhibit-description { margin-block-start: 2.4cqi; }
+.exhibit-notes .data-grid { margin: 0; min-width: 0; }
+.exhibit-notes .data-grid:not(:has(> div)) { display: none; }
+.exhibit-notes .data-grid > div {
+    display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.62fr); gap: 3cqi;
+    align-items: baseline; padding: 2.3cqi 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.exhibit-notes .data-grid dd { margin: 0; text-align: end; color: var(--ink); font-size: clamp(.82rem, 3.96cqi, 1.02rem); font-weight: 500; line-height: 1.32; }
+.holo-source { display: inline; padding-block: .08em; color: inherit; font: inherit; text-decoration: none; }
+.holo-source:hover span, .holo-source:focus-visible span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.holo-source svg { display: inline-block; width: .54em; height: .54em; margin-inline-start: .22em; vertical-align: .3em; color: var(--ink-muted); }
+.holo-back-foot {
+    display: flex; align-items: center; justify-content: space-between; min-width: 0;
+    gap: 12px; margin-block-start: 2.6cqi;
+}
+.holo-stock { display: inline-flex; align-items: center; gap: 2cqi; color: var(--ink-muted); font-size: clamp(.72rem, 3.3cqi, .88rem); }
+.holo-stock i { display: block; width: 7.6cqi; height: 3.9cqi; border-radius: 2px; background: var(--edge-mid) center / cover; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); }
+.holo-scene[data-finish="etched"] .holo-stock i { background-size: 205%; background-position: 8% 5%; }
+@container (max-width: 300px) {
+    .holo-feature:has(.holo-proof) { row-gap: 0; }
+    .holo-feature:has(.holo-proof) .holo-feature-copy { display: contents; }
+    .holo-feature:has(.holo-proof) .holo-meter { grid-area: 1 / 1; }
+    .holo-feature:has(.holo-proof) .exhibit-description { grid-area: 2 / 1 / auto / -1; margin-block-start: 2cqi; }
+    .holo-feature:has(.holo-feature-copy > *) .holo-proof { grid-area: 1 / 2; min-height: 29cqi; height: 31cqi; }
+}
+/* 棱镜：同一片切割玻璃的透光面、内部反射和色散棱边处于三个深度。 */
+.holo-scene:is([data-finish="prism"], [data-finish="signature"]) {
+    --edge-top: #c5daff; --edge-mid: #485ac9; --edge-base: #101a64;
+    --print-base: #0d194e; --top-shade: #10235ca6; --bounce: #627cfa;
+    --case: radial-gradient(75% 48% at 50% 0%, #768dff7d, transparent), linear-gradient(165deg, #102ba8, #081368 58%, #190f5d);
+}
+.holo-scene:is([data-finish="prism"], [data-finish="signature"]) .holo-field {
+    --field: radial-gradient(ellipse 52% 53% at var(--lx) var(--ly), #eab7f488, #d2b0f866 18%, #b7a9ed40 38%, #9c9ae31a 62%, transparent 83%),
+        radial-gradient(ellipse 58% 62% at var(--ref-x) 73%, #7de1ffa6, #7de1ff66 20%, #7de1ff29 46%, transparent 83%),
+        radial-gradient(70% 55% at 26% 98%, #9affcb4f, transparent 75%);
+}
+.holo-scene:is([data-finish="prism"], [data-finish="signature"]) .holo-foil {
+    inset: 17% -24% 17% -30%;
+    /* 椭圆切面把一圈高光分成入射面、折射侧壁和背面的倒影。 */
+    --polish-angle: calc(138deg + var(--ry) * 3 - var(--rx) * 1.8);
+    background: radial-gradient(ellipse closest-side, transparent 65%, #15245577 68%, #67aff963 69.2%, transparent 71.4% 77%, #dcf5ff26 79%, transparent 82% 88%, #e4f5ff80 90%, #a4b8ff1a 91.5%, transparent 98%),
+        conic-gradient(from var(--polish-angle), #1d3270, #569ae6 9%, #a7f2ff 12%, #e9e0f9 13.3%, #68a1e4 17%, #354490 25%, #172252 38%, #5b78c5 47%, #d0b6f0 53%, #ecb4dc 55%, #7b85dc 60%, #273e83 66%, #15204f 75%, #476bc1 92%, #1d3270);
+    mask-image: radial-gradient(ellipse closest-side, transparent 65%, #000a 67%, #000 69% 95%, #0006 97%, transparent 98%);
+    transform: translate(calc(-50px * var(--pan-x)), calc(50px * var(--pan-y))) rotate(-36deg);
+    opacity: calc(.8 + .18 * var(--lit));
+}
+.holo-scene:is([data-finish="prism"], [data-finish="signature"]) .holo-foil::after {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-radial-gradient(ellipse closest-side, transparent 0 1.8%, #d8edff6b 2.05%, transparent 2.45% 3.7%);
+    mask-image: conic-gradient(from var(--polish-angle), transparent 3%, #000 13%, transparent 32% 42%, #000 54%, transparent 66% 100%);
+}
+.holo-scene:is([data-finish="prism"], [data-finish="signature"]) .holo-diffraction {
+    inset: 0;
+    background: radial-gradient(ellipse 31% 32% at var(--ref-x) 65%, #b7ffff4d, #7da6ff29 44%, transparent 84%),
+        radial-gradient(ellipse 39% 34% at var(--lx) var(--ly), #ffd0f657, transparent 79%);
+    mix-blend-mode: screen;
+    transform: translate(calc(-25px * var(--pan-x)), calc(25px * var(--pan-y)));
+    opacity: calc(.37 + .51 * var(--lit));
+}
+
+/* 虹彩用炭黑作底，暗刻光栅的间距固定，光谱相对它滑动。复合卡沿用蓝玻璃底。 */
+.holo-scene[data-finish="rainbow"] {
+    --case: radial-gradient(130% 80% at 25% 0%, #424450, #202129 61%, #15151f);
+    --field: radial-gradient(ellipse at 44% 50%, #6568758c, transparent 68%);
+    --ink-muted: #d6d4e0; --print-base: #181923; --top-shade: #23212bab;
+    --edge-top: #ddd4e5; --edge-mid: #716679; --edge-base: #2a2934;
+}
+.holo-scene:is([data-finish="rainbow"], [data-finish="signature"]) .holo-window {
+    --spectrum: repeating-linear-gradient(115deg, #ff5f7e, #ffb86b 2.6%, #f4ff6b 5.2%, #6bffb5 7.8%, #5fd2ff 10.4%, #8b7bff 13%, #ff6bd6 15.6%, #ff5f7e 18%);
+    --grating: repeating-linear-gradient(125deg, transparent 0 1.9px, #05051055 2px 2.9px);
+}
+.holo-scene[data-finish="rainbow"] .holo-foil, .holo-scene[data-finish="signature"] .holo-diffraction {
+    inset: 0;
+    background: var(--grating), var(--spectrum) var(--foil-x) var(--ly) / 200% 180%;
+    mask-image: radial-gradient(ellipse 86% 63% at var(--lx) var(--ly), #000 4%, #000b 35%, #0003 71%, transparent);
+    mix-blend-mode: color-dodge;
+    filter: brightness(.72) saturate(1.25);
+    opacity: calc(.48 + .49 * var(--lit));
+}
+.holo-scene[data-finish="rainbow"] .holo-diffraction {
+    background: repeating-radial-gradient(ellipse at 112% 72%, #dadaff30 0 .7px, transparent 1.25px 3.8px);
+    mask-image: radial-gradient(ellipse 80% 69% at var(--ref-x) var(--ly), #000, transparent 78%);
+}
+.holo-scene[data-finish="signature"] .holo-diffraction { transform: none; mix-blend-mode: screen; opacity: calc(.27 + .57 * var(--lit)); }
+
+/* 珍珠：一个乳白的漫反射中心，贝层起伏只在靠边的掠射光下显形。 */
+.holo-scene[data-finish="pearl"] {
+    --case: linear-gradient(158deg, #fffaf5, #f4f1f7 46%, #e8e4ed);
+    --ink: #2c2734; --ink-muted: #534d5f; --print-base: #f1edef; --top-shade: #f6f0efb3;
+    --edge-top: #fffdfa; --edge-mid: #c1b6d0; --edge-base: #978ca4; --rim-flash: #fff9ef;
+    --product-shadow: #584c7169;
+    --field: radial-gradient(ellipse 64% 46% at 55% 47%, #b9acbb99, #ded6e29c 47%, transparent 88%);
+    --nacre: linear-gradient(115deg, #ffc4e1, #c9b8ff 12%, #b4e9ff 24%, #c2ffd8 36%, #fff3b8 48%, #ffc4e1 60%, #c9b8ff 72%, #b4e9ff 84%, #fff3b8);
+}
+.holo-scene[data-finish="pearl"] .holo-foil {
+    background: var(--nacre) var(--foil-x) var(--ly) / 260% 170%;
+    mask-image: radial-gradient(ellipse 65% 56% at 50% 43%, #0003 23%, #000a 70%, #000);
+    mix-blend-mode: multiply;
+    opacity: calc(.65 + .32 * var(--lit));
+}
+.holo-scene[data-finish="pearl"] .holo-diffraction {
+    inset: -5%;
+    background: repeating-radial-gradient(ellipse 90% 61% at 2% 107%, transparent 0 5.3%, #b7a9c245 6.1%, #fff9 6.8%, transparent 7.5% 9.1%);
+    mask-image: linear-gradient(133deg, #000e, #0003 37%, transparent 60%, #0009 93%);
+    transform: translate(calc(-34px * var(--pan-x)), calc(34px * var(--pan-y)));
+}
+.holo-scene[data-finish="pearl"][data-style="material"] .holo-window::after { background: radial-gradient(ellipse 66% 68% at var(--lx) var(--ly), #fffffff0, transparent 65%); }
+
+/* 星闪：两次静态撒粉，彩光与暗隙分别扫过颗粒，颗粒本身不移动。 */
+.holo-scene[data-finish="sparkle"] {
+    --case: radial-gradient(120% 80% at 75% 5%, #303d78, #141a38 63%, #0d1226);
+    --field: radial-gradient(ellipse 56% 58% at var(--lx) var(--ly), #6679ba63, transparent 80%);
+    --ink-muted: #cbd3ee; --print-base: #10162e; --top-shade: #171e3b88;
+    --edge-top: #cad8ff; --edge-mid: #5c668b; --edge-base: #202746;
+    --grains: url("./foil-grains.png");
+}
+.holo-scene[data-finish="sparkle"] :is(.holo-foil, .holo-diffraction) {
+    background: repeating-linear-gradient(60deg, #ff8bd2 0 3%, transparent 5% 8%, #8bf3ff 10% 13%, transparent 15% 18%, #fff38b 20% 23%, transparent 25% 28%)
+        calc(var(--foil-x) * 1.6) var(--ly) / 260% 180%;
+    mask-image: var(--grains), radial-gradient(ellipse 79% 71% at var(--lx) var(--ly), #000 5%, #000b 34%, #0004 66%, #0002);
+    mask-size: 240px 240px, 100% 100%; mask-repeat: repeat, no-repeat; mask-composite: intersect;
+    mix-blend-mode: screen; opacity: calc(.63 + .37 * var(--lit));
+}
+.holo-scene[data-finish="sparkle"] .holo-diffraction {
+    background-image: repeating-linear-gradient(-35deg, #a98bff 0 3%, transparent 5% 9%, #8bffc4 11% 14%, transparent 16% 20%, #fff 22% 24%, transparent 26% 30%);
+    background-position: calc(100% - var(--foil-x)) calc(var(--ly) * 1.4);
+    mask-position: 117px 71px, 0 0;
+}
+
+/* 镜铬的灯箱倒影逆着倾角行走，刷纹固定在金属上。 */
+.holo-scene[data-finish="chrome"] {
+    --ink: #1c222b; --ink-muted: #3f4853; --print-base: #d7dce0; --top-shade: #d2d7ddc9;
+    --edge-top: #f5fbff; --edge-mid: #95a0ac; --edge-base: #58616e; --rim-flash: #fff;
+    --product-shadow: #18243191;
+}
+.holo-scene[data-finish="chrome"] .holo-window {
+    background: linear-gradient(124deg, #e7ecf0 0%, #8b96a3 12%, #b1bac3 22%, #f5f8fa 27%, #f9f7f0 32%, #7a8590 33.4%, #607080 41%, #ced6de 49%, #f6f5ee 62%, #9aa3ad 75%, #e9edf1 96%)
+        var(--ref-x) var(--ref-y) / 218% 160%;
+}
+.holo-scene[data-finish="chrome"] .holo-foil {
+    background: linear-gradient(116deg, #e591b8, #f6dba2 17%, #a7d8cc 33%, #90bcdf 47%, #c0b0d8 63%, #e5c2cb) var(--foil-x) var(--ly) / 245% 150%;
+    mix-blend-mode: overlay; opacity: calc(.22 + .31 * var(--lit));
+}
+.holo-scene[data-finish="chrome"] .holo-diffraction {
+    background: repeating-linear-gradient(0deg, #fff3 0 .45px, transparent .75px 1.7px, #18283926 2px 2.5px, transparent 3px 4.6px);
+    mix-blend-mode: soft-light;
+}
+.holo-scene[data-finish="chrome"] .holo-print { text-shadow: 0 1px 0 #fffc; }
+
+/* 蚀刻底板：两组车削线切在同一平面，明暗和光谱只出现在凹槽里。 */
+.holo-scene[data-finish="etched"] {
+    --case: linear-gradient(145deg, #2a2c2e, #171819 42%, #111314);
+    --field: radial-gradient(ellipse 53% 40% at 49% 42%, #68716bb3, #383f3c70 57%, transparent 92%);
+    --print-base: #141618; --ink-muted: #c8c9ca; --top-shade: #15181aba;
+    --edge-top: #9ba8a7; --edge-mid: #525a59; --edge-base: #202322; --rim-flash: #e9fff6;
+    --product-shadow: #000a;
+    --cuts: repeating-radial-gradient(ellipse 89% 65% at 3% 106%, transparent 0 5.3px, #000 6px 6.5px, transparent 7px 9.1px);
+    --crosscuts: repeating-radial-gradient(ellipse 100% 77% at 108% -2%, transparent 0 6.7px, #0008 7.4px 7.9px, transparent 8.5px 10.6px);
+    --aperture: radial-gradient(ellipse 42% 30% at 50% 42%, transparent 54%, #000 115%);
+}
+.holo-scene[data-finish="etched"] .holo-foil {
+    background: #96a59c20;
+    mask-image: var(--aperture), var(--cuts), var(--crosscuts);
+    mask-composite: intersect, add;
+}
+.holo-scene[data-finish="etched"] .holo-diffraction {
+    background: linear-gradient(115deg, #ff829f, #ffcc82 13%, #e2f78b 24%, #85efbd 38%, #8bcfef 51%, #b29bf2 64%, #ffa8c3 82%) var(--foil-x) var(--ly) / 290% 170%;
+    mask-image: radial-gradient(ellipse 33% 30% at var(--lx) var(--ly), #000 4%, #000a 23%, transparent 84%), var(--aperture), var(--cuts), var(--crosscuts);
+    mask-composite: intersect, intersect, add;
+    opacity: calc(.16 + .72 * var(--lit));
+}
+.holo-scene[data-finish="etched"] .holo-back .holo-window {
+    --aperture: radial-gradient(ellipse 51% 47% at 10% 42%, rgb(0 0 0 / calc(.62 * var(--lit))) 48%, #000 116%);
+}
+.holo-scene[data-finish="etched"] .holo-back .holo-foil { background: #9dad9e36; }
+
+/* 实拍封面保留完整画幅；材料仍可沿相纸边缘和印字周围见光。 */
+.holo-media[data-cover="photo"] .holo-product {
+    inset: 16% 7% 29%;
+    overflow: hidden;
+    border-radius: 2.4cqi;
+    background: linear-gradient(150deg, var(--photo-top, #333940), var(--photo-bottom, #20252d));
+    box-shadow: 0 1.2cqi 3cqi #080e1e36;
+}
+.holo-media[data-cover="photo"] img { object-fit: contain; filter: none; }
+.holo-media[data-cover="photo"] .holo-product::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 65% at var(--lx) var(--ly), #fff3, transparent 67%);
+    opacity: calc(.16 + .47 * var(--lit));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .holo-scene, .holo-flip-cue::before, .holo-return::before, .holo-turn-hint,
+    .holo-back, .holo-face, .holo-switch:checked ~ .holo-card :is(.holo-back,.holo-face) { transition: none; }
+    .holo-card, .holo-field, .holo-foil, .holo-diffraction, .holo-product { transform: none; }
+    .holo-shadow, .holo-turn-plane, .holo-front-toggle:hover .holo-turn-plane, .holo-return:hover .holo-turn-plane { scale: none; transition: none; }
+}
+@media (forced-colors: active) {
+    .holo-scene { border: 1px solid CanvasText; }
+    .holo-scene:focus-visible { outline-color: Highlight; }
+    .holo-shadow, .holo-edges, .holo-rim, .holo-window { display: none; }
+}

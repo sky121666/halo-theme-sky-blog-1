@@ -1,18 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="88" viewBox="0 0 128 88">
-  <rect width="128" height="88" rx="9" fill="#e9eef7"/>
   <defs>
-    <g id="tech">
-      <path d="M1 7l6-6h33l6 6v57l-6 6H7l-6-6z" fill="#1f2a3d" stroke="#526078"/>
-      <path d="M1 12V7l6-6h8m25 69 6-6v-7" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
-      <rect x="7" y="8" width="19" height="2" rx="1" fill="#fbbf24"/>
-      <rect x="7" y="13" width="27" height="3" rx="1.5" fill="#dbe4f1"/>
-      <path d="M7 21h33v25H7z" fill="#354764" stroke="#667b9c"/>
-      <path d="M10 26v-3h5m22 18v3h-5" fill="none" stroke="#fbbf24"/>
-      <rect x="17" y="27" width="13" height="12" rx="2" fill="#9aaecb"/>
-      <path d="M20 30h7v6h-7z" fill="#465b7a"/>
-      <path d="M8 51h29m-29 5h20m-20 5h25" stroke="#a1b1c9" stroke-linecap="round" stroke-width="2"/>
-    </g>
+    <linearGradient id="glass" x2=".7" y2="1">
+      <stop stop-color="#547fdc"/><stop offset=".46" stop-color="#344eaa"/><stop offset="1" stop-color="#101b4b"/>
+    </linearGradient>
+    <linearGradient id="light" x2="1" y2="1">
+      <stop stop-color="#8aa8ff" stop-opacity=".16"/><stop offset=".45" stop-color="#99f3ff"/>
+      <stop offset=".51" stop-color="#ffd1e7"/><stop offset=".69" stop-color="#8984da" stop-opacity=".28"/>
+    </linearGradient>
+    <radialGradient id="room"><stop stop-color="#344772"/><stop offset="1" stop-color="#212332"/></radialGradient>
+    <clipPath id="face"><rect x="44" y="10" width="40" height="56" rx="3.2"/></clipPath>
   </defs>
-  <use href="#tech" x="13" y="8"/>
-  <use href="#tech" x="68" y="8"/>
+  <rect width="128" height="88" rx="8" fill="url(#room)"/>
+  <g clip-path="url(#face)">
+    <rect x="44" y="10" width="40" height="56" fill="url(#glass)"/>
+    <ellipse cx="64" cy="36" rx="26" ry="15" transform="rotate(-34 64 36)" stroke="url(#light)" stroke-width="4" fill="none"/>
+    <path d="m50 32 25-4 3 10-26 4Z" fill="#303541" stroke="#929eaf" stroke-width=".9"/>
+    <path d="m52 33 21-3m-20 5 20-3m-19 5 20-3" fill="none" stroke="#7c8594" stroke-width="1" stroke-dasharray="1.4 .75"/>
+    <path d="M47 15h5m23 0h5M47 53h21m-21 3h15" stroke="#eef0fa" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M47 61h16" stroke="#b7c4e1" stroke-width="1"/>
+  </g>
+  <path d="m46 73-2 1.6 2 1.6m15-3.2 2 1.6-2 1.6m-11-1.6h6m20 0h7" fill="none" stroke="#c4c9d9" stroke-width="1" stroke-linecap="round"/>
 </svg>

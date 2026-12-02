@@ -125,6 +125,16 @@ function normalizeCurrentSettings(config, policy) {
   normalizeDisplayModes(components.dock_suites, ["back_to_top"]);
   normalizeDisplayModes(components.dock_overrides, ["display", "back_to_top"]);
   migratePostListCovers(components.post_lists, policy);
+  const equipment = config.plugins?.equipment?.style_settings;
+  if (isRecord(equipment)) {
+    if (!["directory", "tabs", "index"].includes(equipment.group_navigation)) {
+      const tabs = ["underline", "chips"].includes(equipment.tab_style);
+      equipment.group_navigation = tabs ? "tabs" : equipment.tab_style === "glass" ? "index" : "directory";
+    }
+    delete equipment.tab_style;
+    delete equipment.mode;
+    delete equipment.hero_background;
+  }
   const directory = config.plugins?.links?.display_settings;
   if (["modern", "celestial", "folio", "classic", "terrain", "fold"].includes(directory?.layout_mode)) {
     directory.layout_mode = "land";

@@ -1,0 +1,299 @@
+@import "./holo-card.css";
+
+.equipment-page[data-layout="tech"] {
+    --equipment-ground: var(--sky-page-surface, var(--color-base-200));
+    --equipment-ink: var(--color-base-content);
+    --equipment-muted: color-mix(in srgb, var(--equipment-ink) 74%, var(--equipment-ground));
+    --equipment-rule: color-mix(in srgb, var(--equipment-ink) 14%, transparent);
+    position: relative;
+    isolation: isolate;
+}
+
+/* 仅在站点启用壁纸时压低藏品附近的对比度，保留同一张图的构图与全幅边缘。 */
+body:has(.sky-wallpaper:not([data-failed])) .equipment-page[data-layout="tech"]:has(.folio-atmosphere)::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -3.5rem 0 -1.5rem;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--equipment-ground) 68%, transparent);
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(180deg, transparent, #000 15%, #000 83%, transparent);
+}
+
+.equipment-header-grid {
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 11rem;
+    opacity: .56;
+    mask-image: linear-gradient(to bottom, #000a, #0005 46%, transparent);
+}
+
+body:has(.sky-wallpaper:not([data-failed])) .equipment-header-grid { display: none; }
+
+.equipment-page[data-layout="tech"] .equipment-frame {
+    padding-block-start: clamp(1.15rem, 2.2vw, 2rem);
+}
+
+.equipment-gallery {
+    --card-gutter: clamp(2.125rem, 8cqi, 6rem);
+    --card-width: min(100%, calc(100cqi - var(--card-gutter)), 23.75rem, max(15rem, 43.75svh));
+}
+.equipment-header {
+    position: relative;
+    width: var(--card-width);
+    margin-inline: auto;
+}
+.equipment-header h1 {
+    display: grid;
+    align-content: center;
+    width: 55%;
+    min-height: 44px;
+    margin: 0;
+    color: var(--equipment-ink);
+    font-family: inherit;
+    font-weight: 500;
+    font-size: clamp(1.25rem, 1.05rem + 1cqi, 1.65rem);
+    line-height: 1.32;
+    letter-spacing: .045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.index-toggle {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex; align-items: center; justify-content: end; gap: .5rem;
+    max-width: 42%; min-height: 44px;
+    color: var(--equipment-muted);
+    font-size: .86rem; line-height: 1.4;
+    cursor: pointer; list-style: none;
+}
+.index-toggle::-webkit-details-marker { display: none; }
+.index-current { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.index-chevron {
+    flex: none; width: .42rem; height: .42rem; margin-inline: .12rem; margin-block-start: -.18rem;
+    border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg);
+}
+.equipment-directory[open] > .index-toggle .index-chevron { transform: translate(.08rem,.16rem) rotate(225deg); }
+.equipment-index-track {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .8rem;
+    max-height: min(48svh, 25rem); overflow-y: auto; overscroll-behavior-y: contain;
+    margin-block-start: .4rem; padding-block: .4rem;
+    border-block: 1px solid var(--equipment-rule);
+    scrollbar-width: thin; scrollbar-color: var(--equipment-rule) transparent;
+}
+.index-entry {
+    position: relative;
+    display: grid; grid-template-columns: .92rem minmax(0,1fr) auto; align-items: center; gap: .52rem;
+    min-height: 44px; padding: .4rem .28rem .4rem .7rem;
+    color: var(--equipment-muted); text-decoration: none; font-size: .86rem; line-height: 1.42;
+}
+.index-name { min-width: 0; overflow-wrap: anywhere; }
+.index-icon, .index-icon svg, .index-icon img { display: block; width: .92rem; height: .92rem; }
+.index-icon { color: var(--equipment-muted); }
+.index-entry small {
+    color: var(--equipment-muted); font: 400 .71rem/1.4 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+}
+.index-toggle:hover, .index-entry:hover, .index-entry[aria-current] { color: var(--equipment-ink); }
+.index-entry[aria-current] { font-weight: 600; }
+.index-entry[aria-current] .index-icon { color: inherit; }
+.equipment-gallery[data-group-nav="directory"] .index-entry[aria-current]::before {
+    content: ""; position: absolute; left: 0; top: calc(50% - .42rem);
+    width: 2px; height: .84rem; border-radius: 2px; background: currentColor;
+}
+.index-entry:focus-visible, .index-toggle:focus-visible {
+    outline: 2px solid var(--color-primary); outline-offset: -2px; border-radius: .25rem;
+}
+
+/* 页签是一条可以连续横向翻看的文字索引。 */
+.equipment-gallery[data-group-nav="tabs"] .equipment-header { width: min(100%, 48rem); text-align: center; }
+.equipment-gallery[data-group-nav="tabs"] h1 { width: 100%; }
+.equipment-gallery[data-group-nav="tabs"] .equipment-index-track {
+    display: flex; justify-content: safe center; align-items: stretch; gap: clamp(.7rem, 2.5cqi, 1.7rem);
+    overflow: auto hidden; overscroll-behavior-inline: contain; scrollbar-width: thin;
+    margin: .65rem 0 0; padding: 0 .25rem; border-block: 0; border-bottom: 1px solid var(--equipment-rule);
+}
+.equipment-gallery[data-group-nav="tabs"] .index-entry {
+    display: flex; flex: none; gap: .35rem; padding: .35rem .1rem;
+}
+.equipment-gallery[data-group-nav="tabs"] .index-name { max-width: 15em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.equipment-gallery[data-group-nav="tabs"] .index-icon { display: none; }
+.equipment-gallery[data-group-nav="tabs"] .index-entry[aria-current]::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor;
+}
+.equipment-gallery[data-group-nav="tabs"] .index-entry small { font-size: .65rem; }
+
+/* 折叠索引在卡片上方按需展开，单列便于阅读完整组名。 */
+.equipment-gallery[data-group-nav="index"] .index-toggle {
+    gap: .44rem; padding-inline: .12rem; color: var(--equipment-ink);
+}
+.index-symbol { flex: none; width: .9rem; height: .9rem; color: var(--equipment-muted); }
+.equipment-gallery[data-group-nav="index"] .equipment-index-track {
+    grid-template-columns: 1fr; max-height: min(36svh, 17rem);
+    padding: .25rem .1rem; border-block: 1px solid var(--equipment-rule);
+}
+.equipment-gallery[data-group-nav="index"] .index-entry {
+    grid-template-columns: .92rem minmax(0,1fr) auto .75rem;
+    column-gap: .65rem; padding-inline: .45rem; border-radius: .35rem;
+}
+.equipment-gallery[data-group-nav="index"] .index-entry:hover,
+.equipment-gallery[data-group-nav="index"] .index-entry[aria-current] {
+    background: color-mix(in srgb, var(--equipment-ink) 7%, transparent);
+}
+.equipment-gallery[data-group-nav="index"] .index-entry[aria-current]::after {
+    content: ""; grid-column: 4; grid-row: 1; width: .58rem; height: .32rem;
+    border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .index-chevron { transition: transform .16s ease-out; }
+    .index-entry, .index-toggle { transition: color .14s ease-out; }
+}
+
+/* 左侧留给目录，右侧留出同宽的空白，卡片轴线始终落在装备主栏中点。 */
+@container equipment-main (min-width: 48rem) {
+    .equipment-gallery[data-group-nav="directory"] {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) minmax(0,27rem) minmax(0,1fr);
+        column-gap: clamp(1.5rem, 3.4cqi, 2.75rem);
+        align-items: start; max-width: 64rem; margin-inline: auto;
+        padding-block-start: clamp(2rem, 4.4cqi, 3.5rem);
+    }
+    .equipment-gallery[data-group-nav="directory"] .equipment-header {
+        --directory-rail: 1;
+        grid-area: 1 / 1; justify-self: end; width: min(100%, 10.5rem);
+        margin: clamp(.6rem, 1.8cqi, 1.4rem) 0 0;
+    }
+    .equipment-gallery[data-group-nav="directory"] .equipment-header h1 { width: auto; min-height: 0; margin: 0 0 1.2rem .85rem; }
+    .equipment-gallery[data-group-nav="directory"] .index-toggle { position: static; max-width: 100%; justify-content: start; margin-inline-start: .85rem; }
+    .equipment-gallery[data-group-nav="directory"] .equipment-directory[data-rail] > .index-toggle { display: none; }
+    .equipment-gallery[data-group-nav="directory"] .equipment-index-track {
+        grid-template-columns: 1fr; margin: 0; padding: 0; border: 0;
+    }
+    .equipment-gallery[data-group-nav="directory"] .index-entry { column-gap: .65rem; padding-inline: .85rem .25rem; }
+    .equipment-gallery[data-group-nav="directory"] .equipment-showcase { grid-area: 1 / 2; min-width: 0; }
+    .equipment-gallery[data-group-nav="directory"] .collection-leaf { padding-block-start: 0; }
+    .equipment-gallery[data-group-nav="directory"] .equipment-colophon { grid-column: 1 / -1; }
+}
+.equipment-colophon {
+    max-width: 44rem; margin: clamp(2rem, 5cqi, 4rem) auto 0;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .25em .75em;
+    color: var(--equipment-muted); text-align: center; font-size: .75rem; line-height: 1.5;
+}
+.equipment-colophon > :first-child:not(:only-child) { font-weight: 600; }
+/* 展光和站点壁纸共用页面背景；卡片是唯一有实体边缘的表面。 */
+.collection-folio { color: var(--equipment-ink); }
+/* 3D 展柜的点按反馈由卡边和翻面承担。 */
+body:has(.collection-folio) > .sky-heart { visibility: hidden; }
+@property --folio-shade { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --folio-mid { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --folio-light { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.folio-atmosphere {
+    --light-x: 50%;
+    --light-y: 54%;
+    --light-width: 20rem;
+    --light-height: 28rem;
+    --field-strength: .24;
+    --field-top-fade: clamp(3.5rem, 10vw, 9rem);
+    --field-bottom-fade: clamp(3rem, 8vw, 7rem);
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    opacity: var(--field-strength);
+    pointer-events: none;
+    /* 静态色光与流动纹理一起淡入页面底色。 */
+    mask-image: linear-gradient(to bottom,
+        transparent,
+        rgb(0 0 0 / .18) calc(var(--field-top-fade) * .32),
+        rgb(0 0 0 / .66) calc(var(--field-top-fade) * .7),
+        black var(--field-top-fade),
+        black calc(100% - var(--field-bottom-fade)),
+        transparent);
+}
+.folio-atmosphere:not([data-finish]) { display: none; }
+/* 脚本挂载前，静态卡也投下自己的色光。 */
+.equipment-page:not(:has(.folio-atmosphere[data-finish])) .holo-scene::before {
+    content: ""; position: absolute; inset: 6% 4%; z-index: -1; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 clamp(2rem, 5vw, 4rem) .8rem color-mix(in srgb, var(--plating) 28%, transparent);
+}
+[data-color-scheme="dark"] .folio-atmosphere { --field-strength: .53; }
+body:has(.sky-wallpaper:not([data-failed])) .folio-atmosphere { opacity: calc(var(--field-strength) * .72); }
+.folio-atmosphere[data-finish="signature"] { --folio-shade: #242746; --folio-mid: #6755aa; --folio-light: #578fc5; }
+.folio-atmosphere[data-finish="prism"] { --folio-shade: #1e305c; --folio-mid: #496dac; --folio-light: #6eafbf; }
+.folio-atmosphere[data-finish="rainbow"] { --folio-shade: #332240; --folio-mid: #447c80; --folio-light: #a75982; }
+.folio-atmosphere[data-finish="pearl"] { --folio-shade: #594d69; --folio-mid: #769b97; --folio-light: #b58ea9; }
+.folio-atmosphere[data-finish="sparkle"] { --folio-shade: #25283e; --folio-mid: #57598c; --folio-light: #9a8462; }
+.folio-atmosphere[data-finish="chrome"] { --folio-shade: #303840; --folio-mid: #6a7e8b; --folio-light: #89a2a8; }
+.folio-atmosphere[data-finish="etched"] { --folio-shade: #282c2d; --folio-mid: #515e5b; --folio-light: #69837c; }
+.folio-atmosphere:is([data-style="theme"], [data-style="custom"]) {
+    --folio-shade: color-mix(in srgb, var(--plating) 16%, var(--equipment-ground));
+    --folio-mid: color-mix(in srgb, var(--plating) 66%, var(--equipment-ground));
+    --folio-light: color-mix(in srgb, var(--plating) 82%, var(--equipment-ground));
+}
+.folio-glow {
+    position: absolute;
+    left: var(--light-x);
+    top: var(--light-y);
+    width: min(142%, calc(var(--light-width) * 3.65));
+    height: calc(var(--light-height) * 1.8);
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+    background: radial-gradient(ellipse 34% 45% at 63% 45%, var(--folio-light), transparent),
+        radial-gradient(ellipse 38% 50% at 38% 55%, var(--folio-mid), transparent), var(--folio-shade);
+    mask-image: radial-gradient(ellipse 50% 52% at center, #000 10%, #000c 38%, #0005 66%, transparent 98%);
+}
+.folio-glow canvas { display: block; width: 100%; height: 100%; opacity: 0; mix-blend-mode: soft-light; }
+@keyframes equipment-ambient { to { transform: translate(-48%, -51%) scale(1.07) rotate(4deg); } }
+@media (prefers-reduced-motion: no-preference) {
+    .folio-atmosphere { transition: --folio-shade .48s ease, --folio-mid .48s ease, --folio-light .48s ease; }
+    .folio-glow { animation: equipment-ambient 22s ease-in-out infinite alternate paused; }
+    .folio-atmosphere[data-moving]:not([data-fluid]) .folio-glow { animation-play-state: running; }
+    .folio-glow canvas { transition: opacity .32s ease-out; }
+}
+.folio-atmosphere[data-fluid] canvas { opacity: 1; }
+.collection-leaf {
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
+    padding: clamp(1.5rem, 3.8cqi, 2.7rem) clamp(.45rem, 2cqi, 1.2rem) .5rem;
+    touch-action: pan-y pinch-zoom;
+}
+.collection-leaf[hidden] { display: none; }
+.exhibit-bay { display: grid; place-items: center; position: relative; width: 100%; }
+.exhibit-mount { position: relative; z-index: 1; width: var(--card-width); min-width: 0; }
+.exhibit-bay[data-exhibit-swipe] .exhibit-mount { transform: translateX(var(--exhibit-swipe-x)); }
+.exhibit-preview {
+    position: absolute; z-index: 0; inset-block: 0; width: var(--card-width);
+    pointer-events: none; opacity: var(--exhibit-peek, 0);
+    background: radial-gradient(ellipse at 40% 5%, color-mix(in srgb, var(--rim-flash) 25%, transparent), transparent 65%), var(--case);
+    border: 1px solid var(--plated-light);
+    box-shadow: inset 0 0 0 2px var(--plated-edge), 0 12px 22px #080b143b;
+    transform: translateX(calc(-.43 * var(--exhibit-swipe-x))) scale(.968);
+}
+.exhibit-preview[hidden] { display: none; }
+.exhibit-bay[data-exhibit-reset] :is(.exhibit-mount, .exhibit-preview) {
+    transition: transform .2s cubic-bezier(.2,.78,.24,1), opacity .2s ease;
+}
+.folio-controls { width: var(--card-width); margin-block-start: clamp(.8rem, 2.7cqi, 1.35rem); }
+.exhibit-pager { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.exhibit-turn {
+    display: inline-grid; place-items: center; width: 44px; min-height: 44px; border-radius: 50%;
+    color: var(--equipment-ink); text-decoration: none;
+}
+.exhibit-position {
+    display: inline-flex; align-items: baseline; gap: .45em; color: var(--equipment-muted);
+    font: 500 .78rem/1.2 ui-monospace, monospace; font-variant-numeric: tabular-nums;
+}
+.exhibit-position b { color: var(--equipment-ink); font-weight: 650; }
+.exhibit-turn > [aria-hidden] { width: 1.02rem; height: 1.02rem; }
+.exhibit-turn[aria-disabled] { color: color-mix(in srgb, var(--equipment-ink) 32%, var(--equipment-ground)); }
+a.exhibit-turn:hover { background: var(--equipment-rule); }
+a.exhibit-turn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+@media (max-width: 40rem) {
+    .equipment-header-grid { height: 8.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .exhibit-bay[data-exhibit-reset] :is(.exhibit-mount, .exhibit-preview) { transition: none; }
+}

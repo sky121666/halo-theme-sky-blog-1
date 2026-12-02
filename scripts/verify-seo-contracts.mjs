@@ -72,7 +72,6 @@ const headingMinimums = new Map([
   ["templates/modules/doc-catalog-content.html", 1],
   ["templates/modules/douban/content.html", 1],
   ["templates/modules/equipments/content.html", 1],
-  ["templates/modules/equipments/style-simple.html", 1],
   ["templates/modules/equipments/style-tech.html", 1],
   ["templates/modules/index/layout.html", 1],
   ["templates/modules/index/header/title.html", 1],

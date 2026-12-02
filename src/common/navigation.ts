@@ -62,14 +62,15 @@ function pageStylePaths(doc: Document) {
 
 function resolvePageModuleUrl(assetBase: string, { content, page }: PageTarget) {
   const entry = content.dataset.pageEntry ?? page;
-  if (entry !== page) {
+  if (entry !== page && !(page === "equipment" && entry === "equipment-tech")) {
     skyDebug.warn("navigation", "页面资源入口声明无效", page);
     return undefined;
   }
 
   const url = new URL(assetBase);
-  url.pathname = url.pathname.replace(/[^/]+$/, `${entry}.js`);
-  const version = page === "links" ? content.dataset.pageEntryVersion : undefined;
+  // 旧装备页的显式入口也加载同一套收藏卡。
+  url.pathname = url.pathname.replace(/[^/]+$/, `${page}.js`);
+  const version = page === "links" || page === "equipment" ? content.dataset.pageEntryVersion : undefined;
   if (version !== undefined) {
     if (!version || /[^A-Za-z0-9.+-]/.test(version)) {
       skyDebug.warn("navigation", "页面资源版本声明无效", page);

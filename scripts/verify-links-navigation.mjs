@@ -27,6 +27,15 @@ test("Douban uses its client API query and keeps independent server query and pr
     "/douban?account=1&preview-theme=sky");
 });
 
+test("Equipment page history keeps the group, plugin page and theme preview when turning one card", () => {
+  const page = "/equipments/page/2?group=desk&preview-theme=sky";
+  assert.equal(resolveThemeUrl(page + "&piece=second", origin), page);
+  for (const other of ["/equipments?group=desk&preview-theme=sky", "/equipments/page/2?group=studio&preview-theme=sky",
+    "/equipments/page/2?group=desk&preview-theme=other"]) {
+    assert.notEqual(resolveThemeUrl(page, origin), resolveThemeUrl(other, origin));
+  }
+});
+
 test("scope links use Swup's history record format and preserve the current URL on revisit", (t) => {
   let current;
   const previous = globalThis.window;
@@ -185,6 +194,9 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
     "/links?layout=invalid": { page: "links", pageEntry: "../about" },
     "/links?layout=invalid-version": { page: "links", pageEntry: "links", pageEntryVersion: "3.0.2#other" },
     "/archives": { page: "archives", pageEntry: "links" },
+    "/equipments": { page: "equipment", pageEntry: "equipment-tech", pageEntryVersion: "3.0.2-qa.84" },
+    "/equipments?simple": { page: "equipment", pageEntry: "equipment", pageEntryVersion: "3.0.2-qa.84" },
+    "/about?wrong-entry": { page: "about", pageEntry: "equipment-tech" },
   };
   for (const [name, value] of Object.entries({
     window: browser,
@@ -321,4 +333,15 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   assert.equal(imports.filter((url) => url === `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`).length, 1);
   assert.equal(mounts.length, 5);
   assert.deepEqual(registrations, ["shared"]);
+
+  await navigate("/equipments");
+  const holo = mounts.at(-1);
+  assert.equal(holo.url, `${assets}equipment.js?v=3.0.2-qa.84`);
+  await navigate("/equipments?simple");
+  const simple = mounts.at(-1);
+  assert.equal(holo.cleanups, 1);
+  assert.equal(simple.url, `${assets}equipment.js?v=3.0.2-qa.84`);
+  await navigate("/about?wrong-entry");
+  assert.equal(simple.signal.aborted, true);
+  assert.equal(mounts.at(-1), simple);
 });

@@ -1,6 +1,6 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
-  th:with="equipmentMode=${theme.config?.['plugins']?.['equipment']?.['style_settings']?.['mode'] == 'simple' ? 'simple' : 'tech'}">
+<html th:lang="${#locale.toLanguageTag}" th:fragment="html"
+  th:with="equipmentAssetVersion=${theme.spec.version + '-duplex.13'}">
   <!-- ========================================== -->
   <!--        装备页面布局                         -->
   <!-- 路由：/equipments                            -->
@@ -30,26 +30,21 @@
 
     <!-- 字体 -->
     <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/equipment.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/equipment.css?v={version}(version=${equipmentAssetVersion})}" />
 
 
   </head>
 
   <body
-    th:with="eqBanner=${equipmentMode == 'simple' and !#lists.isEmpty(groups)},
-             bgConfig = ${theme.config.visual.global_background},
+    th:with="bgConfig = ${theme.config.visual.global_background},
                enableCustomBg = ${bgConfig?.enable_custom == true},
                bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
                bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
     th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
   >
-    <th:block th:replace="~{modules/global-background :: scope('equipment', 'custom', ${eqBanner ? theme.config?.['plugins']?.['equipment']?.['style_settings']?.['hero_background'] : ''}, ${eqBanner ? 'https://www.dmoe.cc/random.php' : ''}, ~{::wallpaperContent})}">
+    <th:block th:replace="~{modules/global-background :: scope('equipment', 'none', '', '', ~{::wallpaperContent})}">
     <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
@@ -57,8 +52,10 @@
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="equipment" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="mt-6 flex-1 md:mt-8">
-        <th:block th:replace="~{modules/component-settings :: sidebar('equipment', ${content})}" />
+      <main id="swup" data-page="equipment" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="mt-6 flex-1 md:mt-8"
+        data-page-entry="equipment"
+        th:data-page-entry-version="${equipmentAssetVersion}">
+        <th:block th:replace="~{modules/component-settings :: sidebar('equipment', ~{modules/equipments/content :: equipment-content})}" />
       </main>
 
       <!-- 页脚 -->

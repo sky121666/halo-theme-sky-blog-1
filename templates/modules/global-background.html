@@ -41,7 +41,7 @@
   </th:block>
 
   <th:block th:fragment="layer">
-    <div th:if="${wallpaperGrid and #strings.isEmpty(chosenPicture)}"
+    <div th:if="${wallpaperGrid and #strings.isEmpty(chosenPicture) and host != 'equipment'}"
       class="sky-global-grid bg-grid-pattern" aria-hidden="true"></div>
     <div th:if="${!#strings.isEmpty(chosenPicture)}" class="sky-wallpaper" aria-hidden="true"
       th:with="percent='[0-9]|[1-9][0-9]|100',
@@ -60,7 +60,7 @@
       th:data-fallback-light="${hasFallback ? globalLight + '%' : null}"
       th:data-fallback-dark="${hasFallback ? globalDark + '%' : null}"
       th:data-fallback-shared="${hasFallback and globalPicture == bannerPicture ? 'true' : null}"
-      th:data-fallback-grid="${wallpaperGrid ? 'true' : null}"
+      th:data-fallback-grid="${wallpaperGrid and host != 'equipment' ? 'true' : null}"
       th:style="|--wallpaper-light:${pageLight != null and pageLight.matches(percent) ? pageLight : globalLight}%;--wallpaper-dark:${pageDark != null and pageDark.matches(percent) ? pageDark : globalDark}%;|">
       <img class="sky-wallpaper-image" alt="" decoding="async" th:src="${chosenPicture}"
         th:data-swup-persist="${'sky-wallpaper:' + chosenPicture}"

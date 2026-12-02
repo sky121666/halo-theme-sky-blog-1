@@ -203,34 +203,28 @@ public class TemplateDataChecks {
   }
 
   private static void equipmentSpecs(Path root) throws Exception {
-    for (String file : List.of("card.html", "card-simple.html")) {
-      var document = Jsoup.parse(Files.readString(root.resolve("templates/modules/equipments/" + file)),
-        "", Parser.xmlParser());
-      var fragment = document.selectFirst(file.equals("card.html") ? ".data-grid" : ".ec-specs-tech").clone();
-      // Supply the annotation value directly while retaining the production line parser and output.
-      fragment.removeAttr("th:if").removeAttr("th:with");
-      for (String[] sample : new String[][] {
-        {"CPU: Intel", "CPU Intel"},
-        {"内存：32 GB | 80", "内存 32 GB"},
-        {"URL: https://example.com/path?a=b", "URL https://example.com/path?a=b"},
-        {"比例: 16:9", "比例 16:9"},
-        {"说明: 中文：英文", "说明 中文：英文"},
-        {"", ""}, {"CPU:", ""}, {"CPU：", ""}, {":", ""}, {"：", ""}, {"|", ""},
-        {" | 80", ""}, {": 未命名", ""},
-        {"CPU: Intel\n:\n|\n内存：32 GB | 80", "CPU Intel 内存 32 GB"}
-      }) {
-        try {
-          var result = Jsoup.parse(render(fragment.outerHtml(), map("specsText", sample[0])));
-          check(result.text().equals(sample[1]), "equipment " + file + " input=" + sample[0].replace("\n", "\\n")
-            + " rendered=" + result.text() + " expected=" + sample[1]);
-          if (sample[0].equals("内存：32 GB | 80") && file.equals("card-simple.html")) {
-            check(result.selectFirst(".ec-data-fill").attr("style").equals("--w:80%"),
-              "equipment simple card preserves the progress display");
-          }
-        } catch (RuntimeException error) {
-          check(false, "equipment " + file + " cannot render input=" + sample[0].replace("\n", "\\n")
-            + " error=" + error.getMessage());
-        }
+    var document = Jsoup.parse(Files.readString(root.resolve("templates/modules/equipments/card.html")),
+      "", Parser.xmlParser());
+    var fragment = document.selectFirst(".data-grid").clone();
+    // Supply the annotation value directly while retaining the production line parser and output.
+    fragment.removeAttr("th:if").removeAttr("th:with");
+    for (String[] sample : new String[][] {
+      {"CPU: Intel", "CPU Intel"},
+      {"内存：32 GB | 80", "内存 32 GB"},
+      {"URL: https://example.com/path?a=b", "URL https://example.com/path?a=b"},
+      {"比例: 16:9", "比例 16:9"},
+      {"说明: 中文：英文", "说明 中文：英文"},
+      {"", ""}, {"CPU:", ""}, {"CPU：", ""}, {":", ""}, {"：", ""}, {"|", ""},
+      {" | 80", ""}, {": 未命名", ""},
+      {"CPU: Intel\n:\n|\n内存：32 GB | 80", "CPU Intel 内存 32 GB"}
+    }) {
+      try {
+        var result = Jsoup.parse(render(fragment.outerHtml(), map("specsText", sample[0])));
+        check(result.text().equals(sample[1]), "equipment card input=" + sample[0].replace("\n", "\\n")
+          + " rendered=" + result.text() + " expected=" + sample[1]);
+      } catch (RuntimeException error) {
+        check(false, "equipment card cannot render input=" + sample[0].replace("\n", "\\n")
+          + " error=" + error.getMessage());
       }
     }
   }

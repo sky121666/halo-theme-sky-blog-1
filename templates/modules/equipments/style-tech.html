@@ -3,68 +3,75 @@
 
 <!-- ========================================== -->
 <!--   装备页面 - 科技风 (Tech Style)            -->
-<!--   3D卡片 + 暗色内容区布局                   -->
+<!--   双面收藏卡与明暗自适应展示区               -->
 <!-- ========================================== -->
 
 <th:block th:fragment="style-tech" th:with="cfg = ${theme.config.plugins.equipment?.basic_info},
+             styleCfg = ${theme.config.plugins.equipment?.style_settings},
+             savedNav=${#strings.trim(styleCfg?.['group_navigation'] ?: '')},
+             oldTabs=${styleCfg?.['tab_style'] ?: ''},
+             groupNav=${savedNav.matches('directory|tabs|index') ? savedNav : (oldTabs == 'underline' or oldTabs == 'chips' ? 'tabs' : (oldTabs == 'glass' ? 'index' : 'directory'))},
+             colorModes='material|theme|custom',
+             pageColor=${#strings.trim(styleCfg?.['color_source'] ?: '')},
+             defaultColor=${pageColor.matches(colorModes) ? pageColor : 'material'},
+             defaultFinish = ${#strings.trim(styleCfg?.['card_finish'])},
              pageTitle = ${cfg?.page_title ?: '我的装备'},
-             pageSubtitle = ${cfg?.page_subtitle ?: ''},
-             pageDesc = ${cfg?.page_description ?: '分享我日常使用的硬件与软件'},
+             pageSubtitle = ${#strings.trim(cfg?.page_subtitle ?: '')},
+             pageDesc = ${#strings.trim(cfg?.page_description ?: '')},
              currentGroup = ${param.group != null and !#lists.isEmpty(param.group) and !#strings.isEmpty(#strings.trim(param.group[0])) ? param.group[0] : ''}">
-    <div id="equipment">
+    <div id="equipment" class="equipment-gallery" th:data-group-nav="${groupNav}">
 
-        <!-- 页面头部（容器外） - Apple Style 一致性设计 -->
-        <header class="mb-10 px-1">
-            <div class="flex items-end justify-between">
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-bold text-base-content tracking-tight mb-2"
-                        th:text="${pageTitle}">我的装备</h1>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-base-content/60">
-                        <span th:if="${!#strings.isEmpty(pageSubtitle)}" class="text-base-content/80"
-                            th:text="${pageSubtitle}">好物分享</span>
-                        <span th:if="${!#strings.isEmpty(pageSubtitle) and !#strings.isEmpty(pageDesc)}"
-                            class="hidden sm:inline-block w-1 h-1 rounded-full bg-base-content/20"></span>
-                        <p th:if="${!#strings.isEmpty(pageDesc)}" class="text-base-content/40" th:text="${pageDesc}">描述
-                        </p>
-                    </div>
-                </div>
-
-                <!-- 统计胶囊 -->
-                <div
-                    class="hidden md:flex items-center gap-2.5 px-4 py-2 rounded-full bg-base-content/5 backdrop-blur-md border border-base-content/5">
-                    <span class="text-lg font-bold text-base-content tabular-nums"
-                        th:text="${equipments.total}">0</span>
-                    <span class="text-xs text-base-content/50 font-medium tracking-wide uppercase">Items</span>
-                </div>
-            </div>
+        <header class="equipment-header">
+            <h1 th:text="${pageTitle}">我的装备</h1>
+            <nav class="equipment-index" aria-label="装备分组"
+                th:with="activeGroup=${groups.^[metadata.name == #vars.currentGroup]}">
+                <th:block th:if="${groupNav == 'tabs'}">
+                    <th:block th:replace="~{modules/equipments/style-tech :: group-list}" />
+                </th:block>
+                <details th:unless="${groupNav == 'tabs'}" class="equipment-directory">
+                    <summary class="index-toggle">
+                        <span class="sr-only">切换装备分组，</span>
+                        <span th:if="${groupNav == 'index'}" class="index-symbol icon-[heroicons--squares-2x2]" aria-hidden="true"></span>
+                        <span class="index-current" th:text="${#strings.isEmpty(currentGroup) ? '全部藏品' : (activeGroup?.spec?.displayName ?: '选择分组')}">全部藏品</span>
+                        <span class="index-chevron" aria-hidden="true"></span>
+                    </summary>
+                    <th:block th:replace="~{modules/equipments/style-tech :: group-list}" />
+                </details>
+            </nav>
         </header>
 
-        <!-- 展示区容器 (毛玻璃效果) -->
-        <div data-glow-owner="integration" class="sky-glow-card equipment-showcase">
-
-            <th:block th:replace="~{modules/equipments/group-switch :: navigation(${groups}, ${currentGroup}, ${theme.config.plugins.equipment?.style_settings?.tab_style ?: 'pills'})}" />
-
-            <!-- 当前路由的分页结果；分组过滤由插件处理。 -->
-            <div>
-                <div class="equipment-grid">
-                    <th:block th:each="equipment, stat : ${equipments.items}">
-                        <th:block
-                            th:replace="~{modules/equipments/card :: equipment-card(${equipment}, ${null}, ${stat})}">
-                        </th:block>
-                    </th:block>
-                </div>
-
-                <!-- 分页 -->
-                <th:block th:if="${equipments.totalPages > 1}" th:replace="~{modules/categories/pagination :: pagination(
-                        context=@{/equipments/},
-                        prevUrl=${equipments.prevUrl},
-                        nextUrl=${equipments.nextUrl},
-                        totalPages=${equipments.totalPages},
-                        page=${equipments.page},
-                        hasPrevious=${equipments.hasPrevious},
-                        hasNext=${equipments.hasNext}
-                    )}" />
-            </div>
+        <div class="equipment-showcase">
+            <section th:unless="${#lists.isEmpty(equipments.items)}" class="collection-folio" data-folio
+                aria-label="装备收藏册"
+                th:with="items=${equipments.items}, requested=${param['piece'] == null or #lists.isEmpty(param['piece']) ? '' : param['piece'][0]},
+                         match=${items.^[metadata.name == #vars.requested]},
+                         selected=${match ?: (requested == '~last' ? items[items.size() - 1] : items[0])},
+                         route=${equipments.page > 1 ? '/equipments/page/' + equipments.page : '/equipments'},
+                         offset=${equipments.page &lt;= 1 ? 0 : (equipments.hasNext ? (equipments.page - 1) * items.size() : equipments.total - items.size())}">
+                <article th:each="equipment, stat : ${items}" class="collection-leaf"
+                    th:data-piece="${equipment.metadata.name}" th:hidden="${equipment.metadata.name != selected.metadata.name}"
+                    th:aria-label="${equipment.spec.displayName}"
+                    th:with="ordinal=${offset + stat.count}, itemGroup=${groups.^[metadata.name == #vars.equipment.spec.groupName]},
+                             specification=${#strings.trim(equipment.spec['specification'] ?: '')}">
+                    <div class="exhibit-bay">
+                        <div class="exhibit-mount">
+                            <th:block th:replace="~{modules/equipments/card :: equipment-card(${equipment}, ${equipment.metadata.name == selected.metadata.name})}" />
+                        </div>
+                    </div>
+                    <div class="folio-controls">
+                        <nav class="exhibit-pager" aria-label="逐件翻阅">
+                            <th:block th:replace="~{modules/equipments/style-tech :: turn(-1, ${stat.first ? null : items[stat.index - 1].metadata.name}, ${equipments.hasPrevious ? equipments.prevUrl : null})}" />
+                            <span class="exhibit-position" th:aria-label="|第 ${ordinal} 件，共 ${equipments.total} 件|">
+                                <b th:text="${#numbers.formatInteger(ordinal, 2)}">01</b>
+                                <span aria-hidden="true">/</span>
+                                <span th:text="${#numbers.formatInteger(equipments.total, 2)}">09</span>
+                            </span>
+                            <th:block th:replace="~{modules/equipments/style-tech :: turn(1, ${stat.last ? null : items[stat.index + 1].metadata.name}, ${equipments.hasNext ? equipments.nextUrl : null})}" />
+                        </nav>
+                    </div>
+                </article>
+                <p class="sr-only" aria-live="polite" aria-atomic="true" data-folio-status></p>
+            </section>
 
             <div th:if="${#lists.isEmpty(equipments.items)}" role="status"
                 class="py-16 flex flex-col items-center justify-center text-base-content/40 bg-base-100/50 backdrop-blur rounded-2xl border-2 border-dashed border-base-content/10">
@@ -73,7 +80,38 @@
             </div>
 
         </div>
+        <footer class="equipment-colophon" th:if="${(pageSubtitle != '' and pageSubtitle != '好物分享') or (pageDesc != '' and pageDesc != '分享我日常使用的硬件与软件')}">
+            <span th:if="${pageSubtitle != '' and pageSubtitle != '好物分享'}" th:text="${pageSubtitle}"></span>
+            <span th:if="${pageDesc != '' and pageDesc != '分享我日常使用的硬件与软件'}" th:text="${pageDesc}"></span>
+        </footer>
     </div>
+</th:block>
+
+    <div th:fragment="group-list" class="equipment-index-track">
+        <a class="index-entry" th:href="@{/equipments}" th:attr="aria-current=${#strings.isEmpty(currentGroup) ? 'page' : null}">
+            <span class="index-icon icon-[heroicons--squares-2x2]" aria-hidden="true"></span>
+            <span class="index-name">全部藏品</span>
+        </a>
+        <a class="index-entry" th:each="group : ${groups}" th:href="@{/equipments(group=${group.metadata.name})}"
+            th:attr="aria-current=${currentGroup == group.metadata.name ? 'page' : null},title=${group.spec.displayName}">
+            <span class="index-icon" aria-hidden="true" th:if="${!#strings.isEmpty(#annotations.get(group, 'icon'))}" th:utext="${#annotations.get(group, 'icon')}"></span>
+            <span class="index-icon icon-[heroicons--folder]" aria-hidden="true" th:unless="${!#strings.isEmpty(#annotations.get(group, 'icon'))}"></span>
+            <span class="index-name" th:text="${group.spec.displayName}"></span>
+            <small th:if="${group.status?.equipmentCount != null}"><span th:text="${group.status.equipmentCount}"></span><span class="sr-only"> 件</span></small>
+        </a>
+    </div>
+
+<th:block th:fragment="turn(step, neighbor, boundary)"
+    th:with="previous=${step &lt; 0}, label=${previous ? '上一件' : '下一件'},
+             icon=${previous ? 'icon-[heroicons--arrow-left]' : 'icon-[heroicons--arrow-right]'}">
+    <a th:if="${neighbor != null or boundary != null}" class="exhibit-turn"
+        th:data-step="${step}" th:data-target-piece="${neighbor}" th:rel="${neighbor == null ? (previous ? 'prev' : 'next') : null}"
+        th:href="${neighbor != null} ? (${#strings.isEmpty(currentGroup)} ? @{${route}(piece=${neighbor})} : @{${route}(group=${currentGroup},piece=${neighbor})}) : (${previous} ? @{${boundary}(piece='~last')} : @{${boundary}})">
+        <span aria-hidden="true" th:class="${icon}"></span><span class="sr-only" th:text="${label}"></span>
+    </a>
+    <span th:unless="${neighbor != null or boundary != null}" class="exhibit-turn" aria-disabled="true" th:data-step="${step}">
+        <span aria-hidden="true" th:class="${icon}"></span><span class="sr-only" th:text="${label}"></span>
+    </span>
 </th:block>
 
 </html>

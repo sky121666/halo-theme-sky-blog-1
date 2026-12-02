@@ -16,7 +16,8 @@ export function ignoreDocumentVisit(url, base, element) {
 
 export function resolveThemeUrl(input, origin) {
   const url = new URL(input, origin);
-  const keys = localQueryKeys[url.pathname.replace(/\/$/, "")];
+  const path = url.pathname.replace(/\/$/, "");
+  const keys = /^\/equipments(?:\/page\/\d+)?$/.test(path) ? ["piece"] : localQueryKeys[path];
   if (!keys) return input;
   for (const key of keys) url.searchParams.delete(key);
   url.searchParams.sort();

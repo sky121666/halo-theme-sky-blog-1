@@ -194,6 +194,10 @@ spec:
               grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
             }
             form#pages .sky-login-previews img { height: 72px; }
+            .sky-equipment-navigation .formkit-options {
+              grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+            }
+            .sky-equipment-navigation .formkit-label img { height: auto; aspect-ratio: 9 / 4; object-fit: cover; }
             .sky-settings-preview .formkit-wrapper:hover { border-color: #6b7280; }
             .sky-settings-preview .formkit-wrapper:has(input:checked) {
               border-color: #4ccba0;
@@ -1439,12 +1443,12 @@ spec:
                 page: post-page,
               }
             - {
-                label: 插件装备_展示区与分组,
+                label: 插件装备_分组按钮,
                 value: equipment-page,
                 category: 插件,
                 plugin: 装备,
                 keywords: "3D、设备、分组按钮",
-                scope: 装备页的 3D 展示区外框和分组按钮。,
+                scope: 装备页的分组按钮。收藏卡的反光由卡面材质决定。,
                 owner: integration,
               }
             - {
@@ -6968,9 +6972,10 @@ spec:
               page_subtitle: 好物分享
               page_description: 分享我日常使用的硬件与软件
             style_settings:
-              mode: tech
-              tab_style: pills
-              hero_background: https://www.dmoe.cc/random.php
+              card_finish: signature
+              color_source: material
+              custom_color: "#8b5cf6"
+              group_navigation: directory
           children:
             - $formkit: group
               name: basic_info
@@ -7002,52 +7007,79 @@ spec:
               name: style_settings
               label: 卡片与分组
               value:
-                mode: "tech"
-                tab_style: "pills"
-                hero_background: "https://www.dmoe.cc/random.php"
+                card_finish: signature
+                color_source: material
+                custom_color: "#8b5cf6"
+                group_navigation: directory
               children:
                 - $formkit: radio
                   outer-class: sky-settings-preview
                   __raw__sectionsSchema: *sky_settings_preview_label
-                  id: mode
-                  name: mode
-                  label: 装备卡片布局
-                  help: 应用于整个装备页。单张卡片的强调色在对应装备的元数据里设置。
-                  value: tech
+                  name: card_finish
+                  key: equipment_card_finish_field
+                  label: 默认卡面材质
+                  value: signature
+                  preserve: true
+                  help: 决定折光、纹理和反射方式。单件装备可在元数据中覆盖。
                   options:
-                    - label: 3D 卡片
-                      value: tech
-                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/tech.svg }
-                    - label: 带页首背景图的卡片
-                      value: simple
-                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/simple.svg }
+                    - label: 棱镜 × 虹彩
+                      value: signature
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-signature.webp }
+                    - label: 棱镜
+                      value: prism
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-prism.webp }
+                    - label: 虹彩
+                      value: rainbow
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-rainbow.webp }
+                    - label: 珍珠
+                      value: pearl
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-pearl.webp }
+                    - label: 星闪
+                      value: sparkle
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-sparkle.webp }
+                    - label: 镜铬
+                      value: chrome
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-chrome.webp }
+                    - label: 蚀刻
+                      value: etched
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/finish-etched.webp }
                 - $formkit: radio
                   outer-class: sky-setting-segments
-                  name: tab_style
-                  key: tab_style_field
-                  label: 分组按钮样式
-                  value: pills
+                  id: sky_equipment_color_source
+                  name: color_source
+                  label: 默认卡面色彩
+                  value: material
+                  help: 默认使用材质原色。主题色和自定义色同时用于正反面的反光、镀边和卡片周围的柔光。
                   options:
-                    - label: 药丸胶囊
-                      value: pills
-                    - label: 芯片边框
-                      value: chips
-                    - label: 下划线
-                      value: underline
-                    - label: 玻璃
-                      value: glass
-                - $formkit: attachment
+                    - { label: 材质原色, value: material }
+                    - { label: 主题色, value: theme }
+                    - { label: 自定义色, value: custom }
+                - $formkit: color
+                  name: custom_color
+                  key: sky_equipment_custom_color
+                  label: 自定义卡面色
+                  value: "#8b5cf6"
                   preserve: true
-                  name: hero_background
-                  key: hero_background_field
-                  label: 页首背景图
-                  help: 建议使用 16:9 图片。
-                  if: $get(mode).value === 'simple'
-                  value: "https://www.dmoe.cc/random.php"
-                  accepts:
-                    - "image/*"
+                  if: $get(sky_equipment_color_source).value === 'custom'
+                - $formkit: radio
+                  outer-class: sky-settings-preview sky-equipment-navigation
+                  __raw__sectionsSchema: *sky_settings_preview_label
+                  name: group_navigation
+                  key: sky_equipment_group_navigation
+                  label: 分组导航
+                  value: directory
+                  help: 侧边目录在窄屏收起，横向页签支持滑动，折叠索引点击当前组名展开。
+                  options:
+                    - label: 侧边目录
+                      value: directory
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/group-directory.webp }
+                    - label: 横向页签
+                      value: tabs
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/group-tabs.webp }
+                    - label: 折叠索引
+                      value: index
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/equipment/group-index.webp }
 
-          # ===== 侧边栏设置 =====
           __raw__sectionsSchema:
             outer:
               attrs:

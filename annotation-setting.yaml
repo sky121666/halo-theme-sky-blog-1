@@ -19,7 +19,7 @@ spec:
       help: "选择装备分组的图标"
 
 ---
-# 装备卡片样式配置 (战术终端版)
+# 单件装备的卡面、色彩与规格
 apiVersion: v1alpha1
 kind: AnnotationSetting
 metadata:
@@ -30,46 +30,76 @@ spec:
     kind: Equipment
   formSchema:
     - $formkit: toggle
-      id: cardStyle
-      name: "cardStyle"
-      label: 卡片强调色
-      help: 仅用于当前装备。主题色跟随站点主色。
+      name: cardFinish
+      label: 3D 卡面材质
+      help: 跟随装备页会使用主题默认材质。启用页面缓存时，保存后可在 Halo 仪表盘刷新页面缓存。
+      value: inherit
       render-type: image
-      size: 66
+      size: 72
       gap: 8
       options:
-        - label: "白银"
-          value: "silver"
-          render: /themes/theme-sky-blog-1/assets/previews/equipment/silver.svg
-        - label: "黄金"
-          value: "gold"
-          render: /themes/theme-sky-blog-1/assets/previews/equipment/gold.svg
-        - label: "炫彩"
-          value: "rainbow"
-          render: /themes/theme-sky-blog-1/assets/previews/equipment/rainbow.svg
-        - label: "自定义颜色"
-          value: "custom"
-          render: /themes/theme-sky-blog-1/assets/previews/equipment/custom.svg
-        - label: "主题色"
-          value: "theme"
-          render: /themes/theme-sky-blog-1/assets/previews/equipment/theme.svg
-      value: "gold"
-
-    # 自定义颜色 (仅 custom 模式生效)
-    - $formkit: "color"
+        - label: 跟随装备页
+          value: inherit
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/tech.svg
+        - label: 棱镜 × 虹彩
+          value: signature
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-signature.webp
+        - label: 棱镜
+          value: prism
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-prism.webp
+        - label: 虹彩
+          value: rainbow
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-rainbow.webp
+        - label: 珍珠
+          value: pearl
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-pearl.webp
+        - label: 星闪
+          value: sparkle
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-sparkle.webp
+        - label: 镜铬
+          value: chrome
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-chrome.webp
+        - label: 蚀刻
+          value: etched
+          render: /themes/theme-sky-blog-1/assets/previews/equipment/finish-etched.webp
+    - $formkit: select
+      id: cardStyle
+      name: cardStyle
+      label: 卡面色彩
+      help: 同时影响卡面和周围的柔光。可跟随装备页，也可为这件装备单独选择颜色。
+      value: inherit
+      options:
+        - { label: 跟随装备页, value: inherit }
+        - { label: 材质原色, value: material }
+        - { label: 主题色, value: theme }
+        - { label: 自定义色, value: custom }
+    - $formkit: color
       if: "$get(cardStyle).value === 'custom'"
-      name: "customColor"
-      label: "自定义颜色"
-      help: "选择一个自定义的强调色"
+      preserve: true
+      name: customColor
+      label: 自定义卡面色
+      help: 用于这张卡的反光、镀边、翻面压印和背景柔光。
       value: "#8b5cf6"
 
-    # 规格参数 (多行文本，支持进度条)
+    # 规格参数
     - $formkit: "textarea"
       name: "specs"
       label: "规格参数"
-      help: "每行一个参数。基础格式: KEY: VALUE。带进度条: KEY: VALUE | 百分比(0-100)，仅限4条数据"
-      placeholder: "核心架构: Blackwell | 100\n显存容量: 32GB GDDR7 | 80\n热设计功耗: 450W | 65\n发布日期: 2025 Q1"
+      help: 每行填写一个参数，格式为「名称：数值或说明」。
+      placeholder: "核心架构：Blackwell\n显存容量：32GB GDDR7\n热设计功耗：450W\n发布日期：2025 Q1"
       rows: 4
+
+    - $formkit: text
+      name: featuredSpec
+      label: 卡背主展示参数
+      help: 填写上方已有的参数名称。留空时展示第一条，可以选文字参数。
+      placeholder: 侧滚轮
+
+    - $formkit: text
+      name: detailFocus
+      label: 卡背图片焦点
+      help: 从封面的左上角起算，填写横向和纵向百分比。留空时显示整件装备。
+      placeholder: "61,37"
 
 ---
 # 菜单图标配置
