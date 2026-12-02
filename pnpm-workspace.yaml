@@ -11,11 +11,10 @@ allowBuilds:
   esbuild@0.28.2: true
 
 overrides:
+  # Halo renders the theme with Thymeleaf. The Console extension uses host Vue and needs no local SSR runtime.
+  "vue@3.5.41>@vue/server-renderer": "-"
   # Security fixes scoped to verified build-tool callers; remove when upstream adopts them.
-  "@eslint/config-array@0.23.5>minimatch": 11.0.4
-  "@typescript-eslint/typescript-estree@8.70.1>minimatch": 11.0.4
-  "archiver-utils@5.0.2>glob": 14.0.3
-  "eslint@10.11.0>minimatch": 11.0.4
+  "archiver-utils@5.0.2>glob": 14.0.7
   "@humanfs/node@0.16": 0.16.8
   "brace-expansion@2": 2.1.7
   "brace-expansion@5": 5.0.12

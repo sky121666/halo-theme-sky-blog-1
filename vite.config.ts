@@ -116,7 +116,7 @@ export default defineConfig({
   build: {
     outDir: "templates/assets",
     minify: "esbuild", // esbuild 压缩更快且不会产生变量名冲突
-    rollupOptions: {
+    rolldownOptions: {
       preserveEntrySignatures: "strict",
       input: generateEntries(),
       output: {
@@ -125,8 +125,9 @@ export default defineConfig({
         // 入口文件通过模板中的 ?v=version 控制缓存，分包文件名追加版本，避免新入口命中旧 chunk
         chunkFileNames: `js/chunks/[name]-${assetVersion}.js`,
         assetFileNames: (assetInfo) => {
-          if (assetInfo.name && assetInfo.name.endsWith(".css")) {
-            const name = assetInfo.name.replace(".css", "");
+          const assetName = assetInfo.names[0] ?? "";
+          if (assetName.endsWith(".css")) {
+            const name = assetName.slice(0, -4);
             if (/^links-[a-z]+-style$/.test(name)) {
               return `css/${name.slice(0, -6)}.css`;
             }
@@ -139,7 +140,9 @@ export default defineConfig({
             return `css/${name}.css`;
           }
           // These scenes are also selected server-side as full-screen wallpapers.
-          if (/^(land-mountain|silk-wisteria|avatars-gallery|editorial-scene|stars-atmosphere)\.webp$/.test(assetInfo.name ?? "")) {
+          if (
+            /^(land-mountain|silk-wisteria|avatars-gallery|editorial-scene|stars-atmosphere)\.webp$/.test(assetName)
+          ) {
             return `assets/[name]-${assetVersion}[extname]`;
           }
           if (assetInfo.originalFileNames.some((file) => normalizePath(file).includes("/links/layouts/"))) {

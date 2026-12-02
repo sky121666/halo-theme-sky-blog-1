@@ -7,7 +7,13 @@ const typescriptFiles = ["src/**/*.ts", "vite.config.ts", "ui-plugin/vite.config
 
 export default [
   {
-    ignores: ["dist/**", "ui-plugin/dist/**", "node_modules/**", "templates/assets/**", "src/static/qrcode/qrcode.min.js"],
+    ignores: [
+      "dist/**",
+      "ui-plugin/dist/**",
+      "node_modules/**",
+      "templates/assets/**",
+      "src/static/qrcode/qrcode.min.js",
+    ],
   },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended.map((config) => ({

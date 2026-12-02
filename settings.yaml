@@ -785,7 +785,7 @@ spec:
                           min: 0
                           max: 100
                           step: 1
-                          validation: &wallpaper_visibility_rule 'number|between:0,100|matches:/^(?!0[0-9])[0-9]+$/'
+                          validation: &wallpaper_visibility_rule "number|between:0,100|matches:/^(?!0[0-9])[0-9]+$/"
                           validationMessages: { matches: &wallpaper_integer_hint 请输入 0 到 100 的整数。 }
                         - $formkit: number
                           id: sky_bg_dark_strength
@@ -6441,7 +6441,7 @@ spec:
               enable: true
               apply_title: 想要交换友链？
               apply_description: 如果你也有一个优质的网站或博客，欢迎与我交换友链。请确保你的网站内容健康、定期更新，并已添加本站链接。
-              apply_url: ''
+              apply_url: ""
           children:
             - $formkit: radio
               id: sky_links_section
@@ -6566,7 +6566,7 @@ spec:
                 enable: true
                 apply_title: "想要交换友链？"
                 apply_description: "如果你也有一个优质的网站或博客，欢迎与我交换友链。请确保你的网站内容健康、定期更新，并已添加本站链接。"
-                apply_url: ''
+                apply_url: ""
               children:
                 - $formkit: switch
                   id: apply_enable

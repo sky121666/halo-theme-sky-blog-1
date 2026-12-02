@@ -276,6 +276,53 @@ function createArchiveReader(requestedPath) {
   };
 }
 
+function verifyThemePackage(context) {
+  const releaseDirectory = /^(?:templates\/|ui-plugin\/dist\/|i18n\/)/;
+  const releaseRootFile = /^(?:README\.md|LICENSE|screenshot\.(?:png|jpe?g|webp)|[^/]+\.ya?ml)$/;
+  const forbiddenPart = /^(?:\.{1,2}|\.git|\.env(?:\..*)?|\.local-qa|\.DS_Store|node_modules)$/i;
+  for (const file of context.files) {
+    if (
+      (!releaseDirectory.test(file) && !releaseRootFile.test(file)) ||
+      file.split("/").some((part) => !part || forbiddenPart.test(part)) ||
+      file.includes("\\") ||
+      /\.(?:map|log)$/i.test(file)
+    ) {
+      fail(`主题包含非发布文件：${file}`);
+    }
+  }
+
+  const uiDirectory = "ui-plugin/dist";
+  const manifest = `${uiDirectory}/ui-plugin.json`;
+  const buildFiles = [
+    "theme.yaml",
+    "settings.yaml",
+    "templates/assets/js/main.js",
+    "templates/assets/css/main.css",
+    manifest,
+  ];
+  const provider = JSON.parse(fs.readFileSync(path.join(rootDir, manifest), "utf8"));
+  if (provider?.format !== "esm") fail(`${manifest}：Halo 设置扩展需使用 ESM 格式`);
+  for (const [key, extension] of [["entry", ".js"], ["style", ".css"]]) {
+    const value = provider?.[key];
+    if (key === "style" && value === undefined) continue;
+    if (
+      typeof value !== "string" ||
+      !/^\.\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(value) ||
+      !value.endsWith(extension)
+    ) {
+      fail(`${manifest}：${key} 必须指向扩展目录内的 ${extension} 文件`);
+      continue;
+    }
+    buildFiles.push(`${uiDirectory}/${value.slice(2)}`);
+  }
+  for (const file of buildFiles) {
+    const packaged = context.read(file);
+    if (packaged !== null && packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
+      fail(`主题包资源与当前构建不一致：${file}`);
+    }
+  }
+}
+
 function createContext(reader) {
   const cache = new Map();
 
@@ -720,6 +767,7 @@ if (options.help) {
         ? createSourceReader()
         : createArchiveReader(typeof options.archive === "string" ? options.archive : undefined);
     context = createContext(reader);
+    if (options.archive === true) verifyThemePackage(context);
     runContracts(context);
   } catch (error) {
     fail(`无法初始化校验输入：${error.message}`);
@@ -729,6 +777,7 @@ if (options.help) {
     console.error(`SEO 契约验证失败（${failures.length} 项，${context?.label ?? "输入初始化"}）：`);
     for (const failure of failures) console.error(`- ${failure}`);
   } else {
+    if (options.archive === true) console.log("主题包文件范围、版本声明与前后台入口验证通过。");
     console.log(`SEO 契约验证通过（${context.label}）：${stats.layouts} 个真实布局均由统一 seo-head 接管。`);
     console.log(
       `已校验 ${stats.images} 个静态图片 alt、${stats.headings} 个关键 H1、${stats.paginationAnchors} 个分页锚点及内容 main 所有权。`,
