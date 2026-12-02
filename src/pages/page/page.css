@@ -12,20 +12,25 @@
 /* ========================================== */
 
 #page-container {
-  max-width: 56rem; /* max-w-4xl */
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  --page-block-padding: 2rem;
+  padding-block-end: var(--page-block-padding);
+}
+
+#page-container > .page-body {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
 }
 
 @media (min-width: 768px) {
   #page-container {
-    padding: 3rem 1rem;
+    --page-block-padding: 3rem;
   }
 }
 
 @media (min-width: 1024px) {
   #page-container {
-    padding: 4rem 1rem;
+    --page-block-padding: 4rem;
   }
 }
 
@@ -33,22 +38,17 @@
 /*              页面头部                       */
 /* ========================================== */
 
-#page-cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 21 / 9;
-  margin-bottom: 2rem;
-  border-radius: 1rem;
-  object-fit: cover;
-}
-
-#page-cover[hidden] {
-  display: none;
-}
-
 #page-header {
+  --page-nav-overlap: calc(var(--spacing) * 16);
+  position: relative;
+  isolation: isolate;
   margin-bottom: 2rem;
   text-align: center;
+}
+
+/* 封面延伸到公共导航背后；无图或加载失败时，普通标题沿正常文档流排列。 */
+#page-header:has(> #page-cover:not([hidden])) {
+  margin-block-start: calc(-1 * var(--page-nav-overlap));
 }
 
 @media (min-width: 768px) {
@@ -57,11 +57,50 @@
   }
 }
 
+#page-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+#page-cover[hidden] {
+  display: none;
+}
+
+#page-header > .page-heading {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: var(--page-block-padding) 1rem 0;
+}
+
+#page-cover:not([hidden]) + .page-heading {
+  min-height: calc(var(--page-nav-overlap) + clamp(13rem, 30vw, 26rem));
+  padding-block: calc(var(--page-nav-overlap) + 2rem) 3.5rem;
+  background: radial-gradient(
+    ellipse 90% 53% at 50% 54%,
+    rgb(9 15 24 / 64%),
+    rgb(9 15 24 / 49%) 52%,
+    transparent 100%
+  );
+}
+
 #page-title {
+  max-width: 54rem;
   font-size: 1.875rem; /* text-3xl */
   font-weight: 700;
-  margin-bottom: 1rem;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--color-base-content);
+}
+
+#page-cover:not([hidden]) + .page-heading #page-title {
+  color: #fff;
+  text-shadow: 0 2px 1rem rgb(9 15 24 / 65%);
 }
 
 @media (min-width: 768px) {

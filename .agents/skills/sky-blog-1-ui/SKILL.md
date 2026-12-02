@@ -11,6 +11,7 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 
 | 改动 | 优先参考 |
 | --- | --- |
+| 公共 Header 与页首 Banner 的衔接、独立页封面 | [公共导航与通栏封面](references/appearance-and-daisyui.md#公共导航与通栏封面) |
 | 常规页面、组件、视觉或动效 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
 | 设置继承、侧栏、Dock、分享、列表与 Console 表单 | [设置与共用组件](references/settings-and-components.md) |
 | Finder、API、权限、功能降级、插件挂载或切页故障 | [插件能力与切页](references/plugins-and-navigation.md) |

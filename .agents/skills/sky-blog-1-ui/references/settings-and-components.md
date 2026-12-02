@@ -23,6 +23,6 @@
 
 ## 适配实例与验收
 
-- **友链封面**复用站长可上传或填写 URL 的首页图片字段。检查首页分组缺失、封面关闭、空图片和非图片模式是否回退到无图页头，以及配置图片后是否显示。要补充新媒体能力时，先核对现有字段是否足够表达需求。 [首页横幅背景](../../../../templates/modules/index/header/background.html) · [友链模板](../../../../templates/modules/links/content.html)
+- **友链横幅**由 `display_settings.cover_source` 选图。默认使用所选布局的场景图，「跟随首页」读取已启用的首页静态图片，「自定义」读取支持上传和输入 URL 的 `cover_image`。「跟随首页」遇到横幅关闭、非图片模式或空地址时回退布局场景。「自定义」地址为空时也使用布局场景。 [主题设置](../../../../settings.yaml) · [友链布局](../../../../templates/modules/links/layout.html) · [横幅来源与回退](../../../../templates/modules/global-background.html)
 - **模板数据**涉及配置读取时用 `pnpm run verify:template-data` 核对 Map 与 Jackson 表示的渲染。缺少整个分组与缺少单个键都可能出现。以脚本输出为准记录实际运行或跳过。
 - **真实设置**涉及保存时，在本轮指定的开发实例验证保存、重开和实际页面。带可配置侧栏的页面检查开关两态，并用窄内容栏核对长标题、筛选和主要动作。

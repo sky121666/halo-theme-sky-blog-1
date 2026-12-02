@@ -1,52 +1,56 @@
 <!-- 单页面内容 -->
 <th:block th:fragment="content">
   <article id="page-container">
-    <!-- 单页封面由页面设置提供；未配置或加载失败时不占用空间。 -->
-    <img
-      id="page-cover"
-      th:if="${!#strings.isEmpty(singlePage.spec.cover)}"
-      th:src="${singlePage.spec.cover}"
-      alt=""
-    />
-    <!-- 页面标题 -->
     <header id="page-header">
-      <h1 id="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
+      <img
+        id="page-cover"
+        th:if="${!#strings.isEmpty(singlePage.spec.cover)}"
+        th:src="${singlePage.spec.cover}"
+        alt=""
+        decoding="async"
+        fetchpriority="high"
+      />
+      <div class="page-heading">
+        <h1 id="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
+      </div>
     </header>
 
-    <!-- 分割线 -->
-    <div class="divider"></div>
+    <div class="page-body">
+      <!-- 分割线 -->
+      <div class="divider"></div>
 
-    <!-- 文章内容 -->
-    <div
-      id="article-content"
-      th:utext="${singlePage.content?.content}"
-    >
-      <p>页面内容...</p>
-    </div>
-
-    <!-- 底部分割线 -->
-    <div class="divider"></div>
-
-    <!-- 底部提示 -->
-    <footer id="page-footer">
-      <p>如有疑问，请通过站点提供的联系方式与我们取得联系。</p>
-    </footer>
-
-    <!-- 单页评论也是 Restricted Reading「评论后可见」模式的解锁锚点。 -->
-    <section
-      id="page-comments"
-      th:if="${haloCommentEnabled and (singlePage.spec.allowComment == null || singlePage.spec.allowComment)}"
-    >
-      <h2 id="page-comments-title">评论留言</h2>
-      <div id="page-comments-card" class="sky-glow-card" data-glow-owner="reading">
-        <halo:comment
-          group="content.halo.run"
-          kind="SinglePage"
-          th:attr="name=${singlePage.metadata.name}"
-          colorScheme="system"
-        >
-        </halo:comment>
+      <!-- 文章内容 -->
+      <div
+        id="article-content"
+        th:utext="${singlePage.content?.content}"
+      >
+        <p>页面内容...</p>
       </div>
-    </section>
+
+      <!-- 底部分割线 -->
+      <div class="divider"></div>
+
+      <!-- 底部提示 -->
+      <footer id="page-footer">
+        <p>如有疑问，请通过站点提供的联系方式与我们取得联系。</p>
+      </footer>
+
+      <!-- 单页评论也是 Restricted Reading「评论后可见」模式的解锁锚点。 -->
+      <section
+        id="page-comments"
+        th:if="${haloCommentEnabled and (singlePage.spec.allowComment == null || singlePage.spec.allowComment)}"
+      >
+        <h2 id="page-comments-title">评论留言</h2>
+        <div id="page-comments-card" class="sky-glow-card" data-glow-owner="reading">
+          <halo:comment
+            group="content.halo.run"
+            kind="SinglePage"
+            th:attr="name=${singlePage.metadata.name}"
+            colorScheme="system"
+          >
+          </halo:comment>
+        </div>
+      </section>
+    </div>
   </article>
 </th:block>

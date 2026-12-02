@@ -4,8 +4,17 @@
 
 - **前台**在 Thymeleaf、Tailwind CSS、daisyUI 和项目图标体系中选用与行为匹配的组件。沿用当前页面的 Alpine.js 或原生交互。链接、按钮、表单和弹层保留相应的导航、焦点和反馈。
 - **配色与字体**沿用主题的外观初始化和字体配置。使用 `base-100`、`base-content`、`primary` 等主题语义色及其对应前景色，按实际 `data-theme` 和 `data-color-scheme` 检查主用明暗主题。站点的自定义颜色走现有配置。 [外观初始化](../../../../templates/modules/theme-script.html) · [字体加载](../../../../templates/modules/font-loader.html) · [Tailwind 入口](../../../../src/common/css/tailwind.css)
-- **背景与横幅**沿用相关设置。复用时核对媒体、遮罩、标题及过渡的关系，按页面内容决定哪些部分适用。核对切页后 `#swup-page-extras` 中的页面背景。 [全局背景](../../../../templates/modules/global-background.html) · [首页横幅](../../../../templates/modules/index/header.html)
 - **视觉决策**根据真实内容的长度、密度、主要操作和阅读顺序决定排版。需要比较方向时用相同的数据和视口，比较构图和操作路径。案例中的列数、字号、过渡和装饰是按内容选择的方案。
+
+## 公共导航与通栏封面
+
+封面或场景横幅用作通栏页首时，图像从视口顶边铺到公共导航背后，左右贴边。标题和操作排在导航下方的可见图面上，正文另设阅读宽度。封面高度按内容和设备决定，手机可以收短取景。
+
+- **叠放。** 复用公共导航的置顶、渐变和菜单层级。封面放在正文限宽容器外。导航占据文档流时，由页首或其布局容器向上抵消一次导航高度，标题区按同一尺度留位。当前首页用 `-mt-16`，默认独立页从 `--spacing` 取同一高度。装饰层让出指针事件，菜单和手机抽屉保持可操作。 [公共导航](../../../../templates/modules/nav.html) · [首页布局](../../../../templates/modules/index/layout.html) · [独立页样式](../../../../src/pages/page/page.css)
+- **取图与回退。** 默认独立页将 Halo 的 `singlePage.spec.cover` 渲染为 `<img>`，用 `object-fit: cover` 等比裁切。字段为空或图片加载失败时，标题回到导航下方的正常文档流，同时释放封面高度和上移距离。专题横幅沿用该页已有的图片来源和默认场景。全站壁纸由视觉系统管理，已接入共享的专题页复用服务端对横幅和壁纸是否同图的判断。 [独立页模板](../../../../templates/modules/page/content.html) · [封面失败处理](../../../../src/pages/page/cover.js) · [壁纸与横幅解析](../../../../templates/modules/global-background.html)
+- **明暗与衔接。** 先用公共导航自带的渐变保证菜单可读。标题需要额外对比时，在文字区域局部压暗或提亮。封面底部渐隐时，让实际的页面底色、纹理或壁纸透出，避免在明暗切换时出现一道固定颜色的横带。 [导航渐变](../../../../src/common/css/nav-enhancements.css) · [独立页封面](../../../../src/pages/page/page.css)
+
+**实页验收。** 在桌面、390px 和 320px 手机宽度滚动到页顶，检查有图时封面的上、左边缘坐标为 0，右边缘等于 `document.documentElement.clientWidth`。确认长标题在导航下方能换行、菜单可点、页面无横向溢出，并在明暗模式下查看图文对比。对可选封面，再检查空图、坏图，以及经 Swup 从有图页进入无图页并返回时的标题位置和 `#swup-page-extras` 中的背景。
 
 ## 样式范围与布局隔离
 
