@@ -3,7 +3,7 @@ import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, watch } 
 import "../common/css/wallpaper-image.css";
 
 const configUrl = "/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config";
-const routes = { links: "/links", douban: "/douban", equipment: "/equipments" };
+const routes = { links: "/links", douban: "/douban" };
 
 function pictureUrl(value) {
   const url = typeof value === "string" ? value.trim() : "";

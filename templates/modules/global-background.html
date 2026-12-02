@@ -18,7 +18,7 @@
       validGlobal = ${!#strings.isEmpty(rawGlobal) and rawGlobal.matches(staticImage)},
       mode = ${config?.['wallpaper_mode'] ?: ((oldSource == 'home' or oldSource == 'custom') ? 'image' : (config?.['background_style'] == 'grid' ? 'grid' : 'solid'))},
       globalPicture = ${enabled and mode == 'image' and validGlobal ? rawGlobal : ''},
-      override = ${config?.['overrides']?.[#vars.host]},
+      override = ${host == 'equipment' ? null : config?.['overrides']?.[#vars.host]},
       localSource = ${override?.['source'] ?: 'inherit'},
       localSolid = ${localSource == 'solid'},
       rawLocal = ${localSource == 'banner' ? bannerPicture : (localSource == 'custom' ? #strings.trim(override?.['image']) : '')},

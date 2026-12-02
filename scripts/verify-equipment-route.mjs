@@ -113,9 +113,7 @@ public class EquipmentRouteChecks {
     var context = cardContext(layout, finish, items, Map.of());
     return Jsoup.parse(engine.process("modules/equipments/style-" + layout, Set.of("style-" + layout), context));
   }
-  static Document legacyLayoutPage(SpringTemplateEngine engine, List<?> items, String wallpaper) {
-    var background = m("enable_custom", wallpaper != null, "wallpaper_mode", "image",
-      "wallpaper_source", "custom", "image_url", wallpaper);
+  static Document legacyLayoutPage(SpringTemplateEngine engine, List<?> items, Map<String,Object> background) {
     var components = m("sidebar_settings", m("position", "right", "widgets", List.of()),
       "sidebar_overrides", null, "sidebar_suites", null);
     var context = cardContext("simple", "chrome", items, m("visual", m("global_background", background), "components", components));
@@ -205,13 +203,15 @@ public class EquipmentRouteChecks {
 
     var relic = List.of(equipment("old-item", "group-a", "/item/old", "/fixtures/item.jpg", Map.of("cardFinish", "etched")));
     for (String wallpaper : Arrays.asList(null, "/fixtures/wallpaper.jpg", "/fixtures/hero.jpg")) {
-      var migrated = legacyLayoutPage(engine, relic, wallpaper);
+      var background = m("enable_custom", wallpaper != null, "wallpaper_mode", "image",
+        "wallpaper_source", "custom", "image_url", wallpaper);
+      var migrated = legacyLayoutPage(engine, relic, background);
       check(migrated.select("#swup[data-page-entry=equipment] .holo-scene[data-finish=etched] .holo-product img[src='/fixtures/item.jpg']").size() == 1
         && migrated.select(".ec-card, .eq-hero, link[href*=equipment-simple], link[href*=fonts.googleapis.com]").isEmpty(),
         "a saved simple layout opens the 3D collection with its original equipment");
       var wall = migrated.select("#swup-page-extras .sky-wallpaper img.sky-wallpaper-image");
       check(wall.size() == (wallpaper == null ? 0 : 1) && (wallpaper == null || wall.attr("src").equals(wallpaper)),
-        "the individual page wallpaper is preserved without the retired hero");
+        "the site wallpaper is preserved without the retired hero");
     }
     var colors = List.of(equipment("inherit-color", "group-a"),
       equipment("native-color", "group-a", null, null, Map.of("cardStyle", "material")),
@@ -230,6 +230,38 @@ public class EquipmentRouteChecks {
       check(rendered.select(".holo-scene[style*='#ffab12']").size() == (source.equals("custom") ? 2 : 0)
         && rendered.select(".holo-scene[style*='#2B8']").size() == 1, "the chosen custom color belongs to the right owner");
     }
+  }
+  static void wallpaperChecks(SpringTemplateEngine engine) {
+    var items = List.of(equipment("wallpaper-item", "group-a"));
+    var override = m("source", "inherit", "image", "/fixtures/equipment-wallpaper.jpg",
+      "appearance_mode", "custom", "focus", "top", "focus_mobile", "right",
+      "light_strength", 13, "dark_strength", 17);
+    var background = m("enable_custom", true, "wallpaper_mode", "image",
+      "wallpaper_source", "custom", "image_url", "/fixtures/site-wallpaper.jpg",
+      "image_focus", "left", "image_focus_mobile", "bottom",
+      "image_light_strength", 61, "image_dark_strength", 23, "overrides", m("equipment", override));
+    for (String source : List.of("inherit", "banner", "custom", "solid")) {
+      override.put("source", source);
+      var page = legacyLayoutPage(engine, items, background);
+      var wall = page.select("#swup-page-extras .sky-wallpaper");
+      check(wall.select("img.sky-wallpaper-image").eachAttr("src").equals(List.of("/fixtures/site-wallpaper.jpg"))
+        && wall.attr("data-wallpaper-focus").equals("left") && wall.attr("data-wallpaper-mobile-focus").equals("bottom")
+        && wall.attr("style").contains("--wallpaper-light:61%;") && wall.attr("style").contains("--wallpaper-dark:23%;"),
+        "retired equipment wallpaper source " + source + " inherits the site image and appearance");
+    }
+
+    background.put("wallpaper_mode", "grid");
+    override.put("source", "solid");
+    var grid = legacyLayoutPage(engine, items, background);
+    check(grid.select("#swup .equipment-header-grid").size() == 1
+      && grid.select(".sky-wallpaper, .sky-global-grid").isEmpty(),
+      "the site grid renders in the equipment header with a retired solid override");
+
+    background.put("wallpaper_mode", "solid");
+    override.put("source", "custom");
+    var plain = legacyLayoutPage(engine, items, background);
+    check(plain.select(".sky-wallpaper, .sky-global-grid, .equipment-header-grid").isEmpty(),
+      "the site solid background suppresses a retired equipment wallpaper");
   }
   static void collectionCardChecks(SpringTemplateEngine engine) {
     var first = equipment("lead-item", "group-a", "/item/lead", "/fixtures/lead.png", Map.of());
@@ -363,6 +395,7 @@ public class EquipmentRouteChecks {
     }
     finishChecks(engine);
     legacyCardChecks(engine);
+    wallpaperChecks(engine);
     collectionCardChecks(engine);
     if (failures > 0) throw new AssertionError(failures + " equipment route assertions failed");
     System.out.println(assertions + " equipment route assertions passed");

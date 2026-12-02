@@ -52,7 +52,7 @@
       <th:block th:replace="~{modules/nav :: navbar}" />
 
       <!-- 主要内容区域 -->
-      <main id="swup" data-page="equipment" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="mt-6 flex-1 md:mt-8"
+      <main id="swup" data-page="equipment" class="mt-6 flex-1 md:mt-8"
         data-page-entry="equipment"
         th:data-page-entry-version="${equipmentAssetVersion}">
         <th:block th:replace="~{modules/component-settings :: sidebar('equipment', ~{modules/equipments/content :: equipment-content})}" />

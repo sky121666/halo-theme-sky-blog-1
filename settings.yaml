@@ -761,8 +761,7 @@ spec:
                     $get(enable_custom_bg).value && ($get(sky_bg_mode).value === 'image'
                     || $get(sky_bg_links_source).value === 'banner' || $get(sky_bg_links_source).value === 'custom'
                     || $get(sky_bg_douban_source).value === 'banner' || $get(sky_bg_douban_source).value === 'custom'
-                    || $get(sky_bg_article_source).value === 'banner' || $get(sky_bg_article_source).value === 'custom'
-                    || $get(sky_bg_equipment_source).value === 'banner' || $get(sky_bg_equipment_source).value === 'custom')
+                    || $get(sky_bg_article_source).value === 'banner' || $get(sky_bg_article_source).value === 'custom')
                   attrs: { class: sky-settings-details }
                   children:
                     - $el: summary
@@ -865,7 +864,6 @@ spec:
                     - { label: 友链, value: links }
                     - { label: 豆瓣, value: douban }
                     - { label: 文章, value: article }
-                    - { label: 装备, value: equipment }
                 - $formkit: nativeGroup
                   name: overrides
                   children:
