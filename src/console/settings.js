@@ -101,7 +101,7 @@ const SkyBlogSettingsDisclosure = defineComponent({
 const SkyBlogSettingsRules = defineComponent({
   props: {
     sectionId: { type: String, required: true },
-    title: { type: String, default: "场景规则定制" },
+    title: { type: String, default: "按页面类型设置" },
     description: String,
     listLabel: { type: String, default: "规则列表" },
     emptyText: { type: String, default: "暂无规则，使用全站默认。" },
@@ -195,8 +195,8 @@ const SkyBlogHomeLayoutNotice = defineComponent({
         .filter(({ value }) => props.enabled?.[value] && !selected.has(value))
         .map(({ label }) => label);
       const text = options.some(({ value }) => selected.has(value))
-        ? missing.length && `${missing.join("、")}已开启，尚未加入布局。`
-        : "请添加要显示的模块，或关闭自定义排序。";
+        ? missing.length && `${missing.join("、")}已开启，尚未加入首页模块布局。`
+        : "请添加要显示的模块，或关闭「自定义模块布局」。";
       return text ? h("p", { role: "status", class: "sky-settings-note" }, text) : null;
     };
   },
@@ -265,7 +265,7 @@ const SkyBlogSettingsFeedback = defineComponent({
         if (await activate(step)) continue;
 
         if (field.fallback && (await activate(field.fallback.step)) && mounted) {
-          notice.value = "请先开启对应的设置入口，再定位出错字段。";
+          notice.value = "请先在「设置入口管理」中显示对应的插件入口，再定位出错字段。";
           focusInput(form.querySelector(field.fallback.focus));
         }
         return;

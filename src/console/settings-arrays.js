@@ -43,7 +43,7 @@ function syncPostListSummary(card, rule, arrayId) {
   const hostLabels = (rule.hosts || [rule.host])
     .filter(Boolean)
     .map((host) => postListHosts.get(host) || host);
-  const primary = arrayId === "post_list_suites" ? rule.title || "未命名组规则" : hostLabels[0] || "未设置页面";
+  const primary = arrayId === "post_list_suites" ? rule.title || "未命名的多类型共用规则" : hostLabels[0] || "未选择页面类型";
   const hosts = arrayId === "post_list_suites" && hostLabels.length ? `适用 ${hostLabels.join("、")}` : null;
   setCardLabels(
     card,

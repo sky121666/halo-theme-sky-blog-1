@@ -134,11 +134,11 @@ export default defineComponent({
         h("figcaption", label),
       ]);
       let note = "";
-      if (pending) note = "正在读取已保存的 Banner";
+      if (pending) note = "正在读取已保存的横幅图片";
       else if (!local && props.page && (useBanner || props.source === "custom")) note = "本页图片不可用，预览全站背景。";
       else if ((useHome || followsHome) && !url) note = "首页没有可用静态图片，当前使用主题底色。";
       else if (props.source === "inherit" && !url) note = "全站图片不可用，当前使用主题底色。";
-      else if (props.page === "article" && useBanner) note = "取最近一篇公开文章的 Banner 预览。";
+      else if (props.page === "article" && useBanner) note = "使用最近一篇公开文章的横幅图片预览。";
       return h("div", { ref: root, class: "sky-bg-preview" }, [
         h("div", { class: "sky-preview-schemes", role: "group", "aria-label": "预览配色" },
           [["light", "浅色"], ["dark", "深色"]].map(([value, name]) =>

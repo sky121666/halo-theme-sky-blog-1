@@ -6,7 +6,7 @@
 
 区分设置页的辅助控件与保存字段。带 `ignore: true` 的控件可以给设置界面提供导航、预览或选项。光晕目录 `visual_glow_catalog` 提供目标，具体定制保存在 `visual.components`。
 
-**按字段核对继承。** 从组件解析读取目标 fragment 的实际顺序。常见顺序是单页覆盖、首个为本字段提供值的套件、全站默认、模板回退。开关、排布和组件清单各有判定。保留显式关闭及已经覆盖为空的清单。宿主 ID 查 layout 传入值，页面模块查 `#swup` 的 `data-page`。例如文章的设置宿主是 `article`，页面模块是 `post`。 [组件解析](../../../../templates/modules/component-settings.html) · [文章布局](../../../../templates/modules/post/layout.html)
+**按字段核对继承。** 从组件解析读取目标 fragment 的实际顺序。常见顺序是单类型覆盖规则、首条为本字段提供值的多类型共用规则、全站默认、模板回退。开关、排布和组件清单各有判定。保留显式关闭及已经覆盖为空的清单。宿主 ID 查 layout 传入值，页面模块查 `#swup` 的 `data-page`。例如文章的设置宿主是 `article`，页面模块是 `post`。 [组件解析](../../../../templates/modules/component-settings.html) · [文章布局](../../../../templates/modules/post/layout.html)
 
 新页面复用组件前，核对它的 layout 是否调用相应解析片段，设置中的宿主选项是否覆盖该页。需要新增宿主时，按任务范围同时核对设置、解析与渲染接入。 [独立页布局](../../../../templates/modules/page/layout.html) · [友链布局](../../../../templates/modules/links/layout.html)
 
@@ -14,15 +14,15 @@
 
 ## 按用途选择入口
 
-- **侧栏与阅读目录**使用组件解析的 `sidebar`，按宿主、顺序和插件条件渲染。文章目录和归档组件分别查各自宿主。 [侧栏组件分发](../../../../templates/modules/widgets/sidebar.html)
+- **侧边栏小工具与文章目录**使用组件解析的 `sidebar`，按宿主、顺序和插件条件渲染。文章目录和归档组件分别查各自宿主。 [侧栏组件分发](../../../../templates/modules/widgets/sidebar.html)
 - **快捷工具与分享**使用组件解析的 `dock` 和 `share`，核对各片段实际消费的菜单、返回顶部、分享渠道与复制动作。 [浮动 Dock](../../../../templates/modules/floating-dock.html) · [分享弹窗](../../../../templates/modules/share-modal.html)
 - **文章列表与导航**从 `postList` 和实际列表模板查对应样式。友链等插件目录从各自的选中状态与路由查起。 [首页](../../../../templates/modules/index/content.html) · [分类](../../../../templates/modules/categories/content.html) · [标签](../../../../templates/modules/tags/content.html)
-- **首页栏目与小组件**按放置位置确认数据来源与入口。独立插件页走相应插件契约。 [首页栏目](../../../../templates/modules/widgets/tabs_group.html) · [首页模块排序](../../../../src/console/home-module-order.js) · [插件能力与切页](plugins-and-navigation.md)
+- **首页模块与栏目**按放置位置确认数据来源与入口。「文章与瞬间」是一个模块，内部可切换文章与瞬间两个栏目。独立插件页走相应插件契约。 [首页栏目](../../../../templates/modules/widgets/tabs_group.html) · [首页模块布局](../../../../src/console/home-module-order.js) · [插件能力与切页](plugins-and-navigation.md)
 - **后台设置表单**从设置声明和 Console 扩展复用开关、分组、带预览的选项和已有规则编辑组件。条件挂载的同类 FormKit 字段使用稳定的 `key`。调整保存结构时对照迁移逻辑核对旧配置、缺省值及显式覆盖。 [Console 扩展](../../../../src/console/settings.js) · [配置迁移](../../../../scripts/migrate-theme-settings.mjs)
 - **认证与错误页**沿用项目的认证提交入口与错误页恢复操作。 [认证布局](../../../../templates/gateway_fragments/layout.html) · [错误模板](../../../../templates/error/error.html)
 
 ## 适配实例与验收
 
-- **友链横幅**由 `display_settings.cover_source` 选图。默认使用所选布局的场景图，「跟随首页」读取已启用的首页静态图片，「自定义」读取支持上传和输入 URL 的 `cover_image`。「跟随首页」遇到横幅关闭、非图片模式或空地址时回退布局场景。「自定义」地址为空时也使用布局场景。 [主题设置](../../../../settings.yaml) · [友链布局](../../../../templates/modules/links/layout.html) · [横幅来源与回退](../../../../templates/modules/global-background.html)
+- **友链横幅**由 `display_settings.cover_source` 选图。默认使用所选布局的场景图，「跟随首页横幅」读取已启用的首页静态图片，「自定义」读取支持上传和输入 URL 的 `cover_image`。「跟随首页横幅」遇到横幅关闭、非图片模式或空地址时回退布局场景。「自定义」地址为空时也使用布局场景。 [主题设置](../../../../settings.yaml) · [友链布局](../../../../templates/modules/links/layout.html) · [横幅来源与回退](../../../../templates/modules/global-background.html)
 - **模板数据**涉及配置读取时用 `pnpm run verify:template-data` 核对 Map 与 Jackson 表示的渲染。缺少整个分组与缺少单个键都可能出现。以脚本输出为准记录实际运行或跳过。
 - **真实设置**涉及保存时，在本轮指定的开发实例验证保存、重开和实际页面。带可配置侧栏的页面检查开关两态，并用窄内容栏核对长标题、筛选和主要动作。

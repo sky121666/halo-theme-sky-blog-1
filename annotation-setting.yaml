@@ -115,7 +115,7 @@ spec:
     - $formkit: "iconify"
       name: "icon"
       label: "菜单图标"
-      help: "用于顶部菜单和悬浮栏。"
+      help: "用于顶部导航和悬浮栏的菜单项。"
       format: svg
       value-only: true
 
@@ -173,7 +173,7 @@ spec:
       value-only: true
 
 ---
-# 文章底部声明配置
+# 本文版权声明配置
 apiVersion: v1alpha1
 kind: AnnotationSetting
 metadata:
@@ -186,11 +186,11 @@ spec:
     - $formkit: radio
       id: post_copyright_notice_mode
       name: copyrightNoticeMode
-      label: 底部声明
+      label: 本文版权声明
       options-class: &notice_radio_options flex flex-wrap gap-3
       value: inherit
       options:
-        - label: 跟随主题
+        - label: 跟随默认版权声明
           value: inherit
         - label: 显示
           value: show

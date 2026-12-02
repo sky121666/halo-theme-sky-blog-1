@@ -230,11 +230,11 @@ spec:
             - $el: p
               attrs:
                 class: sky-settings-note
-              children: 昵称与简介用于关于页和访客侧栏。
+              children: 昵称与简介用于关于页和访客看到的侧边栏作者卡片。
             - $formkit: attachment
               name: avatar
               label: 作者头像
-              help: 用于访客侧边栏的作者卡片和关于页。
+              help: 显示在未登录访客的侧边栏作者卡片中。留空时使用站点 Logo。
               accepts:
                 - image/jpeg
                 - image/png
@@ -445,7 +445,7 @@ spec:
           value: palette
           options:
             - { label: 主题配色, value: palette }
-            - { label: 壁纸外观, value: wallpaper }
+            - { label: 页面背景, value: wallpaper }
             - { label: 正文字体, value: look }
             - { label: 光晕, value: glow }
           ignore: true
@@ -688,7 +688,7 @@ spec:
               attrs:
                 hidden: "$get(enable_custom_bg).value !== true || $get(sky_bg_scope).value !== 'site'"
                 data-sky-settings-reveal: sky_bg_scope:site
-                data-sky-settings-section: 壁纸外观 · 全站默认
+                data-sky-settings-section: 页面背景 · 全站默认
               children:
                 - $formkit: radio
                   id: sky_bg_mode
@@ -742,7 +742,7 @@ spec:
                     then: custom
                     else: home
                   options:
-                    - { label: 跟随首页 Banner, value: home }
+                    - { label: 跟随首页横幅, value: home }
                     - { label: 自定义图片, value: custom }
                 - $formkit: attachment
                   id: sky_bg_image_url
@@ -851,7 +851,7 @@ spec:
               attrs:
                 hidden: "$get(enable_custom_bg).value !== true || $get(sky_bg_scope).value !== 'page'"
                 data-sky-settings-reveal: sky_bg_scope:page
-                data-sky-settings-section: 壁纸外观 · 页面定制
+                data-sky-settings-section: 页面背景 · 页面定制
               children:
                 - $formkit: radio
                   id: sky_bg_page
@@ -873,7 +873,7 @@ spec:
                       attrs:
                         hidden: $get(sky_bg_page).value !== $host.value
                         data-sky-settings-reveal: '$: "sky_bg_page:" + $host.value'
-                        data-sky-settings-section: '$: "壁纸外观 · " + $host.label'
+                        data-sky-settings-section: '$: "页面背景 · " + $host.label'
                       children:
                         - $formkit: nativeGroup
                           name: $host.value
@@ -887,7 +887,7 @@ spec:
                               value: inherit
                               options:
                                 - { label: 跟随全站, value: inherit }
-                                - { label: 使用本页 Banner, value: banner }
+                                - { label: 使用本页横幅图片, value: banner }
                                 - { label: 自定义图片, value: custom }
                                 - { label: 仅主题底色, value: solid }
                             - $formkit: attachment
@@ -1023,7 +1023,7 @@ spec:
               attrs:
                 hidden: $get(sky_visual_section).value !== 'wallpaper'
                 data-sky-settings-reveal: sky_visual_section:wallpaper
-                data-sky-settings-section: 壁纸外观
+                data-sky-settings-section: 页面背景
         - $formkit: group
           name: font_settings
           label: 正文字体
@@ -1066,7 +1066,7 @@ spec:
         - $formkit: group
           name: card_base
           id: visual_glow_global_appearance
-          label: 全局默认
+          label: 全站默认
           value:
             enabled: true
             color_mode: neutral
@@ -1074,8 +1074,8 @@ spec:
           children:
             - $formkit: switch
               name: enabled
-              label: 启用全局光晕
-              help: 控制继承全局的对象。已有定制按各自设置生效。
+              label: 启用全站默认光晕
+              help: 用于跟随全站默认设置的对象。已单独设置的对象使用各自的光晕设置。
               value: true
             - $el: div
               attrs: { class: "sky-glow-fields sky-glow-basics" }
@@ -1285,7 +1285,7 @@ spec:
           ignore: true
           value: &id002
             - {
-                label: 组件_顶部导航组,
+                label: 组件 · 顶部导航组,
                 value: nav,
                 category: 组件,
                 isGroup: true,
@@ -1293,7 +1293,7 @@ spec:
                 scope: 全站顶部栏外框、二级菜单、账号面板和移动导航抽屉。,
               }
             - {
-                label: 组件_顶部栏,
+                label: 组件 · 顶部栏,
                 value: nav-bar,
                 category: 组件,
                 keywords: "页头、导航外框、Header",
@@ -1301,7 +1301,7 @@ spec:
                 owner: nav,
               }
             - {
-                label: 组件_导航下拉面板,
+                label: 组件 · 导航下拉面板,
                 value: nav-dropdown,
                 category: 组件,
                 keywords: "二级菜单、子菜单",
@@ -1309,7 +1309,7 @@ spec:
                 owner: nav,
               }
             - {
-                label: 组件_顶部账号面板,
+                label: 组件 · 顶部账号面板,
                 value: nav-account,
                 category: 组件,
                 keywords: "头像、用户菜单",
@@ -1317,7 +1317,7 @@ spec:
                 owner: nav,
               }
             - {
-                label: 组件_移动导航抽屉,
+                label: 组件 · 移动导航抽屉,
                 value: nav-drawer,
                 category: 组件,
                 keywords: "手机菜单、移动端",
@@ -1325,22 +1325,22 @@ spec:
                 owner: nav,
               }
             - {
-                label: 组件_底部悬浮栏,
+                label: 组件 · 底部悬浮栏,
                 value: dock-bottom,
                 category: 组件,
                 keywords: "胶囊、悬浮工具、Dock",
                 scope: 底部胶囊工具栏的外框光晕。,
               }
             - {
-                label: 侧边栏_全部小组件,
+                label: 侧边栏 · 通用小工具,
                 value: widgets,
                 category: 组件,
                 isGroup: true,
-                keywords: "侧栏、小工具、Sidebar",
-                scope: 各页面侧边栏内的作者、天气、统计和其他已接入的小组件。,
+                keywords: "侧边栏、侧栏、小工具、小组件、Sidebar",
+                scope: 用于作者卡片、欢迎卡片（天气）、统计等侧边栏小工具。文章目录的光晕见「文章 · 文章目录」。,
               }
             - {
-                label: 侧边栏_作者卡片,
+                label: 侧边栏 · 作者卡片,
                 value: widget-author,
                 category: 组件,
                 keywords: "侧栏、个人资料",
@@ -1348,15 +1348,15 @@ spec:
                 owner: widgets,
               }
             - {
-                label: 侧边栏_天气卡片,
+                label: 侧边栏 · 欢迎卡片（天气）,
                 value: widget-welcome,
                 category: 组件,
-                keywords: "侧栏、问候、欢迎卡片",
-                scope: 各页面侧边栏的问候和天气卡片。,
+                keywords: "侧栏、问候、欢迎天气、天气卡片",
+                scope: 侧边栏中显示问候语和天气的欢迎卡片。,
                 owner: widgets,
               }
             - {
-                label: 侧边栏_Steam 卡片,
+                label: 侧边栏 · Steam 卡片,
                 value: widget-steam,
                 category: 组件,
                 keywords: "侧栏、游戏资料",
@@ -1364,7 +1364,7 @@ spec:
                 owner: widgets,
               }
             - {
-                label: 侧边栏_追番卡片,
+                label: 侧边栏 · 追番卡片,
                 value: widget-bangumi,
                 category: 组件,
                 keywords: "侧栏、番剧、Bilibili、哔哩哔哩",
@@ -1372,7 +1372,7 @@ spec:
                 owner: widgets,
               }
             - {
-                label: 首页_内容组,
+                label: 首页 · 内容组,
                 value: home,
                 category: 首页,
                 isGroup: true,
@@ -1380,7 +1380,7 @@ spec:
                 scope: 首页栏目按钮、正文文章与瞬间卡片，以及热力图和预览模块。,
               }
             - {
-                label: 首页_正文,
+                label: 首页 · 正文,
                 value: home-page,
                 category: 首页,
                 keywords: "内容区、页面",
@@ -1388,7 +1388,7 @@ spec:
                 owner: home,
               }
             - {
-                label: 首页_热力图,
+                label: 首页 · 热力图,
                 value: home-heatmap,
                 category: 首页,
                 keywords: "GitHub、贡献、文章发布",
@@ -1397,7 +1397,7 @@ spec:
                 page: home-page,
               }
             - {
-                label: 首页_文档中心,
+                label: 首页 · 文档中心,
                 value: home-docs,
                 category: 首页,
                 keywords: "Docsme、文档列表",
@@ -1406,7 +1406,7 @@ spec:
                 page: home-page,
               }
             - {
-                label: 首页_图库模块,
+                label: 首页 · 图库模块,
                 value: home-gallery,
                 category: 首页,
                 keywords: "相册、照片、图片",
@@ -1415,7 +1415,7 @@ spec:
                 page: home-page,
               }
             - {
-                label: 首页_友链模块,
+                label: 首页 · 友链模块,
                 value: home-links,
                 category: 首页,
                 keywords: "链接、友情链接",
@@ -1424,7 +1424,7 @@ spec:
                 page: home-page,
               }
             - {
-                label: 文章_阅读区,
+                label: 文章 · 阅读区,
                 value: post-page,
                 category: 文章,
                 keywords: "正文、版权、评论、操作栏",
@@ -1432,16 +1432,16 @@ spec:
                 owner: reading,
               }
             - {
-                label: 文章_目录卡片,
+                label: 文章 · 文章目录,
                 value: post-toc,
                 category: 文章,
                 keywords: "大纲、TOC",
-                scope: 文章右侧的目录卡片。,
+                scope: 文章侧边栏中的目录卡片，位置跟随文章侧边栏设置。,
                 owner: reading,
                 page: post-page,
               }
             - {
-                label: 插件装备_分组按钮,
+                label: 装备 · 分组按钮,
                 value: equipment-page,
                 category: 插件,
                 plugin: 装备,
@@ -1450,7 +1450,7 @@ spec:
                 owner: integration,
               }
             - {
-                label: 插件豆瓣_筛选面板,
+                label: 豆瓣 · 筛选面板,
                 value: douban-page,
                 category: 插件,
                 plugin: 豆瓣,
@@ -1459,7 +1459,7 @@ spec:
                 owner: integration,
               }
             - {
-                label: 插件追番_页面卡片,
+                label: 追番 · 页面卡片,
                 value: bangumi-page,
                 category: 插件,
                 plugin: 追番,
@@ -1468,7 +1468,7 @@ spec:
                 owner: integration,
               }
             - {
-                label: 插件Steam_游戏与统计,
+                label: Steam · 游戏与统计,
                 value: steam-page,
                 category: 插件,
                 plugin: Steam,
@@ -1477,7 +1477,7 @@ spec:
                 owner: integration,
               }
             - {
-                label: 插件Docsme_文档卡片,
+                label: 文档 · 文档卡片,
                 value: doc-page,
                 category: 插件,
                 plugin: Docsme,
@@ -1486,16 +1486,16 @@ spec:
                 owner: reading,
               }
             - {
-                label: 插件链接_友链页,
+                label: 友链 · 页面卡片,
                 value: links-page,
                 category: 插件,
-                plugin: 链接,
-                keywords: "友情链接、订阅、朋友圈",
+                plugin: 友链,
+                keywords: "链接、友情链接、订阅、朋友圈",
                 scope: 友链页的链接卡片、筛选和弹窗外框。,
                 owner: personal,
               }
             - {
-                label: 插件瞬间_列表与详情,
+                label: 瞬间 · 列表与详情,
                 value: moments-page,
                 category: 插件,
                 plugin: 瞬间,
@@ -1504,7 +1504,7 @@ spec:
                 owner: personal,
               }
             - {
-                label: 插件图库_列表与详情,
+                label: 图库 · 列表与详情,
                 value: photos-page,
                 category: 插件,
                 plugin: 图库,
@@ -1513,7 +1513,7 @@ spec:
                 owner: personal,
               }
             - {
-                label: 分组_阅读内容,
+                label: 分组 · 阅读内容,
                 value: reading,
                 category: 分组,
                 isGroup: true,
@@ -1521,7 +1521,7 @@ spec:
                 scope: 文章、独立页和 Docsme 文档的阅读卡片。,
               }
             - {
-                label: 分组_内容发现,
+                label: 分组 · 内容发现,
                 value: discovery,
                 category: 分组,
                 isGroup: true,
@@ -1529,7 +1529,7 @@ spec:
                 scope: 分类、标签、归档和作者页的内容卡片。,
               }
             - {
-                label: 分组_个人内容,
+                label: 分组 · 个人内容,
                 value: personal,
                 category: 分组,
                 isGroup: true,
@@ -1537,7 +1537,7 @@ spec:
                 scope: 友链、关于、瞬间和图库页的卡片与控件。,
               }
             - {
-                label: 分组_插件内容,
+                label: 分组 · 插件内容,
                 value: integration,
                 category: 分组,
                 isGroup: true,
@@ -1545,7 +1545,7 @@ spec:
                 scope: 装备、豆瓣、追番和 Steam 的插件页卡片与筛选控件。,
               }
             - {
-                label: 分组_系统页面,
+                label: 分组 · 系统页面,
                 value: system,
                 category: 分组,
                 isGroup: true,
@@ -1566,17 +1566,17 @@ spec:
             - $cmp: SkyBlogSettingsRules
               props:
                 sectionId: sky-glow-customizations
-                title: 组件定制
+                title: 按对象设置光晕
                 description: 为组件、页面或分组单独设置光晕。
-                listLabel: 定制列表
-                emptyText: 暂无定制，使用继承设置。
+                listLabel: 已设置的对象
+                emptyText: 暂无单独设置，所有对象沿用上级光晕设置。
                 count: "$get(visual_glow_components).value && $get(visual_glow_components).value.length"
                 priority: 删除定制并保存，恢复继承。
               children:
                 - $formkit: array
                   name: components
                   id: visual_glow_components
-                  label: 组件定制
+                  label: 按对象设置光晕
                   outer-class: sky-settings-rule-array
                   label-class: "$reset sr-only"
                   value: []
@@ -1959,9 +1959,9 @@ spec:
           options:
             - { label: 侧边栏, value: sidebar }
             - { label: 悬浮栏, value: dock }
-            - { label: 分享平台, value: share }
-            - { label: 列表展示, value: lists }
-            - { label: 顶部, value: nav }
+            - { label: 分享方式, value: share }
+            - { label: 文章列表与导航, value: lists }
+            - { label: 顶部导航, value: nav }
             - { label: 页脚, value: footer }
           ignore: true
           id: sky_component_section
@@ -2070,7 +2070,7 @@ spec:
                     data-sky-settings-choices: sky_sidebar_widgets
               name: widgets
               label: 小工具与顺序
-              help: 按页面设置见「场景规则定制」。
+              help: 如需为文章详情页等页面类型单独配置，请展开「按页面类型设置」。
               searchable: true
               multiple: true
               sortable: true
@@ -2080,7 +2080,7 @@ spec:
                 - { label: &widget_welcome_card 欢迎卡片（天气）, value: welcome_card }
                 - { label: &widget_author_card 作者卡片, value: author_card }
                 - { label: &widget_blog_stats 博客统计, value: blog_stats }
-                - { label: &widget_categories 文章分类, value: categories }
+                - { label: &widget_categories 分类目录, value: categories }
                 - { label: &widget_tags 标签云, value: tags }
                 - { label: &widget_popular_posts 热门文章, value: popular_posts }
                 - { label: &widget_recent_posts 最新文章, value: recent_posts }
@@ -2105,7 +2105,7 @@ spec:
                       value: posts
                       options:
                         - { label: 文章数量, value: posts }
-                        - { label: 欢迎天气, value: welcome }
+                        - { label: 欢迎卡片（天气）, value: welcome }
                         - { label: 在线统计, value: online }
                         - { label: 归档导航, value: archives }
                         - { label: 追番卡片, value: bangumi }
@@ -2139,7 +2139,7 @@ spec:
                             hidden: $get(sky_sidebar_widget_options).value !== 'posts'
                     - $formkit: group
                       name: welcome_card_config
-                      label: 欢迎卡片
+                      label: 欢迎卡片（天气）
                       value:
                         fallback_region: "北京"
                       children:
@@ -2250,17 +2250,17 @@ spec:
             - $cmp: SkyBlogSettingsRules
               props:
                 sectionId: sky-sidebar-rules
-                description: 按页面调整侧边栏的显示、位置和小工具。
+                description: 按页面类型设置侧边栏的显示、位置以及小工具的选择与顺序。
                 count: $get(sky_rule_count_sidebar).value
-                priority: &sky_scene_priority 单规则的已设项优先，组规则从上往下逐项匹配。
+                priority: &sky_scene_priority 每项优先使用单类型覆盖规则，再从上到下取首条设置了该项的多类型共用规则，其余使用全站默认。
               children:
                 - $formkit: array
                   outer-class: sky-settings-rule-array
                   id: sidebar_suites
                   name: sidebar_suites
-                  label: 组规则定制
+                  label: 多类型共用规则
                   value: []
-                  addLabel: 添加组规则
+                  addLabel: 添加多类型共用规则
                   sortable: true
                   itemLabels:
                     - type: text
@@ -2285,7 +2285,7 @@ spec:
                       if: $value
                       key: sidebar_suite_hosts
                       name: hosts
-                      label: 适用页面
+                      label: 适用页面类型
                       sortable: false
                       searchable: true
                       options: &sidebar_hosts
@@ -2349,7 +2349,7 @@ spec:
                             data-sky-settings-choices: sky_sidebar_suite_widgets
                       name: widgets
                       label: 小工具与顺序
-                      help: 清空后该规则不显示小工具。
+                      help: 清空清单后，适用的页面类型将不显示侧边栏小工具。
                       searchable: true
                       multiple: true
                       sortable: true
@@ -2381,7 +2381,7 @@ spec:
                   outer-class: sky-settings-rule-array
                   id: sidebar_overrides
                   name: sidebar_overrides
-                  label: 单规则定制
+                  label: 单类型覆盖规则
                   value:
                     - host: article
                       display: inherit
@@ -2408,7 +2408,7 @@ spec:
                       display: "off"
                     - host: equipment
                       display: "off"
-                  addLabel: 添加单规则
+                  addLabel: 添加单类型覆盖规则
                   sortable: true
                   itemLabels:
                     - { type: text, label: "$value.host" }
@@ -2462,7 +2462,7 @@ spec:
                     - $formkit: select
                       name: host
                       key: sidebar_override_host
-                      label: 适用页面
+                      label: 适用页面类型
                       if: $value
                       searchable: true
                       autoSelect: false
@@ -2470,8 +2470,8 @@ spec:
                       validation: required
                       placeholder:
                         if: "$get(sidebar_available_override_pages).value.flat().length === 0"
-                        then: 所有可选页面均已设置
-                        else: 搜索页面
+                        then: 所有页面类型均已设置
+                        else: 搜索页面类型
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -2519,7 +2519,7 @@ spec:
                                 data-sky-settings-choices: sky_sidebar_rule_widgets
                           name: widgets
                           label: 小工具与顺序
-                          help: 清空后该规则不显示小工具。
+                          help: 清空清单后，适用的页面类型将不显示侧边栏小工具。
                           searchable: true
                           multiple: true
                           sortable: true
@@ -2596,7 +2596,7 @@ spec:
             - $cmp: SkyBlogSettingsRules
               props:
                 sectionId: sky-dock-rules
-                description: 按页面调整悬浮栏的显示、位置、菜单和返回顶部按钮。
+                description: 按页面类型设置悬浮栏的显示、位置、菜单和返回顶部按钮。
                 count: $get(sky_rule_count_dock).value
                 priority: *sky_scene_priority
               children:
@@ -2604,9 +2604,9 @@ spec:
                   outer-class: sky-settings-rule-array
                   id: dock_suites
                   name: dock_suites
-                  label: 组规则定制
+                  label: 多类型共用规则
                   value: []
-                  addLabel: 添加组规则
+                  addLabel: 添加多类型共用规则
                   sortable: true
                   itemLabels:
                     - type: text
@@ -2638,7 +2638,7 @@ spec:
                       if: $value
                       key: dock_suite_hosts
                       name: hosts
-                      label: 适用页面
+                      label: 适用页面类型
                       sortable: false
                       searchable: true
                       options: &dock_hosts
@@ -2678,7 +2678,7 @@ spec:
                       options: &dock_rule_style_labels
                         - { label: "", value: "inherit" }
                         - { label: "底部居中", value: "bottom" }
-                        - { label: "右侧折叠", value: "side" }
+                        - { label: "右侧可折叠", value: "side" }
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -2692,7 +2692,7 @@ spec:
                       options:
                         - { label: 跟随上级, value: inherit }
                         - { label: 底部居中, value: bottom }
-                        - { label: 右侧折叠, value: side }
+                        - { label: 右侧可折叠, value: side }
                     - $formkit: switch
                       name: override_menu
                       id: dock_suites_use_menu
@@ -2736,9 +2736,9 @@ spec:
                   outer-class: sky-settings-rule-array
                   id: dock_overrides
                   name: dock_overrides
-                  label: 单规则定制
+                  label: 单类型覆盖规则
                   value: []
-                  addLabel: 添加单规则
+                  addLabel: 添加单类型覆盖规则
                   sortable: true
                   itemLabels:
                     - { type: text, label: "$value.host" }
@@ -2794,7 +2794,7 @@ spec:
                     - $formkit: select
                       name: host
                       key: dock_override_host
-                      label: 适用页面
+                      label: 适用页面类型
                       if: $value
                       searchable: true
                       autoSelect: false
@@ -2802,8 +2802,8 @@ spec:
                       validation: required
                       placeholder:
                         if: "$get(dock_available_override_pages).value.flat().length === 0"
-                        then: 所有可选页面均已设置
-                        else: 搜索页面
+                        then: 所有页面类型均已设置
+                        else: 搜索页面类型
                     - $formkit: radio
                       __raw__outer-class: *sky_settings_choice_outer_class
                       fieldset-class: *sky_settings_choice_fieldset_class
@@ -2832,7 +2832,7 @@ spec:
                           options:
                             - { label: 跟随上级, value: inherit }
                             - { label: 底部居中, value: bottom }
-                            - { label: 右侧折叠, value: side }
+                            - { label: 右侧可折叠, value: side }
                         - $formkit: switch
                           name: override_menu
                           id: dock_overrides_use_menu
@@ -2883,9 +2883,9 @@ spec:
               sortable: true
               clearable: true
               searchable: true
-              label: 分享平台与顺序
+              label: 分享方式与顺序
               help: 清空后仅保留复制链接。
-              placeholder: 选择分享平台
+              placeholder: 选择分享方式
               value:
                 - wechat
                 - weibo
@@ -2922,17 +2922,17 @@ spec:
             - $cmp: SkyBlogSettingsRules
               props:
                 sectionId: sky-share-rules
-                description: 按文章详情、瞬间详情和文档正文设置分享平台及顺序。
+                description: 按文章详情、瞬间详情和文档正文设置分享方式及顺序。
                 count: $get(sky_rule_count_share).value
                 priority: *sky_scene_priority
               children:
                 - $formkit: array
                   id: share_suites
                   name: share_suites
-                  label: 组规则定制
+                  label: 多类型共用规则
                   outer-class: sky-settings-rule-array
                   value: []
-                  addLabel: 添加组规则
+                  addLabel: 添加多类型共用规则
                   sortable: true
                   itemLabels:
                     - { type: text, label: "$value.title" }
@@ -2959,7 +2959,7 @@ spec:
                       name: hosts
                       if: $value
                       key: share_suite_hosts
-                      label: 适用页面
+                      label: 适用页面类型
                       sortable: false
                       searchable: true
                       options: &share_hosts
@@ -3017,9 +3017,9 @@ spec:
                       sortable: true
                       clearable: true
                       searchable: true
-                      label: 平台与顺序
+                      label: 分享方式与顺序
                       help: 清空后仅保留复制链接。
-                      placeholder: 选择分享平台
+                      placeholder: 选择分享方式
                       value:
                         - wechat
                         - weibo
@@ -3034,10 +3034,10 @@ spec:
                 - $formkit: array
                   id: share_overrides
                   name: share_overrides
-                  label: 单规则定制
+                  label: 单类型覆盖规则
                   outer-class: sky-settings-rule-array
                   value: []
-                  addLabel: 添加单规则
+                  addLabel: 添加单类型覆盖规则
                   sortable: true
                   itemLabels:
                     - { type: text, label: "$value.host" }
@@ -3086,7 +3086,7 @@ spec:
                     - $formkit: select
                       name: host
                       key: share_override_host
-                      label: 适用页面
+                      label: 适用页面类型
                       if: $value
                       searchable: true
                       autoSelect: false
@@ -3094,8 +3094,8 @@ spec:
                       validation: required
                       placeholder:
                         if: "$get(share_available_override_pages).value.flat().length === 0"
-                        then: 所有可选页面均已设置
-                        else: 搜索页面
+                        then: 所有页面类型均已设置
+                        else: 搜索页面类型
                     - $formkit: select
                       id: sky_share_rule_platforms
                       __raw__sectionsSchema:
@@ -3109,9 +3109,9 @@ spec:
                       sortable: true
                       clearable: true
                       searchable: true
-                      label: 平台与顺序
+                      label: 分享方式与顺序
                       help: 清空后仅保留复制链接。
-                      placeholder: 选择分享平台
+                      placeholder: 选择分享方式
                       value:
                         - wechat
                         - weibo
@@ -3125,7 +3125,7 @@ spec:
                         data-sky-settings-array: share_overrides
         - $formkit: group
           name: post_lists
-          label: 列表展示
+          label: 文章列表与导航
           fieldset-class: &sky_settings_scope_fieldset "$reset formkit-fieldset min-w-0 max-w-lg"
           legend-class: &sky_settings_scope_legend "$reset sr-only"
           inner-class: &sky_settings_scope_inner "$reset formkit-inner"
@@ -3244,8 +3244,8 @@ spec:
                   value: "off"
                   options:
                     - { label: 关闭, value: "off" }
-                    - { label: 无封面时, value: missing_only }
-                    - { label: 始终使用, value: always }
+                    - { label: 无封面时替代, value: missing_only }
+                    - { label: 始终使用替代封面, value: always }
                 - $formkit: attachment
                   preserve: true
                   name: cover_image
@@ -3264,17 +3264,17 @@ spec:
                 - $cmp: SkyBlogSettingsRules
                   props:
                     sectionId: sky-post-list-rules
-                    description: 按页面设置导航样式、文章列表和替代封面。组规则供多个页面共用，单规则用于一个页面。
+                    description: 为首页、分类页和标签页设置文章列表样式、页内导航和替代封面。
                     count: $get(sky_rule_count_post_list).value
-                    priority: 每项设置优先用单规则，其次从上到下匹配组规则，最后用全站默认。
+                    priority: *sky_scene_priority
                   children:
                     - $formkit: array
                       outer-class: sky-settings-rule-array
                       id: post_list_suites
                       name: suites
-                      label: 组规则定制
+                      label: 多类型共用规则
                       value: []
-                      addLabel: 添加组规则
+                      addLabel: 添加多类型共用规则
                       sortable: true
                       itemLabels:
                         - { type: text, label: "$value.title" }
@@ -3290,12 +3290,12 @@ spec:
                         - $formkit: select
                           key: post_list_suite_hosts
                           name: hosts
-                          label: 适用页面
+                          label: 适用页面类型
                           sortable: false
                           searchable: true
                           multiple: true
                           clearable: true
-                          placeholder: 选择页面
+                          placeholder: 选择页面类型
                           value: []
                           validation: required
                           options: $get(sky_post_list_scopes).value
@@ -3361,8 +3361,8 @@ spec:
                           options:
                             - { label: 跟随上级, value: inherit }
                             - { label: 关闭, value: "off" }
-                            - { label: 无封面时, value: missing_only }
-                            - { label: 始终使用, value: always }
+                            - { label: 无封面时替代, value: missing_only }
+                            - { label: 始终使用替代封面, value: always }
                         - $formkit: attachment
                           preserve: true
                           name: cover_image
@@ -3384,7 +3384,7 @@ spec:
                       outer-class: sky-settings-rule-array
                       id: post_list_overrides
                       name: overrides
-                      label: 单规则定制
+                      label: 单类型覆盖规则
                       value:
                         - host: index
                           list_style_mode: custom
@@ -3401,7 +3401,7 @@ spec:
                           list_style: minimal
                           cover_mode: "off"
                           cover_image: ""
-                      addLabel: 添加单规则
+                      addLabel: 添加单类型覆盖规则
                       sortable: false
                       itemLabels:
                         - { type: text, label: "$value.host" }
@@ -3454,7 +3454,7 @@ spec:
                         - $formkit: select
                           name: host
                           key: post_list_override_host
-                          label: 适用页面
+                          label: 适用页面类型
                           if: $value
                           searchable: true
                           autoSelect: false
@@ -3462,8 +3462,8 @@ spec:
                           validation: required
                           placeholder:
                             if: "$get(post_list_available_override_pages).value.flat().length === 0"
-                            then: 所有可选页面均已设置
-                            else: 搜索页面
+                            then: 所有页面类型均已设置
+                            else: 搜索页面类型
                         - $el: fieldset
                           key: post_list_override_list_style_group
                           if: $value
@@ -3531,8 +3531,8 @@ spec:
                           options:
                             - { label: 跟随上级, value: inherit }
                             - { label: 关闭, value: "off" }
-                            - { label: 无封面时, value: missing_only }
-                            - { label: 始终使用, value: always }
+                            - { label: 无封面时替代, value: missing_only }
+                            - { label: 始终使用替代封面, value: always }
                         - $formkit: attachment
                           preserve: true
                           name: cover_image
@@ -3556,7 +3556,7 @@ spec:
                 hidden: $get(sky_component_section).value != 'lists'
         - $formkit: group
           name: nav
-          label: 顶部
+          label: 顶部导航
           value:
             menu_settings:
               primary_menu: primary
@@ -4287,7 +4287,7 @@ spec:
         - $el: p
           attrs:
             class: mb-3 max-w-lg text-sm text-gray-600
-          children: 页面内容与布局。侧边栏、悬浮栏、分享和列表展示在「公共组件」。
+          children: 页面内容与布局。侧边栏、悬浮栏、分享方式以及文章列表与导航均在「公共组件」设置。
         - $formkit: radio
           outer-class: sky-setting-segments sky-settings-subnav
           legend-class: "$reset sr-only"
@@ -4382,11 +4382,11 @@ spec:
               value: modules
               options:
                 - { label: 内容模块, value: modules }
-                - { label: 模块排序, value: layout }
+                - { label: 模块布局, value: layout }
                 - { label: 横幅, value: hero }
             - $formkit: group
               name: index_layout
-              label: 首页模块排序
+              label: 首页模块布局
               value:
                 enabled: false
                 modules:
@@ -4399,8 +4399,8 @@ spec:
                 - $formkit: switch
                   id: index_enable_custom_layout
                   name: enabled
-                  label: 启用自定义排序
-                  help: 关闭时使用默认顺序，保留已保存的自定义顺序。
+                  label: 自定义模块布局
+                  help: 开启后只显示已加入布局且已开启的模块。关闭后恢复默认布局，并保留自定义清单。
                 - $formkit: hidden
                   id: sky_home_layout_order
                   name: modules
@@ -4410,8 +4410,8 @@ spec:
                   key: index_home_module_order
                   props:
                     fieldId: sky_home_layout_order
-                    label: 模块与顺序
-                    help: 拖动左侧手柄或点击箭头调整顺序。图库和友链会移入正文列。
+                    label: 显示的模块与顺序
+                    help: 拖动手柄或点击箭头调整顺序。加入布局的图库和友链显示在正文列。
                     selected: "$get(sky_home_layout_order).value"
                     options: &sky_home_layout_options
                       - { label: 热力图, value: heatmap }
@@ -4464,12 +4464,12 @@ spec:
                   key: index_background_settings_background_type_field
                   if: $get(index_enable_header).value
                   label: 背景类型
-                  help: 无独立背景时使用精简页首，可显示已配置的全局图片。天气联动使用侧边栏的天气小组件。
+                  help: 无独立背景时使用精简页首，可显示已配置的页面背景。天气联动使用侧边栏小工具「欢迎卡片（天气）」。
                   value: effect
                   options:
                     - label: 无独立背景
                       value: none
-                    - label: 背景图片
+                    - label: 图片或视频
                       value: image
                     - label: CSS 特效
                       value: effect
@@ -4481,7 +4481,7 @@ spec:
                   key: background_image_field
                   if: $get(index_enable_header).value && $get(index_header_background_type).value === 'image'
                   label: 背景图片或视频
-                  help: 可上传、从附件库选择或输入已有地址。友链背景选「跟随首页」时也会使用此图。
+                  help: 可上传、从附件库选择或输入已有地址。其他页面选择「跟随首页横幅」时使用这里的静态图片。
                   accepts:
                     - image/jpeg
                     - image/png
@@ -4637,7 +4637,7 @@ spec:
                                   label: 字体
                                   value: font-titan-one
                                   options:
-                                    - label: 无
+                                    - label: 默认字体
                                       value: font-default
                                     - label: Monoton
                                       value: font-monoton
@@ -4645,7 +4645,7 @@ spec:
                                       value: font-titan-one
                                     - label: 霞鹜文楷亮
                                       value: font-lxgw-wenkai-bright
-                                    - label: 思源宋
+                                    - label: 思源宋体
                                       value: font-siyuan-songti
                                 - $formkit: radio
                                   outer-class: sky-setting-segments
@@ -4751,7 +4751,7 @@ spec:
                                       value: font-titan-one
                                     - label: 霞鹜文楷亮
                                       value: font-lxgw-wenkai-bright
-                                    - label: 思源宋
+                                    - label: 思源宋体
                                       value: font-siyuan-songti
                                 - $formkit: radio
                                   outer-class: sky-setting-segments
@@ -4768,7 +4768,7 @@ spec:
                                     - value: typewriter
                                       label: 打字机
                                     - value: gradient-flow
-                                      label: 渐变流动
+                                      label: 流光渐变
                                     - value: subtle-glow
                                       label: 微光
                                     - value: fade-pulse
@@ -5059,7 +5059,7 @@ spec:
                               fieldset-class: *sky_settings_choice_fieldset_class
                               __raw__legend-class: *sky_settings_choice_legend_class
                               options-class: *sky_settings_choice_options_class
-                              label: 默认打开
+                              label: 默认打开的栏目
                               value: { tab: posts }
                               options:
                                 if: $get(sky_home_tab_priority).value === 'posts' || $get(sky_home_tab_priority).value === 'moments'
@@ -5372,7 +5372,7 @@ spec:
                 - { label: 互动与目录, value: interaction }
             - $formkit: group
               name: header_background
-              label: 文章页首
+              label: 文章横幅
               value:
                 background_type: cover
                 enable_fallback: true
@@ -5383,7 +5383,7 @@ spec:
                   outer-class: sky-setting-segments
                   id: article_header_background_type
                   name: background_type
-                  label: 背景图片来源
+                  label: 横幅图片来源
                   value: cover
                   options:
                     - label: 文章封面图
@@ -5394,7 +5394,7 @@ spec:
                   name: custom_image
                   key: custom_image_field
                   if: $get(article_header_background_type).value === 'custom'
-                  label: 自定义背景图片
+                  label: 自定义横幅图片
                   preserve: true
                 - $formkit: switch
                   id: enable_fallback
@@ -5441,8 +5441,8 @@ spec:
                 - $formkit: switch
                   id: article_copyright_notice_enable
                   name: enable
-                  label: 启用声明卡片
-                  help: 单篇文章可在元数据中改用自定义声明或隐藏。
+                  label: 显示版权声明
+                  help: 单篇文章可在元数据的「本文版权声明」中单独设置。
                   value: true
                 - $formkit: radio
                   preserve: true
@@ -5513,7 +5513,7 @@ spec:
                       name: ai_usage
                       key: article_copyright_notice_ai_usage_field
                       if: $get(article_copyright_notice_enable).value
-                      label: 参与方式
+                      label: AI 参与方式
                       value: ""
                       placeholder: "如：资料整理、排版校对、代码辅助"
                 - $formkit: text
@@ -6233,7 +6233,7 @@ spec:
                 - $formkit: attachment
                   preserve: true
                   name: auth_logo
-                  label: 功能区 Logo
+                  label: 品牌区 Logo
                   help: 留空则使用站点默认 Logo
                   accepts: ["image/*"]
                   if: $get(auth_layout).value === 'split' && $get(brand_style).value === 'features'
@@ -6241,7 +6241,7 @@ spec:
                 - $formkit: text
                   preserve: true
                   name: auth_site_title
-                  label: 功能区标题
+                  label: 品牌区标题
                   help: 留空则使用站点默认标题
                   placeholder: "留空使用站点标题"
                   if: $get(auth_layout).value === 'split' && $get(brand_style).value === 'features'
@@ -6249,8 +6249,8 @@ spec:
                 - $formkit: attachment
                   preserve: true
                   name: auth_side_image
-                  label: 侧边栏背景图
-                  help: 自定义侧边栏的背景图片，上传后将覆盖默认的渐变背景
+                  label: 品牌区背景图
+                  help: 用于分屏布局的「功能特性」样式。留空时使用默认渐变背景。
                   accepts: ["image/*"]
                   if: $get(auth_layout).value === 'split' && $get(brand_style).value === 'features'
                   key: auth_side_image_field
@@ -6266,7 +6266,7 @@ spec:
                   attrs:
                     class: sky-settings-note
                     hidden: $get(auth_layout).value !== 'split' || $get(brand_style).value !== 'features'
-                  children: 分屏布局的功能区按以下顺序展示卡片。
+                  children: 分屏品牌区按以下顺序展示功能卡片。
                 - $el: details
                   attrs:
                     class: sky-settings-details
@@ -6422,7 +6422,7 @@ spec:
           attrs:
             role: status
             class: sky-settings-note
-          children: 在上方「设置入口管理」开启要配置的插件。
+          children: 请在「设置入口管理」中显示需要配置的插件入口。
         - $formkit: group
           name: links
           label: 友链
@@ -6524,12 +6524,12 @@ spec:
                   key: links_directory_cover_source
                   id: links_directory_cover_source
                   outer-class: sky-setting-segments
-                  label: 背景图片
+                  label: 横幅图片来源
                   value: layout
                   options:
                     - label: 默认
                       value: layout
-                    - label: 跟随首页
+                    - label: 跟随首页横幅
                       value: home
                     - label: 自定义
                       value: custom
@@ -6538,7 +6538,7 @@ spec:
                   key: links_directory_cover_image
                   preserve: true
                   if: $get(links_directory_cover_source).value === 'custom'
-                  label: 自定义背景图片
+                  label: 自定义横幅图片
                   width: 10rem
                   aspectRatio: 16/9
                   accepts: ["image/*"]
@@ -6838,7 +6838,7 @@ spec:
                       id: moments_enable_share
                       name: enable_share
                       label: 显示详情分享按钮
-                      help: 平台在「公共组件 → 分享平台」设置。
+                      help: 可用的分享方式在「公共组件 → 分享方式」设置。
                       value: true
             - $formkit: group
               name: publish_settings
@@ -6906,7 +6906,7 @@ spec:
             - $el: p
               attrs:
                 class: mb-3 max-w-lg text-sm text-gray-600
-              children: 目录和文档树入口需开启对应页面的悬浮栏。悬浮栏与分享平台在「公共组件」按文档场景设置。
+              children: 目录和文档树入口需开启对应页面类型的悬浮栏。请在「公共组件」按文档页面类型设置悬浮栏和分享方式。
             - $formkit: group
               name: doc_settings
               label: 文档正文
@@ -6951,7 +6951,7 @@ spec:
           id: sky_douban_settings
           label: 豆瓣
           value:
-            # 来源缺省时沿用此前单独保存的 Banner 图片。
+            # 来源缺省时沿用此前单独保存的横幅图片。
             banner_image: ""
           children:
             - $formkit: radio
@@ -6959,8 +6959,8 @@ spec:
               key: sky_douban_banner_source
               id: sky_douban_banner_source
               outer-class: sky-setting-segments
-              label: 页头 Banner 图片
-              help: 全屏铺图请在「壁纸外观 → 页面定制 → 豆瓣」选「使用本页 Banner」。首页没有静态图片时，Banner 使用默认云景。
+              label: 横幅图片来源
+              help: 如需用横幅图片铺满页面，请在「视觉系统 → 页面背景 → 页面定制 → 豆瓣」选择「使用本页横幅图片」。跟随首页横幅时，若首页没有静态图片，则使用默认云景。
               value:
                 if: "$get(sky_douban_settings).value.banner_image"
                 then: custom
@@ -6968,7 +6968,7 @@ spec:
               options:
                 - label: 默认
                   value: default
-                - label: 跟随首页
+                - label: 跟随首页横幅
                   value: home
                 - label: 自定义
                   value: custom
@@ -6977,7 +6977,7 @@ spec:
               key: sky_douban_banner_image
               preserve: true
               if: $get(sky_douban_banner_source).value === 'custom'
-              label: 自定义背景图片
+              label: 自定义横幅图片
               help: 建议使用横图。留空时使用默认云景。
               accepts: ["image/*"]
               width: 10rem
@@ -7008,7 +7008,7 @@ spec:
             - $el: p
               attrs:
                 class: mb-3 max-w-lg text-sm text-gray-600
-              children: 侧栏追番卡片在「公共组件 → 侧边栏 → 小工具参数」设置。
+              children: 侧边栏小工具「追番卡片」在「公共组件 → 侧边栏 → 小工具参数」设置。
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -7173,8 +7173,8 @@ spec:
                 hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'ncm' || $get(sky_show_ncm).value === false
         - $formkit: group
           name: visible_modules
-          label: 设置入口
-          help: 控制主题后台入口。插件启停请前往 Halo「插件」。
+          label: 设置入口管理
+          help: 选择在主题设置中显示的插件入口。插件的启用和停用在 Halo「插件」中管理。
           inner-class: "$reset sky-settings-switch-grid"
           value:
             links: true

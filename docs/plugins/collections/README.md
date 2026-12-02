@@ -5,6 +5,6 @@
 | 文档                       | 内容                                           |
 | -------------------------- | ---------------------------------------------- |
 | [豆瓣页面](./douban.md)    | plugin-douban、公开 API、筛选、海报、图片代理  |
-| [追番页面](./bangumi.md)   | Bilibili 追番、状态筛选、侧边栏追番卡片        |
-| [Steam 页面](./steam.md)   | Steam API、资料、游戏库、热力图、侧边栏卡片    |
+| [追番页面](./bangumi.md)   | Bilibili 追番、状态筛选、侧边栏小工具「追番卡片」 |
+| [Steam 页面](./steam.md)   | Steam API、资料、游戏库、热力图、侧边栏小工具「Steam 卡片」 |
 | [装备页面](./equipment.md) | plugin-equipment、分组、展示风格、评论、侧边栏 |
