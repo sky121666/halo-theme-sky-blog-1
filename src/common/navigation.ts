@@ -98,7 +98,7 @@ function syncCanonical(doc: Document, source: URL) {
 function syncThemeShell(alpine: Alpine, incoming: Document) {
   const appearance = incoming.querySelector<HTMLScriptElement>("[data-sky-appearance]");
   if (appearance) window.SkyThemePreference?.sync?.(appearance.dataset);
-  for (const attribute of ["data-sky-nav-settings", "data-sky-footer-settings"]) {
+  for (const attribute of ["data-sky-nav-settings", "data-sky-footer-settings", "data-sky-ncm-settings"]) {
     const current = document.querySelector<HTMLElement>(`[${attribute}]`);
     const next = incoming.querySelector<HTMLElement>(`[${attribute}]`);
     if (!current || !next || current.getAttribute(attribute) === next.getAttribute(attribute)) continue;

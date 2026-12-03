@@ -235,3 +235,30 @@ test("music sidebar subscribes once and discards a seek if the floating player c
   bus.dispatchEvent(new Event("ncm:theme-player-ready"));
   assert.equal(listeners.size, 0);
 });
+
+test("capsule lyrics use plugin timestamps and preserve line-only lyrics", async () => {
+  const { readCapsuleLyrics } = await import("../src/common/js/capsule-lyrics.js");
+  const fallback = [{ t: 2000, text: "第二行" }, { t: 1000, text: "第一行" }];
+  assert.deepEqual(readCapsuleLyrics({ formats: { yrc: '[1000,500](1000,100,0)A (1100,400,0)(live)' }, lines: fallback }), [
+    { time: 1000, end: 1500, text: "A (live)", words: [{ time: 1000, end: 1100, text: "A " }, { time: 1100, end: 1500, text: "(live)" }] },
+  ]);
+  assert.deepEqual(readCapsuleLyrics({ formats: { yrc: "{}" }, lines: fallback }), [
+    { time: 1000, text: "第一行" }, { time: 2000, text: "第二行" },
+  ]);
+  assert.deepEqual(readCapsuleLyrics({ instrumental: true, lines: [] }), []);
+});
+
+test("capsule interludes use the measured gap between timed vocal lines", async () => {
+  const { readCapsuleLyrics } = await import("../src/common/js/capsule-lyrics.js");
+  const rows = readCapsuleLyrics({ formats: { yrc: [
+    "[2000,1200](2000,1200,0)开头",
+    "[9000,500](9000,500,0)中间",
+    "[10000,300](10000,300,0)结尾",
+  ].join("\n") } });
+  assert.deepEqual(rows.filter(row => row.interlude), [
+    { time: 3200, end: 9000, interlude: true, text: "间奏" },
+  ]);
+  const lineOnly = readCapsuleLyrics({ lines: [{ t: 2000, text: "开头" }, { t: 9000, text: "结尾" }] });
+  assert.equal(lineOnly.length, 2);
+  assert.ok(lineOnly.every(row => !row.interlude && !row.words));
+});

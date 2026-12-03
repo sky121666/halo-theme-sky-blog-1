@@ -42,6 +42,7 @@ const logicalChunks = [
   "widget-components",
   "bangumi-carousel",
   "ncm-sidebar-player",
+  "ncm-lyrics-capsule",
 ];
 
 const copiedTopLevelCss = [
@@ -50,6 +51,7 @@ const copiedTopLevelCss = [
   "index-title-effects.css",
   "index-weather-effects.css",
   "sidebar-glass.css",
+  "ncm-capsule.css",
 ];
 const deferredStyles = ["gallery"];
 const linksModes = ["land", "silk", "avatars", "editorial", "stars"];

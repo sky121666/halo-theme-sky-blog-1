@@ -7193,10 +7193,20 @@ spec:
               name: floating_style
               id: sky_ncm_floating_style
               label: 悬浮播放器样式
-              outer-class: sky-setting-segments
+              __raw__outer-class: *sky_settings_preview_outer_class
+              fieldset-class: *sky_settings_list_display_fieldset_class
+              __raw__legend-class: *sky_settings_preview_legend_class
+              options-class: *sky_settings_preview_options_class
+              wrapper-class: *sky_settings_preview_wrapper_class
+              __raw__sectionsSchema: *sky_settings_preview_label
               value: plugin
               options:
-                - { label: 插件默认, value: plugin }
+                - label: 插件默认
+                  value: plugin
+                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/ncm/vinyl.svg }
+                - label: 歌词胶囊
+                  value: lyrics_capsule
+                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/ncm/capsule.svg }
             - $el: div
               attrs:
                 hidden: $get(sky_ncm_floating_style).value !== 'plugin'

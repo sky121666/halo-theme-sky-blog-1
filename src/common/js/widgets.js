@@ -20,6 +20,13 @@ export async function prepareWidgets(doc, alpine) {
       widgetRegistrations.add("ncmSidebarPlayer");
     }
   }
+  if (requested.delete("ncmLyricsCapsule")) {
+    const { ncmLyricsCapsule } = await import("./ncm-lyrics-capsule.js");
+    if (!widgetRegistrations.has("ncmLyricsCapsule")) {
+      alpine.data("ncmLyricsCapsule", ncmLyricsCapsule);
+      widgetRegistrations.add("ncmLyricsCapsule");
+    }
+  }
   if (!requested.size) return;
   const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard } = await import("./widget-components.js");
   const widgets = {
