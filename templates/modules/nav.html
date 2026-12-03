@@ -55,13 +55,14 @@
                     th:if="${menuItem.children != null and !menuItem.children.isEmpty()}"
                   >
                     <div
-                      x-data="{ open: false, hovering: false }"
-                      @click.outside="open = false; hovering = false"
-                      @focusout="if (!$el.contains($event.relatedTarget)) { open = false; hovering = false }"
-                      @keydown.escape.stop.prevent="open = false; hovering = false; $refs.trigger.focus()"
-                      @swup:page:view.document="open = false; hovering = false"
-                      @pointerenter="if ($event.pointerType === 'mouse') hovering = true"
-                      @pointerleave="if ($event.pointerType === 'mouse') hovering = false"
+                      x-data="desktopMenu"
+                      @click.outside="reset()"
+                      @sky:desktop-menu-open.window="if (!$el.contains($event.target)) reset()"
+                      @focusout="if (!$el.contains($event.relatedTarget)) reset()"
+                      @keydown.escape.stop.prevent="reset(); $refs.trigger.focus()"
+                      @swup:page:view.document="reset()"
+                      @pointerenter="pointer(true, $event.pointerType)"
+                      @pointerleave="pointer(false, $event.pointerType)"
                       :class="{ 'dropdown-open': open || hovering }"
                       class="dropdown dropdown-bottom dropdown-center group/dropdown"
                     >
@@ -72,8 +73,8 @@
                         th:attr="aria-controls=|desktop-submenu-${iterStat.index}|, aria-label=${'展开' + menuItem.status.displayName + '子菜单'}"
                         aria-haspopup="menu"
                         :aria-expanded="(open || hovering).toString()"
-                        @click="if (open) { open = false; hovering = false } else { open = true }"
-                        @keydown.arrow-down.prevent="open = true; $nextTick(() => $refs.menu?.querySelector('a')?.focus())"
+                        @click="open ? reset() : pin()"
+                        @keydown.arrow-down.prevent="pin(); $nextTick(() => $refs.menu?.querySelector('a')?.focus())"
                         class="nav-menu-item text-base-content/80 hover:text-base-content inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 text-sm font-medium transition-colors duration-200"
                       >
                         <span
@@ -97,7 +98,7 @@
                         data-glow-owner="nav"
                         data-glow-component="nav-dropdown"
                         data-glow-interaction="hover"
-                        class="sky-glow-card dropdown-content menu bg-base-100/95 border-base-content/10 invisible z-50 mt-2 w-48 rounded-xl border p-1.5 opacity-0 backdrop-blur-md transition-[opacity,visibility,scale,box-shadow] delay-75 duration-200 before:absolute before:-top-3 before:right-0 before:left-0 before:h-3 before:content-['']"
+                        class="sky-glow-card dropdown-content menu bg-base-100/95 border-base-content/10 invisible z-50 mt-2 w-48 rounded-xl border p-1.5 opacity-0 backdrop-blur-md transition-[opacity,scale,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:-top-3 before:right-0 before:left-0 before:h-3 before:content-['']"
                       >
                         <li th:each="childItem : ${menuItem.children}" role="none" class="w-full">
                           <a
@@ -105,7 +106,7 @@
                             th:with="targetHref=${childItem.status.href == '/friends' ? '/links?view=friends' : childItem.status.href}"
                             th:href="@{${targetHref}}"
                             th:target="${childItem.spec.target?.value}"
-                            @click="open = false; hovering = false"
+                            @click="reset()"
                             th:title="${childItem.status.href == '/friends' ? '友链动态' : childItem.status.displayName}"
                             class="text-base-content/70 hover:text-base-content hover:bg-primary/10 rounded-lg text-sm transition-all duration-200"
                           >

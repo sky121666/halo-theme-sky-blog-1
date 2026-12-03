@@ -457,6 +457,35 @@ function createHeaderController() {
   };
 }
 
+function createDesktopMenu() {
+  let timer;
+  const cancel = () => clearTimeout(timer);
+  return {
+    open: false,
+    hovering: false,
+    pointer(inside, type) {
+      if (type !== "mouse") return;
+      cancel();
+      if (inside === this.hovering) return;
+      timer = setTimeout(() => {
+        this.hovering = inside;
+        if (inside) this.$dispatch("sky:desktop-menu-open");
+      }, inside ? 140 : 190);
+    },
+    pin() {
+      cancel();
+      this.open = true;
+      this.$dispatch("sky:desktop-menu-open");
+    },
+    reset() {
+      cancel();
+      this.open = false;
+      this.hovering = false;
+    },
+    destroy: cancel,
+  };
+}
+
 /**
  * 导航栏控制器
  * 模板使用：templates/modules/nav.html
@@ -1085,6 +1114,7 @@ function initializeAll() {
   Alpine.data("commentDrawer", createCommentDrawer);
   Alpine.data("headerController", createHeaderController);
   Alpine.data("navbarController", createNavbarController);
+  Alpine.data("desktopMenu", createDesktopMenu);
   Alpine.data("createThemeToggle", createThemeToggle);
 
   // 文档页组件

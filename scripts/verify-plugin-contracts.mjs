@@ -614,11 +614,9 @@ if (!navigation.includes("disposeEffects?.()")) {
   fail("PJAX cleanup must release base observers before replacing the page containers");
 }
 const navTemplate = read("templates/modules/nav.html");
-if ((navTemplate.match(/@swup:page:view\.document="[^"]*\bopen = false\b[^"]*"/g) || []).length < 2) {
+if (!navTemplate.includes('@swup:page:view.document="open = false"') ||
+    !navTemplate.includes('@swup:page:view.document="reset()"')) {
   fail("desktop and mobile submenu state must reset after PJAX navigation and history traversal");
-}
-if (!navTemplate.includes('@swup:page:view.document="open = false; hovering = false"')) {
-  fail("desktop submenu hover state must reset after Swup navigation");
 }
 for (const marker of [
   "_pageLoadHandler: null",

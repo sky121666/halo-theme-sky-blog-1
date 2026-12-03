@@ -586,7 +586,7 @@ function navbarFixture() {
 }
 
 test("含子菜单的导航项使用披露按钮，悬停和点击都只控制子菜单", () => {
-  const desktopStart = navbarTemplate.indexOf('x-data="{ open: false, hovering: false }"');
+  const desktopStart = navbarTemplate.indexOf('x-data="desktopMenu"');
   const desktopEnd = navbarTemplate.indexOf("<ul", desktopStart);
   const desktopMarkup = navbarTemplate.slice(desktopStart, desktopEnd);
   assert.ok(desktopStart >= 0 && desktopEnd > desktopStart, "桌面子菜单应提供悬停与点击状态");
@@ -603,7 +603,7 @@ test("含子菜单的导航项使用披露按钮，悬停和点击都只控制�
   assert.doesNotMatch(mobileMarkup, /<a\b/, "移动端子菜单父项也必须使用披露按钮");
 
   const desktopRoot = navbarTags.find(
-    ({ attributes }) => attributes["x-data"] === "{ open: false, hovering: false }",
+    ({ attributes }) => attributes["x-data"] === "desktopMenu",
   );
   assert.ok(desktopRoot, "桌面子菜单缺少悬停与固定展开状态");
   assert.match(desktopRoot.attributes[":class"], /dropdown-open/);
@@ -614,37 +614,44 @@ test("含子菜单的导航项使用披露按钮，悬停和点击都只控制�
   assert.equal(trigger.name, "button");
   assert.equal(trigger.attributes.type, "button");
 
-  const scope = { open: false, hovering: false };
+  const timers = new Map();
+  let elapsed = 0, id = 0;
+  const context = {
+    setTimeout(fn, delay) { timers.set(++id, { fn, at: elapsed + delay }); return id; },
+    clearTimeout(id) { timers.delete(id); },
+  };
+  const advance = (ms) => {
+    elapsed += ms;
+    for (const [key, timer] of timers) {
+      if (timer.at <= elapsed) { timers.delete(key); timer.fn(); }
+    }
+  };
+  const source = alpine.slice(alpine.indexOf("function createDesktopMenu()"), alpine.indexOf("function createNavbarController()"));
+  const scope = runInNewContext(source + "; createDesktopMenu()", context);
+  scope.$dispatch = () => {};
   const evaluate = (expression, extras = {}) =>
     runInNewContext(`with (scope) { ${expression} }`, { scope, ...extras });
-  evaluate(desktopRoot.attributes["@pointerenter"], { $event: { pointerType: "mouse" } });
-  assert.equal(scope.hovering, true, "鼠标进入文字或箭头区域时应展开子菜单");
-  assert.equal(evaluate(trigger.attributes[":aria-expanded"]), "true");
-  const dropdownClasses = runInNewContext(`(${desktopRoot.attributes[":class"]})`, scope);
-  assert.equal(dropdownClasses["dropdown-open"], true);
-
-  evaluate(trigger.attributes["@click"]);
-  assert.equal(scope.open, true, "点击父项应固定展开子菜单");
-  evaluate(desktopRoot.attributes["@pointerleave"], {
-    $event: { pointerType: "mouse" },
-    $el: { contains: () => false },
-    document: { activeElement: {} },
-  });
-  assert.equal(scope.hovering, false);
-  assert.equal(scope.open, true, "点击固定后的子菜单不能在鼠标离开时立即关闭");
-
-  evaluate(trigger.attributes["@click"]);
-  assert.deepEqual(scope, { open: false, hovering: false }, "再次点击应立即收起固定子菜单");
-
-  assert.ok(desktopRoot.attributes["@click.outside"].includes("hovering"));
-  evaluate(desktopRoot.attributes["@click.outside"]);
-  assert.deepEqual(scope, { open: false, hovering: false });
-
+  const point = (action, pointerType = "mouse") =>
+    evaluate(desktopRoot.attributes["@pointer" + action], { $event: { pointerType } });
+  const expanded = () => evaluate(trigger.attributes[":aria-expanded"]);
+  point("enter"); advance(60); point("leave"); advance(200);
+  assert.equal(expanded(), "false", "路过菜单时不应误开");
+  point("enter", "touch"); advance(220); assert.equal(expanded(), "false");
+  point("enter"); advance(150); assert.equal(expanded(), "true");
+  point("leave"); advance(90); point("enter"); advance(210);
+  assert.equal(expanded(), "true", "跨过菜单间隙可继续操作");
+  point("leave"); advance(210); assert.equal(expanded(), "false");
+  evaluate(trigger.attributes["@click"]); point("leave"); advance(210);
+  assert.equal(scope.open, true, "点击固定的子菜单保留");
+  evaluate(trigger.attributes["@click"]); assert.equal(expanded(), "false");
   const child = navbarTags.find(({ name, attributes }) => name === "a" && attributes.role === "menuitem");
-  scope.hovering = true;
-  scope.open = true;
-  evaluate(child.attributes["@click"]);
-  assert.deepEqual(scope, { open: false, hovering: false });
+  for (const close of [desktopRoot.attributes["@click.outside"], desktopRoot.attributes["@swup:page:view.document"], child.attributes["@click"]]) {
+    evaluate(trigger.attributes["@click"]); point("enter"); evaluate(close); advance(240);
+    assert.equal(expanded(), "false", "关闭后先前安排的悬停不能重开菜单");
+  }
+  point("enter"); scope.destroy(); advance(240);
+  assert.equal(expanded(), "false");
+
 });
 
 test("移动菜单使用原生按钮，打开与遮罩关闭共享 checkbox 和展开状态", () => {
