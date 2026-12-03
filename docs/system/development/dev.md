@@ -22,7 +22,7 @@
 
 ## 发版前检查
 
-1. 用 [发布说明](../../releases/v3.0.2.md) 核对用户能看到的变化。确认正式版本后，同步更新 `package.json` 和 `theme.yaml` 的版本字段，生成同版资源并复核完整改动。
+1. 用 [发布说明](../../releases/v3.0.3.md) 核对用户能看到的变化。确认正式版本后，同步更新 `package.json` 和 `theme.yaml` 的版本字段，生成同版资源并复核完整改动。
 2. 在拟发版的版本上运行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm run format:check`、`pnpm audit` 和 `pnpm build`。确认归档中的版本、前后台入口与待发源码一致。对照 [升级指南](../../releases/upgrade-to-3.md) 完成旧站配置迁移与桌面、手机验收，并记录测试组合与候选 ZIP 的 SHA-256。
 3. 推送指向拟发提交的 `v<version>` 标签，等待该标签的 **Quality Gate** 通过。推送到 `main` 本身不会触发标签质量门禁。GitHub Release 发布前应打开对应 Actions 运行并核对提交号。
 4. 将发布说明用于该标签的 GitHub Release。Release 的 `published` 事件触发 CD，先构建并上传 GitHub 资产，再同步 Halo 应用市场。发布后分别核对两个页面的版本和可下载 ZIP。
