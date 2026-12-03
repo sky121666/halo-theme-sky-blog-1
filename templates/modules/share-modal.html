@@ -93,8 +93,9 @@
                 <span class="icon-[heroicons--link] size-4 text-base-content/40 shrink-0 ml-1"></span>
                 <input type="text" x-ref="shareLink" x-model="permalink" readonly aria-label="分享链接"
                        class="flex-1 bg-transparent text-sm text-base-content/60 outline-none truncate min-w-0" />
-                <button type="button" @click="copyUrl()" class="btn btn-sm btn-primary rounded-lg px-3 shrink-0">
-                  <span x-text="copied ? '已复制' : '复制'"></span>
+                <button type="button" @click="copyUrl()" class="btn btn-sm btn-primary min-w-[calc(3em+2.5rem)] gap-1.5 rounded-lg px-2 shrink-0">
+                  <span aria-hidden="true" class="size-3.5" :class="copied ? 'icon-[heroicons--check]' : 'icon-[heroicons--clipboard]'"></span>
+                  <span aria-live="polite" x-text="copied ? '已复制' : '复制'">复制</span>
                 </button>
               </div>
               <p x-cloak x-show="copyError" x-text="copyError" role="status" aria-live="polite"

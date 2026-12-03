@@ -44,75 +44,49 @@ export const { mount, registerAlpine } = page;
     /**
      * 文章摘要打字机效果组件
      */
-    Alpine.data('articleExcerpt', () => ({
-        typing: true,
-        text: '',
-        fullText: '',
-        charIndex: 0,
-        typingSpeed: 50, // 打字速度（毫秒）
-        _typingTimer: null,
+    Alpine.data('articleExcerpt', () => {
+        let timer;
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let finish;
+        return {
+            typing: false,
 
-        init() {
-            this.resetTypingState();
-
-            // 从 data-text 属性获取完整文本
-            const excerptEl = this.$refs.excerptText;
-            if (excerptEl) {
-                this.fullText = excerptEl.dataset.text || '';
-                this.startTyping();
-            }
-        },
-
-        resetTypingState() {
-            this.clearTypingTimer();
-            this.typing = true;
-            this.text = '';
-            this.fullText = '';
-            this.charIndex = 0;
-        },
-
-        clearTypingTimer() {
-            if (this._typingTimer) {
-                clearTimeout(this._typingTimer);
-                this._typingTimer = null;
-            }
-        },
-
-        destroy() {
-            this.clearTypingTimer();
-        },
-
-        startTyping() {
-            const excerptEl = this.$refs.excerptText;
-            if (!excerptEl || !excerptEl.isConnected) {
-                this.clearTypingTimer();
-                return;
-            }
-
-            if (this.charIndex < this.fullText.length) {
-                this.text += this.fullText.charAt(this.charIndex);
-                excerptEl.textContent = this.text;
-                this.charIndex++;
-                
-                // 根据标点符号调整打字速度
-                const currentChar = this.fullText.charAt(this.charIndex - 1);
-                let delay = this.typingSpeed;
-                
-                if ('，。！？、；：'.includes(currentChar)) {
-                    delay = 200; // 标点符号后稍作停顿
-                } else if (',.!?;:'.includes(currentChar)) {
-                    delay = 150;
-                }
-                
-                this._typingTimer = setTimeout(() => this.startTyping(), delay);
-            } else {
-                // 打字完成，隐藏光标
-                this._typingTimer = setTimeout(() => {
+            init() {
+                const source = this.$refs.excerptText;
+                const target = this.$refs.typedText;
+                if (!source?.textContent || !target || motion.matches) return;
+                const characters = Array.from(source.textContent);
+                const typed = document.createTextNode('');
+                target.replaceChildren(typed);
+                this.typing = true;
+                finish = () => {
+                    clearTimeout(timer);
                     this.typing = false;
-                }, 500);
-            }
-        }
-    }));
+                    motion.removeEventListener('change', finish);
+                };
+                motion.addEventListener('change', finish);
+                let index = 0;
+                const next = () => {
+                    const char = characters[index++];
+                    typed.appendData(char);
+                    if (index === characters.length) {
+                        timer = setTimeout(finish, 500);
+                        return;
+                    }
+                    let delay = 50;
+                    if ('，。！？、；：'.includes(char)) delay = 200;
+                    else if (',.!?;:'.includes(char)) delay = 150;
+                    timer = setTimeout(next, delay);
+                };
+                next();
+            },
+
+            destroy() {
+                clearTimeout(timer);
+                if (finish) motion.removeEventListener('change', finish);
+            },
+        };
+    });
 
     const likesByArticle = new WeakMap();
 

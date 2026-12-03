@@ -27,6 +27,11 @@
 /* ===================================================
  * 1. 文章容器 - 统一布局控制
  * ==================================================*/
+@media (prefers-reduced-motion: no-preference) {
+  .post-like-icon { transition: scale 130ms ease-out; }
+  .post-like-button:not([aria-disabled="true"]):active .post-like-icon { scale: .86; }
+}
+
 .article-container {
   max-width: 100%;
 }
@@ -63,14 +68,25 @@
 }
 
 .excerpt-text {
+  display: block;
+  position: relative;
+  overflow-wrap: anywhere;
   font-size: 0.9375rem;
   line-height: 1.8;
   color: color-mix(in srgb, var(--color-base-content) 85%, transparent);
   letter-spacing: 0.02em;
 }
 
+/* Full text determines wrapping, selection and the accessible reading order. */
+.article-excerpt.is-typing .excerpt-source { opacity: 0; }
+.excerpt-progress {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
 .excerpt-cursor {
-  display: inline;
+  position: absolute;
   font-weight: 300;
   color: var(--color-primary);
   animation: cursor-blink 1s step-end infinite;

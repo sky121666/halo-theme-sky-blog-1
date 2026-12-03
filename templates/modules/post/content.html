@@ -14,12 +14,12 @@
         <div class="prose prose-lg max-w-none">
           <!-- 文章摘要 - 打字机效果 -->
           <th:block th:if="${showExcerpt}" th:with="excerptText = ${post.status.excerpt ?: ''}">
-            <div th:if="${!#strings.isEmpty(excerptText)}" 
-                 class="article-excerpt" 
-                 x-data="articleExcerpt">
-              <span class="excerpt-text" 
-                    x-ref="excerptText"
-                    th:attr="data-text=${excerptText}"></span><span class="excerpt-cursor" x-show="typing">|</span>
+            <div th:if="${!#strings.isEmpty(excerptText)}"
+                 class="article-excerpt" x-data="articleExcerpt" :class="{ 'is-typing': typing }">
+              <span class="excerpt-text">
+                <span class="excerpt-source" x-ref="excerptText" th:text="${excerptText}"></span>
+                <span class="excerpt-progress" x-cloak x-show="typing" aria-hidden="true"><span x-ref="typedText"></span><span class="excerpt-cursor">|</span></span>
+              </span>
             </div>
           </th:block>
 
