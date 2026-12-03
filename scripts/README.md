@@ -6,13 +6,9 @@
 
 ## 🎨 生成的主题
 
-包含以下 35 个主题的配色方案：
+脚本按 Halo 后台的浅色与深色分组生成预览，总计 35 个。具体名单由 `generate-theme-previews.js` 的 `LIGHT_THEMES`、`DARK_THEMES` 和本地 DaisyUI 版本决定。
 
-**浅色系**: light, cupcake, emerald, corporate, retro, pastel, fantasy, wireframe, lemonade, winter, sunset, caramellatte, silk
-
-**深色系**: dark, synthwave, halloween, forest, aqua, luxury, dracula, business, night, coffee, dim, nord, abyss
-
-**特色系**: bumblebee, cyberpunk, valentine, garden, lofi, black, cmyk, autumn, acid
+迁移与验收脚本见 [3.x 升级指南](../docs/releases/upgrade-to-3.md) 和 [开发说明](../docs/system/development/dev.md)。
 
 ## 🚀 使用方法
 
@@ -38,16 +34,7 @@ pnpm run build
 
 ### 3. 配置说明
 
-主题配置已集成到 `settings.yaml` 中，按深浅色分组排列：
-
-```yaml
-settings.yaml
-  └─ general (通用全局)
-      └─ daisyui_theme_selector (🎨 DaisyUI 主题风格)
-          └─ daisyui_theme (主题风格预览)
-              ├─ 浅色主题 (21个): light, cupcake, bumblebee...
-              └─ 深色主题 (14个): dark, synthwave, halloween...
-```
+主题设置的「视觉系统 → 主题配色」使用生成的 SVG 预览。浅色、深色和默认主题由 `settings.yaml` 的 `visual.theme_settings` 管理。
 
 ## 📏 SVG 规格
 

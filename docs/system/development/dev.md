@@ -1,26 +1,31 @@
 # 开发说明
 
-这份文档给二次开发和本地排查使用。普通配置请先看功能文档。
+这份文档给二次开发和本地排查使用。普通配置见 [文档总览](../../README.md)，从 2.2.x 升级见 [升级指南](../../releases/upgrade-to-3.md)。
 
 ## 常用命令
 
 | 命令                           | 作用                                          |
 | ------------------------------ | --------------------------------------------- |
 | `pnpm dev`                     | 监听构建主题资源                              |
-| `pnpm lint`                    | 检查 `src` 里的 JS/TS 代码                    |
-| `pnpm build-only`              | 运行 TypeScript 检查并构建前端资源            |
-| `pnpm build`                   | 构建前端资源并打包主题                        |
+| `pnpm lint`                    | 检查源码、脚本与构建配置                    |
+| `pnpm build-only`              | 类型检查、契约与回归验证，构建前台资源和 Console 扩展            |
+| `pnpm build`                   | 执行完整构建并验证 `dist/` 下的安装包                        |
 | `pnpm verify:plugins`          | 检查本地 Halo 核心插件页是否可访问            |
 | `pnpm verify:plugins:deep`     | 做更完整的插件页面和接口 smoke 检查           |
 | `pnpm verify:plugin-versions`  | 通过 Halo 后端 API 检查插件安装版本和主题契约 |
 | `pnpm verify:plugin-contracts` | 校验契约清单、文档矩阵和关键模板断言          |
 | `pnpm verify:theme-settings`    | 校验主题配置迁移与 Swup 设置同步              |
 
-构建会执行配置回归。提供 `THYMELEAF_TEST_CLASSPATH` 或 `SKY_UI_JAVA_FIXTURE_CLASSPATH` 后，同一入口也运行 Thymeleaf 模板渲染检查。
+构建会执行配置回归。Thymeleaf 和 Halo Java 测试夹具由 `THYMELEAF_TEST_CLASSPATH` 与 `SKY_UI_JAVA_FIXTURE_CLASSPATH` 启用。认证显隐回归还可通过 `HALO_AUTH_CORE_SCRIPT` 读取目标 Halo 的核心认证脚本。记录验收结果时注明夹具及 Halo 版本。
 
-项目声明 Node.js `>=24.18.0 <25`，固定使用 pnpm `12.25.1`；CI 使用 Node.js `24.23.0`。依赖安装策略位于 `pnpm-workspace.yaml`，默认要求新发布的依赖经过 pnpm 12 的 24 小时观察期。`typescript-compiler` 为 `tsc` 提供稳定版 TypeScript 7，`typescript` 别名为 `typescript-eslint` 提供兼容的 TypeScript 6。低于 Node 声明范围或进入 Node 25 只能视为预检查；正式构建和发版应使用 CI 组合。
+项目声明 Node.js `>=24.18.0 <25`，固定使用 pnpm `12.25.1`；CI 使用 Node.js `24.23.0`。依赖安装策略位于 `pnpm-workspace.yaml`，默认要求新发布的依赖经过 pnpm 12 的 24 小时观察期。`typescript-compiler` 为 `tsc` 提供稳定版 TypeScript 7，`typescript` 别名为 `typescript-eslint` 提供兼容的 TypeScript 6。准备发版时用与 CI 相同的 Node 和 pnpm 版本。
 
-普通提交推送到 `main` 不会自动运行 GitHub Quality Gate；推送匹配 `v*` 的版本标签才会自动运行，也可在 Actions 手动触发。标签必须与 `package.json` 版本一致。发布顺序是先推送版本标签、等该标签的 Quality Gate 通过，再手动发布对应的 GitHub Release；Release 的 `published` 事件才会触发 CD 打包并上传 GitHub/Halo App Store 资产。GitHub 不会自动阻止你在 Quality Gate 失败时点击发布，发版前需要核对该标签的检查结果。
+## 发版前检查
+
+1. 用 [发布说明](../../releases/v3.0.2.md) 核对用户能看到的变化。确认正式版本后，同步更新 `package.json` 和 `theme.yaml` 的版本字段，生成同版资源并复核完整改动。
+2. 在拟发版的版本上运行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm run format:check`、`pnpm audit` 和 `pnpm build`。确认归档中的版本、前后台入口与待发源码一致。对照 [升级指南](../../releases/upgrade-to-3.md) 完成旧站配置迁移与桌面、手机验收，并记录测试组合与候选 ZIP 的 SHA-256。
+3. 推送指向拟发提交的 `v<version>` 标签，等待该标签的 **Quality Gate** 通过。推送到 `main` 本身不会触发标签质量门禁。GitHub Release 发布前应打开对应 Actions 运行并核对提交号。
+4. 将发布说明用于该标签的 GitHub Release。Release 的 `published` 事件触发 CD，先构建并上传 GitHub 资产，再同步 Halo 应用市场。发布后分别核对两个页面的版本和可下载 ZIP。
 
 ## 本地开发实例
 
@@ -38,19 +43,9 @@ HALO_BASE_URL=http://localhost:8090 pnpm verify:plugins
 
 ## 主题设置重组
 
-旧站点更新前导出主题的 ConfigMap。用下面的命令生成迁移后的文件，再更新同名 ConfigMap 并重载主题配置。原始导出可用于回滚。
+设置项由 `settings.yaml` 定义，可视化控件在 `src/console/`，由 `ui-plugin/` 构建为 Console 扩展。五个配置组依次是基础 `general`、视觉系统 `visual`、公共组件 `components`、页面 `pages`、插件 `plugins`。
 
-脚本也支持已使用五个分组的配置。侧边栏小工具和首页模块会按原顺序转换为 ID 列表。旧配置中单页例外的布尔显示值会转成单类型覆盖规则中的 `on` 和 `off`。
-
-**3.0 破坏性更新**。首页、分类、标签的旧列表样式与导航样式配置失效。升级后在「公共组件 → 文章列表与导航」重新设置。列表导航的全站默认样式为分段按钮。
-
-旧替代封面仍可迁移到对应页面类型的单类型覆盖规则。迁移时保留已经保存的规则，包括明确清空的规则列表。「按页面类型设置」逐项取值，顺序为单类型覆盖规则、按排列顺序首条为该项提供值的匹配共用规则、全站默认。
-
-新旧配置并存时，先补齐缺少的值。遇到冲突默认采用当前结构的值，并把冲突路径写到标准错误。确认当前值来自升级后补齐的默认设置时，可加 `--prefer-legacy` 生成采用旧值的迁移文件。迁移脚本只读取源文件并输出结果。
-
-```bash
-node scripts/migrate-theme-settings.mjs theme-config.before.json > theme-config.after.json
-```
+迁移步骤、冲突策略和需要手动设置的项目见 [3.x 升级指南](../../releases/upgrade-to-3.md)。调整可迁移字段或默认值后运行 `pnpm verify:theme-settings`。如需接入其他公共组件，按当前场景规则逐字段解析单类型覆盖、多类型共用规则与全站默认值。
 
 ## 插件版本检测
 

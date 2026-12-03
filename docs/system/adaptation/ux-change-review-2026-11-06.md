@@ -151,23 +151,23 @@ Markdown 仍是生成内容的实际格式，只是不再成为完成申请必�
 | 运行文件 | 结论 | 本轮处理 |
 | --- | --- | --- |
 | [src/common/css/base.css](../../../src/common/css/base.css) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [src/common/css/loading-screen.css](../../../src/common/css/loading-screen.css) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [src/common/css/loading-screen.css](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/src/common/css/loading-screen.css) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/common/js/alpine-modules.js](../../../src/common/js/alpine-modules.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/common/js/base.js](../../../src/common/js/base.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/common/js/toc-utils.js](../../../src/common/js/toc-utils.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [src/common/main.js](../../../src/common/main.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [src/common/main.js](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/src/common/main.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/static/css/article-content.css](../../../src/static/css/article-content.css) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/static/emoji/emoji-selector.js](../../../src/static/emoji/emoji-selector.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/static/js/article-content.js](../../../src/static/js/article-content.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/floating-dock.html](../../../templates/modules/floating-dock.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/footer.html](../../../templates/modules/footer.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [templates/modules/loading-screen.html](../../../templates/modules/loading-screen.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [templates/modules/loading-screen.html](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/templates/modules/loading-screen.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/nav.html](../../../templates/modules/nav.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/share-modal.html](../../../templates/modules/share-modal.html) | 本轮调整 | 无分享平台时隐藏空平台区域，保留复制 |
 | [templates/modules/theme-script.html](../../../templates/modules/theme-script.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/common/js/external-links.js](../../../src/common/js/external-links.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [src/common/js/modal-focus.js](../../../src/common/js/modal-focus.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [src/common/js/plugin-script-lifecycle.js](../../../src/common/js/plugin-script-lifecycle.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [src/common/js/plugin-script-lifecycle.js](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/src/common/js/plugin-script-lifecycle.js) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 
 ### 关于页与地图（3 个文件）
 
@@ -224,11 +224,11 @@ Markdown 仍是生成内容的实际格式，只是不再成为完成申请必�
 | 运行文件 | 结论 | 本轮处理 |
 | --- | --- | --- |
 | [src/pages/equipment/equipment.css](../../../src/pages/equipment/equipment.css) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [templates/modules/equipments/card-simple.html](../../../templates/modules/equipments/card-simple.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [templates/modules/equipments/card-simple.html](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/templates/modules/equipments/card-simple.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/equipments/card.html](../../../templates/modules/equipments/card.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/equipments/content.html](../../../templates/modules/equipments/content.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [templates/modules/equipments/group-switch.html](../../../templates/modules/equipments/group-switch.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
-| [templates/modules/equipments/style-simple.html](../../../templates/modules/equipments/style-simple.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [templates/modules/equipments/group-switch.html](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/templates/modules/equipments/group-switch.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
+| [templates/modules/equipments/style-simple.html](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v2.2.41/templates/modules/equipments/style-simple.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 | [templates/modules/equipments/style-tech.html](../../../templates/modules/equipments/style-tech.html) | 保留 | 保留既有修改；功能与验证边界见正文对应项 |
 
 ### Moments 与首页瞬间入口（6 个文件）
