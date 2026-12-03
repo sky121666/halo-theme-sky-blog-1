@@ -60,141 +60,145 @@
         alt="" decoding="async" onerror="this.parentElement.dataset.linksSceneSource = 'layout'; this.remove()" />
     </div>
     <div class="mx-auto max-w-7xl px-4 pt-1 pb-12 sm:px-6 sm:pt-3">
-      <div class="flex gap-9" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-        <section class="links-main @container min-w-0 flex-1"
+      <div class="links-layout" th:data-links-sidebar="${showSidebar ? (sidebarPosition == 'left' ? 'left' : 'right') : null}">
+        <section class="links-main @container min-w-0"
           th:classappend="${showSidebar ? '' : 'max-w-[1220px] mx-auto'}">
-          <div class="links-masthead">
-            <header
-              class="links-page-head"
-              th:with="description = ${#strings.trim(cfg?.page_description)}">
-              <h1 class="wrap-anywhere" th:text="${pageTitle}">友情链接</h1>
-              <p th:if="${!#strings.isEmpty(description)}" class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
-              <dl th:if="${hasLinkCards}" class="links-directory-stats" aria-label="目录统计">
-                <div><dt>个站点</dt><dd th:text="${totalSites}"></dd></div>
-                <div><dt>个分组</dt><dd th:text="${#lists.size(populatedGroups)}"></dd></div>
-              </dl>
-            </header>
+          <div class="links-heading">
+            <div class="links-masthead">
+              <header
+                class="links-page-head"
+                th:with="description = ${#strings.trim(cfg?.page_description)}">
+                <h1 class="wrap-anywhere" th:text="${pageTitle}">友情链接</h1>
+                <p th:if="${!#strings.isEmpty(description)}" class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
+                <dl th:if="${hasLinkCards}" class="links-directory-stats" aria-label="目录统计">
+                  <div><dt>个站点</dt><dd th:text="${totalSites}"></dd></div>
+                  <div><dt>个分组</dt><dd th:text="${#lists.size(populatedGroups)}"></dd></div>
+                </dl>
+              </header>
 
-            <div class="links-masthead-controls" data-links-masthead-controls>
-              <nav class="links-view-navigation" aria-label="友链页面视图">
-                <span class="links-view-indicator" data-links-view-indicator aria-hidden="true" hidden></span>
+              <div class="links-masthead-controls" data-links-masthead-controls>
+                <nav class="links-view-navigation" aria-label="友链页面视图">
+                  <span class="links-view-indicator" data-links-view-indicator aria-hidden="true" hidden></span>
+                  <a
+                    th:href="@{/links}"
+                    data-links-view-link="links"
+                    data-links-local-navigation
+                    data-no-swup
+                    th:attr="aria-current=${(currentView != 'friends' or !showLinkFeeds) and currentView != 'apply' and !(currentView == 'board' and canUseComments) ? 'page' : null}"
+                    class="links-view-tab"
+                  >
+                    <span class="icon-[heroicons--link] size-4" aria-hidden="true"></span>
+                    目录
+                  </a>
+                  <a
+                    th:if="${showLinkFeeds}"
+                    th:href="@{/links(view='friends')}"
+                    data-links-view-link="friends"
+                    data-links-local-navigation
+                    data-no-swup
+                    th:attr="aria-current=${currentView == 'friends' ? 'page' : null}"
+                    class="links-view-tab"
+                  >
+                    <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
+                    动态
+                  </a>
+                  <a th:if="${canUseComments}"
+                    th:href="@{/links(view='board')}" data-links-view-link="board" data-links-local-navigation data-no-swup
+                    th:attr="aria-current=${currentView == 'board' ? 'page' : null}" class="links-view-tab">
+                    留言
+                  </a>
+                </nav>
                 <a
-                  th:href="@{/links}"
-                  data-links-view-link="links"
+                  th:if="${applyEnabled}"
+                  th:href="@{/links(view='apply')}"
+                  class="btn btn-sm btn-ghost links-apply-entry"
+                  data-apply-open
+                  data-apply-entry
                   data-links-local-navigation
                   data-no-swup
-                  th:attr="aria-current=${(currentView != 'friends' or !showLinkFeeds) and currentView != 'apply' and !(currentView == 'board' and canUseComments) ? 'page' : null}"
-                  class="links-view-tab"
+                  aria-haspopup="dialog"
+                  aria-controls="links-apply-dialog"
                 >
-                  <span class="icon-[heroicons--link] size-4" aria-hidden="true"></span>
-                  目录
+                  <span class="icon-[heroicons--plus] size-4" aria-hidden="true"></span>
+                  <span data-apply-entry-label>申请友链</span>
                 </a>
-                <a
-                  th:if="${showLinkFeeds}"
-                  th:href="@{/links(view='friends')}"
-                  data-links-view-link="friends"
-                  data-links-local-navigation
-                  data-no-swup
-                  th:attr="aria-current=${currentView == 'friends' ? 'page' : null}"
-                  class="links-view-tab"
-                >
-                  <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
-                  动态
-                </a>
-                <a th:if="${canUseComments}"
-                  th:href="@{/links(view='board')}" data-links-view-link="board" data-links-local-navigation data-no-swup
-                  th:attr="aria-current=${currentView == 'board' ? 'page' : null}" class="links-view-tab">
-                  留言
-                </a>
-              </nav>
-              <a
-                th:if="${applyEnabled}"
-                th:href="@{/links(view='apply')}"
-                class="btn btn-sm btn-ghost links-apply-entry"
-                data-apply-open
-                data-apply-entry
-                data-links-local-navigation
-                data-no-swup
-                aria-haspopup="dialog"
-                aria-controls="links-apply-dialog"
-              >
-                <span class="icon-[heroicons--plus] size-4" aria-hidden="true"></span>
-                <span data-apply-entry-label>申请友链</span>
-              </a>
-              <th:block th:if="${directorySpec['mastheadSearch'] == true}">
-                <th:block th:replace="~{modules/links/directory :: search}" />
-              </th:block>
+                <th:block th:if="${directorySpec['mastheadSearch'] == true}">
+                  <th:block th:replace="~{modules/links/directory :: search}" />
+                </th:block>
+              </div>
             </div>
           </div>
 
-          <th:block th:replace="~{modules/links/directory :: directory(${directorySpec})}" />
+          <div class="links-content">
+            <th:block th:replace="~{modules/links/directory :: directory(${directorySpec})}" />
 
-          <th:block th:replace="~{modules/links/feed :: feed}" />
+            <th:block th:replace="~{modules/links/feed :: feed}" />
 
-          <th:block th:replace="~{modules/links/application :: application}" />
+            <th:block th:replace="~{modules/links/application :: application}" />
 
-          <section id="links-comments" class="mt-12 scroll-mt-24" th:if="${canUseComments}" th:hidden="${currentView == 'apply' or (currentView == 'friends' and showLinkFeeds)}" aria-labelledby="links-board-title">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-base-content/12 pt-5">
-              <h2 id="links-board-title" class="flex items-center gap-2 text-lg font-semibold" data-links-board-focus tabindex="-1">
-                <span class="icon-[mdi--comment-text-outline] size-5 text-base-content/70" aria-hidden="true"></span>
-                留言板
-              </h2>
-              <span class="badge badge-sm badge-ghost h-auto max-w-full py-1" data-links-ai-status role="status" hidden>
-                <span class="icon-[heroicons--sparkles] size-4 shrink-0" aria-hidden="true"></span>
-                <span data-links-ai-status-copy>AI 评论识别已开启</span>
-              </span>
-            </div>
-            <div class="mb-4 grid gap-3 rounded-xl border border-base-content/15 bg-base-200/65 p-4" data-links-board-draft hidden>
-              <div>
-                <h3 class="font-semibold" data-links-board-focus tabindex="-1">友链申请内容</h3>
-                <p class="mt-1 text-sm text-base-content/70">复制草稿，在下方发表评论。请先检查要公开的内容。</p>
+            <section id="links-comments" class="mt-12 scroll-mt-24" th:if="${canUseComments}" th:hidden="${currentView == 'apply' or (currentView == 'friends' and showLinkFeeds)}" aria-labelledby="links-board-title">
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-base-content/12 pt-5">
+                <h2 id="links-board-title" class="flex items-center gap-2 text-lg font-semibold" data-links-board-focus tabindex="-1">
+                  <span class="icon-[mdi--comment-text-outline] size-5 text-base-content/70" aria-hidden="true"></span>
+                  留言板
+                </h2>
+                <span class="badge badge-sm badge-ghost h-auto max-w-full py-1" data-links-ai-status role="status" hidden>
+                  <span class="icon-[heroicons--sparkles] size-4 shrink-0" aria-hidden="true"></span>
+                  <span data-links-ai-status-copy>AI 评论识别已开启</span>
+                </span>
               </div>
-              <pre
-                class="max-h-48 overflow-auto rounded-lg bg-base-100 p-3 text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
-                data-links-board-markdown
-              ></pre>
-              <button type="button" class="btn btn-ghost btn-sm min-h-11 w-fit rounded-lg" data-links-copy data-links-board-copy>
-                <span class="icon-[heroicons--clipboard-document] size-4" aria-hidden="true"></span>
-                复制申请内容
-              </button>
-            </div>
-            <div data-glow-owner="personal" class="sky-glow-card rounded-xl border border-base-content/12 bg-base-100/90 p-4 sm:p-6">
-              <halo:comment
-                group="plugin.halo.run"
-                kind="Plugin"
-                th:name="${pluginName}"
-                th:attr="displayName=${pageTitle}, subject-title=${pageTitle}"
-                colorScheme="system"
-              ></halo:comment>
-            </div>
-          </section>
+              <div class="mb-4 grid gap-3 rounded-xl border border-base-content/15 bg-base-200/65 p-4" data-links-board-draft hidden>
+                <div>
+                  <h3 class="font-semibold" data-links-board-focus tabindex="-1">友链申请内容</h3>
+                  <p class="mt-1 text-sm text-base-content/70">复制草稿，在下方发表评论。请先检查要公开的内容。</p>
+                </div>
+                <pre
+                  class="max-h-48 overflow-auto rounded-lg bg-base-100 p-3 text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
+                  data-links-board-markdown
+                ></pre>
+                <button type="button" class="btn btn-ghost btn-sm min-h-11 w-fit rounded-lg" data-links-copy data-links-board-copy>
+                  <span class="icon-[heroicons--clipboard-document] size-4" aria-hidden="true"></span>
+                  复制申请内容
+                </button>
+              </div>
+              <div data-glow-owner="personal" class="sky-glow-card rounded-xl border border-base-content/12 bg-base-100/90 p-4 sm:p-6">
+                <halo:comment
+                  group="plugin.halo.run"
+                  kind="Plugin"
+                  th:name="${pluginName}"
+                  th:attr="displayName=${pageTitle}, subject-title=${pageTitle}"
+                  colorScheme="system"
+                ></halo:comment>
+              </div>
+            </section>
 
-          <section
-            th:unless="${canUseComments}"
-            th:hidden="${currentView != 'board'}"
-            id="links-comments"
-            data-links-board-unavailable
-            class="mt-8 scroll-mt-24 border-t border-base-content/15 pt-5"
-          >
-            <p role="status" class="text-sm text-base-content/70" data-links-board-focus tabindex="-1">留言已关闭</p>
-          </section>
+            <section
+              th:unless="${canUseComments}"
+              th:hidden="${currentView != 'board'}"
+              id="links-comments"
+              data-links-board-unavailable
+              class="mt-8 scroll-mt-24 border-t border-base-content/15 pt-5"
+            >
+              <p role="status" class="text-sm text-base-content/70" data-links-board-focus tabindex="-1">留言已关闭</p>
+            </section>
 
-          <th:block th:replace="~{modules/links/link-detail :: detail}" />
+            <th:block th:replace="~{modules/links/link-detail :: detail}" />
 
-          <th:block th:replace="~{modules/links/feed-reader :: reader}" />
+            <th:block th:replace="~{modules/links/feed-reader :: reader}" />
 
-          <div
-            class="links-toast-stack pointer-events-none fixed top-[4.5rem] right-4 z-[90] grid w-[min(20rem,calc(100%-2rem))] gap-2 max-sm:inset-x-3 max-sm:top-[4.25rem] max-sm:w-auto"
-            data-links-toast
-            aria-live="polite"
-            aria-atomic="false"
-          ></div>
+            <div
+              class="links-toast-stack pointer-events-none fixed top-[4.5rem] right-4 z-[90] grid w-[min(20rem,calc(100%-2rem))] gap-2 max-sm:inset-x-3 max-sm:top-[4.25rem] max-sm:w-auto"
+              data-links-toast
+              aria-live="polite"
+              aria-atomic="false"
+            ></div>
+          </div>
         </section>
 
-        <!-- 右侧边栏 -->
+        <!-- 友链侧边栏 -->
         <aside
           th:if="${showSidebar}"
-          class="sticky top-20 hidden w-80 shrink-0 space-y-6 self-start lg:block"
+          class="links-sidebar sticky top-20 hidden w-80 space-y-6 self-start lg:block"
         >
           <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
         </aside>

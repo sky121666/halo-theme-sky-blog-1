@@ -34,7 +34,7 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion + '-sidebar.2'})}" />
     <link rel="stylesheet" data-swup-page-style
       th:href="@{/assets/css/links-catalog.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" data-swup-page-style data-links-layout-style

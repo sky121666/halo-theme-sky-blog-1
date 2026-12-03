@@ -76,6 +76,40 @@
   position: relative;
   isolation: isolate;
 }
+
+@media (min-width: 64rem) {
+  :where([data-links-page]) .links-layout[data-links-sidebar] {
+    display: grid;
+    grid-template:
+      "main ." auto
+      "main sidebar" 1fr / minmax(0, 1fr) 20rem;
+    column-gap: 2.25rem;
+  }
+
+  :where([data-links-page]) .links-layout[data-links-sidebar="left"] {
+    grid-template:
+      ". main" auto
+      "sidebar main" 1fr / 20rem minmax(0, 1fr);
+  }
+
+  :where([data-links-page]) .links-layout[data-links-sidebar] > .links-main {
+    display: grid;
+    grid-area: main;
+    grid-template-rows: subgrid;
+    container-type: normal;
+  }
+
+  /* Size queries still use the content column width, without containing the subgrid. */
+  :where([data-links-page]) .links-layout[data-links-sidebar] > .links-main > :is(.links-heading, .links-content) {
+    container-type: inline-size;
+  }
+
+  :where([data-links-page]) .links-sidebar {
+    grid-area: sidebar;
+    margin-block-start: 1.25rem;
+  }
+}
+
 :where([data-links-page]) .links-main::before {
   content: "";
   position: absolute;
