@@ -3,7 +3,7 @@
 本目录说明 3.x 的主题设置、插件功能与本地维护。已发布 2.x 版本的安装包和说明见 [v2.2.41 Release](https://github.com/sky121666/halo-theme-sky-blog-1/releases/tag/v2.2.41)。
 
 - **从 2.2.x 升级**。先备份旧配置，升级后建议重置主题设置再重新配置。 [升级与迁移](./releases/upgrade-to-3.md)
-- **查看 3.x 变化**。[发布说明](./releases/v3.0.2.md) · [详细变更](./releases/v3.0.2-details.md)
+- **查看 3.x 变化**。[发布说明](./releases/v3.0.2.md) · [详细变更](./releases/v3.0.2-details.md) · [界面截图](./releases/v3.0.2-gallery.md)
 - **对照以往版本**。查看 [v2.2.41](./releases/v2.2.41.md)、[v2.2.40](./releases/v2.2.40.md)、[v2.2.39](./releases/v2.2.39.md) 与 [开发记录](./releases/unreleased.md)。
 
 ## 配置入口

@@ -21,6 +21,12 @@
 2. 选择已安装的主题并启用，在「视觉系统」配置浅色、深色、壁纸和光晕。
 3. 在「公共组件」设置菜单、文章列表、侧边栏和悬浮栏，在「页面 → 首页」配置横幅与模块。 [3.x 配置文档](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/README.md) · [在线手册](https://5ee.net/docs/halo-theme-sky-blog-1/jianjie)
 
+## 界面预览
+
+![Sky Blog Theme 3.x 首页横幅与顶部导航](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/home-banner.webp)
+
+[查看完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md)
+
 ## 主要功能
 
 - **首页与文章列表**支持按需启用和排序首页模块。首页、分类和标签共用四种文章列表样式、页内导航和替代封面规则。
@@ -33,13 +39,13 @@
 
 按站点需要安装并启用对应插件。插件的设置和兼容范围见 [插件文档](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/README.md) 与 [适配矩阵](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/system/adaptation/plugin-adaptation.md)。
 
-| 功能 | 主题提供的界面与配置 |
-| --- | --- |
-| 友情链接 | 五种目录布局、分组、站点资料、RSS 动态筛选与访客申请。 [友链指南](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/content/links.md) |
-| 瞬间、图库、文档 | 瞬间发布与上传、带 GLightbox 的瀑布流图库、Docsme 文档树与正文目录。 [内容插件](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/content/README.md) |
+| 功能                    | 主题提供的界面与配置                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 友情链接                | 五种目录布局、分组、站点资料、RSS 动态筛选与访客申请。 [友链指南](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/content/links.md)                            |
+| 瞬间、图库、文档        | 瞬间发布与上传、带 GLightbox 的瀑布流图库、Docsme 文档树与正文目录。 [内容插件](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/content/README.md)             |
 | 豆瓣、装备、追番、Steam | 豆瓣展馆与目录、双面 3D 装备卡、追番海报与侧边栏片单、Steam 游戏与热力图。 [收藏类插件](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/collections/README.md) |
-| 网抑云 | 独立音乐页 `/music`，可选悬浮黑胶、歌词胶囊和侧栏播放控制。 [网抑云配置](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/integration/ncm.md) |
-| 搜索、评论与正文组件 | 支持搜索、评论、代码高亮、联系表单和受限阅读，按灯箱插件的规则匹配图片。 [集成概览](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/integration/overview.md) |
+| 网抑云                  | 独立音乐页 `/music`，可选悬浮黑胶、歌词胶囊和侧栏播放控制。 [网抑云配置](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/integration/ncm.md)                   |
+| 搜索、评论与正文组件    | 支持搜索、评论、代码高亮、联系表单和受限阅读，按灯箱插件的规则匹配图片。 [集成概览](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.2/docs/plugins/integration/overview.md)   |
 
 ## 开发
 
@@ -58,8 +64,8 @@ pnpm build
 
 欢迎提交问题和 PR。提交信息遵循 Conventional Commits。提交代码前运行 `pnpm lint`、`pnpm verify:plugin-contracts` 和 `pnpm build-only`。 [GitHub Issues](https://github.com/sky121666/halo-theme-sky-blog-1/issues)
 
-| 企业微信（备注进群） | QQ 群 |
-| --- | --- |
+| 企业微信（备注进群）                                                                                                                                                 | QQ 群                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | <img alt="企业微信进群二维码" width="200" src="https://api.minio.yyds.pink/kunkunyu/files/2025/02/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20250212142105-pbceif.jpg" /> | <img alt="QQ 群二维码" width="200" src="https://api.minio.yyds.pink/kunkunyu/files/2025/05/qq-708998089-iqowsh.webp" /> |
 
 采用 [GPL-3.0](LICENSE) 许可证。感谢 Halo、Tailwind CSS、daisyUI、Alpine.js、Swup 和 Vite 等开源项目。
