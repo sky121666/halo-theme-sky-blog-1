@@ -3,7 +3,7 @@
   th:data-sky-ncm-settings="${capsule ? 'capsule' : 'plugin'}">
   <th:block th:if="${capsule}">
     <link rel="stylesheet" th:href="@{/assets/css/ncm-capsule.css?v={version}(version=${theme.spec.version})}" />
-    <div class="ncm-capsule" role="region" aria-label="悬浮音乐播放器" data-ncm-floating-owner="theme"
+    <div class="ncm-capsule" role="region" aria-label="悬浮音乐播放器" data-ncm-floating-owner="theme" data-ncm-player-controls
       data-widget="ncmLyricsCapsule" x-data="ncmLyricsCapsule" x-show="available" x-cloak
       :data-shape="shape" :data-playing="playing" @keydown.escape="escapeLayer($event)" :data-tab="tab" :data-browsing="browsing">
       <div class="nc-shell">
@@ -16,7 +16,7 @@
           <span class="nc-meter"><b></b><b></b><b></b></span>
         </div>
         <button type="button" class="nc-orb" x-ref="orb" :inert="shape !== 'ball'" @click="show('capsule')"
-          :aria-label="'展开歌词胶囊' + (title ? ' · ' + title : '')">
+          :aria-label="['展开歌词胶囊', playbackNotice || title].filter(Boolean).join(' · ')">
           <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke-width="2">
             <circle cx="24" cy="24" r="22.5" stroke="var(--nc-hover)"></circle>
             <circle cx="24" cy="24" r="22.5" pathLength="100" stroke="var(--nc-accent)" stroke-linecap="round"
@@ -25,7 +25,10 @@
         </button>
         <div class="nc-strip" :inert="shape !== 'capsule'">
           <button type="button" class="nc-small-art" x-ref="pill" aria-label="展开播放面板" @click="openPanel('cover')"></button>
-          <button type="button" class="nc-ticker" x-ref="ticker" aria-label="展开歌词" @click="openPanel('lyrics')"></button>
+          <button type="button" class="nc-ticker" x-ref="ticker" :aria-label="['展开歌词', playbackNotice].filter(Boolean).join(' · ')" @click="openPanel('lyrics')">
+            <span class="absolute inset-0" x-ref="tickerLines" x-show="!playbackNotice"></span>
+            <span class="nc-line" x-show="playbackNotice" x-text="playbackNotice"></span>
+          </button>
           <div class="nc-strip-controls">
             <div class="nc-hover-keys">
               <button type="button" aria-label="上一首" :disabled="!canStep" @click="step(-1)"><svg th:fragment="previousIcon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -46,7 +49,7 @@
           <header class="nc-tools">
             <div class="nc-tabs" aria-label="面板内容">
               <button type="button" x-ref="lyricsTab" :aria-pressed="tab === 'lyrics'" @click="selectTab('lyrics')">歌词</button>
-              <button type="button" x-ref="queueTab" x-show="queueSupported" :aria-pressed="tab === 'queue'" @click="selectTab('queue')">队列</button>
+              <button type="button" x-ref="queueTab" :aria-pressed="tab === 'queue'" @click="selectTab('queue')">队列</button>
             </div>
             <button type="button" x-show="tab === 'queue' &amp;&amp; index >= 0" title="定位当前曲目" aria-label="定位当前曲目" @click="centerQueue()"><i class="icon-[ri--focus-3-line]"></i></button>
             <button type="button" aria-label="最小化为圆球" title="最小化为圆球" @click="show('ball')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -58,7 +61,7 @@
           </header>
           <div class="nc-release" x-ref="release">
             <a href="/music?view=lyrics" aria-label="打开完整歌词" class="nc-art-link"></a>
-            <div><a class="nc-title" href="/music?view=lyrics" x-text="title || '站点歌单'"></a><p><span x-text="artist"></span><small x-show="trial">试听</small></p></div>
+            <div><a class="nc-title" href="/music?view=lyrics" x-text="title || '站点歌单'"></a><p role="status"><span x-show="!bindingRequired" x-text="playbackNotice || artist"></span><a x-show="bindingRequired" href="/music/library" class="link">绑定网易云</a><small x-show="trial">试听</small></p></div>
             <button type="button" class="nc-heart" x-ref="heart" x-show="likeSupported" :aria-pressed="liked === true" :disabled="!canLike" :aria-busy="likeBusy" :aria-label="liked ? '取消收藏' : '收藏歌曲'" @click="favorite()">
               <span class="nc-heart-mark" aria-hidden="true"><i x-show="liked" class="icon-[heroicons--heart-solid]"></i><i x-show="!liked" class="icon-[heroicons--heart]"></i></span>
             </button>
@@ -71,7 +74,7 @@
             <button type="button" class="nc-resume" x-show="browsing" @click="follow()">回到当前</button>
           </div>
           <div class="nc-queue" x-ref="queueList" :inert="tab !== 'queue'" @keydown="moveRow($event)" aria-label="当前播放队列">
-            <template x-for="(song, i) in queue" :key="i">
+            <template x-for="(song, i) in (queueRequested ? queue : [])" :key="i">
               <button type="button" :data-row="i" :tabindex="i === queueCursor ? 0 : -1" @focus="queueCursor = i" :aria-current="i === index ? 'true' : null" :disabled="!canPlayAt" @click="pickTrack(i)">
                 <span class="nc-queue-cover" aria-hidden="true">
                   <i class="icon-[heroicons--musical-note]"></i>
@@ -115,7 +118,7 @@
           </div>
         </section>
       </div>
-      <span class="nc-ball-tip" aria-hidden="true" x-show="title" x-text="[title, artist].filter(Boolean).join(' · ')"></span>
+      <span class="nc-ball-tip" aria-hidden="true" x-show="playbackNotice || title" x-text="playbackNotice || [title, artist].filter(Boolean).join(' · ')"></span>
     </div>
   </th:block>
 </div>

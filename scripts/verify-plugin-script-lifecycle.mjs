@@ -64,6 +64,7 @@ test("navigation loads only the declared NCM head resources with their settings"
       script(player, {
         "data-ncm-mini-player": "2195404116",
         "data-ncm-resume": "true",
+        "data-ncm-autoplay-on-entry": "false",
         "data-ncm-floating": "false",
         "data-ncm-position-wide": "0.8,0.9",
         class: "extra",
@@ -83,6 +84,7 @@ test("navigation loads only the declared NCM head resources with their settings"
     {
       "data-ncm-mini-player": "2195404116",
       "data-ncm-resume": "true",
+      "data-ncm-autoplay-on-entry": "false",
       "data-ncm-floating": "false",
       "data-ncm-position-wide": "0.8,0.9",
     },
@@ -195,7 +197,7 @@ test("music sidebar subscribes once and discards a seek if the floating player c
   const bus = new EventTarget();
   const previous = { window: globalThis.window, document: globalThis.document };
   globalThis.window = bus;
-  globalThis.document = { head: { querySelector: () => ({}) } };
+  globalThis.document = Object.assign(new EventTarget(), { head: { querySelector: () => ({}) } });
   t.after(() => {
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete globalThis[key];
@@ -204,7 +206,10 @@ test("music sidebar subscribes once and discards a seek if the floating player c
   });
   const listeners = new Set();
   const seeks = [];
-  const snapshot = { track: { id: "1", title: "第一首" }, position: 11, duration: 100, phase: "playing", canSeek: true };
+  const snapshot = {
+    track: { id: "1", title: "第一首" }, position: 11, duration: 100, phase: "playing",
+    canToggle: true, canStep: false, canSeek: true, playingElsewhere: false, needsUserGesture: false, bindingRequired: false,
+  };
   const sidebar = ncmSidebarPlayer();
   sidebar.init();
   assert.equal(sidebar.musicPage, true);
@@ -234,6 +239,78 @@ test("music sidebar subscribes once and discards a seek if the floating player c
   sidebar.destroy();
   bus.dispatchEvent(new Event("ncm:theme-player-ready"));
   assert.equal(listeners.size, 0);
+});
+
+test("theme playback uses the current v1 commands synchronously and respects ownership", async () => {
+  const { ncmTransportState, requestNcmPlayback } = await import("../src/common/js/ncm-theme-player.js");
+  let state = {
+    phase: "paused", canToggle: true, canStep: true, canSeek: true,
+    playingElsewhere: false, needsUserGesture: false, bindingRequired: false,
+  };
+  const calls = [];
+  const api = {
+    getSnapshot: () => state,
+    play: () => { calls.push("play"); return Promise.resolve("playing"); },
+    toggle: () => calls.push("toggle"),
+  };
+  for (const phase of ["idle", "paused", "error", "playing", "loading"]) {
+    state = { ...state, phase };
+    requestNcmPlayback(api);
+  }
+  state = { ...state, needsUserGesture: true };
+  assert.equal(ncmTransportState(state).playbackNotice, "点击播放");
+  assert.ok(ncmTransportState(state).canToggle);
+  requestNcmPlayback(api);
+  state = { ...state, playingElsewhere: true };
+  requestNcmPlayback(api);
+  assert.deepEqual(ncmTransportState(state), {
+    canToggle: false, canStep: false, canSeek: false, playbackNotice: "正在其他页面播放", bindingRequired: false,
+  });
+  assert.deepEqual(calls, ["play", "play", "play", "toggle", "toggle", "play"]);
+  state = { ...state, canToggle: false, playingElsewhere: false, needsUserGesture: false, bindingRequired: true };
+  assert.ok(ncmTransportState(state).bindingRequired);
+  requestNcmPlayback(api);
+  assert.equal(calls.length, 6);
+});
+
+test("ready, visible, pageshow and Swup only restore one subscription and discard a replaced API", async (t) => {
+  const { subscribeNcmPlayer } = await import("../src/common/js/ncm-theme-player.js");
+  const previous = { window: globalThis.window, document: globalThis.document };
+  const bus = globalThis.window = new EventTarget();
+  const doc = globalThis.document = new EventTarget();
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  const life = new AbortController(), seen = [];
+  let listener, subscriptions = 0, releases = 0;
+  const api = {
+    version: 1, subscribe(fn) { listener = fn; fn(++subscriptions); return () => releases++; },
+    play: assert.fail, toggle: assert.fail, prepare: assert.fail,
+  };
+  bus.NcmThemePlayer = api;
+  subscribeNcmPlayer(life.signal, value => seen.push(value));
+  bus.dispatchEvent(new Event("ncm:theme-player-ready"));
+  doc.dispatchEvent(new Event("visibilitychange"));
+  bus.dispatchEvent(new Event("pageshow"));
+  assert.equal(subscriptions, 1);
+  const old = listener;
+  bus.NcmThemePlayer = { ...api };
+  doc.dispatchEvent(new Event("swup:page:view"));
+  old("late");
+  assert.equal(releases, 1);
+  life.abort();
+  listener("late");
+  bus.dispatchEvent(new Event("ncm:theme-player-ready"));
+  assert.equal(releases, 2);
+  assert.deepEqual(seen, [1, 2]);
+
+  const removedDuringRender = new AbortController();
+  subscribeNcmPlayer(removedDuringRender.signal, () => removedDuringRender.abort());
+  assert.equal(subscriptions, 3);
+  assert.equal(releases, 3);
 });
 
 test("capsule lyrics use plugin timestamps and preserve line-only lyrics", async () => {

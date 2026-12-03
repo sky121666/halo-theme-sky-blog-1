@@ -1,5 +1,6 @@
 import { bindCapsuleGestures } from "./capsule-gestures.js";
 import { capsuleLyricsView, readCapsuleLyrics } from "./capsule-lyrics.js";
+import { ncmTransportState, requestNcmPlayback, subscribeNcmPlayer } from "./ncm-theme-player.js";
 
 const modes = { off: "顺序播放", all: "列表循环", one: "单曲循环" };
 function clock(time) {
@@ -9,7 +10,8 @@ function clock(time) {
 
 export function ncmLyricsCapsule() {
   const life = new AbortController();
-  let player, unsubscribe, view, observer, lyricsRequest, loadedId, queueRevision, seekId;
+  let player, view, observer, lyricsRequest, loadedId, seekId;
+  let queueRevision;
   let frame = 0, lastSample = 0, sampleTime = 0, seekTimer;
   let likeRequest = 0, queueVisited = false, opener = "cover";
   let rotation, discState;
@@ -35,30 +37,22 @@ export function ncmLyricsCapsule() {
     available: false, shape: "ball", tab: "lyrics", browsing: false, volumeOpen: false, volumePeek: false,
     id: "", title: "", artist: "", cover: "", failedCover: "", trial: false,
     phase: "idle", position: 0, duration: 0, draft: null, pendingSeek: null, canSeek: false, canToggle: false, canStep: false,
-    index: -1, queue: [], queueCursor: 0, queueSupported: false, canPlayAt: false, modeSupported: false,
+    playbackNotice: "", bindingRequired: false,
+    index: -1, queue: [], queueCursor: 0, queueRequested: false, canPlayAt: false, modeSupported: false,
     mode: null, volumeSupported: false, volumePercent: 0, liked: null, likeSupported: false, canLike: false, likeBusy: false,
     lyricNote: "", instrumental: false, feedback: "",
     get volumeVisible() { return this.volumeOpen || this.volumePeek; },
     get playing() { return this.phase === "playing"; },
-    get playLabel() { return this.playing ? "暂停" : this.phase === "loading" ? "取消加载" : this.phase === "error" ? "重试播放" : "播放"; },
+    get playLabel() { return this.playbackNotice || (this.playing ? "暂停" : this.phase === "loading" ? "取消加载" : this.phase === "error" ? "重试播放" : "播放"); },
     get modeLabel() { return modes[this.mode] || "播放模式"; },
     get displayedTime() { return this.draft ?? this.pendingSeek ?? this.position; },
     get elapsed() { return clock(this.displayedTime); },
     get total() { return clock(this.duration); },
     init() {
-      const connect = () => {
-        if (!view || player || life.signal.aborted) return;
-        const api = window.NcmThemePlayer;
-        // Only a player supporting theme ownership can yield its native floating UI.
-        if (api?.version !== 1 || typeof api.getQueue !== "function") return;
-        player = api;
-        unsubscribe = api.subscribe(state => this.sync(state));
-      };
-      window.addEventListener("ncm:theme-player-ready", connect, { signal: life.signal });
       document.addEventListener("visibilitychange", () => this.paint(), { signal: life.signal });
       this.$nextTick(() => {
         if (life.signal.aborted) return;
-        view = capsuleLyricsView(this.$refs);
+        view = capsuleLyricsView({ lines: this.$refs.lines, ticker: this.$refs.tickerLines, scroller: this.$refs.scroller });
         bindCapsuleGestures(this.$refs.release, this.$refs.seek, this, life.signal);
         motion.addEventListener("change", () => {
           discState = undefined;
@@ -71,11 +65,19 @@ export function ncmLyricsCapsule() {
         });
         observer.observe(this.$refs.scroller);
         observer.observe(this.$refs.ticker);
-        connect();
+        subscribeNcmPlayer(life.signal, (state, api) => {
+          if (player !== api) {
+            queueRevision = undefined; queueVisited = false;
+            this.queue = []; this.queueCursor = 0;
+          }
+          player = api;
+          if (state) this.sync(state);
+          else { this.available = false; this.paint(); }
+        });
       });
     },
     sync(state) {
-      this.available = state.showFloating === true;
+      this.available = state.showFloating;
       if (state.track.id !== this.id) {
         this.draft = this.pendingSeek = null; seekId = undefined;
         clearTimeout(seekTimer);
@@ -92,9 +94,10 @@ export function ncmLyricsCapsule() {
       this.title = state.track.title; this.artist = state.track.artist; this.cover = state.track.cover;
       const recovered = this.phase === "error" && state.phase !== "error";
       this.phase = state.phase; this.trial = state.trial;
-      this.canToggle = state.canToggle; this.canSeek = state.canSeek; this.canStep = state.canStep;
+      Object.assign(this, ncmTransportState(state));
       this.index = state.index; this.duration = state.duration;
-      if (this.pendingSeek != null && (!state.canSeek || state.phase === "error" || Math.abs(state.position - this.pendingSeek) < 1)) {
+      if (!this.canSeek) this.draft = null;
+      if (this.pendingSeek != null && (!this.canSeek || state.phase === "error" || Math.abs(state.position - this.pendingSeek) < 1)) {
         this.pendingSeek = null;
         clearTimeout(seekTimer);
       }
@@ -102,13 +105,16 @@ export function ncmLyricsCapsule() {
         this.position = sampleTime = state.position;
         lastSample = performance.now();
       }
-      this.volumeSupported = state.canSetVolume && Number.isFinite(state.volume);
+      const free = !state.playingElsewhere;
+      this.volumeSupported = free && state.canSetVolume;
       this.volumePercent = Math.round((state.volume ?? 0) * 100);
-      this.mode = state.loopMode; this.modeSupported = state.canSetLoopMode && Object.hasOwn(modes, this.mode);
-      this.liked = state.liked; this.canLike = state.canLike; this.likeSupported = state.liked != null || state.canLike;
-      this.canPlayAt = state.canPlayAt;
-      this.queueSupported = typeof player.playAt === "function";
-      if (this.tab === "queue" && this.shape === "expanded" && queueRevision !== state.queueRevision) this.readQueue(state);
+      this.mode = state.loopMode;
+      this.modeSupported = free && state.canSetLoopMode;
+      this.liked = state.liked;
+      this.canLike = free && state.canLike;
+      this.likeSupported = this.liked !== null || this.canLike;
+      this.canPlayAt = free && state.canPlayAt;
+      if (this.available) this.readQueue(state.queueRevision);
       turnDisc(this.$refs.disc, this.shape, this.playing);
       if (recovered) this.feedback = "";
       if (state.phase === "error") this.feedback = state.note || "播放失败";
@@ -151,8 +157,13 @@ export function ncmLyricsCapsule() {
       }
     },
     openPanel(origin) {
+      if (!player || this.shape === "expanded") return;
       opener = origin;
       if (origin === "lyrics") { this.tab = "lyrics"; this.browsing = false; }
+      const api = player;
+      void api.prepare().catch(() => {
+        if (!life.signal.aborted && player === api && this.shape === "expanded") this.feedback = "播放控件暂时未能加载";
+      });
       this.show("expanded");
     },
     show(shape) {
@@ -163,12 +174,6 @@ export function ncmLyricsCapsule() {
       if (shape !== "ball") {
         if (this.lyricNote === "歌词暂时无法加载") loadedId = undefined;
         void this.ensureLyrics();
-      }
-      if (shape === "expanded") {
-        if (this.tab === "queue") this.readQueue(player.getSnapshot());
-        if (player.prepare && !this.volumeSupported) void player.prepare().catch(() => {
-          if (!life.signal.aborted && this.shape === "expanded") this.feedback = "播放控件暂时未能加载";
-        });
       }
       this.$nextTick(() => {
         if (life.signal.aborted || this.shape !== shape) return;
@@ -193,7 +198,7 @@ export function ncmLyricsCapsule() {
     selectTab(tab) {
       this.tab = tab; this.volumeOpen = this.volumePeek = false;
       view.stopFollow();
-      if (tab === "queue") this.readQueue(player.getSnapshot());
+      if (tab === "queue") this.queueRequested = true;
       this.$nextTick(() => {
         this.paint();
         if (tab !== this.tab || this.shape !== "expanded") return;
@@ -210,14 +215,14 @@ export function ncmLyricsCapsule() {
         queueVisited = true;
       }
     },
-    readQueue(state) {
-      if (queueRevision === state.queueRevision && this.queue.length) return;
+    readQueue(revision) {
+      if (queueRevision === revision) return;
       const cursorId = this.queue[this.queueCursor]?.id;
-      queueRevision = state.queueRevision;
+      queueRevision = revision;
       this.queue = player.getQueue();
       const preserved = cursorId ? this.queue.findIndex(song => song.id === cursorId) : -1;
       this.queueCursor = preserved >= 0 ? preserved : Math.max(0, this.index);
-      if (!queueVisited && this.queue.length) this.$nextTick(() => {
+      if (this.shape === "expanded" && this.tab === "queue" && !queueVisited && this.queue.length) this.$nextTick(() => {
         if (this.shape === "expanded" && this.tab === "queue" && !queueVisited) this.centerQueue();
       });
     },
@@ -235,7 +240,7 @@ export function ncmLyricsCapsule() {
       const bounds = list.getBoundingClientRect(), item = target.getBoundingClientRect();
       list.scrollTop += Math.min(0, item.top - bounds.top) + Math.max(0, item.bottom - bounds.bottom);
     },
-    toggle() { this.feedback = ""; player.toggle(); },
+    toggle() { this.feedback = ""; return requestNcmPlayback(player); },
     step(direction) { if (this.canStep) player.step(direction); },
     scrub(value) { seekId ??= this.id; if (seekId === this.id) { this.draft = value; this.paint(); } },
     commitSeek(value) {
@@ -289,7 +294,7 @@ export function ncmLyricsCapsule() {
       if (row && this.canSeek) { this.browsing = false; player.seek(row.time / 1000); }
     },
     destroy() {
-      life.abort(); view?.stopFollow(); clearTimeout(seekTimer); rotation?.cancel(); lyricsRequest?.abort(); observer?.disconnect(); unsubscribe?.(); cancelAnimationFrame(frame);
+      life.abort(); view?.stopFollow(); clearTimeout(seekTimer); rotation?.cancel(); lyricsRequest?.abort(); observer?.disconnect(); cancelAnimationFrame(frame);
     },
   };
 }

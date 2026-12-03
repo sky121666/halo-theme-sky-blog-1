@@ -17,7 +17,8 @@ const ncmAssets = "/plugins/plugin-ncm/assets/static/";
 const ncmScriptAttributes = new Map([
   [ncmAssets + "mini-player/appearance.js", ["data-ncm-appearance-source"]],
   [ncmAssets + "mini-player/player.js", [
-    "data-ncm-mini-player", "data-ncm-resume", "data-ncm-floating", "data-ncm-position-wide", "data-ncm-position-compact",
+    "data-ncm-mini-player", "data-ncm-resume", "data-ncm-autoplay-on-entry", "data-ncm-floating",
+    "data-ncm-position-wide", "data-ncm-position-compact",
   ]],
   [ncmAssets + "card.js", ["data-ncm-card-js", "data-endpoint"]],
 ]);

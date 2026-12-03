@@ -1,4 +1,5 @@
 import { mountMusicGlass, readMusicArtwork } from "./music-glass.js";
+import { ncmTransportState, requestNcmPlayback, subscribeNcmPlayer } from "./ncm-theme-player.js";
 
 function clock(seconds) {
   const whole = Math.floor(seconds);
@@ -8,7 +9,6 @@ function clock(seconds) {
 export function ncmSidebarPlayer() {
   const life = new AbortController();
   let player;
-  let unsubscribe;
   let scrubTrack;
   let releaseGlass;
 
@@ -17,6 +17,7 @@ export function ncmSidebarPlayer() {
     musicPage: false,
     trackId: "", title: "", artist: "", cover: "", failedCover: "",
     phase: "idle", note: "", trial: false,
+    bindingRequired: false, playbackNotice: "",
     position: 0, duration: 0, draft: null,
     canToggle: false, canStep: false, canSeek: false,
 
@@ -24,6 +25,7 @@ export function ncmSidebarPlayer() {
     get timeText() { return clock(this.shownTime); },
     get durationText() { return this.duration > 0 ? clock(this.duration) : "—"; },
     get playLabel() {
+      if (this.playbackNotice) return this.playbackNotice;
       if (this.phase === "playing") return "暂停";
       if (this.phase === "loading") return "取消加载";
       if (this.phase === "error") return "重试播放";
@@ -38,41 +40,33 @@ export function ncmSidebarPlayer() {
     },
     init() {
       releaseGlass = mountMusicGlass(this.$root);
-      const connect = () => {
-        this.musicPage = Boolean(document.head.querySelector("script[data-ncm-appearance-source]"));
-        const api = window.NcmThemePlayer;
-        if (life.signal.aborted || player || api?.version !== 1) return;
+      this.musicPage = Boolean(document.head.querySelector("script[data-ncm-appearance-source]"));
+      subscribeNcmPlayer(life.signal, (state, api) => {
         player = api;
-        unsubscribe = api.subscribe((state) => {
-          if (life.signal.aborted) return;
-          const track = state.track;
-          if (this.trackId !== track.id || !state.canSeek) this.draft = null;
-          if (this.cover !== (track.cover || "")) {
-            this.failedCover = "";
-            if (this.$root) {
-              delete this.$root.dataset.artTone;
-              this.$root.style.removeProperty("--music-density");
-            }
+        this.connected = !!state;
+        if (!state) return;
+        const track = state.track;
+        Object.assign(this, ncmTransportState(state));
+        if (this.trackId !== track.id || !this.canSeek) this.draft = null;
+        if (this.cover !== (track.cover || "")) {
+          this.failedCover = "";
+          if (this.$root) {
+            delete this.$root.dataset.artTone;
+            this.$root.style.removeProperty("--music-density");
           }
-          this.trackId = track.id;
-          this.title = track.id ? track.title : "";
-          this.artist = track.id ? track.artist : "";
-          this.cover = track.cover || "";
-          this.phase = state.phase;
-          this.note = state.note;
-          this.trial = state.trial;
-          this.canToggle = state.canToggle;
-          this.canStep = state.canStep;
-          this.canSeek = state.canSeek;
-          this.position = state.position;
-          this.duration = state.duration;
-        });
-        this.connected = true;
-      };
-      window.addEventListener("ncm:theme-player-ready", connect, { signal: life.signal });
-      connect();
+        }
+        this.trackId = track.id;
+        this.title = track.id ? track.title : "";
+        this.artist = track.id ? track.artist : "";
+        this.cover = track.cover || "";
+        this.phase = state.phase;
+        this.note = state.note;
+        this.trial = state.trial;
+        this.position = state.position;
+        this.duration = state.duration;
+      });
     },
-    toggle() { if (this.canToggle) player.toggle(); },
+    toggle() { return requestNcmPlayback(player); },
     skip(direction) { if (this.canStep) player.step(direction); },
     beginScrub() { scrubTrack = this.trackId; },
     preview(seconds) {
@@ -91,7 +85,6 @@ export function ncmSidebarPlayer() {
     destroy() {
       life.abort();
       releaseGlass?.();
-      unsubscribe?.();
     },
   };
 }

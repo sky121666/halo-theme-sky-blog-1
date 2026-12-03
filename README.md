@@ -219,6 +219,12 @@ Sky Blog Theme 是一款功能丰富、高度可定制的 Halo 2.0 主题，采�
 - **可选**：Docsme 文档、追番、Steam、豆瓣、Passkey 认证
 - **友链版本**：当前实装和稳定目标为 PluginLinks 2.5.0，主题继续采用 2.3.0 的 Finder/API 契约；访客站内申请需在插件后台开启申请功能，申请/审核写入未验。旧版朋友圈和友链提交插件已退出主题集成。
 
+### 网抑云刷新续播
+
+在网抑云插件中开启「刷新续播」后，刷新前正在播放的歌曲会恢复到原进度，并尝试自动播放。浏览器允许有声自动播放时会直接续播。若播放器显示「点击播放」，点一次 ▶ 即可从原进度继续。刷新前手动暂停的歌曲会保持暂停。 [Chrome 自动播放规则](https://developer.chrome.com/blog/autoplay/)
+
+在自己的 Chrome 开发环境中，可通过管理策略 `AutoplayAllowlist` 单独放行站点地址，例如 `http://localhost:8090`。访客浏览器的自动播放权限由各自的浏览器决定。 [Chrome 自动播放许可名单](https://chromeenterprise.google/policies/autoplay-allowlist/)
+
 ---
 
 ## 🔧 开发指南

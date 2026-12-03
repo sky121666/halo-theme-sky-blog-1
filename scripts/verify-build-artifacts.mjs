@@ -43,6 +43,7 @@ const logicalChunks = [
   "bangumi-carousel",
   "ncm-sidebar-player",
   "ncm-lyrics-capsule",
+  "ncm-theme-player",
 ];
 
 const copiedTopLevelCss = [

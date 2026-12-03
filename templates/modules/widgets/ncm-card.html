@@ -11,9 +11,9 @@
   </div>
   <div class="music-glass-pane" aria-hidden="true"></div>
   <div x-show="connected">
-    <a class="music-release" :href="musicPage &amp;&amp; trackId ? '/music?view=lyrics' : null"
-      :aria-label="musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null"
-      :title="musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null">
+    <a class="music-release" :href="bindingRequired ? '/music/library' : musicPage &amp;&amp; trackId ? '/music?view=lyrics' : null"
+      :aria-label="bindingRequired ? '绑定网易云' : musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null"
+      :title="bindingRequired ? '绑定网易云' : musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null">
       <div th:if="${opts?.show_cover != false}" class="music-cover" aria-hidden="true">
         <i class="icon-[heroicons--musical-note-solid]"></i>
         <template x-if="cover &amp;&amp; cover !== failedCover">
@@ -22,7 +22,7 @@
       </div>
       <div class="music-label">
         <h3 x-text="title || '站点歌单'"></h3>
-        <p x-show="artist" x-text="artist" :title="artist"></p>
+        <p x-show="playbackNotice || bindingRequired || artist" x-text="playbackNotice || (bindingRequired ? '绑定网易云' : artist)"></p>
         <small x-show="trial">试听</small>
       </div>
     </a>
@@ -37,17 +37,17 @@
         <div class="music-transport">
           <button type="button" aria-label="上一首" :disabled="!canStep" @click="skip(-1)"><i class="icon-[heroicons--backward-solid]" aria-hidden="true"></i></button>
           <button type="button" class="music-play" :aria-label="playLabel" :title="phase === 'error' &amp;&amp; note ? note + ' · ' + playLabel : playLabel" :data-phase="phase" :disabled="!canToggle" @click="toggle()">
-            <i x-show="phase !== 'playing' &amp;&amp; phase !== 'loading' &amp;&amp; phase !== 'error'" class="icon-[heroicons--play-solid]" aria-hidden="true"></i>
-            <i x-show="phase === 'playing'" class="icon-[heroicons--pause-solid]" aria-hidden="true"></i>
-            <i x-show="phase === 'error'" class="icon-[heroicons--arrow-path]" aria-hidden="true"></i>
-            <i x-show="phase === 'loading'" class="icon-[heroicons--stop-solid]" aria-hidden="true"></i>
+            <i x-show="playbackNotice || !['playing', 'loading', 'error'].includes(phase)" class="icon-[heroicons--play-solid]" aria-hidden="true"></i>
+            <i x-show="!playbackNotice &amp;&amp; phase === 'playing'" class="icon-[heroicons--pause-solid]" aria-hidden="true"></i>
+            <i x-show="!playbackNotice &amp;&amp; phase === 'error'" class="icon-[heroicons--arrow-path]" aria-hidden="true"></i>
+            <i x-show="!playbackNotice &amp;&amp; phase === 'loading'" class="icon-[heroicons--stop-solid]" aria-hidden="true"></i>
           </button>
           <button type="button" aria-label="下一首" :disabled="!canStep" @click="skip(1)"><i class="icon-[heroicons--forward-solid]" aria-hidden="true"></i></button>
         </div>
         <span class="music-time" x-text="durationText"></span>
       </div>
     </div>
-    <span class="sr-only" role="status" x-text="phase === 'error' || phase === 'loading' ? note : ''"></span>
+    <span class="sr-only" role="status" x-text="playbackNotice || (phase === 'error' || phase === 'loading' ? note : '')"></span>
   </div>
   <a class="music-fallback" x-show="!connected &amp;&amp; musicPage" href="/music?view=lyrics">打开歌词页</a>
 </section>
