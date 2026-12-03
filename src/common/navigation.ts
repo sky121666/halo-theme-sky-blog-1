@@ -272,6 +272,10 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   swup.hooks.replace("visit:transition", async (visit, args, transition) => {
     if (!isCurrentVisit(visit)) return;
     if (visit.meta.ncmMusic === true) {
+      // The player opens a dialog over the mounted page and manages its focus.
+      visit.scroll.reset = false;
+      visit.animation.animate = false;
+      visit.a11y.focus = false;
       await transition?.(visit, args);
       return;
     }

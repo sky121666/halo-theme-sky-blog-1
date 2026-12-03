@@ -15,6 +15,7 @@
              #lists.contains(#vars.coreWidgets, #this) or
              (#this == 'toc' and #vars.host == 'article') or
              (#this == 'archive_sidebar' and #vars.host == 'archive') or
+             (#this == 'ncm_card' and #vars.pluginFinder.available('plugin-ncm')) or
              (#this == 'steam_card' and #vars.pluginFinder.available('steam', '>=1.0.0')) or
              (#this == 'bangumi_card' and #vars.pluginFinder.available('plugin-bilibili-bangumi', '>=1.4.0')) or
              (#this == 'online_stats' and #vars.pluginFinder.available('online', '>=1.0.5'))

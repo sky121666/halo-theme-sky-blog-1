@@ -1,8 +1,14 @@
 <th:block th:fragment="dynamic(widgets)">
+  <link th:if="${#lists.contains(widgets, 'ncm_card')}"
+    rel="stylesheet" th:href="@{/assets/css/sidebar-glass.css?v={version}(version=${theme.spec.version})}" />
   <th:block th:each="widgetType : ${widgets}">
 
     <th:block th:if="${widgetType eq 'welcome_card'}">
       <th:block th:replace="~{modules/widgets/welcome-card :: card}" />
+    </th:block>
+
+    <th:block th:if="${widgetType eq 'ncm_card'}">
+      <th:block th:replace="~{modules/widgets/ncm-card :: card}" />
     </th:block>
 
     <th:block th:if="${widgetType eq 'author_card'}">

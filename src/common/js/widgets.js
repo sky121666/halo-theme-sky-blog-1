@@ -13,6 +13,13 @@ export async function prepareWidgets(doc, alpine) {
       widgetRegistrations.add("bangumiCarousel");
     }
   }
+  if (requested.delete("ncmSidebarPlayer")) {
+    const { ncmSidebarPlayer } = await import("./ncm-sidebar-player.js");
+    if (!widgetRegistrations.has("ncmSidebarPlayer")) {
+      alpine.data("ncmSidebarPlayer", ncmSidebarPlayer);
+      widgetRegistrations.add("ncmSidebarPlayer");
+    }
+  }
   if (!requested.size) return;
   const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard } = await import("./widget-components.js");
   const widgets = {

@@ -1,0 +1,53 @@
+<section xmlns:th="https://www.thymeleaf.org" th:fragment="card" aria-label="网抑云播放器"
+  class="sky-glow-card music-shelf" data-glow-owner="widgets" data-glow-component="widget-ncm" data-glow-interaction="hover focus"
+  th:with="opts=${theme.config.components.sidebar_settings?.ncm_card_config},
+    light=${#strings.toString(opts?.glass_light)}, dark=${#strings.toString(opts?.glass_dark)}, pct='[0-9]|[1-9][0-9]|1[0-4][0-9]|150'"
+  th:style="|--music-light-strength:${light != null and light.matches(pct) ? light : '100'}%;--music-dark-strength:${dark != null and dark.matches(pct) ? dark : '100'}%;|"
+  data-widget="ncmSidebarPlayer" x-data="ncmSidebarPlayer" x-show="connected || musicPage" x-cloak>
+  <div th:if="${opts?.show_cover != false}" class="music-scene" aria-hidden="true">
+    <div class="music-disc">
+      <template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" referrerpolicy="no-referrer" /></template>
+    </div>
+  </div>
+  <div class="music-glass-pane" aria-hidden="true"></div>
+  <div x-show="connected">
+    <a class="music-release" :href="musicPage &amp;&amp; trackId ? '/music?view=lyrics' : null"
+      :aria-label="musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null"
+      :title="musicPage &amp;&amp; trackId ? '查看《' + title + '》的歌词' : null">
+      <div th:if="${opts?.show_cover != false}" class="music-cover" aria-hidden="true">
+        <i class="icon-[heroicons--musical-note-solid]"></i>
+        <template x-if="cover &amp;&amp; cover !== failedCover">
+          <img alt="" :src="cover" referrerpolicy="no-referrer" @load="artworkLoaded($el)" @error="failedCover = $el.getAttribute('src')" />
+        </template>
+      </div>
+      <div class="music-label">
+        <h3 x-text="title || '站点歌单'"></h3>
+        <p x-show="artist" x-text="artist" :title="artist"></p>
+        <small x-show="trial">试听</small>
+      </div>
+    </a>
+    <div class="music-console" data-ncm-player-controls>
+      <input class="music-seek" type="range" min="0" step="1" :max="duration || 1"
+        aria-label="播放进度" :aria-valuetext="timeText + ' / ' + durationText" :disabled="!canSeek"
+        :style="{'--played': duration ? Math.min(100, shownTime / duration * 100) + '%' : '0%'}"
+        :value="shownTime" @pointerdown="beginScrub()" @keydown="beginScrub()" @input="preview($el.valueAsNumber)"
+        @change="seek($el.valueAsNumber)" @pointercancel="cancelScrub()" />
+      <div class="music-deck">
+        <span class="music-time" x-text="timeText"></span>
+        <div class="music-transport">
+          <button type="button" aria-label="上一首" :disabled="!canStep" @click="skip(-1)"><i class="icon-[heroicons--backward-solid]" aria-hidden="true"></i></button>
+          <button type="button" class="music-play" :aria-label="playLabel" :title="phase === 'error' &amp;&amp; note ? note + ' · ' + playLabel : playLabel" :data-phase="phase" :disabled="!canToggle" @click="toggle()">
+            <i x-show="phase !== 'playing' &amp;&amp; phase !== 'loading' &amp;&amp; phase !== 'error'" class="icon-[heroicons--play-solid]" aria-hidden="true"></i>
+            <i x-show="phase === 'playing'" class="icon-[heroicons--pause-solid]" aria-hidden="true"></i>
+            <i x-show="phase === 'error'" class="icon-[heroicons--arrow-path]" aria-hidden="true"></i>
+            <i x-show="phase === 'loading'" class="icon-[heroicons--stop-solid]" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="下一首" :disabled="!canStep" @click="skip(1)"><i class="icon-[heroicons--forward-solid]" aria-hidden="true"></i></button>
+        </div>
+        <span class="music-time" x-text="durationText"></span>
+      </div>
+    </div>
+    <span class="sr-only" role="status" x-text="phase === 'error' || phase === 'loading' ? note : ''"></span>
+  </div>
+  <a class="music-fallback" x-show="!connected &amp;&amp; musicPage" href="/music?view=lyrics">打开歌词页</a>
+</section>

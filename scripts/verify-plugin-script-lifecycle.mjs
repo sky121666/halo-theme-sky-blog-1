@@ -64,6 +64,7 @@ test("navigation loads only the declared NCM head resources with their settings"
       script(player, {
         "data-ncm-mini-player": "2195404116",
         "data-ncm-resume": "true",
+        "data-ncm-floating": "false",
         "data-ncm-position-wide": "0.8,0.9",
         class: "extra",
       }),
@@ -82,6 +83,7 @@ test("navigation loads only the declared NCM head resources with their settings"
     {
       "data-ncm-mini-player": "2195404116",
       "data-ncm-resume": "true",
+      "data-ncm-floating": "false",
       "data-ncm-position-wide": "0.8,0.9",
     },
     { "data-ncm-card-js": "", "data-endpoint": "/music/card/" },
@@ -186,4 +188,50 @@ test("a failed page feature releases features mounted before it", () => {
   page.onMount(() => { throw new Error("asset failed"); });
   assert.throws(() => page.mount({ initial: false }), /asset failed/);
   assert.equal(disposed, 1);
+});
+
+test("music sidebar subscribes once and discards a seek if the floating player changes tracks", async (t) => {
+  const { ncmSidebarPlayer } = await import("../src/common/js/ncm-sidebar-player.js");
+  const bus = new EventTarget();
+  const previous = { window: globalThis.window, document: globalThis.document };
+  globalThis.window = bus;
+  globalThis.document = { head: { querySelector: () => ({}) } };
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  const listeners = new Set();
+  const seeks = [];
+  const snapshot = { track: { id: "1", title: "第一首" }, position: 11, duration: 100, phase: "playing", canSeek: true };
+  const sidebar = ncmSidebarPlayer();
+  sidebar.init();
+  assert.equal(sidebar.musicPage, true);
+  assert.equal(sidebar.connected, false);
+  bus.NcmThemePlayer = {
+    version: 1,
+    subscribe(fn) {
+      listeners.add(fn);
+      fn(snapshot);
+      return () => listeners.delete(fn);
+    },
+    seek(value) { seeks.push(value); },
+  };
+  bus.dispatchEvent(new Event("ncm:theme-player-ready"));
+  bus.dispatchEvent(new Event("ncm:theme-player-ready"));
+  assert.equal(listeners.size, 1);
+  sidebar.beginScrub();
+  sidebar.preview(37);
+  assert.equal(sidebar.timeText, "0:37");
+  listeners.forEach(fn => fn({ ...snapshot, track: { id: "2", title: "第二首" }, position: 0 }));
+  sidebar.seek(37);
+  assert.deepEqual(seeks, []);
+  assert.equal(sidebar.timeText, "0:00");
+  sidebar.preview(19);
+  sidebar.seek(19);
+  assert.deepEqual(seeks, [19]);
+  sidebar.destroy();
+  bus.dispatchEvent(new Event("ncm:theme-player-ready"));
+  assert.equal(listeners.size, 0);
 });

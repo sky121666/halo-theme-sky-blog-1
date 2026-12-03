@@ -198,6 +198,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
     scrollTo() {},
   });
   const routes = {
+    "/music?view=lyrics": {},
     "/about": { page: "about" },
     "/links?layout=stars": { page: "links", layout: "stars", pageEntry: "links", pageEntryVersion: "3.0.2-qa.73+theme.1" },
     "/links?layout=plain": { page: "links", layout: "silk", pageEntry: "links", pageEntryVersion: "3.0.2-qa.73+theme.1" },
@@ -281,17 +282,29 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   const swup = await ready.promise;
   const [outgoing] = mounts;
   assert.equal(outgoing.url, `${assets}index.js?v=3.0.2-qa.72`);
-  async function navigate(path) {
+  async function navigate(path, animate = false) {
     const end = Promise.withResolvers();
     const unsubscribe = swup.hooks.on("visit:end", (visit) => {
       if (visit.to.url !== path) return;
       unsubscribe();
       end.resolve();
     });
-    swup.navigate(path, { animate: false });
+    swup.navigate(path, { animate });
     await end.promise;
     await nextTurn();
   }
+
+  // PluginNcm keeps the blog mounted and opens its dialog at page:view.
+  swup.hooks.before("visit:transition", (visit) => {
+    visit.containers = [];
+    visit.meta.ncmMusic = true;
+  }, { once: true });
+  await navigate("/music?view=lyrics", true);
+  assert.equal(swup.visit.animation.animate, false);
+  assert.equal(swup.visit.scroll.reset, false);
+  assert.equal(swup.visit.a11y.focus, false);
+  assert.equal(live.querySelector("#swup"), outgoing.content);
+  assert.equal(outgoing.cleanups, 0);
 
   swup.navigate("/about", { animate: false });
   await slowImport.promise;

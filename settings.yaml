@@ -1356,6 +1356,14 @@ spec:
                 owner: widgets,
               }
             - {
+                label: 侧边栏 · 网抑云播放器,
+                value: widget-ncm,
+                category: 组件,
+                keywords: "侧栏、音乐、歌单",
+                scope: 侧边栏中的网抑云播放器。,
+                owner: widgets,
+              }
+            - {
                 label: 侧边栏 · Steam 卡片,
                 value: widget-steam,
                 category: 组件,
@@ -2085,6 +2093,7 @@ spec:
                 - { label: &widget_popular_posts 热门文章, value: popular_posts }
                 - { label: &widget_recent_posts 最新文章, value: recent_posts }
                 - { label: &widget_steam_card Steam 卡片, value: steam_card }
+                - { label: &widget_ncm_card 网抑云播放器, value: ncm_card }
                 - { label: &widget_bangumi_card 追番卡片, value: bangumi_card }
                 - { label: &widget_online_stats 在线统计, value: online_stats }
             - $el: details
@@ -2109,6 +2118,7 @@ spec:
                         - { label: 在线统计, value: online }
                         - { label: 归档导航, value: archives }
                         - { label: 追番卡片, value: bangumi }
+                        - { label: 网抑云播放器, value: ncm }
                     - $formkit: number
                       name: popular_posts_count
                       label: 热门文章数量
@@ -2152,6 +2162,32 @@ spec:
                         outer:
                           attrs:
                             hidden: $get(sky_sidebar_widget_options).value !== 'welcome'
+                    - $formkit: group
+                      name: ncm_card_config
+                      label: 网抑云播放器
+                      children:
+                        - $formkit: switch
+                          name: show_cover
+                          label: 显示歌曲封面
+                          value: true
+                        - $formkit: range
+                          name: glass_light
+                          label: 浅色玻璃染色强度
+                          value: 100
+                          min: 0
+                          max: 150
+                          step: 5
+                        - $formkit: range
+                          name: glass_dark
+                          label: 深色玻璃染色强度
+                          value: 100
+                          min: 0
+                          max: 150
+                          step: 5
+                      __raw__sectionsSchema:
+                        outer:
+                          attrs:
+                            hidden: $get(sky_sidebar_widget_options).value !== 'ncm'
                     - $formkit: group
                       name: online_stats_config
                       label: 在线统计
@@ -2376,6 +2412,7 @@ spec:
                         - { label: *widget_popular_posts, value: popular_posts }
                         - { label: *widget_recent_posts, value: recent_posts }
                         - { label: *widget_steam_card, value: steam_card }
+                        - { label: *widget_ncm_card, value: ncm_card }
                         - { label: *widget_bangumi_card, value: bangumi_card }
                         - { label: *widget_online_stats, value: online_stats }
                         - { label: 文章目录（文章详情页）, value: toc }
