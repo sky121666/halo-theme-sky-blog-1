@@ -25,6 +25,10 @@
 
 ![Sky Blog Theme 3.x 首页横幅与顶部导航](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/home-banner.webp)
 
+| 友链目录                                                                                                                                       | 豆瓣展馆                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![友链目录的分组与搜索](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/links-desktop.webp) | ![豆瓣展馆的筛选与作品海报](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/douban-exhibit.webp) |
+
 [查看完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md)
 
 ## 主要功能
