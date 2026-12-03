@@ -24,6 +24,15 @@ html[data-color-scheme="light"] body:has(.sky-wallpaper[data-shared-banner]) #sw
   animation-name: none;
 }
 
+[data-motion-tabs="chips"] {
+  --tab-mark: var(--color-base-100);
+  --tab-radius: var(--radius-lg);
+}
+[data-color-scheme="dark"] [data-motion-tabs="chips"] {
+  --tab-mark: color-mix(in srgb, var(--color-base-100) 95%, transparent);
+}
+[data-motion-tabs="chips"][data-motion-ready] > [aria-selected="true"] { background-color: transparent; }
+
 body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-media-cover] .overlay-light {
   background:
     radial-gradient(ellipse at 50% calc(var(--index-cover-height) * 0.54),

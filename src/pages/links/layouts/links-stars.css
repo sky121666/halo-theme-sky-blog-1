@@ -205,6 +205,8 @@
   }
 
   .links-index-group-tabs:not([hidden]) {
+    --tab-mark: var(--stars-selection);
+    --tab-radius: 7px;
     grid-area: 2 / 1;
     gap: 3px;
     padding-inline-start: 0;
@@ -222,7 +224,7 @@
   }
 
   .links-index-group-tabs [data-link-group-filter][aria-current="page"] {
-    background: var(--stars-selection);
+    background: var(--group-rest-fill, var(--tab-mark));
     color: var(--color-base-content);
     font-weight: 650;
   }
@@ -513,6 +515,9 @@
 
       .links-index-group-tabs:not([hidden]) {
         grid-area: rail;
+        --tab-radius: 5px;
+        --tab-mark: linear-gradient(var(--stars-tone), var(--stars-tone)) left center / 2px 16px no-repeat,
+          linear-gradient(90deg, var(--stars-selection), transparent 94%);
         position: sticky;
         inset-block-start: 88px;
         flex-direction: column;
@@ -539,23 +544,6 @@
       .links-index-group-tabs [data-link-group-filter] > .truncate {
         white-space: normal;
         overflow-wrap: anywhere;
-      }
-
-      .links-index-group-tabs [data-link-group-filter][aria-current="page"] {
-        position: relative;
-        background: linear-gradient(90deg, var(--stars-selection), transparent 94%);
-      }
-
-      .links-index-group-tabs [data-link-group-filter][aria-current="page"]::before {
-        content: "";
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block-start: 50%;
-        inline-size: 2px;
-        block-size: 16px;
-        border-radius: 2px;
-        background: var(--stars-tone);
-        transform: translateY(-50%);
       }
 
       .links-index-heading .links-index-return {

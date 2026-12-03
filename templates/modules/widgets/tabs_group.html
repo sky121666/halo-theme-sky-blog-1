@@ -67,7 +67,7 @@
         <th:block th:case="'chips'">
           <div class="mb-8">
             <div
-              role="tablist"
+              role="tablist" data-motion-tabs="chips"
               aria-label="首页内容分类"
               class="bg-base-200/50 border-base-content/10 dark:bg-base-300/40 dark:border-base-content/10 inline-flex rounded-xl border p-1 backdrop-blur-sm"
             >
@@ -109,7 +109,7 @@
         <!-- 下划线风格 -->
         <th:block th:case="'underline'">
           <div class="border-base-200 mb-8 border-b">
-            <div role="tablist" aria-label="首页内容分类" class="-mb-px flex flex-wrap items-center gap-1">
+            <div role="tablist" data-motion-tabs aria-label="首页内容分类" class="-mb-px flex flex-wrap items-center gap-1">
               <th:block th:each="tabCode : ${tabsList}">
                 <!-- 全部文章 -->
                 <button
@@ -125,10 +125,6 @@
                   data-glow-owner="home" data-glow-interaction="hover press toggle focus" class="sky-glow-card relative px-4 py-3 text-sm font-medium transition-colors duration-200"
                 >
                   全部文章
-                  <span
-                    x-show="tab === 'site'"
-                    class="bg-primary absolute right-0 bottom-0 left-0 h-0.5 rounded-full"
-                  ></span>
                 </button>
                 <!-- 瞬间说说 -->
                 <button
@@ -144,10 +140,6 @@
                   data-glow-owner="home" data-glow-interaction="hover press toggle focus" class="sky-glow-card relative px-4 py-3 text-sm font-medium transition-colors duration-200"
                 >
                   瞬间说说
-                  <span
-                    x-show="tab === 'moments'"
-                    class="bg-primary absolute right-0 bottom-0 left-0 h-0.5 rounded-full"
-                  ></span>
                 </button>
               </th:block>
             </div>

@@ -88,6 +88,8 @@
 }
 
 [data-links-directory-layout="silk"] .links-index-group-tabs {
+  --tab-mark: color-mix(in oklab, var(--silk-tone) 13%, var(--silk-canvas));
+  --tab-radius: 7px;
   inline-size: auto;
   gap: 4px;
 }
@@ -101,7 +103,7 @@
 }
 
 [data-links-directory-layout="silk"] .links-index-group-tabs a[aria-current="page"] {
-  background-color: color-mix(in oklab, var(--silk-tone) 13%, var(--silk-canvas));
+  background-color: var(--group-rest-fill, var(--tab-mark));
   color: var(--color-base-content);
 }
 

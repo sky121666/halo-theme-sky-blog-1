@@ -28,7 +28,7 @@
   >
     <div th:if="${hasLinkCards}" class="links-index-toolbar" data-link-index-toolbar>
       <nav th:if="${#lists.size(allGroups) > 1 or activeGroup != null}"
-        class="links-index-group-tabs" data-link-index-group-nav aria-label="友链分组">
+        class="links-index-group-tabs" data-link-index-group-nav data-motion-tabs data-motion-scroll-fade aria-label="友链分组">
         <a th:href="@{/links}" data-link-group-filter="all" data-links-local-navigation data-no-swup
           th:aria-current="${activeGroup == null ? 'page' : null}">全部 <small data-link-index-group-count th:text="${totalSites}"></small></a>
         <th:block th:each="entry : ${allGroups}">

@@ -12,6 +12,8 @@
 
 :where([data-link-directory-index]) .links-index-group-tabs {
   --link-rail-fade: 15px;
+  --group-line: var(--links-focus);
+  --tab-mark: linear-gradient(var(--group-line), var(--group-line)) bottom / 100% 1px no-repeat;
   display: flex;
   min-inline-size: 0;
   gap: clamp(10px, 1.5cqw, 22px);
@@ -19,7 +21,6 @@
   overflow-x: auto;
   padding-inline-end: calc(var(--link-rail-fade) + 3px);
   scroll-padding-inline: 4px var(--link-rail-fade);
-  mask-image: linear-gradient(90deg, #000 calc(100% - var(--link-rail-fade)), transparent);
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--edge) transparent;
@@ -39,9 +40,14 @@
 }
 
 :where([data-link-directory-index]) .links-index-group-tabs a[aria-current="page"] {
-  border-color: var(--links-focus);
+  border-color: var(--group-rest-line, var(--group-line));
   color: var(--color-base-content);
   font-weight: 600;
+}
+
+.links-index-group-tabs[data-motion-ready] {
+  --group-rest-fill: transparent;
+  --group-rest-line: transparent;
 }
 
 :where([data-link-directory-index]) .links-index-group-tabs a:active {

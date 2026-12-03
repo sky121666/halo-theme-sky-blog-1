@@ -169,6 +169,8 @@
   }
 
   .links-index-group-tabs {
+    --tab-mark: var(--avatars-tint);
+    --tab-radius: 7px;
     grid-area: groups;
     inline-size: 100%;
     gap: 5px;
@@ -184,7 +186,7 @@
   }
 
   .links-index-group-tabs a[aria-current="page"] {
-    background: var(--avatars-tint);
+    background: var(--group-rest-fill, var(--tab-mark));
   }
 
   [data-link-index-group-count] {

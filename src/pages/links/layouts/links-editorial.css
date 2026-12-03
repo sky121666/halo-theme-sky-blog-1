@@ -109,6 +109,7 @@
 
   [data-links-directory-layout="editorial"] .links-index-group-tabs:not([hidden]) {
     display: flex;
+    --group-line: var(--editorial-accent);
     gap: 0.26rem;
   }
 
@@ -120,7 +121,7 @@
 
   [data-links-directory-layout="editorial"] .links-index-group-tabs [data-link-group-filter][aria-current="page"] {
     color: var(--editorial-ink);
-    border-block-end-color: var(--editorial-accent);
+    border-block-end-color: var(--group-rest-line, var(--group-line));
   }
 
   [data-links-directory-layout="editorial"] [data-link-index-group-count] {

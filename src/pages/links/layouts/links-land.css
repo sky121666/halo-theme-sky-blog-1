@@ -89,6 +89,8 @@
 }
 
 [data-links-directory-layout="land"] .links-index-group-tabs {
+  --tab-mark: var(--land-hover);
+  --tab-radius: 7px;
   gap: 4px;
 }
 
@@ -101,7 +103,7 @@
 }
 
 [data-links-directory-layout="land"] .links-index-group-tabs a[aria-current="page"] {
-  background-color: var(--land-hover);
+  background-color: var(--group-rest-fill, var(--tab-mark));
 }
 
 [data-links-directory-layout="land"] .links-searchbox {

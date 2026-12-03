@@ -1,46 +1,60 @@
-const active = '[aria-current="page"], [aria-pressed="true"]';
+const activeTab = ':scope > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"])';
 
 export function mountTabIndicator(group, signal) {
-  const indicator = document.createElement("span");
-  indicator.className = "sky-tab-indicator";
-  indicator.setAttribute("aria-hidden", "true");
-  group.prepend(indicator);
-
   let frame = 0;
-  function position(element = group.querySelector(active)) {
-    if (!element || !element.isConnected) {
-      indicator.hidden = true;
+  let observed;
+  const resize = new ResizeObserver(schedule);
+
+  const scrollFade = group.hasAttribute("data-motion-scroll-fade");
+  function updateEdges() {
+    const start = Math.abs(group.scrollLeft);
+    group.toggleAttribute("data-more-start", start > 1);
+    group.toggleAttribute("data-more-end", start + group.clientWidth < group.scrollWidth - 1);
+  }
+  if (scrollFade) group.addEventListener("scroll", updateEdges, { passive: true, signal });
+
+  function position(tab = group.querySelector(activeTab)) {
+    if (scrollFade) updateEdges();
+    if (observed !== tab) {
+      if (observed) resize.unobserve(observed);
+      observed = tab;
+      if (tab) resize.observe(tab);
+    }
+    if (!tab?.offsetWidth) {
+      group.removeAttribute("data-motion-ready");
       return;
     }
-    const container = group.getBoundingClientRect();
-    const tab = element.getBoundingClientRect();
-    indicator.hidden = tab.width === 0;
-    indicator.style.setProperty("--tab-inline", tab.left - container.left + group.scrollLeft + "px");
-    indicator.style.setProperty("--tab-block", tab.bottom - container.top + group.scrollTop - 2 + "px");
-    indicator.style.setProperty("--tab-width", tab.width + "px");
+    // The group is the offset parent, including inside a scrolling or sticky rail.
+    group.style.setProperty("--tab-x", tab.offsetLeft + "px");
+    group.style.setProperty("--tab-y", tab.offsetTop + "px");
+    group.style.setProperty("--tab-w", tab.offsetWidth + "px");
+    group.style.setProperty("--tab-h", tab.offsetHeight + "px");
+    group.setAttribute("data-motion-ready", "");
   }
-  const sync = () => {
-    if (indicator.parentElement !== group) group.prepend(indicator);
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => position());
-  };
-  const mutations = new MutationObserver(sync);
-  mutations.observe(group, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current", "aria-pressed"] });
-  const resize = new ResizeObserver(sync);
+  function schedule() {
+    if (frame || signal.aborted) return;
+    frame = requestAnimationFrame(() => { frame = 0; position(); });
+  }
+  const mutations = new MutationObserver(schedule);
+  mutations.observe(group, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ["aria-current", "aria-pressed", "aria-selected"] });
   resize.observe(group);
+  document.fonts?.ready.then(schedule);
   if (group.hasAttribute("data-motion-server-tabs")) {
     group.addEventListener("click", (event) => {
       const link = event.target.closest?.("a[href]");
-      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      position(link);
+      if (link?.parentElement === group && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) position(link);
     }, { signal });
-    document.addEventListener("swup:visit:abort", sync, { signal });
+    document.addEventListener("swup:visit:abort", schedule, { signal });
   }
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(frame);
     mutations.disconnect();
     resize.disconnect();
-    indicator.remove();
+    group.removeAttribute("data-more-start");
+    group.removeAttribute("data-more-end");
+    group.removeAttribute("data-motion-ready");
+    for (const name of ["--tab-x", "--tab-y", "--tab-w", "--tab-h"]) group.style.removeProperty(name);
   }, { once: true });
   position();
 }
