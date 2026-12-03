@@ -10,8 +10,8 @@ const removeSelector = "[data-sky-settings-array-remove]";
 const actions = `${editSelector}, ${addSelector}, ${removeSelector}`;
 const postListHosts = new Map([
   ["index", "首页"],
-  ["category", "分类"],
-  ["tag", "标签"],
+  ["category", "分类页"],
+  ["tag", "标签页"],
 ]);
 const postListStyleModes = new Map([
   ["inherit", "样式跟随上级"],

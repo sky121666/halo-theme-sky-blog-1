@@ -68,9 +68,13 @@
 | 显示主按钮 | `primary_group.show_primary`     | 是否显示首屏主按钮 |
 | 主按钮文字 | `primary_group.primary_text`     | 主按钮文案         |
 | 主按钮链接 | `primary_group.primary_link`     | 主按钮跳转地址     |
-| 显示次按钮 | `secondary_group.show_secondary` | 是否显示首屏次按钮 |
-| 次按钮文字 | `secondary_group.secondary_text` | 次按钮文案         |
-| 次按钮链接 | `secondary_group.secondary_link` | 次按钮跳转地址     |
+| 显示次要按钮 | `secondary_group.show_secondary` | 是否显示首屏次要按钮 |
+| 次要按钮文字 | `secondary_group.secondary_text` | 次要按钮文案         |
+| 次要按钮链接 | `secondary_group.secondary_link` | 次要按钮跳转地址     |
+
+已保存到 `pages.about.hero_actions` 的平铺字段可直接显示。开关、文字和链接分别取值，分组缺少哪一项，就读取同名平铺字段。配置仍在顶层 `about_settings` 的旧站也可在前台显示按钮。首次在新版后台编辑并保存前，请先按开发指南迁移 ConfigMap。迁移会补齐按钮分组并保留平铺字段。[主题设置重组](../../system/development/dev.md#主题设置重组)
+
+分组内已关闭的按钮保持隐藏。清空文字后，主按钮显示「查看作品」，次要按钮显示「联系我」。清空链接后，主按钮跳到本页「创作历程」，次要按钮在新窗口打开第一条社交链接，没有社交链接时使用 `#`。
 
 ### CTA `cta`
 

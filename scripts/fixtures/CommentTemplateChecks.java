@@ -43,6 +43,12 @@ public class CommentTemplateChecks {
     public boolean hasNext() { return false; }
   }
 
+  public static class SiteStatsFinder {
+    public Map<String, Object> getStats() {
+      return map("post", 0, "category", 0, "comment", 0, "visit", 0);
+    }
+  }
+
   public static class PostFinder {
     public Cursor cursor(String name) {
       return new Cursor();
@@ -106,23 +112,27 @@ public class CommentTemplateChecks {
     return engine;
   }
 
-  @SuppressWarnings("removal") // Match the Spring JSON accessor used by the existing template fixtures.
   private static Context context(ConfigMode mode, boolean global, Boolean themeSwitch, Boolean contentSwitch) {
+    var about = map(
+      "display", map("enable_comment", themeSwitch, "show_site_stats", false,
+        "show_article_heatmap", false, "show_page_content", false),
+      "social_links", null, "tech_stack", null, "location", null,
+      "github", map("show_stats", false, "show_calendar", false),
+      "hero_actions", map(
+        "primary_group", map("show_primary", false, "primary_text", null, "primary_link", null),
+        "secondary_group", map("show_secondary", false, "secondary_text", null, "secondary_link", null)),
+      "cta", map("show_cta", true, "title", null, "button_text", null, "button_link", null));
+    return context(mode, global, themeSwitch, contentSwitch, about, null);
+  }
+
+  @SuppressWarnings("removal") // Match the Spring JSON accessor used by the existing template fixtures.
+  private static Context context(ConfigMode mode, boolean global, Boolean themeSwitch, Boolean contentSwitch,
+                                 Map<String, Object> about, Map<String, Object> legacyAbout) {
     var pages = map(
       "article", map(
         "post_interaction", map("enable_comment", themeSwitch, "enable_like", false, "enable_share", false),
         "copyright_notice", null),
-      "about", map(
-        "display", map("enable_comment", themeSwitch, "show_site_stats", false,
-          "show_article_heatmap", false, "show_page_content", false),
-        "social_links", null,
-        "tech_stack", null,
-        "location", null,
-        "github", map("show_stats", false, "show_calendar", false),
-        "hero_actions", map(
-          "primary_group", map("show_primary", false, "primary_text", null, "primary_link", null),
-          "secondary_group", map("show_secondary", false, "secondary_text", null, "secondary_link", null)),
-        "cta", map("show_cta", true, "title", null, "button_text", null, "button_link", null)),
+      "about", about,
       "archive", map("basic_info", map("enable_comment", themeSwitch)));
     var plugins = map(
       "links", map(
@@ -140,8 +150,9 @@ public class CommentTemplateChecks {
       "equipment", map(
         "feature_settings", map("enable_comment", themeSwitch),
         "style_settings", null, "basic_info", null));
-    var config = map("pages", pages, "plugins", plugins,
+    var config = about == null ? map() : map("pages", pages, "plugins", plugins,
       "general", map("profile", null, "github", map("username", null, "stats_host", null, "locale", null, "stats_theme", null)));
+    if (legacyAbout != null) config.put("about_settings", legacyAbout);
 
     var context = new Context();
     context.setVariable("haloCommentEnabled", global);
@@ -171,6 +182,7 @@ public class CommentTemplateChecks {
       "stats", map("comment", 4, "upvote", 2),
       "status", map("permalink", "/archives/fixture")));
     context.setVariable("postFinder", new PostFinder());
+    context.setVariable("siteStatsFinder", new SiteStatsFinder());
     context.setVariable("project", map(
       "spec", map("displayName", "Docs", "authorizeRequired", false, "enableComment", contentSwitch),
       "status", map("permalink", "/docs/fixture")));
@@ -241,6 +253,68 @@ public class CommentTemplateChecks {
             "about CTA follows comment shell " + label);
         }
       }
+    }
+  }
+
+  private record AboutButton(String text, String href, String target) {}
+
+  private static void expectAboutButtons(SpringTemplateEngine engine, ConfigMode mode, String label,
+                                         Map<String, Object> aboutFields, Map<String, Object> legacyAbout,
+                                         AboutButton... expected) {
+    var ctx = context(mode, false, false, false, aboutFields, legacyAbout);
+    var buttons = render(engine, "about/content", "content", ctx).select(".sf-hero-actions > a").stream()
+      .map(a -> new AboutButton(a.text(), a.attr("href"), a.attr("target"))).toList();
+    check(buttons.equals(List.of(expected)), mode + " " + label + ": expected " + List.of(expected) + ", got " + buttons);
+  }
+
+  private static void aboutActions(SpringTemplateEngine engine, ConfigMode mode) {
+    var flat = map("show_primary", true, "primary_text", "旧作品", "primary_link", "/old-work",
+      "show_secondary", true, "secondary_text", "旧联系", "secondary_link", "/old-contact");
+    var oldPrimary = new AboutButton("旧作品", "/old-work", "");
+    var oldSecondary = new AboutButton("旧联系", "/old-contact", "_self");
+    var defaultPrimary = new AboutButton("查看作品", "#sf-projects", "");
+    var defaultSecondary = new AboutButton("联系我", "#", "_blank");
+    expectAboutButtons(engine, mode, "flat fields", map("hero_actions", flat), null, oldPrimary, oldSecondary);
+    expectAboutButtons(engine, mode, "legacy about_settings alone", null, map("hero_actions", flat), oldPrimary, oldSecondary);
+    expectAboutButtons(engine, mode, "nested Jackson actions", map("hero_actions", MAPPER.valueToTree(flat)),
+      null, oldPrimary, oldSecondary);
+    expectAboutButtons(engine, mode, "flat switches off",
+      map("hero_actions", map("show_primary", false, "show_secondary", false)), null);
+    expectAboutButtons(engine, mode, "grouped fields only", map("hero_actions", map(
+      "primary_group", map("primary_text", "新作品", "primary_link", "/work"),
+      "secondary_group", map("show_secondary", false))), null, new AboutButton("新作品", "/work", ""));
+
+    var mixed = new LinkedHashMap<>(flat);
+    mixed.put("primary_group", map("primary_text", "新作品"));
+    mixed.put("secondary_group", map("secondary_link", "#contact"));
+    expectAboutButtons(engine, mode, "partial groups", map("hero_actions", mixed), null,
+      new AboutButton("新作品", "/old-work", ""), new AboutButton("旧联系", "#contact", "_self"));
+    expectAboutButtons(engine, mode, "fields split across settings roots", map("hero_actions",
+      map("primary_group", map("primary_text", "新作品"), "secondary_link", "#contact")), map("hero_actions", flat),
+      new AboutButton("新作品", "/old-work", ""), new AboutButton("旧联系", "#contact", "_self"));
+
+    mixed.put("primary_group", map("primary_text", "", "primary_link", ""));
+    mixed.put("secondary_group", map("show_secondary", false));
+    expectAboutButtons(engine, mode, "empty primary and disabled secondary", map("hero_actions", mixed), null,
+      defaultPrimary);
+    mixed.put("primary_group", map("show_primary", false));
+    mixed.put("secondary_group", map("secondary_text", "", "secondary_link", ""));
+    var social = List.of(map("name", "邮箱", "url", "mailto:fixture@example.org", "icon", null));
+    var socialButton = new AboutButton("联系我", "mailto:fixture@example.org", "_blank");
+    expectAboutButtons(engine, mode, "empty secondary uses first social link",
+      map("hero_actions", mixed, "social_links", social), null, socialButton);
+    expectAboutButtons(engine, mode, "empty secondary uses old site's social link", null,
+      map("hero_actions", mixed, "social_links", social), socialButton);
+    expectAboutButtons(engine, mode, "empty secondary without social links", map("hero_actions", mixed), null,
+      defaultSecondary);
+    mixed.put("show_primary", false);
+    mixed.put("show_secondary", false);
+    mixed.put("primary_group", map("show_primary", null, "primary_text", null, "primary_link", null));
+    mixed.put("secondary_group", map("show_secondary", null, "secondary_text", null, "secondary_link", null));
+    expectAboutButtons(engine, mode, "saved null fields use button defaults", map("hero_actions", mixed), null,
+      defaultPrimary, defaultSecondary);
+    for (var fields : List.of(map(), map("hero_actions", null), map("hero_actions", map()))) {
+      expectAboutButtons(engine, mode, "missing or empty actions", fields, null, defaultPrimary, defaultSecondary);
     }
   }
 
@@ -344,6 +418,7 @@ public class CommentTemplateChecks {
     if (args.length != 1) throw new IllegalArgumentException("Expected the theme repository root");
     var engine = engine(args[0]);
     for (ConfigMode mode : ConfigMode.values()) {
+      aboutActions(engine, mode);
       postsAndAbout(engine, mode);
       pagesAndDocs(engine, mode);
       archives(engine, mode);

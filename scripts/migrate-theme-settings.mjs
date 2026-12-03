@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { withLegacyAboutActions } from "../src/common/js/about-actions.js";
 
 const sidebarPages = [
   ["index"], ["article"], ["category_settings", "category"], ["tag_settings", "tag"],
@@ -116,6 +116,9 @@ function migratePostListCovers(postLists, policy) {
 
 function normalizeCurrentSettings(config, policy) {
   const { components, pages } = config;
+  const actions = pages.about?.hero_actions;
+  const groupedActions = withLegacyAboutActions(actions);
+  if (groupedActions !== actions) pages.about.hero_actions = groupedActions;
   normalizeIdList(components.sidebar_settings, "widgets", "widget");
   for (const row of [...(components.sidebar_suites ?? []), ...(components.sidebar_overrides ?? [])]) {
     normalizeIdList(row, "widgets", "widget");
@@ -284,7 +287,7 @@ export function migrateThemeSettings(current, policy = {}) {
   }, policy);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const [input, flag, ...rest] = process.argv.slice(2);
   if (!input || rest.length || (flag !== undefined && flag !== "--prefer-legacy")) {
     throw new Error("用法 node scripts/migrate-theme-settings.mjs <配置文件> [--prefer-legacy]");

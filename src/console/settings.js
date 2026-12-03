@@ -1,7 +1,9 @@
 import { getNode, stopWatch, watchRegistry } from "@formkit/core";
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import SkyBlogBackgroundPreview from "./background-preview.js";
+import SkyBlogAboutActions from "./about-actions.js";
 import { SkyBlogHomeContentStatus, SkyBlogHomeTabOptions } from "./home-content-settings.js";
+import { homeLayoutNotice } from "./home-layout-notice.js";
 import SkyBlogHomeModuleOrder from "./home-module-order.js";
 import { mountSettingsArrays } from "./settings-arrays.js";
 import { keepControlVisible } from "./settings-order.js";
@@ -189,14 +191,7 @@ const SkyBlogHomeLayoutNotice = defineComponent({
   props: { selected: Array, options: Array, enabled: Object },
   setup(props) {
     return () => {
-      const options = props.options || [];
-      const selected = new Set((props.selected || []).map((module) => module?.id || module));
-      const missing = options
-        .filter(({ value }) => props.enabled?.[value] && !selected.has(value))
-        .map(({ label }) => label);
-      const text = options.some(({ value }) => selected.has(value))
-        ? missing.length && `${missing.join("、")}已开启，尚未加入首页模块布局。`
-        : "请添加要显示的模块，或关闭「自定义模块布局」。";
+      const text = homeLayoutNotice(props);
       return text ? h("p", { role: "status", class: "sky-settings-note" }, text) : null;
     };
   },
@@ -306,6 +301,7 @@ const SkyBlogSettingsFeedback = defineComponent({
 
 export default {
   components: {
+    SkyBlogAboutActions,
     SkyBlogBackgroundPreview,
     SkyBlogHomeContentStatus,
     SkyBlogHomeLayoutNotice,

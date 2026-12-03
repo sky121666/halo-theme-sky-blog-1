@@ -431,6 +431,21 @@ public class TemplateDataChecks {
       check(rendered.selectFirst("button[data-drawer-open]").hasClass("lg:hidden!") == (boolean) sample.get("toc"),
         "desktop TOC button follows the actual sidebar TOC " + sample.get("widgets"));
     }
+
+    var widgetList = new Element("ol").attr("th:with", resolver.attr("th:with"));
+    widgetList.appendElement("li").attr("th:each", "widget : ${sidebarWidgets}").attr("th:text", "${widget}");
+    var legacyWidgets = List.of("author_card", "blog_stats", "categories", "tags", "popular_posts");
+    var customOrder = List.of("recent_posts", "author_card");
+    for (var sample : List.of(
+      map("case", "missing list", "settings", map(), "expected", legacyWidgets),
+      map("case", "explicitly empty list", "settings", map("widgets", List.of()), "expected", List.of()),
+      map("case", "saved order", "settings", map("widgets", customOrder), "expected", customOrder)
+    )) {
+      var config = MAPPER.valueToTree(map("components", map("sidebar_settings", sample.get("settings"))));
+      var rendered = Jsoup.parse(render(widgetList.outerHtml(), map("theme", map("config", config),
+        "host", "index", "pluginFinder", new DisabledPluginFinder())));
+      check(rendered.select("li").eachText().equals(sample.get("expected")), "global sidebar " + sample.get("case"));
+    }
   }
 
   private static void emptyHomeColumns(Path root) throws Exception {

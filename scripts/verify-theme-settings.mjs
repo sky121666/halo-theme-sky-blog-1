@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import { migrateThemeSettings } from "./migrate-theme-settings.mjs";
+import { withLegacyAboutActions } from "../src/common/js/about-actions.js";
 
 test("旧版配置迁移保留排序、封面、浅色配色和显式关闭项", () => {
   const input = {
@@ -108,6 +112,98 @@ test("首页底部过渡迁移保留旧波浪开关、显式模式、颜色和�
     assert.deepEqual(result.pages.index.wave_transition_settings, expected ? { ...preferences, mode: expected } : preferences);
     assert.deepEqual(migrateThemeSettings(result), result);
   }
+});
+
+test("关于页从旧分组或 pages.about 迁移平铺按钮，保留原字段且可重复执行", () => {
+  const actions = {
+    show_primary: false, primary_text: "旧作品", primary_link: "",
+    show_secondary: true, secondary_text: "", secondary_link: "/contact",
+    extra: { color: "blue" },
+  };
+  const about = { hero_actions: actions, cta: { show_cta: false } };
+  const expected = { ...about, hero_actions: {
+    ...actions,
+    primary_group: { show_primary: false, primary_text: "旧作品", primary_link: "" },
+    secondary_group: { show_secondary: true, secondary_text: "", secondary_link: "/contact" },
+  } };
+  for (const input of [{ about_settings: about }, { pages: { about } }]) {
+    const original = structuredClone(input);
+    const result = migrateThemeSettings(input);
+    assert.deepEqual(result.pages.about, expected);
+    assert.deepEqual(migrateThemeSettings(result), result);
+    assert.deepEqual(input, original);
+  }
+});
+
+test("关于页新旧配置并存时逐字段补齐，尊重已保存的开关、空字符串和额外字段", () => {
+  const actions = {
+    show_primary: true, primary_text: "旧作品", primary_link: "/old",
+    show_secondary: true, secondary_text: "旧联系", secondary_link: "/contact",
+    secondary_group: { secondary_text: "已保存", extra: 7 },
+  };
+  const primary = { show_primary: false, primary_text: "", extra: "kept" };
+  const result = migrateThemeSettings({
+    about_settings: { hero_actions: actions },
+    pages: { about: { hero_actions: { primary_group: primary, secondary_group: { secondary_link: "" } } } },
+  });
+  assert.deepEqual(result.pages.about.hero_actions, {
+    ...actions,
+    primary_group: { ...primary, primary_link: "/old" },
+    secondary_group: { show_secondary: true, secondary_text: "已保存", secondary_link: "", extra: 7 },
+  });
+  assert.deepEqual(migrateThemeSettings(result), result);
+});
+
+test("关于页缺少按钮配置时不新增分组，单个旧字段只补对应字段", () => {
+  assert.deepEqual(migrateThemeSettings({}).pages, {});
+  for (const about of [{}, { hero_actions: null }, { hero_actions: {} }, {
+    hero_actions: { primary_group: { primary_text: "已分组" }, extra: "保留" },
+  }]) {
+    assert.deepEqual(migrateThemeSettings({ pages: { about } }).pages.about, about);
+  }
+  const result = migrateThemeSettings({ about_settings: { hero_actions: { show_secondary: false } } });
+  assert.deepEqual(result.pages.about.hero_actions, {
+    show_secondary: false, secondary_group: { show_secondary: false },
+  });
+});
+
+test("关于页迁移补齐函数只复制有变化的对象", () => {
+  const primary = Object.freeze({ primary_text: "" });
+  const secondary = Object.freeze({ show_secondary: false });
+  const actions = Object.freeze({
+    primary_group: primary, primary_text: "旧文案", primary_link: "/work",
+    secondary_group: secondary, show_secondary: true,
+  });
+  const result = withLegacyAboutActions(actions);
+  assert.notStrictEqual(result, actions);
+  assert.deepEqual(result.primary_group, { primary_text: "", primary_link: "/work" });
+  assert.strictEqual(result.secondary_group, secondary);
+  const savedNull = { secondary_link: "/old", secondary_group: { secondary_link: null } };
+  for (const value of [undefined, null, {}, [], { show_primary: undefined }, { primary_group: primary }, savedNull, result]) {
+    assert.strictEqual(withLegacyAboutActions(value), value);
+  }
+  assert.deepEqual(withLegacyAboutActions({ show_primary: false, primary_group: { show_primary: undefined } }).primary_group,
+    { show_primary: false });
+});
+
+test("通过目录符号链接运行迁移 CLI 会输出可用的 ConfigMap JSON", t => {
+  const directory = mkdtempSync(join(tmpdir(), "sky-about-migration-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const scripts = join(directory, "linked-scripts");
+  symlinkSync(import.meta.dirname, scripts, "junction");
+  const source = join(directory, "export.json");
+  const metadata = { name: "fixture-theme-config" };
+  writeFileSync(source, JSON.stringify({
+    kind: "ConfigMap", metadata, data: { about_settings: JSON.stringify({ hero_actions: { show_primary: false } }) },
+  }));
+  const stdout = execFileSync(process.execPath, [join(scripts, "migrate-theme-settings.mjs"), source], { encoding: "utf8" });
+  assert.ok(stdout.trim(), "迁移 CLI 成功退出但未输出配置");
+  const result = JSON.parse(stdout);
+  assert.equal(result.kind, "ConfigMap");
+  assert.deepEqual(result.metadata, metadata);
+  assert.deepEqual(JSON.parse(result.data.pages).about.hero_actions, {
+    show_primary: false, primary_group: { show_primary: false },
+  });
 });
 
 test("装备页旧布局归入收藏卡并保留材质、配色和分组偏好", () => {

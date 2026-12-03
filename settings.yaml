@@ -1991,8 +1991,8 @@ spec:
           ignore: true
           value:
             - { label: 首页, value: index }
-            - { label: 分类, value: category }
-            - { label: 标签, value: tag }
+            - { label: 分类页, value: category }
+            - { label: 标签页, value: tag }
         - $formkit: hidden
           id: sky_post_list_navigation_rule_options
           ignore: true
@@ -2070,7 +2070,7 @@ spec:
                     data-sky-settings-choices: sky_sidebar_widgets
               name: widgets
               label: 小工具与顺序
-              help: 如需为文章详情页等页面类型单独配置，请展开「按页面类型设置」。
+              help: 清空后，沿用这份清单的页面会隐藏侧边栏。要调整某一页面类型，请展开「按页面类型设置」。
               searchable: true
               multiple: true
               sortable: true
@@ -2378,7 +2378,7 @@ spec:
                         - { label: *widget_steam_card, value: steam_card }
                         - { label: *widget_bangumi_card, value: bangumi_card }
                         - { label: *widget_online_stats, value: online_stats }
-                        - { label: 文章目录（文章页）, value: toc }
+                        - { label: 文章目录（文章详情页）, value: toc }
                         - { label: 归档导航（归档页）, value: archive_sidebar }
                       if: $value && $get(sidebar_suites_use_widgets).value
                       key: sidebar_suites_widgets_field
@@ -4437,11 +4437,17 @@ spec:
                     selected: "$get(sky_home_layout_order).value"
                     options: *sky_home_layout_options
                     enabled:
-                      heatmap: "$get(index_show_heatmap).value === true"
-                      docs: "$get(enable_docs).value === true"
-                      tabs_group: "$get(show_posts_tab).value === true || $get(show_moments_tab).value === true"
-                      gallery: "$get(enable_gallery).value === true"
-                      links: "$get(enable_links).value === true"
+                      heatmap: $get(index_show_heatmap).value
+                      docs: $get(enable_docs).value
+                      tabs_group:
+                        if: $get(show_posts_tab).value === true || $get(show_moments_tab).value === true
+                        then: true
+                        else:
+                          if: $get(show_posts_tab).value === false && $get(show_moments_tab).value === false
+                          then: false
+                          else: "$: undefined"
+                      gallery: $get(enable_gallery).value
+                      links: $get(enable_links).value
               __raw__sectionsSchema:
                 outer:
                   attrs:
@@ -5566,18 +5572,18 @@ spec:
                 - $formkit: switch
                   name: enable_like
                   label: 启用点赞
-                  help: 文章底部的点赞按钮
+                  help: 在文末和已开启的悬浮栏中显示点赞按钮。
                   value: true
                 - $formkit: switch
                   id: post_enable_share
                   name: enable_share
                   label: 启用分享
-                  help: 文章底部的分享按钮（打开分享弹窗）
+                  help: 在文末和已开启的悬浮栏中显示分享按钮，点击可打开分享弹窗。
                   value: true
                 - $formkit: switch
                   name: enable_comment
                   label: 启用评论
-                  help: 文章底部的评论按钮（展开内联评论区）
+                  help: 评论组件可用且站点和文章都允许评论时，文末会显示评论区。悬浮栏开启时也会显示评论入口。
                   value: true
               __raw__sectionsSchema:
                 outer:
@@ -5593,7 +5599,7 @@ spec:
                   id: enable_toc_drawer
                   name: enable_toc_drawer
                   label: 启用目录抽屉
-                  help: 从移动端悬浮栏打开文章目录。
+                  help: 正文含有章节标题且悬浮栏开启时，可从悬浮栏打开目录。桌面侧边栏已显示目录时，悬浮栏会隐藏这个入口。
                   value: true
               __raw__sectionsSchema:
                 outer:
@@ -5732,7 +5738,7 @@ spec:
                   0-.18-.06-.24c-.04-.04-.1-.08-.16-.1m-.26-1.22c.16-.02.32-.06.32-.26c0-.22-.16-.32-.32-.36c-.1-.02-.2 0-.28.04c-.1.06-.18.16-.18.3c0 .1.06.2.16.26c.08.04.2.04.3.02m-1.04.86c-.08-.02-.18 0-.24.04c-.14.1-.14.28-.14.46c0
                   .1.02.22.1.28c.06.06.16.06.24.04c.12-.04.2-.16.24-.28c.02-.06.04-.14.04-.2c0-.08 0-.18-.06-.24c-.04-.04-.1-.08-.18-.1m-.2-1.04c.16-.02.32-.06.32-.26c0-.22-.16-.32-.32-.36c-.1-.02-.2 0-.28.04c-.1.06-.18.16-.18.3c0
                   .1.06.2.16.26c.08.04.2.04.3.02"/></svg>
-            hero_actions:
+            hero_actions: &sky_about_hero_actions_default
               primary_group:
                 show_primary: true
                 primary_text: 查看作品
@@ -5740,12 +5746,6 @@ spec:
               secondary_group:
                 show_secondary: true
                 secondary_text: 联系我
-              show_primary: true
-              primary_text: 查看作品
-              primary_link: "#sf-projects"
-              show_secondary: true
-              secondary_text: 联系我
-              secondary_link: ""
             cta:
               show_cta: true
               title: 让我们一起打造卓越的数字体验 — 立即开始您的下一个项目
@@ -5934,15 +5934,12 @@ spec:
             # ========== Hero 按钮配置 ==========
             - $formkit: group
               name: hero_actions
+              id: sky_about_hero_actions
               label: 页首操作
-              value:
-                show_primary: true
-                primary_text: "查看作品"
-                primary_link: "#sf-projects"
-                show_secondary: true
-                secondary_text: "联系我"
-                secondary_link: ""
+              value: *sky_about_hero_actions_default
               children:
+                - $cmp: SkyBlogAboutActions
+                  props: { fieldId: sky_about_hero_actions }
                 - $formkit: group
                   name: primary_group
                   label: 主按钮

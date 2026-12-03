@@ -42,7 +42,7 @@
     "verify:plugin-script-lifecycle": "node scripts/verify-plugin-script-lifecycle.mjs",
     "verify:steam-heatmap": "node scripts/verify-steam-heatmap-pagination.mjs && node scripts/verify-steam-pagination.mjs",
     "verify:equipment-route": "node scripts/verify-equipment-route.mjs",
-    "verify:theme-settings": "node scripts/verify-theme-settings.mjs && node scripts/verify-template-data.mjs --when-configured",
+    "verify:theme-settings": "node scripts/verify-theme-settings.mjs && node scripts/verify-home-layout-notice.mjs && node scripts/verify-template-data.mjs --when-configured",
     "verify:template-data": "node scripts/verify-template-data.mjs",
     "verify:comment-contracts": "node scripts/verify-comment-contracts.mjs",
     "verify:plugin-scope": "node scripts/verify-plugin-pages-scope.mjs",
