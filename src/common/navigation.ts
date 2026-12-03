@@ -298,16 +298,18 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     }
   });
 
-  swup.hooks.replace("content:replace", (visit, args, replaceContent) => {
+  swup.hooks.replace("content:replace", async (visit, args, replaceContent) => {
     if (!isCurrentVisit(visit) || !replaceContent) return;
     if (visit.meta.ncmMusic === true) return replaceContent(visit, args);
 
     const prepared = pending.get(visit);
     const nextDocument = visit.to.document;
     if (!prepared || !nextDocument?.body) return;
-    if (containers.some((selector) => !document.querySelector(selector))) {
-      throw new Error("当前文档缺少可替换的主题容器");
-    }
+    const outgoing = containers.map((selector) => {
+      const root = document.querySelector<HTMLElement>(selector);
+      if (!root) throw new Error(`当前文档缺少可替换的主题容器 ${selector}`);
+      return root;
+    });
 
     registerPage(prepared.page);
     // The Swup handler swaps the containers synchronously after Head finishes.
@@ -317,11 +319,19 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     for (const name of ["bg-base-100", "bg-base-200", "bg-base-300", "flex", "flex-col", "text-base-content"]) {
       document.body.classList.toggle(name, nextDocument.body.classList.contains(name));
     }
-    const replaced = replaceContent(visit, args);
-    // Head may await incoming assets while the old DOM is still visible.
-    ownedPageStyles = pageStylePaths(nextDocument);
-    prunePageStyles();
-    return replaced;
+    try {
+      const replaced = replaceContent(visit, args);
+      ownedPageStyles = pageStylePaths(nextDocument);
+      prunePageStyles();
+      if (replaced instanceof Promise) await replaced;
+      return replaced;
+    } finally {
+      // Initial SSR containers can hold Alpine components without being Alpine roots.
+      // Once Swup has moved persisted nodes, only the detached trees are ours to destroy.
+      for (const root of outgoing) {
+        if (!root.isConnected) alpine.destroyTree(root);
+      }
+    }
   });
 
   swup.hooks.on("content:replace", (visit) => {

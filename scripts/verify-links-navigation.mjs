@@ -159,13 +159,18 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   };
   const body = { classList: { contains: () => false, toggle() {} } };
   const documentElement = Object.assign(new EventTarget(), { dataset: {}, classList: { add() {}, toggle() {} } });
-  function pageDocument(dataset) {
+  function pageDocument(dataset, connected = false) {
     const elements = Object.fromEntries(["#swup", "#swup-page-extras"].map((selector) => {
       const element = {
         dataset,
         hasAttribute: () => false,
-        cloneNode: () => ({ ...element }),
-        replaceWith: (replacement) => { live.elements[selector] = replacement; },
+        isConnected: connected,
+        cloneNode() { return { ...this, isConnected: false }; },
+        replaceWith(replacement) {
+          this.isConnected = false;
+          replacement.isConnected = true;
+          live.elements[selector] = replacement;
+        },
       };
       return [selector, element];
     }));
@@ -187,7 +192,9 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
     };
   }
 
-  const live = Object.assign(new EventTarget(), pageDocument({ page: "index" }));
+  const live = Object.assign(new EventTarget(), pageDocument({ page: "index" }, true));
+  const initialContainers = Object.values(live.elements);
+  const retiredTrees = [];
   const browser = Object.assign(new EventTarget(), {
     location: new URL(origin),
     history: {
@@ -278,7 +285,13 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   const ready = Promise.withResolvers();
   live.addEventListener("ncm:swup-ready", (event) => ready.resolve(event.detail), { once: true });
   const { startNavigation } = await import(navigation);
-  await startNavigation({ start() { assert.deepEqual(registrations, ["shared"]); } }, `${assets}main.js?v=3.0.2-qa.72`);
+  await startNavigation({
+    start() { assert.deepEqual(registrations, ["shared"]); },
+    destroyTree(root) {
+      assert.equal(root.isConnected, false, "a live container still owns its Alpine components");
+      retiredTrees.push(root);
+    },
+  }, `${assets}main.js?v=3.0.2-qa.72`);
   const swup = await ready.promise;
   const [outgoing] = mounts;
   assert.equal(outgoing.url, `${assets}index.js?v=3.0.2-qa.72`);
@@ -305,6 +318,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   assert.equal(swup.visit.a11y.focus, false);
   assert.equal(live.querySelector("#swup"), outgoing.content);
   assert.equal(outgoing.cleanups, 0);
+  assert.deepEqual(retiredTrees, []);
 
   swup.navigate("/about", { animate: false });
   await slowImport.promise;
@@ -319,6 +333,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   try {
     assert.equal(live.querySelector("#swup"), outgoing.content);
     assert.equal(outgoing.signal.aborted, false);
+    assert.deepEqual(retiredTrees, []);
     assert.deepEqual(registrations, ["shared"]);
   } finally {
     releaseAbort.resolve();
@@ -327,6 +342,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
 
   assert.equal(outgoing.signal.aborted, true);
   assert.equal(outgoing.cleanups, 1);
+  assert.deepEqual(retiredTrees, initialContainers, "both initial containers must release nested window listeners and teleports");
   assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`);
   const previousOwner = mounts.at(-1);
   const plainVisit = navigate("/links?layout=plain");
@@ -334,6 +350,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   const stylePaths = () => live.head.querySelectorAll().map((link) => link.getAttribute("href"));
   try {
     assert.equal(previousOwner.signal.aborted, false);
+    assert.ok(!retiredTrees.includes(previousOwner.content));
     assert.deepEqual(stylePaths(), ["links-stars.css?v=3.0.2-qa.73+theme.1", "links-silk.css?v=3.0.2-qa.73+theme.1"]);
   } finally {
     releaseStyles.resolve();
@@ -341,6 +358,7 @@ test("Swup mounts the declared entry only when its visit replaces the page", { t
   }
   assert.deepEqual(stylePaths(), ["links-silk.css?v=3.0.2-qa.73+theme.1"]);
   assert.equal(previousOwner.cleanups, 1);
+  assert.equal(retiredTrees.filter((root) => root === previousOwner.content).length, 1);
   assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.73%2Btheme.1`);
   await navigate("/links?layout=legacy");
   assert.equal(mounts.at(-1).url, `${assets}links.js?v=3.0.2-qa.72`);
