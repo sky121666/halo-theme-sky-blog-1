@@ -30,7 +30,7 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version + '-wallpaper'})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version + '-poster-caption'})}" />
 
   </head>
 
@@ -60,13 +60,15 @@
     </div>
 
     <div id="swup-page-extras">
-      <!-- 关闭全局背景时沿用追番封面。 -->
-      <div th:if="${!enabled and !#strings.isEmpty(bgCover)}" class="pointer-events-none fixed inset-0 z-0" id="bangumi-bg-container">
+      <div th:if="${firstBangumi != null}"
+           th:with="initialCover=${!enabled and !#strings.isEmpty(bgCover) ? bgCover.split('@', 2)[0] : null}"
+           class="pointer-events-none fixed inset-0 z-0 bg-base-200" id="bangumi-bg-container" aria-hidden="true">
         <img
-          th:src="${#strings.contains(bgCover, '@') ? #strings.substringBefore(bgCover, '@') : bgCover}"
+          th:attr="src=${initialCover}"
           class="h-full w-full object-cover object-top transition-opacity duration-500"
           style="opacity: 0.4"
           referrerpolicy="no-referrer"
+          onerror="this.removeAttribute('src')"
           alt=""
           id="bangumi-bg-img"
         />

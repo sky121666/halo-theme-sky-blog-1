@@ -90,13 +90,13 @@
         <!-- 番剧卡片网格 -->
         <div th:if="${!bangumis.items.isEmpty()}" class="bangumi-grid">
           <th:block th:each="bangumi : ${bangumis.items}" th:with="cover=${bangumi.spec.cover ?: ''}">
-            <a th:href="${bangumi.spec.url}" target="_blank" rel="noopener noreferrer" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
+            <a th:href="${bangumi.spec.url}" th:title="${bangumi.spec.title}" target="_blank" rel="noopener noreferrer" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
               <!-- 封面 -->
               <div class="bangumi-cover">
                 <img
                   th:if="${!cover.isEmpty()}"
                   th:src="${#strings.contains(cover, '@') ? #strings.substringBefore(cover, '@') : cover}"
-                  th:alt="${bangumi.spec.title}"
+                  alt=""
                   loading="lazy"
                   decoding="async"
                   onerror="
@@ -107,22 +107,15 @@
                 />
                 <div
                   th:hidden="${!cover.isEmpty()}"
-                  class="bg-base-200 text-base-content/20 absolute inset-0 flex items-center justify-center"
+                  class="bangumi-cover-fallback"
                   aria-hidden="true"
                 >
                   <span class="icon-[heroicons--film] h-12 w-12"></span>
                 </div>
-                <!-- 评分角标 -->
-                <span th:if="${bangumi.spec.score != null && bangumi.spec.score != ''}" class="bangumi-score">
-                  <span th:text="${bangumi.spec.score}">0</span>
-                </span>
               </div>
-              <!-- 标题 -->
               <div class="bangumi-info">
+                <th:block th:replace="~{modules/widgets/bangumi-card :: details(${bangumi})}" />
                 <h3 class="bangumi-name" th:text="${bangumi.spec.title}">番剧名称</h3>
-                <span th:if="${bangumi.spec.totalCount != null}" class="bangumi-ep" th:text="${bangumi.spec.totalCount}"
-                  >全12话</span
-                >
               </div>
             </a>
           </th:block>

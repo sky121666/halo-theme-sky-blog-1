@@ -605,21 +605,32 @@ public class TemplateDataChecks {
   private static void pluginBackgrounds(Path root) throws Exception {
     var bg = map("enable_custom", true, "wallpaper_mode", "image", "wallpaper_source", "home");
     var vars = map("theme", map("config", map("visual", map("global_background", bg))));
-    var layouts = Map.of("bangumi", "#bangumi-bg-container", "steam", "[x-data*=gameBg]");
-    for (var entry : layouts.entrySet()) {
-      var layout = parse(root, "modules/" + entry.getKey() + "/layout.html");
-      var fallback = layout.selectFirst(entry.getValue()).clone().empty();
-      var scope = wallpaperScope(root, "host='page',bannerSource='default',candidate='',defaultBanner='',bgCover='/cover.webp'", fallback);
-      for (var mode : List.of("image", "solid", "grid")) {
-        bg.put("enable_custom", true);
-        bg.put("wallpaper_mode", mode);
-        check(Jsoup.parse(render(scope.outerHtml(), vars)).select(entry.getValue()).isEmpty(),
-          entry.getKey() + " reserves the background for the enabled site setting: " + mode);
-      }
-      bg.put("enable_custom", false);
-      check(Jsoup.parse(render(scope.outerHtml(), vars)).select(entry.getValue()).size() == 1,
-        entry.getKey() + " retains its own visual fallback when site styling is disabled");
+    var bindings = "host='page',bannerSource='default',candidate='',defaultBanner=''";
+    var steamSelector = "[x-data*=gameBg]";
+    var steam = wallpaperScope(root, bindings, parse(root, "modules/steam/layout.html").selectFirst(steamSelector).clone().empty());
+    var cover = parse(root, "modules/bangumi/layout.html").selectFirst("#bangumi-bg-container");
+    var bangumi = wallpaperScope(root, bindings, cover);
+    vars.put("firstBangumi", true);
+    vars.put("bgCover", "/cover.webp@preview");
+    for (var mode : List.of("image", "solid", "grid")) {
+      bg.put("wallpaper_mode", mode);
+      check(Jsoup.parse(render(steam.outerHtml(), vars)).select(steamSelector).isEmpty(),
+        "Steam reserves the background for the enabled site setting: " + mode);
+      var doc = Jsoup.parse(render(bangumi.outerHtml(), vars));
+      check(doc.select("#bangumi-bg-container:not([hidden]) img:not([src])").size() == 1,
+        "Bangumi keeps the site background initially and can preview a hovered cover: " + mode);
     }
+    bg.put("enable_custom", false);
+    check(Jsoup.parse(render(steam.outerHtml(), vars)).select(steamSelector).size() == 1,
+      "Steam retains its visual fallback when site styling is disabled");
+    check(Jsoup.parse(render(bangumi.outerHtml(), vars)).select("#bangumi-bg-container:not([hidden]) img[src=/cover.webp]").size() == 1,
+      "Bangumi starts with the first cover when site styling is disabled");
+    vars.put("bgCover", null);
+    check(Jsoup.parse(render(bangumi.outerHtml(), vars)).select("#bangumi-bg-container:not([hidden]) img:not([src])").size() == 1,
+      "A missing first cover still allows previews for later Bangumi cards");
+    vars.put("firstBangumi", null);
+    check(Jsoup.parse(render(bangumi.outerHtml(), vars)).select("#bangumi-bg-container").isEmpty(),
+      "An empty Bangumi list needs no preview layer");
   }
 
   private static void linksCover(Path root) throws Exception {

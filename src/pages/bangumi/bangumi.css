@@ -32,6 +32,14 @@ body:has(.sky-wallpaper:not([data-failed])) .bangumi-page {
   );
 }
 
+#bangumi-bg-container:not(:has(img[src])) {
+  display: none;
+}
+
+body:has(#bangumi-bg-img[src]) .bangumi-page {
+  background: transparent;
+}
+
 body:has(.sky-wallpaper:not([data-failed])) .bangumi-subtitle {
   opacity: 0.76;
 }
@@ -139,85 +147,94 @@ body:has(.sky-wallpaper:not([data-failed])) .bangumi-nav {
 /* ========================================== */
 
 .bangumi-card {
+  position: relative;
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  color: white;
   text-decoration: none;
-  border-radius: 0.5rem;
-  transition: transform 0.3s ease, box-shadow 0.16s ease;
-  overflow: hidden; /* 防止内容溢出 */
-  min-width: 0; /* 允许收缩 */
+  transition: transform 240ms ease, box-shadow 180ms ease;
 }
 
-.bangumi-card:hover {
-  transform: translateY(-4px);
+.bangumi-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-/* 封面 */
 .bangumi-cover {
   position: relative;
-  width: 100%;
-  padding-bottom: 133.33%; /* 3:4 比例 = 4/3 * 100% */
-  border-radius: 0.5rem;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
-  box-shadow: var(--art-shadow-md);
-  transition: box-shadow 0.3s ease;
+  background: #222630;
+}
+
+.bangumi-cover img,
+.bangumi-cover-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .bangumi-cover img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 420ms ease-out;
 }
 
-.bangumi-card:hover .bangumi-cover img {
-  transform: scale(1.05);
+.bangumi-cover-fallback:not([hidden]) {
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 42%);
+  background: radial-gradient(ellipse at 30% 20%, #444b5a, #1d2029 85%);
 }
 
-/* 评分 */
-.bangumi-score {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  background: var(--color-primary);
-  color: var(--color-primary-content);
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 0.375rem;
-}
-
-/* 信息 */
 .bangumi-info {
-  padding: 0.75rem 0.25rem 0;
-  min-width: 0; /* 允许子元素收缩 */
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.3rem;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(0.75rem, 1.5vw, 1.25rem) clamp(0.75rem, 1.3vw, 1.125rem);
+  background: linear-gradient(to top, rgb(8 10 16 / 94%), rgb(8 10 16 / 78%) 46%, rgb(8 10 16 / 36%) 74%, transparent);
+  color: white;
 }
 
 .bangumi-name {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--color-base-content);
-  line-height: 1.4;
-  white-space: nowrap;
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  transition: color 0.2s ease;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(0.98rem, 1.55vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.32;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
 }
 
-.bangumi-card:hover .bangumi-name {
-  color: var(--color-primary);
+.bangumi-info > span {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.bangumi-ep {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--color-base-content);
-  opacity: 0.5;
+.bangumi-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bangumi-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .bangumi-card:hover .bangumi-cover img {
+    transform: scale(1.035);
+  }
 }
 
 /* ========================================== */
@@ -343,7 +360,7 @@ body:has(.sky-wallpaper:not([data-failed])) .bangumi-nav {
     margin-top: 0.5rem;
   }
 
-  .bangumi-name {
-    font-size: 0.875rem;
+  .bangumi-grid {
+    gap: clamp(0.65rem, 3vw, 1.25rem);
   }
 }
