@@ -9,7 +9,8 @@
       'stars': {'scene': 'stars-atmosphere', 'overview': 'modules/links/layouts/stars', 'preview': 6}
     })},
     directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
-    directorySpec=${registry.get(directoryMode)}">
+    directorySpec=${registry.get(directoryMode)},
+    linksAssetVersion=${theme.spec.version + '-feed.2'}">
   <!-- ========================================== -->
   <!--        友情链接页面布局                     -->
   <!-- 路由：/links                               -->
@@ -33,7 +34,7 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
     <link rel="stylesheet" data-swup-page-style
       th:href="@{/assets/css/links-catalog.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" data-swup-page-style data-links-layout-style
@@ -57,7 +58,7 @@
 
       <!-- 主要内容区域 -->
       <main id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
-        th:data-page-entry-version="${theme.spec.version}" class="mt-6 flex-1 md:mt-8">
+        th:data-page-entry-version="${linksAssetVersion}" class="mt-6 flex-1 md:mt-8">
         <th:block th:replace="~{modules/component-settings :: sidebar('links',
           ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
       </main>

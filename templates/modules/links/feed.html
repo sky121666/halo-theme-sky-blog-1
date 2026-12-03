@@ -30,57 +30,63 @@
     </div>
 
     <header class="links-feed-bar">
-      <h2 id="links-feed-title" class="links-section-title">
-        最近更新
-      </h2>
-      <nav class="links-feed-scopes" aria-label="动态范围" data-feed-scope-navigation hidden>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11 gap-1.5 px-2.5 aria-pressed:bg-primary/12 aria-pressed:font-semibold" data-feed-scope="all" aria-pressed="true">
-          <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
-          全部
+      <div class="links-feed-heading">
+        <h2 id="links-feed-title" class="links-section-title">最近更新</h2>
+        <button type="button" class="links-feed-reset" data-feed-clear
+          th:hidden="${#strings.isEmpty(currentFeedGroup) and #strings.isEmpty(currentFeedLink) and (#strings.isEmpty(currentFeedScope) or currentFeedScope == 'all')}">
+          清除筛选
         </button>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11 gap-1.5 px-2.5 aria-pressed:bg-primary/12 aria-pressed:font-semibold" data-feed-scope="unread" data-links-protected-control aria-pressed="false" hidden>
-          <span class="icon-[heroicons--check] size-4" aria-hidden="true"></span>
-          未读
-          <span data-feed-unread-count class="badge badge-sm badge-ghost" hidden>0</span>
-        </button>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11 gap-1.5 px-2.5 aria-pressed:bg-primary/12 aria-pressed:font-semibold" data-feed-scope="favorite" data-links-protected-control aria-pressed="false" hidden>
-          <span class="icon-[heroicons--star] size-4" aria-hidden="true"></span>
-          收藏
-        </button>
-        <button type="button" class="btn btn-ghost btn-sm min-h-11 gap-1.5 px-2.5 aria-pressed:bg-primary/12 aria-pressed:font-semibold" data-feed-scope="later" data-links-protected-control aria-pressed="false" hidden>
-          <span class="icon-[heroicons--clock] size-4" aria-hidden="true"></span>
-          稍后阅读
-        </button>
-      </nav>
-      <div th:if="${hasFeedSources}" class="links-feed-filters">
-        <select class="select min-h-11 w-full min-w-0 truncate" aria-label="动态分组" data-feed-group-filter>
-          <option value="">全部分组</option>
-          <option th:each="feedGroup : ${linkFeedGroups}" th:if="${!#lists.isEmpty(feedGroup.links)}"
-            th:value="${feedGroup.metadata.name}"
-            th:selected="${currentFeedGroup == feedGroup.metadata.name}"
-            th:text="${feedGroup.spec.displayName ?: (feedGroup.metadata.name == 'ungrouped' ? '未分组' : feedGroup.metadata.name)}">分组</option>
-        </select>
-        <select class="select min-h-11 w-full min-w-0 truncate" aria-label="动态站点" data-feed-filter>
-          <option value="">全部站点</option>
-          <th:block th:each="feedGroup : ${linkFeedGroups}">
-            <option th:each="feedLink : ${feedGroup.links}"
-              th:value="${feedLink.metadata.name}"
-              th:data-feed-option-group="${feedGroup.metadata.name}"
-              th:selected="${currentFeedLink == feedLink.metadata.name}"
-              th:text="${feedLink.spec.displayName}">站点</option>
-          </th:block>
-        </select>
+      </div>
+      <div class="links-feed-toolbar" th:data-feed-checking="${#authorization.expression('isAuthenticated()') ? 'true' : null}">
+        <nav class="links-feed-scopes" aria-label="动态范围" data-feed-scope-navigation hidden>
+          <button type="button" data-feed-scope="all" aria-pressed="true">
+            <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
+            全部
+          </button>
+          <button type="button" data-feed-scope="unread" data-links-protected-control aria-pressed="false" hidden>
+            <span class="icon-[heroicons--inbox] size-4" aria-hidden="true"></span>
+            未读
+            <span data-feed-unread-count hidden>0</span>
+          </button>
+          <button type="button" data-feed-scope="favorite" data-links-protected-control aria-pressed="false" hidden>
+            <span class="icon-[heroicons--star] size-4" aria-hidden="true"></span>
+            收藏
+          </button>
+          <button type="button" data-feed-scope="later" data-links-protected-control aria-pressed="false" hidden>
+            <span class="icon-[heroicons--clock] size-4" aria-hidden="true"></span>
+            稍后阅读
+          </button>
+        </nav>
+        <div th:if="${hasFeedSources}" class="links-feed-filters">
+          <select class="select min-h-11 w-full min-w-0 truncate" aria-label="动态分组" data-feed-group-filter>
+            <button type="button"><selectedcontent></selectedcontent></button>
+            <option value=""><span>全部分组</span></option>
+            <option th:each="feedGroup : ${linkFeedGroups}" th:if="${!#lists.isEmpty(feedGroup.links)}"
+              th:with="label=${feedGroup.spec.displayName ?: (feedGroup.metadata.name == 'ungrouped' ? '未分组' : feedGroup.metadata.name)}"
+              th:value="${feedGroup.metadata.name}"
+              th:selected="${currentFeedGroup == feedGroup.metadata.name or (!#strings.isEmpty(currentFeedLink) and #lists.contains(feedGroup.links.![metadata.name], currentFeedLink))}"
+              th:title="${label}"><span th:text="${label}">分组</span></option>
+          </select>
+          <select class="select min-h-11 w-full min-w-0 truncate" aria-label="动态站点" data-feed-filter>
+            <button type="button"><selectedcontent></selectedcontent></button>
+            <option value=""><span>全部站点</span></option>
+            <th:block th:each="feedGroup : ${linkFeedGroups}" th:if="${!#lists.isEmpty(feedGroup.links)}"
+              th:with="otherGroup=${(!#strings.isEmpty(currentFeedGroup) and currentFeedGroup != feedGroup.metadata.name) or
+                (!#strings.isEmpty(currentFeedLink) and !#lists.contains(feedGroup.links.![metadata.name], currentFeedLink))}">
+              <option th:each="feedLink : ${feedGroup.links}"
+                th:value="${feedLink.metadata.name}"
+                th:data-feed-option-group="${feedGroup.metadata.name}"
+                th:hidden="${otherGroup}" th:disabled="${otherGroup}"
+                th:selected="${currentFeedLink == feedLink.metadata.name}"
+                th:title="${feedLink.spec.displayName}"><span th:text="${feedLink.spec.displayName}">站点</span></option>
+            </th:block>
+          </select>
+        </div>
       </div>
     </header>
-    <div class="flex justify-end pt-1" data-feed-filter-summary
-      th:hidden="${#strings.isEmpty(currentFeedGroup) and #strings.isEmpty(currentFeedLink) and (#strings.isEmpty(currentFeedScope) or currentFeedScope == 'all')}">
-      <span class="sr-only" data-feed-count
-        th:hidden="${linkFeedPage == null or #lists.isEmpty(linkFeedPage.items)}"
-        th:text="${'已显示 ' + (linkFeedPage == null ? 0 : #lists.size(linkFeedPage.items)) + ' 篇'}"
-        aria-live="polite"
-      ></span>
-      <button type="button" class="btn btn-ghost btn-sm min-h-11" data-feed-clear hidden>清除筛选</button>
-    </div>
+    <span class="sr-only" data-feed-count role="status"
+      th:hidden="${linkFeedPage == null or #lists.isEmpty(linkFeedPage.items)}"
+      th:text="${'已显示 ' + (linkFeedPage == null ? 0 : #lists.size(linkFeedPage.items)) + ' 篇'}"></span>
 
     <p
       class="mb-3 flex min-h-5 items-center gap-1.5 text-xs text-base-content/65"
@@ -96,12 +102,15 @@
 
     <div
       data-feed-state
-      class="links-state-panel border-y border-base-content/15 px-5 py-12 text-center"
+      th:with="empty=${linkFeedPage != null and #lists.isEmpty(linkFeedPage.items) and !linkFeedPage.hasNext}"
+      class="links-state-panel links-feed-state"
       role="status"
       th:hidden="${linkFeedPage != null and !#lists.isEmpty(linkFeedPage.items)}"
     >
-      <span class="loading loading-spinner loading-md" data-feed-state-loading aria-hidden="true"></span>
-      <h3 class="text-base-content mt-3 font-semibold" data-feed-state-title>正在加载动态</h3>
+      <div class="links-feed-placeholder" data-feed-state-loading aria-hidden="true" th:hidden="${empty}">
+        <i></i><i></i><i></i>
+      </div>
+      <h3 data-feed-state-title th:text="${empty ? '暂无动态' : (!#strings.isEmpty(currentFeedScope) and currentFeedScope != 'all' ? '正在检查阅读权限' : '正在加载动态')}">正在加载动态</h3>
       <p class="text-base-content/65 mx-auto mt-1 max-w-md text-sm" data-feed-state-description></p>
       <button type="button" class="btn btn-sm mt-4 min-h-11" data-feed-retry hidden>重新加载</button>
       <button type="button" class="btn btn-ghost btn-sm mt-4 min-h-11" data-feed-back hidden>清除来源筛选</button>
@@ -109,6 +118,7 @@
 
     <ul
       data-feed-list
+      th:data-feed-ssr-key="${feedPrefetchKey}"
       class="links-feed-list grid"
       th:hidden="${linkFeedPage == null or #lists.isEmpty(linkFeedPage.items)}"
     >
@@ -122,6 +132,7 @@
                   year=${#strings.isEmpty(day) ? '' : #strings.substring(day, 0, 4)},
                   startsYear=${startsDay and !#strings.isEmpty(year) and (previousDated == null or #temporals.format(previousDated.publishedAt, 'yyyy') != year)}"
         data-feed-prefetch-item
+        data-feed-item
         th:data-feed-id="${feed.id}"
         th:data-feed-link-name="${feed.linkName}"
         th:data-feed-url="${feed.url}"

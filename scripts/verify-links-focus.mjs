@@ -94,6 +94,18 @@ function fixture(scope = "all") {
     setAttribute(name, value) { this.attributes[name] = String(value); }
     appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
     append(...children) { children.forEach(child => this.appendChild(child)); }
+    get lastElementChild() { return this.children.at(-1); }
+    removeChild(child) {
+      if (child.contains(document.activeElement)) document.activeElement = document.body;
+      this.children.splice(this.children.indexOf(child), 1);
+      child.parentNode = null;
+    }
+    replaceChild(child, old) {
+      const index = this.children.indexOf(old);
+      this.removeChild(old);
+      child.parentNode = this;
+      this.children.splice(index, 0, child);
+    }
     contains(node) { return node === this || this.children.some(child => child.contains(node)); }
     matches(selector) {
       if (selector.includes(",")) return selector.split(",").some(value => this.matches(value.trim()));
@@ -206,6 +218,20 @@ for (const field of ["favorite", "later", "read"]) {
     assert.equal(f.document.activeElement.attributes["aria-disabled"], "false");
   });
 }
+
+test("count updates and pagination keep unchanged feed rows and their focused controls in place", () => {
+  const f = fixture();
+  const first = f.row("a");
+  const focused = f.action("b", "favorite");
+  focused.focus();
+  f.state.unreadCount = 8;
+  f.render();
+  f.feed.items = f.feed.items.concat({ id: "d", title: "d" });
+  f.render();
+  assert.equal(f.row("a"), first);
+  assert.equal(f.document.activeElement, focused);
+  assert.equal(f.list.children.length, 4);
+});
 
 test("removing the focused filtered row selects the next row, then the previous row, then the active filter", () => {
   const f = fixture("favorite");

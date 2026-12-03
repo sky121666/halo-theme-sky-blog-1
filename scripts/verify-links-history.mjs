@@ -238,6 +238,54 @@ test("permission resolution starts the protected first page only once", async ()
   assert.equal(f.feed.items[0].id, "first");
 });
 
+test("personal status loads behind the matching public feed, and only the protected response can open a detail", async () => {
+  const response = deferred();
+  const f = fixture([response.promise, page([item("target", { read: true })])]);
+  const visible = [item("target")];
+  Object.assign(f.feed, { key: "public:all", items: visible, status: "ready" });
+  const loading = f.load();
+  assert.equal(f.feed.items, visible);
+  f.render();
+  assert.equal(f.dialog.open, false);
+  assert.equal(f.writes.length, 0);
+  response.resolve(new Response(null, { status: 503 }));
+  await loading;
+  f.render();
+  assert.equal(f.feed.status, "error");
+  assert.equal(f.feed.items, visible);
+  assert.equal(f.requests.length, 1);
+  await f.load({ force: true });
+  assert.equal(f.dialog.open, true);
+  assert.equal(f.feed.items[0].read, true);
+  assert.equal(f.writes.length, 0);
+});
+
+test("a denied personal refresh keeps the public page and its usable next cursor", async () => {
+  const f = fixture([new Response(null, { status: 403 }), page([item("older")])], { itemId: "" });
+  Object.assign(f.feed, { key: "public:all", items: [item("first")], status: "ready", hasNext: true, nextBeforeId: "older-cursor" });
+  await f.load();
+  assert.equal(f.capabilities.canReadFeed, false);
+  assert.equal(f.feed.key, "public:all");
+  assert.equal(f.feed.items[0].id, "first");
+  await f.load({ replace: false });
+  assert.equal(f.requests[1].url.searchParams.get("beforeId"), "older-cursor");
+  assert.equal(f.feed.items.length, 2);
+});
+
+for (const route of [{ scope: "unread" }, { groupName: "another-group" }, { linkName: "another-site" }]) {
+  test(`changing the feed filter never previews rows from another query: ${JSON.stringify(route)}`, async () => {
+    const response = deferred();
+    const f = fixture([response.promise], { itemId: "" });
+    Object.assign(f.feed, { key: "public:all", items: [item("public")], status: "ready" });
+    Object.assign(f.state.route, route);
+    const loading = f.load();
+    assert.equal(f.feed.items.length, 0);
+    response.resolve(page([]));
+    await loading;
+    assert.equal(f.feed.status, "empty");
+  });
+}
+
 test("a cold deep link loads one page and reaches its target only after explicit load-more", async () => {
   const f = fixture([page([item("first")], "first-cursor"), page([item("target")])]);
   await f.load();

@@ -364,6 +364,7 @@ function httpError(response, message = "") {
 
 function formatFeedFailure(error) {
   const status = Number(error?.status || 0);
+  if (error?.name === "TimeoutError") return "请求超时，请重试。";
   if (status === 404) return "站点暂未开放订阅动态。";
   if (status === 429) return "动态请求过于频繁，请稍后重试。";
   if (status >= 500) return "动态服务暂时不可用，请稍后重试。";
@@ -376,8 +377,16 @@ function timeoutController(timeoutMs, parentSignal) {
     () => controller.abort(new DOMException("请求超时", "TimeoutError")),
     timeoutMs,
   );
-  parentSignal?.addEventListener("abort", () => controller.abort(parentSignal.reason), { once: true });
-  return { controller, dispose: () => globalThis.clearTimeout(timeout) };
+  const abort = () => controller.abort(parentSignal.reason);
+  if (parentSignal?.aborted) abort();
+  else parentSignal?.addEventListener("abort", abort, { once: true });
+  return {
+    controller,
+    dispose() {
+      globalThis.clearTimeout(timeout);
+      parentSignal?.removeEventListener("abort", abort);
+    },
+  };
 }
 
 function metadataValue(documentNode, selectors) {
@@ -734,6 +743,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       : "";
   const feed = {
     key: prefetched.key,
+    publicPreviewKey: "",
     items: prefetched.items,
     hasNext: prefetched.hasNext,
     nextBeforePublishedAt: prefetched.nextBeforePublishedAt,
@@ -1004,6 +1014,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     const status = root.querySelector("[data-links-capability-status]");
     const statusCopy = status?.querySelector("[data-links-capability-copy]");
     const scopeNavigation = root.querySelector("[data-feed-scope-navigation]");
+    if (capabilities.status !== "checking") scopeNavigation?.parentElement.removeAttribute("data-feed-checking");
     if (scopeNavigation) scopeNavigation.hidden = !capabilities.canReadFeed;
     const protectedControls = root.querySelectorAll("[data-links-protected-control]");
     for (const control of protectedControls) control.hidden = !capabilities.canReadFeed;
@@ -1031,23 +1042,24 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     const source = feedSources.get(route.linkName);
     const groupKey = route.groupName || source?.groupKey || "";
     const groupFilter = root.querySelector("[data-feed-group-filter]");
-    if (groupFilter) groupFilter.value = groupKey;
+    if (groupFilter && groupFilter.value !== groupKey) groupFilter.value = groupKey;
     const filter = root.querySelector("[data-feed-filter]");
     if (filter) {
-      for (const option of filter.options) {
-        const excluded = Boolean(option.value && groupKey && option.dataset.feedOptionGroup !== groupKey);
-        option.hidden = excluded;
-        option.disabled = excluded;
+      if (filter.dataset.filteredGroup !== groupKey) {
+        for (const option of filter.options) {
+          const excluded = Boolean(option.value && groupKey && option.dataset.feedOptionGroup !== groupKey);
+          option.hidden = excluded;
+          option.disabled = excluded;
+        }
+        filter.dataset.filteredGroup = groupKey;
       }
-      filter.value = route.linkName || "";
+      if (filter.value !== (route.linkName || "")) filter.value = route.linkName || "";
     }
     const filtered = Boolean(route.groupName || route.linkName || activeScope !== "all");
-    const summary = root.querySelector("[data-feed-filter-summary]");
-    if (summary) summary.hidden = !filtered;
     const clear = root.querySelector("[data-feed-clear]");
     if (clear) clear.hidden = !filtered;
-    renderFeedResults(request);
     ensureFeed(request);
+    renderFeedResults(request);
   }
 
   function renderApplyCapability() {
@@ -1217,7 +1229,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       feed.controller.abort();
       feed.controller = null;
       feed.generation++;
-      if (feed.status === "loading") feed.status = feed.items.length ? "ready" : "idle";
+      if (feed.status === "loading") feed.status = feed.items.length && !feed.publicPreviewKey ? "ready" : "idle";
     }
     if (view === "friends") {
       syncLinkDialog();
@@ -1365,12 +1377,22 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       capabilities.status === "checking" &&
       (state.route.itemId || ["unread", "favorite", "later"].includes(state.route.scope))
     ) {
+      if (feed.controller) {
+        feed.controller.abort();
+        feed.controller = null;
+        feed.generation++;
+      }
+      if (state.route.scope && state.route.scope !== "all") {
+        feed.items = [];
+        feed.key = feed.publicPreviewKey = "";
+        feed.hasNext = false;
+      }
       feed.status = "permission";
       renderFeedResults(request);
       return;
     }
     const key = feedKey(request);
-    if (feed.key === key && ["ready", "empty", "loading", "disabled"].includes(feed.status)) {
+    if (feed.key === key && ["ready", "empty", "loading", "disabled", "error"].includes(feed.status)) {
       return;
     }
     loadFeed(request, { replace: true });
@@ -1381,9 +1403,8 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     const key = feedKey(request);
     if (!force && feed.key === key && feed.status === "loading") return;
     feed.controller?.abort();
-    const controller = new AbortController();
-    const abortRequest = () => controller.abort();
-    signal.addEventListener("abort", abortRequest, { once: true });
+    const task = timeoutController(12000, signal);
+    const { controller } = task;
     feed.controller = controller;
     const generation = ++feed.generation;
     const append = !replace;
@@ -1402,12 +1423,19 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     feed.status = "loading";
     feed.message = "";
     if (replace) {
+      // Only public results for the exact same source may remain visible while personal flags load.
+      const publicKey = feedKey({ ...request, protectedMode: false });
+      const keepPublic = request.protectedMode && request.scope === "all" && feed.items.length > 0
+        && (feed.publicPreviewKey || feed.key) === publicKey;
+      feed.publicPreviewKey = keepPublic ? publicKey : "";
       feed.key = key;
-      feed.items = [];
-      feed.hasNext = false;
-      feed.nextBeforePublishedAt = "";
-      feed.nextBeforeId = "";
-      feed.cursors = new Set();
+      if (!keepPublic) {
+        feed.items = [];
+        feed.hasNext = false;
+        feed.nextBeforePublishedAt = "";
+        feed.nextBeforeId = "";
+        feed.cursors = new Set();
+      }
     }
     renderFeedResults(request);
     const beforePublishedAt = append ? feed.nextBeforePublishedAt : "";
@@ -1444,6 +1472,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         }
       }
       const seen = new Set(append ? feed.items.map((item) => item.id) : []);
+      feed.publicPreviewKey = "";
       feed.items = append ? feed.items.concat(page.items.filter((item) => !seen.has(item.id))) : page.items;
       if (request.protectedMode) {
         feed.items = feed.items.filter((item) => {
@@ -1473,11 +1502,16 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         capabilities.canReadFeed = false;
         capabilities.canManage = false;
         capabilities.status = Number(error.status) === 401 ? "guest" : "denied";
+        if (feed.publicPreviewKey) {
+          feed.key = feed.publicPreviewKey;
+          feed.publicPreviewKey = "";
+          feed.status = "ready";
+        }
         normalizeLocation();
         render();
       }
     } finally {
-      signal.removeEventListener("abort", abortRequest);
+      task.dispose();
       if (generation === feed.generation) {
         if (feed.status === "loading") feed.status = feed.items.length ? "ready" : "idle";
         feed.replacing = false;
@@ -1520,7 +1554,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       .filter((button) => !button.closest("[hidden]"))
       .find((button) => button.classList.contains("links-filter-active"));
     target ||= root.querySelector("[data-feed-filter]");
-    target?.focus({ preventScroll: true });
+    if (target && document.activeElement !== target) target.focus({ preventScroll: true });
   }
 
   function renderFeedResults(request) {
@@ -1581,6 +1615,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     }
     if (!request) {
       if (list) list.replaceChildren();
+      feed.renderedRows = [];
       syncFeedDialog(null);
       return;
     }
@@ -1592,11 +1627,14 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       const message = appendStatus.querySelector("[data-feed-append-message]");
       if (message) message.textContent = appendError ? feed.message || "暂时无法加载下一页。" : "";
     }
-    const showState =
-      (!appendError && ["permission", "error", "disabled", "empty"].includes(feed.status)) ||
-      (feed.status === "loading" && feed.replacing && feed.items.length === 0);
+    const waiting = feed.status === "permission" || (feed.status === "loading" && feed.replacing);
+    const showState = (!appendError && ["error", "disabled", "empty"].includes(feed.status)) ||
+      (waiting && feed.items.length === 0);
     if (statePanel) statePanel.hidden = !showState;
-    if (list) list.hidden = showState && feed.items.length === 0;
+    if (list) {
+      list.hidden = showState && feed.items.length === 0;
+      list.setAttribute("aria-busy", String(feed.status === "loading" || feed.status === "permission"));
+    }
     if (showState) {
       let panelTitle = "正在加载动态";
       let panelDescription = "";
@@ -1611,30 +1649,30 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         panelTitle = "动态加载失败";
         panelDescription = feed.message;
       }
-      if (stateTitle) stateTitle.textContent = panelTitle;
-      if (stateDescription) stateDescription.textContent = panelDescription;
+      if (feed.publicPreviewKey && ["error", "disabled"].includes(feed.status)) {
+        panelTitle = "个人阅读状态暂时无法加载";
+        panelDescription = "仍可打开下方的公开动态。";
+      }
+      if (stateTitle && stateTitle.textContent !== panelTitle) stateTitle.textContent = panelTitle;
+      if (stateDescription && stateDescription.textContent !== panelDescription) stateDescription.textContent = panelDescription;
       if (spinner) spinner.hidden = !["loading", "permission"].includes(feed.status);
       if (clearFilter) clearFilter.hidden = !(feed.status === "empty" && (request.groupName || request.linkName));
       if (retry) retry.hidden = !["error", "disabled"].includes(feed.status);
     }
-    if (list && (!showState || feed.items.length)) {
-      let previousDay = null;
-      let previousYear = "";
-      list.replaceChildren(...feed.items.map((item) => {
-        const day = feedDay(item.publishedAt);
-        const year = day.slice(0, 4);
-        const row = createFeedRow(item, request, day, day !== previousDay, year !== previousYear);
-        previousDay = day;
-        if (year) previousYear = year;
-        return row;
-      }));
-      list.hidden = false;
-      for (const image of list.querySelectorAll("[data-feed-avatar-image]")) syncFeedAvatar(image);
+    if (list) {
+      const keepServerRows = list.dataset.feedSsrKey && list.dataset.feedSsrKey === (feed.publicPreviewKey || feed.key)
+        && (capabilities.status === "checking" || feed.publicPreviewKey) && list.children.length === feed.items.length;
+      if (!keepServerRows) {
+        delete list.dataset.feedSsrKey;
+        const personal = request.protectedMode && !feed.publicPreviewKey && feed.key === feedKey(request);
+        renderFeedRows(list, { ...request, protectedMode: personal });
+      }
     }
     const shown = root.querySelector("[data-feed-count]");
     if (shown) {
       shown.hidden = feed.items.length === 0;
-      shown.textContent = `已显示 ${feed.items.length} 篇`;
+      const count = `已显示 ${feed.items.length} 篇`;
+      if (shown.textContent !== count) shown.textContent = count;
     }
     if (loadMore) {
       loadMore.hidden = !feed.hasNext || !(feed.status === "ready" || (feed.status === "loading" && !feed.replacing));
@@ -1643,10 +1681,37 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     }
     restoreFeedFocus(list, previousFocus);
     syncFeedDialog(
-      request.protectedMode && feed.key !== feedKey(request) && !state.feedDetails?.has(state.route.itemId)
+      feed.publicPreviewKey || (request.protectedMode && feed.key !== feedKey(request) && !state.feedDetails?.has(state.route.itemId))
         ? null
         : request,
     );
+  }
+
+  function renderFeedRows(list, request) {
+    const rendered = feed.renderedRows ??= [];
+    let previousDay = null;
+    let previousYear = "";
+    feed.items.forEach((item, index) => {
+      const day = feedDay(item.publishedAt);
+      const year = day.slice(0, 4);
+      const startsDay = day !== previousDay;
+      const startsYear = year !== previousYear;
+      previousDay = day;
+      if (year) previousYear = year;
+      const controls = request.protectedMode ? [
+        item.read, item.favorite, item.readLater, state.route.itemId === item.id,
+        ...["read", "favorite", "later"].map(field => state.feedActionBusy.has(`${item.id}:${field}`)),
+      ].join("/") : "public";
+      const old = rendered[index];
+      if (old?.item === item && old.controls === controls && old.startsDay === startsDay && old.startsYear === startsYear) return;
+      const row = createFeedRow(item, request, day, startsDay, startsYear);
+      if (list.children[index]) list.replaceChild(row, list.children[index]);
+      else list.appendChild(row);
+      for (const image of row.querySelectorAll("[data-feed-avatar-image]")) syncFeedAvatar(image);
+      rendered[index] = { item, controls, startsDay, startsYear };
+    });
+    while (list.children.length > feed.items.length) list.removeChild(list.lastElementChild);
+    rendered.length = feed.items.length;
   }
 
   function createFeedRow(item, request, day = "", startsDay = false, startsYear = false) {
@@ -1757,9 +1822,13 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     if (request.protectedMode) {
       const actions = document.createElement("div");
       actions.className = "links-feed-actions";
-      const outbound = externalLink(item.url, "btn btn-ghost btn-sm me-auto min-h-11 px-1");
+      const outbound = externalLink(item.url, "links-feed-visit");
       outbound.dataset.feedOriginal = "";
-      outbound.textContent = "阅读原文";
+      outbound.title = "阅读原文";
+      outbound.setAttribute("aria-label", "阅读原文");
+      const visitLabel = document.createElement("span");
+      visitLabel.textContent = "阅读原文";
+      outbound.appendChild(visitLabel);
       outbound.appendChild(icon("icon-[heroicons--arrow-up-right] size-3.5"));
       actions.appendChild(outbound);
       for (const [field, active, label, iconName] of [
@@ -1769,8 +1838,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       ]) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className =
-          "btn btn-ghost btn-square btn-sm min-h-11 min-w-11 text-base-content/65 aria-pressed:bg-base-200 aria-pressed:text-base-content";
+        button.className = "links-feed-action";
         button.dataset.feedToggle = field;
         button.dataset.feedId = item.id;
         button.title = label;
@@ -2050,8 +2118,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         capabilities.canManage = false;
         capabilities.status = Number(error.status) === 401 ? "guest" : "denied";
         normalizeLocation();
-        const request = activeFeedRequest();
-        if (request) loadFeed(request, { replace: true, force: true });
+        render();
       }
     } finally {
       state.feedActionBusy.delete(busyKey);
@@ -2539,6 +2606,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       const feedScope = target.closest("[data-feed-scope]");
       if (feedScope) {
         event.preventDefault();
+        if (feedScope.getAttribute("aria-pressed") === "true") return;
         navigate({
           view: "friends",
           scope: feedScope.dataset.feedScope,
@@ -2559,7 +2627,10 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       }
       if (target.closest("[data-feed-back], [data-feed-clear]")) {
         event.preventDefault();
-        navigate({ view: "friends", scope: null, groupName: null, linkName: null, itemId: null });
+        const scope = target.closest("[data-feed-back]") ? state.route.scope : null;
+        navigate({ view: "friends", scope, groupName: null, linkName: null, itemId: null });
+        const fallback = root.querySelector("[data-feed-group-filter]") || root.querySelector('[data-feed-scope="all"]');
+        fallback?.focus({ preventScroll: true });
         return;
       }
       if (target.closest("[data-feed-load-more]")) {
