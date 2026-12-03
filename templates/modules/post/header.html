@@ -12,7 +12,7 @@
     <!-- 背景图片 -->
     <div class="post-banner-cover absolute inset-0" data-sky-banner-art>
       <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerPicture)}" class="w-full h-full object-cover object-center"
-        th:src="${bannerPicture}" alt="文章背景图">
+        th:src="${bannerPicture}" data-sky-cover-image decoding="async" alt="">
 
       <!-- 无图片时的渐变背景 -->
       <div th:if="${#strings.isEmpty(bannerPicture)}"

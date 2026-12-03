@@ -19,6 +19,11 @@ html[data-color-scheme="light"] body:has(.sky-wallpaper[data-shared-banner]) #sw
   --index-cover-height: calc(100% - var(--seam-below, 0px));
 }
 
+/* Keep the server-rendered first screen in place while the artwork arrives. */
+#swup[data-page="index"] :is(.index-hero, .moment-card) {
+  animation-name: none;
+}
+
 body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-media-cover] .overlay-light {
   background:
     radial-gradient(ellipse at 50% calc(var(--index-cover-height) * 0.54),

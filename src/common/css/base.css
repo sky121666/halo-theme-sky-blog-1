@@ -605,6 +605,15 @@ html.theme-transitioning * {
   animation: alpine-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay) both;
 }
 
+/* Navigation and the server-rendered page frame are visible on first paint. */
+#swup[x-data], .nav-wrapper[x-data], .nav-wrapper [x-data]:not([x-cloak]) {
+  animation-name: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img[data-sky-art-pending] { visibility: hidden; }
+}
+
 /* 交错延迟 - 不同组件依次出现 */
 [x-data]:not([x-cloak]):nth-of-type(1) {
   --stagger-delay: 0ms;

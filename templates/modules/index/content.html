@@ -24,7 +24,7 @@
   <!-- prettier-ignore -->
   <div data-index-content th:class="${indexHasScene} ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 lg:pt-24 lg:pb-12' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 lg:pt-8 lg:pb-12'">
     <!-- 主内容区：内容 + 侧边栏 -->
-    <div class="lazy-anim flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
+    <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
       <!-- 左侧：热力图 + Tab切换 + 文章列表 -->
       <section class="flex min-w-0 flex-1 flex-col gap-6 lg:gap-8">
         <!-- 默认排版流 (兼容老配置) -->

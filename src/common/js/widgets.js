@@ -41,7 +41,29 @@ export async function prepareWidgets(doc, alpine) {
   }
 }
 
+function revealCoverImage(image, signal) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (image.complete || reduced.matches || !image.animate) return;
+  let reveal;
+  const show = () => image.removeAttribute("data-sky-art-pending");
+  image.setAttribute("data-sky-art-pending", "");
+  image.addEventListener("load", async () => {
+    try { await image.decode(); } catch { /* The browser may have switched sources. */ }
+    if (signal.aborted) return;
+    show();
+    if (image.naturalWidth && !reduced.matches) {
+      // The final opacity belongs to the page or its light/dark wallpaper setting.
+      reveal = image.animate([{ opacity: 0 }, {}], { duration: 280, easing: "ease-out" });
+    }
+  }, { once: true, signal });
+  image.addEventListener("error", show, { once: true, signal });
+  signal.addEventListener("abort", () => { reveal?.cancel(); show(); }, { once: true });
+}
+
 export function mountWidgets(root, signal) {
+  for (const image of root.querySelectorAll("img[data-sky-cover-image], .sky-wallpaper[data-shared-banner] > img")) {
+    revealCoverImage(image, signal);
+  }
   for (const group of root.querySelectorAll("[data-motion-tabs]")) mountTabIndicator(group, signal);
   for (const widget of root.querySelectorAll(".archive-sidebar-widget")) {
     mountArchiveSidebar(widget, signal);

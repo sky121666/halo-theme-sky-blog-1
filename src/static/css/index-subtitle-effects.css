@@ -15,25 +15,38 @@
  * 颜色：固定（白色文字 + 主题色光标）
  */
 .typewriter {
+  position: relative;
   overflow: hidden;
-  border-right: 2px solid var(--subtitle-color, var(--color-primary));
   white-space: nowrap;
   margin: 0 auto;
   letter-spacing: 0.05em;
   /* 图片背景上以浅色正文保证辨识，主题色仍用于光标；显式自定义色保留。 */
   color: var(--subtitle-color, var(--index-hero-ink, #fff));
   text-shadow: 0 1px 4px rgb(0 0 0 / 80%);
-  animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+  animation: subtitle-reveal 3.5s steps(40, end);
 }
 
-@keyframes typing {
-  from { width: 0; }
-  to { width: 100%; }
+.typewriter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to left, var(--subtitle-color, var(--color-primary)) 2px, transparent 2px);
+  animation: subtitle-caret-travel 3.5s steps(40, end), subtitle-caret-blink 0.75s step-end infinite;
 }
 
-@keyframes blink-caret {
-  from, to { border-color: transparent; }
-  50% { border-color: var(--subtitle-color, var(--color-primary)); }
+@keyframes subtitle-reveal {
+  from { clip-path: inset(0 calc(100% - 2px) 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes subtitle-caret-travel {
+  from { transform: translateX(calc(-100% + 2px)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes subtitle-caret-blink {
+  50% { opacity: 0; }
 }
 
 /**
@@ -113,8 +126,9 @@
   }
   
   .typewriter {
-    border-right: none;
     white-space: normal;
   }
+
+  .typewriter::after { display: none; }
 }
 

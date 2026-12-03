@@ -5,7 +5,7 @@
     <header class="douban-sky">
       <div class="douban-sky-scene" aria-hidden="true">
         <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerCover)}" th:src="${bannerCover}"
-          class="douban-sky-image"
+          class="douban-sky-image" data-sky-cover-image
           alt=""
           decoding="async"
           th:loading="${#strings.isEmpty(chosenPicture) ? 'eager' : 'lazy'}"

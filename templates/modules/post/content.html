@@ -7,7 +7,7 @@
 
   <!-- 主体内容区域 -->
   <div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex gap-8 lazy-anim" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
+    <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
       <!-- 左侧文章内容区 -->
       <article class="article-container flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : 'lg:w-3/4'}">

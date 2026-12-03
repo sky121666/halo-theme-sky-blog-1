@@ -26,9 +26,9 @@
         <video th:if="${isVideo}"
             class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 filter blur-[0.5px] will-change-transform"
             th:src="${indexMedia}" autoplay loop muted playsinline></video>
-        <img th:if="${!isVideo and sharedBanner != true}" data-sky-banner-art
+        <img th:if="${!isVideo and sharedBanner != true}" data-sky-banner-art data-sky-cover-image
             class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 filter blur-[0.5px] will-change-transform"
-            th:src="${indexMedia}" alt="">
+            th:src="${indexMedia}" decoding="async" alt="">
 
         <!-- 组合蒙版容器 - 支持明暗主题独立配置 -->
         <th:block th:with="

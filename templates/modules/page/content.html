@@ -3,7 +3,7 @@
   <article id="page-container">
     <header id="page-header">
       <img
-        id="page-cover"
+        id="page-cover" data-sky-cover-image
         th:if="${!#strings.isEmpty(singlePage.spec.cover)}"
         th:src="${singlePage.spec.cover}"
         alt=""
