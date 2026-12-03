@@ -7184,34 +7184,47 @@ spec:
           label: 网抑云
           help: 歌单、播放开关和位置在「工具 → 网抑云」管理。
           value:
+            floating_style: plugin
             color_source: theme
             light_custom_color: "#395f91"
             dark_custom_color: "#acc9fc"
           children:
             - $formkit: radio
-              name: color_source
-              id: sky_ncm_color_source
-              label: 小播放器主色
+              name: floating_style
+              id: sky_ncm_floating_style
+              label: 悬浮播放器样式
               outer-class: sky-setting-segments
-              value: theme
+              value: plugin
               options:
-                - { label: 跟随主题, value: theme }
                 - { label: 插件默认, value: plugin }
-                - { label: 自定义, value: custom }
-            - $formkit: color
-              name: light_custom_color
-              key: sky_ncm_light_custom_color
-              label: 浅色主色
-              value: "#395f91"
-              preserve: true
-              if: $get(sky_ncm_color_source).value === 'custom'
-            - $formkit: color
-              name: dark_custom_color
-              key: sky_ncm_dark_custom_color
-              label: 深色主色
-              value: "#acc9fc"
-              preserve: true
-              if: $get(sky_ncm_color_source).value === 'custom'
+            - $el: div
+              attrs:
+                hidden: $get(sky_ncm_floating_style).value !== 'plugin'
+              children:
+                - $formkit: radio
+                  name: color_source
+                  id: sky_ncm_color_source
+                  label: 小播放器主色
+                  outer-class: sky-setting-segments
+                  value: theme
+                  options:
+                    - { label: 跟随主题, value: theme }
+                    - { label: 插件默认, value: plugin }
+                    - { label: 自定义, value: custom }
+                - $formkit: color
+                  name: light_custom_color
+                  key: sky_ncm_light_custom_color
+                  label: 浅色主色
+                  value: "#395f91"
+                  preserve: true
+                  if: $get(sky_ncm_color_source).value === 'custom'
+                - $formkit: color
+                  name: dark_custom_color
+                  key: sky_ncm_dark_custom_color
+                  label: 深色主色
+                  value: "#acc9fc"
+                  preserve: true
+                  if: $get(sky_ncm_color_source).value === 'custom'
           __raw__sectionsSchema:
             outer:
               attrs:
