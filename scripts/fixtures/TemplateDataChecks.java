@@ -166,6 +166,7 @@ public class TemplateDataChecks {
   }
 
   private static void moments(Path root) throws Exception {
+    momentAuthorFilter(root);
     for (String name : List.of("content", "detail")) {
       // XML parsing preserves self-closing th:block fragments before Thymeleaf sees them.
       var document = Jsoup.parse(Files.readString(root.resolve("templates/modules/moments/" + name + ".html")),
@@ -184,6 +185,50 @@ public class TemplateDataChecks {
       var result = Jsoup.parse(render(fragment, map("content", map("medium", media))));
       check(result.select("img").size() == 1 && result.select("video").size() == 1 && result.select("audio").size() == 1,
         "moments " + name + " retains mixed media");
+    }
+  }
+
+  public record MomentFilterPage(int page, int size, int total, List<String> items) {
+    public int getTotalPages() { return (total + size - 1) / size; }
+    public boolean hasPrevious() { return page > 1; }
+    public boolean hasNext() { return page < getTotalPages(); }
+  }
+
+  public static class MomentOwnerFinder {
+    Map<String, Object> query;
+    public MomentFilterPage list(Map<String, Object> filters) {
+      query = filters;
+      return new MomentFilterPage((int) filters.get("page"), (int) filters.get("size"), 3, List.of("author item"));
+    }
+  }
+
+  private static void momentAuthorFilter(Path root) throws Exception {
+    var layout = parse(root, "modules/moments/layout.html").selectFirst("html");
+    var source = parse(root, "modules/moments/content.html").getElementById("moments-list");
+    var view = new Element("div").attr("th:with", layout.attr("th:with"));
+    var rows = source.getElementsByAttributeValueStarting("th:each", "moment :").first();
+    view.appendElement("p").attr("th:each", rows.attr("th:each")).attr("th:text", "${moment}");
+    view.appendChild(source.selectFirst("a[rel=prev]").parent().parent().clone());
+    for (boolean filtered : List.of(false, true)) {
+      for (int page : List.of(1, 2)) {
+        var finder = new MomentOwnerFinder();
+        var route = new MomentFilterPage(page, 2, 6, List.of("site item"));
+        var param = map("owner", filtered ? List.of("sky") : List.of(), "tag", filtered ? List.of("life&work") : List.of());
+        var html = Jsoup.parse(render(view.outerHtml(), map("param", param, "moments", route, "momentFinder", finder)));
+        check(filtered ? map("page", page, "size", 2, "owner", "sky", "tagName", "life&work").equals(finder.query)
+          : finder.query == null, "moment query follows the requested author, tag and page");
+        check(html.select("p").text().equals(filtered ? "author item" : "site item"), "moment list uses its query result");
+        var next = html.select("a[rel=next]").attr("href");
+        var previous = html.select("a[rel=prev]").attr("href");
+        if (filtered) {
+          check(next.equals(page == 1 ? "/moments/page/2?owner=sky&tag=life%26work" : ""), "author pagination stops at its own last page");
+          check(previous.equals(page == 2 ? "/moments?owner=sky&tag=life%26work" : ""), "previous page retains both moment filters");
+        } else {
+          var nextUrl = java.net.URI.create(next);
+          check(nextUrl.getPath().equals("/moments/page/" + (page + 1))
+            && (nextUrl.getRawQuery() == null || nextUrl.getRawQuery().isEmpty()), "unfiltered moment list keeps the plugin route");
+        }
+      }
     }
   }
 

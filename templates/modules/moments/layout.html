@@ -1,5 +1,9 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
+  th:with="momentOwner=${param.owner != null and !#lists.isEmpty(param.owner) ? #strings.trim(param.owner[0]) : ''},
+           momentTag=${param.tag != null and !#lists.isEmpty(param.tag) ? param.tag[0] : null},
+           byOwner=${moments != null and !#strings.isEmpty(momentOwner)},
+           momentPage=${byOwner ? momentFinder.list({page: moments.page, size: moments.size, owner: momentOwner, tagName: momentTag}) : moments}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
   <!-- ========================================== -->
   <!--     瞬间页面布局                             -->
@@ -7,7 +11,7 @@
 
   <head
     th:with="isDetail=${_templateId == 'moment'},
-             pageNumber=${moments?.page ?: 1},
+             pageNumber=${momentPage?.page ?: 1},
              momentRaw=${moment?.spec?.content?.raw},
              momentText=${!#strings.isEmpty(momentRaw) ? momentRaw.replaceAll('<[^>]*>', ' ').trim() : ''},
              pageTitle=${isDetail ? ((moment?.owner?.displayName ?: '访客') + ' 于 ' + #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm') + ' 发布的瞬间') : (theme.config.plugins.moments?.basic_info?.page_title ?: (title ?: '瞬间'))},
@@ -40,8 +44,8 @@
                  enableCustomBg = ${bgConfig?.enable_custom == true},
                  bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
                  bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'},
-                 collectionPage = ${moments?.page ?: 1},
-                 collectionPages = ${moments?.totalPages ?: 0}"
+                 collectionPage = ${momentPage?.page ?: 1},
+                 collectionPages = ${momentPage?.totalPages ?: 0}"
     th:class="'min-h-screen relative flex flex-col ' + ${bgClass}"
   >
     <div class="relative z-10">

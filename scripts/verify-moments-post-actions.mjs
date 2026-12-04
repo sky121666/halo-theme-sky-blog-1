@@ -1020,7 +1020,7 @@ test('empty and populated lists have one stable refresh region including empty s
   assert.notEqual(hostEnd, -1, 'the host must close');
   const insideHost = momentTemplate.slice(host.index, hostEnd);
   assert.ok(insideHost.includes('暂无瞬间'), 'empty state must be refreshed with the list');
-  assert.ok(insideHost.includes('moments.hasPrevious()'), 'pagination must be refreshed with the list');
+  assert.ok(insideHost.includes('momentPage.hasPrevious()'), 'pagination must be refreshed with the list');
   assert.ok(insideHost.includes('th:each="tag : ${tags}"'), 'tag filters must be refreshed with the list');
   assert.ok(!insideHost.includes('id="moment-publish-modal"'), 'the publisher must survive refresh');
 
