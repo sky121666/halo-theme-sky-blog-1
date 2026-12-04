@@ -6,10 +6,8 @@ import vm from "node:vm";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
 
-// Execute the production loader and renderer; replace only the remote API and DOM
-// boundary. A one-page-only loader must lose the second game's minutes here.
 const source = fs.readFileSync(new URL("../src/pages/steam/steam.js", import.meta.url), "utf8");
-const heatmapSource = source.slice(source.indexOf("async function initHeatmap("));
+const pageSource = source.replace(/^import .*;$/gm, "").replace(/^export /gm, "");
 
 function record(name, appId, date, minutes) {
   return {
@@ -31,6 +29,7 @@ function record(name, appId, date, minutes) {
 function setup(respond, { base = "/apis/api.steam.timxs.com/v1alpha1/heatmap/records", signal } = {}) {
   const requests = [];
   const errors = [];
+  let pageFactory;
   const grid = {
     dataset: { days: "2", apiUrl: base },
     cells: [],
@@ -40,33 +39,41 @@ function setup(respond, { base = "/apis/api.steam.timxs.com/v1alpha1/heatmap/rec
   const nodes = new Map([
     ["steam-heatmap-grid", grid],
     ...["loading", "empty", "error", "tooltip"].map((name) => [
-      `steam-heatmap-${name}`, { style: {} },
+      `steam-heatmap-${name}`, { style: { display: ["empty", "error"].includes(name) ? "none" : "" } },
     ]),
   ]);
   const context = vm.createContext({
     URL,
     Map,
     Set,
+    AbortController,
     DOMException,
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [2026, 9, 28, 12])); }
     },
     window: { location: { origin: "https://example.test" } },
+    localStorage: { getItem: () => null, setItem() {} },
+    Alpine: { data(name, factory) { if (name === "steamPage") pageFactory = factory; } },
+    createPage: () => ({ useAlpine: (register) => register(), onMount() {} }),
     skyDebug: { error(...args) { errors.push(args); } },
     document: {
       getElementById: (id) => nodes.get(id),
       createElement: () => ({ style: {}, dataset: {}, addEventListener() {} }),
     },
     async fetch(input, options) {
-      const url = new URL(input);
+      const url = new URL(input, "https://example.test");
       requests.push({ url, signal: options.signal });
       const data = await respond(url, requests.length);
       return { ok: true, json: async () => data };
     },
   });
-  vm.runInContext(heatmapSource, context);
+  vm.runInContext(pageSource, context);
   return {
     grid, requests, errors, nodes,
+    createComponent: () => Object.assign(pageFactory(), {
+      $el: { querySelector: () => null },
+      $nextTick: (callback) => Promise.resolve().then(callback),
+    }),
     run: () => context.initHeatmap(signal),
     fetch: () => context.fetchHeatmapData(base, 2, signal),
   };
@@ -75,6 +82,123 @@ function setup(respond, { base = "/apis/api.steam.timxs.com/v1alpha1/heatmap/rec
 const first = record("day-game-a", 10, "2026-10-28", 40);
 const second = record("day-game-b", 20, "2026-10-28", 70);
 const older = record("older-game", 10, "2026-10-27", 25);
+
+const isHeatmap = (url) => url.pathname.endsWith("/heatmap/records");
+const flushRequests = () => new Promise((resolve) => setImmediate(resolve));
+
+test("the heatmap renders with all other requests pending and survives a games failure", async () => {
+  const games = Promise.withResolvers();
+  const never = new Promise(() => {});
+  const state = setup((url) => {
+    if (isHeatmap(url)) return { items: [first] };
+    return url.pathname.endsWith("/games") ? games.promise : never;
+  });
+  const recordedDay = () => state.grid.cells.find((cell) => cell.dataset.date === first.spec.date);
+  const page = state.createComponent();
+  page.init();
+  await flushRequests();
+  assert.ok(Object.values(page.loading).every(Boolean));
+  assert.equal(recordedDay()?.dataset.minutes, 40,
+    "the recorded day must be visible before any other endpoint settles");
+  assert.equal(state.nodes.get("steam-heatmap-loading").style.display, "none");
+
+  games.reject(new Error("games unavailable"));
+  await flushRequests();
+  assert.equal(page.errors.games, "游戏库加载失败");
+  assert.equal(recordedDay()?.dataset.minutes, 40);
+  assert.equal(state.nodes.get("steam-heatmap-error").style.display, "none");
+  assert.equal(state.requests.filter(({ url }) => isHeatmap(url)).length, 1);
+  page.destroy();
+});
+
+test("all other sections finish while the heatmap is pending and keep their data on its failure", async () => {
+  const heatmap = Promise.withResolvers();
+  const game = { name: "Portal" };
+  const sections = {
+    profile: { steamLevel: 5 }, stats: { totalGames: 1 }, badges: { totalBadges: 3 },
+    recent: [game], games: { items: [game], page: 1, totalPages: 1 },
+  };
+  const state = setup((url) => isHeatmap(url) ? heatmap.promise : sections[url.pathname.split("/").pop()]);
+  const page = state.createComponent();
+  page.init();
+  await flushRequests();
+  assert.equal(page.profile?.steamLevel, 5);
+  assert.equal(page.stats?.totalGames, 1);
+  assert.equal(page.badges?.totalBadges, 3);
+  assert.equal(page.recentGames[0]?.name, "Portal");
+  assert.equal(page.games.items[0]?.name, "Portal");
+  assert.ok(Object.values(page.loading).every((loading) => !loading));
+  assert.equal(state.nodes.get("steam-heatmap-loading").style.display, "");
+
+  heatmap.reject(new Error("heatmap unavailable"));
+  await flushRequests();
+  assert.equal(state.nodes.get("steam-heatmap-error").style.display, "flex");
+  assert.equal(state.nodes.get("steam-heatmap-loading").style.display, "none");
+  assert.equal(state.nodes.get("steam-heatmap-empty").style.display, "none");
+  assert.ok(Object.values(page.errors).every((error) => error === null));
+  assert.equal(page.games.items[0]?.name, "Portal");
+});
+
+test("a disabled heatmap starts no heatmap request", async () => {
+  const state = setup(() => ({ items: [] }));
+  state.nodes.clear(); // showHeatmap=false omits the whole section in the server template.
+  const page = state.createComponent();
+  page.init();
+  await flushRequests();
+  assert.ok(!state.requests.some(({ url }) => isHeatmap(url)));
+  assert.equal(page.loading.games, false);
+});
+
+test("an enabled heatmap with no records shows the empty state", async () => {
+  const state = setup(() => ({ items: [] }));
+  state.createComponent().init();
+  await flushRequests();
+  assert.equal(state.nodes.get("steam-heatmap-loading").style.display, "none");
+  assert.equal(state.nodes.get("steam-heatmap-empty").style.display, "flex");
+  assert.equal(state.nodes.get("steam-heatmap-error").style.display, "none");
+  assert.equal(state.grid.cells.length, 0);
+});
+
+test("leaving before the next tick skips the old heatmap and a remount starts once", async () => {
+  const state = setup(() => ({ items: [first] }));
+  const previous = state.createComponent();
+  previous.init();
+  previous.destroy();
+  const current = state.createComponent();
+  current.init();
+  current.init();
+  await flushRequests();
+  const heatmaps = state.requests.filter(({ url }) => isHeatmap(url));
+  assert.equal(heatmaps.length, 1);
+  assert.equal(heatmaps[0].signal, current._abortController.signal);
+  assert.ok(state.grid.cells.length);
+});
+
+test("leaving with a pending heatmap aborts it and a late response cannot replace the remount", async () => {
+  const late = Promise.withResolvers();
+  const heatmaps = [late.promise, { items: [second] }];
+  const state = setup((url) => isHeatmap(url) ? heatmaps.shift() : {});
+  const previous = state.createComponent();
+  previous.init();
+  await flushRequests();
+  const { signal } = state.requests.find(({ url }) => isHeatmap(url));
+  previous.destroy();
+  assert.equal(signal.aborted, true);
+
+  const incomingGrid = { ...state.grid, cells: [] };
+  state.nodes.set("steam-heatmap-grid", incomingGrid);
+  const current = state.createComponent();
+  current.init();
+  await flushRequests();
+  const recordedMinutes = () => incomingGrid.cells.filter((cell) => cell.dataset.date === second.spec.date)
+    .map((cell) => cell.dataset.minutes);
+  assert.deepEqual(recordedMinutes(), [70]);
+  late.resolve({ items: [first] });
+  await flushRequests();
+  assert.equal(state.grid.cells.length, 0, "the aborted request must leave the detached grid untouched");
+  assert.deepEqual(recordedMinutes(), [70]);
+  assert.equal(state.errors.length, 0);
+});
 
 test("all pages contribute each game's minutes to the rendered day", async () => {
   const state = setup((url) => Number(url.searchParams.get("page")) === 1

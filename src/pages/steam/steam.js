@@ -139,8 +139,13 @@ async function fetchSteamEndpoint(endpoint, signal) {
         enableGameLink: config?.enableGameLink !== "false",
       };
       this._abortController = new AbortController();
+      const { signal } = this._abortController;
 
-      // 并行加载所有数据
+      // 热力图只需等待本次挂载的 DOM 就绪。
+      this.$nextTick(() => {
+        if (!signal.aborted) initHeatmap(signal);
+      });
+
       await Promise.all([
         this.loadProfile(),
         this.loadStats(),
@@ -148,14 +153,6 @@ async function fetchSteamEndpoint(endpoint, signal) {
         this.loadRecent(),
         this.loadGames(1)
       ]);
-
-      const signal = this._abortController?.signal;
-      if (!signal || signal.aborted) return;
-
-      // 初始化热力图
-      this.$nextTick(() => {
-        if (!signal.aborted) initHeatmap(signal);
-      });
     },
 
     destroy() {
