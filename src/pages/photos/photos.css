@@ -23,7 +23,7 @@
 }
 
 /* 只在有鼠标的设备上启用 hover 效果 */
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .photo-item:hover {
     transform: translateY(-2px);
   }
@@ -124,7 +124,7 @@
 }
 
 /* hover 时图片微放大（仅鼠标设备） */
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .photo-item:hover img.loaded {
     transform: scale(1.02);
   }
@@ -150,7 +150,8 @@
 }
 
 @media (hover: hover) {
-  .photo-item:hover .photo-overlay {
+  .photo-item:hover .photo-overlay,
+  .photo-item:focus-within .photo-overlay {
     opacity: 1;
   }
 }
@@ -173,28 +174,27 @@
 }
 
 @media (hover: hover) {
-  .photo-item:hover .photo-overlay-content {
+  .photo-item:hover .photo-overlay-content,
+  .photo-item:focus-within .photo-overlay-content {
     transform: translateY(0);
     opacity: 1;
   }
 }
 
-/* 下载按钮 */
+/* 角标独立于渐变信息层，图片主体始终接收预览点击。 */
 .photo-download-btn,
 .photo-detail-btn {
   position: absolute;
   z-index: 4;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem;
-  opacity: 0;
-  transform: scale(0.85);
   transition:
     opacity 0.25s ease,
     transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
     background-color 0.2s ease,
     color 0.2s ease;
-  pointer-events: auto;
 }
 
 .photo-download-btn {
@@ -205,6 +205,15 @@
 .photo-detail-btn {
   top: 0.625rem;
   left: 0.625rem;
+}
+
+.photo-download-btn:focus-visible,
+.photo-detail-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 65%);
+  background-color: white;
+  color: #111;
 }
 
 .photo-item.load-error .photo-overlay {
@@ -218,19 +227,20 @@
 
 .photo-item.load-error .photo-download-btn,
 .photo-item.load-error .photo-detail-btn {
-  opacity: 1;
-  transform: scale(1);
   background: var(--color-base-100);
   color: var(--color-base-content);
 }
 
-@media (hover: hover) {
-  .photo-item:hover .photo-download-btn,
-  .photo-item:hover .photo-detail-btn {
-    opacity: 1;
-    transform: scale(1);
+/* 仅纯鼠标设备收起角标。保留 Tab 顺序，收起时点击穿透到图片。 */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .photo-item:not(:hover, :focus-within, .load-error) :is(.photo-download-btn, .photo-detail-btn) {
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
   }
+}
 
+@media (hover: hover) {
   .photo-download-btn:hover,
   .photo-detail-btn:hover {
     background-color: white !important;
@@ -238,19 +248,12 @@
   }
 }
 
-@media (hover: none) {
+@media (hover: none), (any-pointer: coarse) {
   .photo-download-btn,
   .photo-detail-btn {
-    opacity: 0.92;
-    transform: scale(1);
-  }
-
-  .photo-item:active .photo-download-btn,
-  .photo-item:active .photo-detail-btn,
-  .photo-item:focus-within .photo-download-btn,
-  .photo-item:focus-within .photo-detail-btn {
-    opacity: 1;
-    transform: scale(1);
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    background-color: rgb(0 0 0 / 55%);
   }
 }
 
@@ -364,31 +367,75 @@
   from {
     opacity: 0;
     transform: translateY(12px);
+    pointer-events: none;
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
   }
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes photo-ready {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
+.animate-fade-in-up,
 .photo-item-new {
   animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-
 
 .photo-item[data-photo-appended] {
   animation: none;
 }
 
 .photo-item[data-photo-appended].loaded {
-  animation: sky-content-in 160ms ease-out both;
+  animation: photo-ready 160ms ease-out both;
+}
+
+/* 键盘进入或图片报错时直接显示入场终点，保留原动画时间线。 */
+#photo-grid .photo-item:is(:has(:focus-visible), .load-error) {
+  animation-duration: 0s;
+  animation-delay: 0s !important;
+}
+
+.photo-item:has(:focus-visible),
+.photo-item:has(:focus-visible) :is(img, .photo-download-btn, .photo-detail-btn, .photo-overlay, .photo-overlay-content) {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-item[data-photo-appended].loaded { animation: none; }
+  /* 首批有内联交错延迟，追加卡片则在 loaded 时启用另一段入场动画。 */
+  .photo-item {
+    animation: none !important;
+    transition: none;
+  }
+
+  .photo-item:not(.loaded):not(.load-error)::before {
+    animation: none;
+  }
+
+  .photo-item img,
+  .photo-item img.loaded {
+    transform: none;
+    transition: none;
+  }
+
+  /* 图库脚本以 loaded 标记就绪；普通 URL 也要等到此时才盖住占位。 */
+  @media (scripting: enabled) {
+    .photo-item img[loading="lazy"]:not(.loaded) {
+      opacity: 0;
+    }
+  }
+
+  .photo-overlay,
+  .photo-overlay-content,
+  .photo-download-btn,
+  .photo-detail-btn {
+    transition: none;
+  }
 }

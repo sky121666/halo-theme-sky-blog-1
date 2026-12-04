@@ -90,48 +90,47 @@
               <button class="photo-image-retry" type="button">重新加载</button>
             </div>
 
+            <!-- 下载按钮 -->
+            <a
+              th:if="${showDownloadBtn}"
+              th:href="${photo.spec.url}"
+              download
+              aria-label="下载照片"
+              class="photo-download-btn rounded-full bg-white/12 p-1.5 text-white backdrop-blur-sm active:scale-90"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+            </a>
+
+            <!-- 详情按钮：独立入口，避免整张图链接影响 lightgallery 点击放大 -->
+            <a
+              th:if="${photoUrl != null or photo.permalink != null}"
+              th:href="@{${photoUrl != null ? photoUrl.detail(photo) : photo.permalink}}"
+              class="photo-detail-btn rounded-full bg-white/12 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-sm active:scale-90"
+              title="查看详情"
+              aria-label="查看照片详情"
+            >
+              <span class="icon-[heroicons--eye] h-[15px] w-[15px]"></span>
+              <span class="hidden sm:inline">详情</span>
+            </a>
+
             <!-- 悬浮信息层 -->
             <div
               th:if="${showPhotoInfo or showDownloadBtn or photoUrl != null or photo.permalink != null}"
               class="photo-overlay"
             >
-              <!-- 下载按钮 -->
-              <a
-                th:if="${showDownloadBtn}"
-                th:href="${photo.spec.url}"
-                download
-                aria-label="下载照片"
-                class="photo-download-btn rounded-full bg-white/12 p-1.5 text-white backdrop-blur-sm active:scale-90"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" x2="12" y1="15" y2="3" />
-                </svg>
-              </a>
-
-              <!-- 详情按钮：独立入口，避免整张图链接影响 lightgallery 点击放大 -->
-              <a
-                th:if="${photoUrl != null or photo.permalink != null}"
-                th:href="@{${photoUrl != null ? photoUrl.detail(photo) : photo.permalink}}"
-                class="photo-detail-btn rounded-full bg-white/12 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-sm active:scale-90"
-                title="查看详情"
-                aria-label="查看照片详情"
-              >
-                <span class="icon-[heroicons--eye] h-[15px] w-[15px]"></span>
-                <span class="hidden sm:inline">详情</span>
-              </a>
-
-              <!-- 标题 + 描述 -->
               <div th:if="${showPhotoInfo}" class="photo-overlay-content">
                 <p
                   class="text-[13px] leading-snug font-medium tracking-wide text-white"

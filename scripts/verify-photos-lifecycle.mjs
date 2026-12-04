@@ -5,8 +5,10 @@ import { getEventListeners } from "node:events";
 import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import postcss from "postcss";
 
 const source = fs.readFileSync(new URL("../src/pages/photos/photos.js", import.meta.url), "utf8");
+const photoStyles = postcss.parse(fs.readFileSync(new URL("../src/pages/photos/photos.css", import.meta.url), "utf8"));
 const lifecycleSource = source.match(/ {2}function bindImageLoad[\s\S]*?(?= {2}\/\/ =+\n {2}\/\/ 首屏)/)?.[0];
 assert.ok(lifecycleSource, "production photo image lifecycle must be available");
 const masonrySource = source.match(/ {2}function estimateHeight[\s\S]*?(?= {2}\/\/ 每张图仅通知)/)?.[0];
@@ -17,6 +19,57 @@ const lightboxSource = source.match(
   / {2}function ensureLightGalleryImageContract[\s\S]*?(?= {2}function syncLightGalleryItems)/,
 )?.[0];
 assert.ok(lightboxSource, "production lightbox image registration must be available");
+
+test("the fading photo caption leaves download and detail as independently enabled links", () => {
+  const template = fs.readFileSync(new URL("../templates/modules/photos/content.html", import.meta.url), "utf8");
+  const overlay = template.match(/class="photo-overlay"\s*>[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  assert.ok(overlay?.includes('class="photo-overlay-content"'), "the caption belongs to the gradient layer");
+  assert.doesNotMatch(overlay, /photo-(?:download|detail)-btn/);
+  assert.match(template, /<a\b[^>]*th:if="\$\{showDownloadBtn\}"[^>]*\bdownload\b[^>]*photo-download-btn/);
+  assert.match(template, /<a\b[^>]*th:if="\$\{photoUrl != null or photo\.permalink != null\}"[^>]*photo-detail-btn/);
+});
+
+test("collapsed desktop links give pointer hits to the photo and remain reachable by keyboard", () => {
+  const collapsed = [];
+  photoStyles.walkDecls("opacity", decl => {
+    if (decl.value === "0" && decl.parent.selector.includes(".photo-download-btn")) collapsed.push(decl.parent);
+  });
+  assert.ok(collapsed.length);
+  for (const rule of collapsed) {
+    assert.ok(rule.selector.includes(".photo-detail-btn") && rule.selector.includes(":focus-within"));
+    assert.ok(rule.nodes.some(decl => decl.prop === "pointer-events" && decl.value === "none"));
+  }
+});
+
+test("keyboard focus skips the card stagger and both corner fades even during masonry re-entry", () => {
+  const focusRules = photoStyles.nodes.filter(rule => rule.selector?.includes(":focus-visible"));
+  const entry = focusRules.find(rule => rule.selector.includes(".photo-item") && rule.nodes.some(d => d.prop === "animation-duration"));
+  assert.equal(entry?.nodes.find(d => d.prop === "animation-duration")?.value, "0s");
+  const delay = entry.nodes.find(d => d.prop === "animation-delay");
+  assert.equal(delay?.value, "0s");
+  assert.ok(delay.important, "keyboard focus must override the inline stagger");
+  for (const action of [".photo-download-btn", ".photo-detail-btn"]) {
+    assert.ok(focusRules.some(rule => rule.selector.includes(action) &&
+      rule.nodes.some(d => d.prop === "transition" && d.value === "none")), action);
+  }
+});
+
+test("reduced motion overrides the inline stagger and displays a settled image without a transition", () => {
+  const reduced = photoStyles.nodes.find(rule => rule.params === "(prefers-reduced-motion: reduce)");
+  assert.ok(reduced, "photos must respect the reduced-motion preference");
+  const declaration = (selector, property) => {
+    let result;
+    reduced.walkDecls(property, decl => {
+      if (decl.parent.selectors?.includes(selector)) result = decl;
+    });
+    return result;
+  };
+  const entry = declaration(".photo-item", "animation");
+  assert.equal(entry?.value, "none", "first and appended cards must bypass entrance animations");
+  assert.ok(entry.important, "the template supplies an inline animation delay");
+  assert.equal(declaration(".photo-item img", "transition")?.value, "none");
+  assert.equal(declaration('.photo-item img[loading="lazy"]:not(.loaded)', "opacity")?.value, "0");
+});
 
 test("gallery opens appended photos in the current lightbox and releases it on abort", () => {
   const gallerySource = fs.readFileSync(new URL("../src/common/js/gallery.js", import.meta.url), "utf8")
