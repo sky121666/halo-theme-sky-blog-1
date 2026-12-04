@@ -417,7 +417,7 @@
         @click="if ($event.defaultPrevented && $event.target.closest('a[href]')) closeMobileMenu(true)"
         data-glow-owner="nav"
         data-glow-component="nav-drawer"
-        class="sky-glow-card bg-base-100 border-base-content/6 drawer-slide-in relative flex h-screen w-[17rem] flex-col overflow-hidden border-r"
+        class="sky-glow-card bg-base-100 text-base-content border-base-content/6 drawer-slide-in relative flex h-full w-[17rem] flex-col overflow-hidden border-r"
       >
         <!-- 滚动条美化样式 -->
         <style>
@@ -430,18 +430,23 @@
           }
 
           #mobile-nav-scroll::-webkit-scrollbar-thumb {
-            background: oklch(var(--bc) / 0.12);
+            background-color: color-mix(in srgb, var(--color-base-content) 35%, transparent);
             border-radius: 999px;
             transition: background 0.2s;
           }
 
           #mobile-nav-scroll::-webkit-scrollbar-thumb:hover {
-            background: oklch(var(--bc) / 0.25);
+            background-color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
           }
 
-          /* 头像区点阵纹理 */
-          .sidebar-header-texture {
-            background-image: radial-gradient(circle, oklch(var(--bc) / 0.06) 1px, transparent 1px);
+          /* 渐隐只作用于背景点阵，保留简介和统计文字的完整对比度。 */
+          #mobile-nav-menu .sidebar-header-texture::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: radial-gradient(circle, color-mix(in srgb, var(--color-base-content) 6%, transparent) 1px, transparent 1px);
             background-size: 16px 16px;
             -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
             mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
@@ -460,124 +465,131 @@
           class="via-base-content/10 pointer-events-none absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent to-transparent"
         ></div>
 
-        <!-- ===== 头部：居中头像/Logo + 名称 + 统计 ===== -->
-        <div
-          class="sidebar-header-texture relative overflow-hidden px-6 pt-8 pb-5"
-          th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
-                 isLoggedIn = ${!#strings.equals(currentUser.name, 'anonymousUser')},
-                 navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
-                 navLogoType = ${navLogoSettings?.logo_type ?: 'system'},
-                 navLogoIcon = ${navLogoSettings != null ? navLogoSettings['logo_icon'] : null},
-                 guestTitle = ${navLogoSettings != null and !#strings.isEmpty(#strings.trim(navLogoSettings['custom_logo_title'])) ? navLogoSettings['custom_logo_title'] : site.title},
-                 hasGuestLogo = ${navLogoType == 'system' and !#strings.isEmpty(site.logo)
-                   or navLogoType == 'image' and !#strings.isEmpty(navLogoSettings['logo_image'])
-                   or navLogoType == 'svg' and !#strings.isEmpty(navLogoSettings['logo_icon_html'])
-                   or navLogoType == 'iconify' and navLogoIcon != null and !#strings.isEmpty(navLogoIcon)
-                     and (navLogoIcon.toString().startsWith('&lt;svg') or !#strings.isEmpty(navLogoIcon['value']))}"
+        <button
+          type="button"
+          aria-label="关闭移动端菜单"
+          @click="closeMobileMenu(true)"
+          class="btn btn-ghost btn-circle z-10 me-2 mt-2 size-11 shrink-0 self-end"
         >
-          <div class="flex flex-col items-center">
-            <!-- 已登录：用户头像 -->
-            <a th:if="${isLoggedIn}" href="/uc" class="group mb-3">
-              <div
-                class="ring-primary/20 ring-offset-base-100 group-hover:ring-primary/50 shadow-primary/10 h-18 w-18 overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
-              >
-                <img
-                  th:if="${!#strings.isEmpty(currentUser.avatar)}"
-                  th:src="${currentUser.avatar}"
-                  th:alt="${currentUser.displayName}"
-                  class="h-full w-full object-cover"
-                />
-                <img
-                  th:unless="${!#strings.isEmpty(currentUser.avatar)}"
-                  th:src="@{/assets/images/heihei.png?v={version}(version=${theme.spec.version})}"
-                  th:alt="${currentUser.displayName}"
-                  class="h-full w-full object-cover"
-                />
-              </div>
-            </a>
-            <!-- 未登录：站点 Logo -->
-            <a th:if="${!isLoggedIn and hasGuestLogo}" th:href="@{/}" aria-label="返回首页" class="group mb-3">
-              <div
-                class="bg-base-200 ring-base-content/10 ring-offset-base-100 group-hover:ring-primary/30 shadow-base-content/5 flex h-18 w-18 items-center justify-center overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
-              >
-                <th:block th:replace="~{modules/logo :: icon('w-10 h-10')}" />
-              </div>
-            </a>
+          <span class="icon-[heroicons--x-mark] size-5" aria-hidden="true"></span>
+        </button>
 
-            <!-- 名称 -->
-            <a
-              th:if="${isLoggedIn}"
-              href="/uc"
-              class="text-base-content hover:text-primary text-sm font-semibold transition-colors"
-              th:text="${currentUser.displayName}"
-              >用户名</a
-            >
-            <a
-              th:if="${!isLoggedIn and !#strings.isEmpty(guestTitle)}"
-              th:href="@{/}"
-              class="text-base-content hover:text-primary text-sm font-semibold transition-colors"
-              th:text="${guestTitle}"
-              >站点名称</a
-            >
-
-            <!-- 副标题 -->
-            <p
-              th:if="${!isLoggedIn and !#strings.isEmpty(site.subtitle)}"
-              class="text-base-content/40 mt-1 text-xs"
-              th:text="${#strings.abbreviate(site.subtitle ?: '', 24)}"
-            >
-              一段简介
-            </p>
-          </div>
-
-          <!-- 统计数据行 -->
+        <div id="mobile-nav-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-6 wrap-anywhere">
+          <!-- ===== 头部：居中头像/Logo + 名称 + 统计 ===== -->
           <div
-            class="mt-5 flex items-center justify-center gap-6"
-            th:with="allPosts = ${postFinder.list({page: 1, size: 1})},
-                   allTags = ${tagFinder.listAll()},
-                   allCategories = ${categoryFinder.listAsTree()}"
+            class="sidebar-header-texture relative isolate overflow-hidden px-6 pt-2 pb-5"
+            th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
+                   isLoggedIn = ${!#strings.equals(currentUser.name, 'anonymousUser')},
+                   navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
+                   navLogoType = ${navLogoSettings?.logo_type ?: 'system'},
+                   navLogoIcon = ${navLogoSettings != null ? navLogoSettings['logo_icon'] : null},
+                   guestTitle = ${navLogoSettings != null and !#strings.isEmpty(#strings.trim(navLogoSettings['custom_logo_title'])) ? navLogoSettings['custom_logo_title'] : site.title},
+                   hasGuestLogo = ${navLogoType == 'system' and !#strings.isEmpty(site.logo)
+                     or navLogoType == 'image' and !#strings.isEmpty(navLogoSettings['logo_image'])
+                     or navLogoType == 'svg' and !#strings.isEmpty(navLogoSettings['logo_icon_html'])
+                     or navLogoType == 'iconify' and navLogoIcon != null and !#strings.isEmpty(navLogoIcon)
+                       and (navLogoIcon.toString().startsWith('&lt;svg') or !#strings.isEmpty(navLogoIcon['value']))}"
           >
-            <a
-              th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
-              class="group flex flex-col items-center"
-            >
-              <span
-                class="text-base-content group-hover:text-primary font-mono text-lg font-bold tracking-tight transition-all duration-300 group-hover:scale-110"
-                th:text="${allPosts.total}"
-                >0</span
-              >
-              <span class="text-base-content/40 mt-1 text-xs">文章</span>
-            </a>
-            <div class="bg-base-content/10 h-6 w-px"></div>
-            <a
-              th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
-              class="group flex flex-col items-center"
-            >
-              <span
-                class="text-base-content group-hover:text-primary font-mono text-lg font-bold tracking-tight transition-all duration-300 group-hover:scale-110"
-                th:text="${#lists.size(allTags)}"
-                >0</span
-              >
-              <span class="text-base-content/40 mt-1 text-xs">标签</span>
-            </a>
-            <div class="bg-base-content/10 h-6 w-px"></div>
-            <a
-              th:href="@{${site.routes?.categoriesUri ?: '/categories'}}"
-              class="group flex flex-col items-center"
-            >
-              <span
-                class="text-base-content group-hover:text-primary font-mono text-lg font-bold tracking-tight transition-all duration-300 group-hover:scale-110"
-                th:text="${#lists.size(allCategories)}"
-                >0</span
-              >
-              <span class="text-base-content/40 mt-1 text-xs">分类</span>
-            </a>
-          </div>
-        </div>
+            <div class="flex flex-col items-center text-center" th:classappend="${!isLoggedIn and !hasGuestLogo ? 'px-7' : ''}">
+              <!-- 已登录：用户头像 -->
+              <a th:if="${isLoggedIn}" href="/uc" class="mobile-nav-avatar-link group mb-3">
+                <div
+                  class="mobile-nav-avatar ring-primary/20 ring-offset-base-100 group-hover:ring-primary/50 shadow-primary/10 overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
+                >
+                  <img
+                    th:if="${!#strings.isEmpty(currentUser.avatar)}"
+                    th:src="${currentUser.avatar}"
+                    th:alt="${currentUser.displayName}"
+                    class="h-full w-full object-cover"
+                  />
+                  <img
+                    th:unless="${!#strings.isEmpty(currentUser.avatar)}"
+                    th:src="@{/assets/images/heihei.png?v={version}(version=${theme.spec.version})}"
+                    th:alt="${currentUser.displayName}"
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+              </a>
+              <!-- 未登录：站点 Logo -->
+              <a th:if="${!isLoggedIn and hasGuestLogo}" th:href="@{/}" aria-label="返回首页" class="mobile-nav-avatar-link group mb-3">
+                <div
+                  class="mobile-nav-avatar bg-base-200 ring-base-content/10 ring-offset-base-100 group-hover:ring-primary/30 shadow-base-content/5 flex items-center justify-center overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
+                >
+                  <th:block th:replace="~{modules/logo :: icon('w-10 h-10')}" />
+                </div>
+              </a>
 
-        <!-- ===== 菜单区域 ===== -->
-        <div id="mobile-nav-scroll" class="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-          <nav class="space-y-0.5 pb-4">
+              <!-- 名称 -->
+              <a
+                th:if="${isLoggedIn}"
+                href="/uc"
+                class="text-base-content text-sm font-semibold underline-offset-4 hover:underline"
+                th:text="${currentUser.displayName}"
+                >用户名</a
+              >
+              <a
+                th:if="${!isLoggedIn and !#strings.isEmpty(guestTitle)}"
+                th:href="@{/}"
+                class="text-base-content text-sm font-semibold underline-offset-4 hover:underline"
+                th:text="${guestTitle}"
+                >站点名称</a
+              >
+
+              <!-- 副标题 -->
+              <p
+                th:if="${!isLoggedIn and !#strings.isEmpty(site.subtitle)}"
+                class="text-base-content/90 mt-1 text-xs"
+                th:text="${#strings.abbreviate(site.subtitle ?: '', 24)}"
+              >
+                一段简介
+              </p>
+            </div>
+
+            <!-- 统计数据行 -->
+            <div
+              class="mobile-nav-stats divide-base-content/10 mx-auto mt-5 grid max-w-48 grid-cols-3 divide-x text-center"
+              th:with="allPosts = ${postFinder.list({page: 1, size: 1})},
+                     allTags = ${tagFinder.listAll()},
+                     allCategories = ${categoryFinder.listAsTree()}"
+            >
+              <a
+                th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
+                class="group flex flex-col items-center"
+              >
+                <span
+                  class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
+                  th:text="${allPosts.total}"
+                  >0</span
+                >
+                <span class="text-base-content/90 mt-1 text-xs">文章</span>
+              </a>
+              <a
+                th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
+                class="group flex flex-col items-center"
+              >
+                <span
+                  class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
+                  th:text="${#lists.size(allTags)}"
+                  >0</span
+                >
+                <span class="text-base-content/90 mt-1 text-xs">标签</span>
+              </a>
+              <a
+                th:href="@{${site.routes?.categoriesUri ?: '/categories'}}"
+                class="group flex flex-col items-center"
+              >
+                <span
+                  class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
+                  th:text="${#lists.size(allCategories)}"
+                  >0</span
+                >
+                <span class="text-base-content/90 mt-1 text-xs">分类</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- ===== 菜单区域 ===== -->
+          <nav id="mobile-nav-items" x-ref="mobileMenuItems" class="space-y-0.5 px-3 pt-4 pb-8">
             <th:block
               th:with="primaryMenu = ${menuFinder.getByName(theme.config.components.nav.menu_settings.primary_menu ?: 'primary')}"
             >
@@ -589,19 +601,20 @@
                   <div
                     x-data="{ open: false }"
                     @keydown.escape="if (open) { $event.stopPropagation(); $event.preventDefault(); open = false; $refs.trigger.focus() }"
+                    @sky:mobile-nav-current="open = true"
                     @swup:page:view.document="open = false"
                   >
                     <button
                       type="button"
                       x-ref="trigger"
                       th:id="|mobile-menu-trigger-${iterStat.index}|"
-                      th:attr="aria-controls=|mobile-submenu-${iterStat.index}|, aria-label=${'展开' + menuItem.status.displayName + '子菜单'}"
+                      th:attr="aria-controls=|mobile-submenu-${iterStat.index}|, aria-label=${menuItem.status.displayName}"
                       @click="open = !open"
                       :aria-expanded="open.toString()"
-                      class="group text-base-content/60 hover:text-base-content flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-4 py-3 text-left transition-all duration-200"
+                      class="group text-base-content hover:bg-base-content/5 flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-4 py-3 text-left transition-all duration-200"
                     >
                       <span
-                        class="text-base-content/40 group-hover:text-primary/70 h-5 w-5 flex-shrink-0 transition-colors duration-200"
+                        class="text-base-content/75 group-hover:text-base-content h-5 w-5 flex-shrink-0 transition-colors duration-200"
                       >
                         <th:block
                           th:if="${menuItem.metadata?.annotations != null &amp;&amp; menuItem.metadata.annotations['icon'] != null}"
@@ -623,7 +636,7 @@
                         >菜单项</span
                       >
                       <span
-                        class="icon-[heroicons--chevron-down] text-base-content/25 h-3.5 w-3.5 flex-shrink-0 transition-transform duration-300"
+                        class="icon-[heroicons--chevron-down] text-base-content/75 h-3.5 w-3.5 flex-shrink-0 transition-transform duration-300"
                         :class="{ 'rotate-180': open }"
                         aria-hidden="true"
                       ></span>
@@ -632,14 +645,10 @@
                       th:id="|mobile-submenu-${iterStat.index}|"
                       role="region"
                       th:attr="aria-labelledby=|mobile-menu-trigger-${iterStat.index}|"
-                      x-show="open"
-                      x-cloak
-                      x-transition:enter="transition ease-out duration-200"
-                      x-transition:enter-start="opacity-0 -translate-y-1"
-                      x-transition:enter-end="opacity-100 translate-y-0"
-                      x-transition:leave="transition ease-in duration-150"
-                      x-transition:leave-start="opacity-100 translate-y-0"
-                      x-transition:leave-end="opacity-0 -translate-y-1"
+                      data-mobile-nav-submenu="closed"
+                      :data-mobile-nav-submenu="open ? 'open' : 'closed'"
+                      :inert="!open"
+                      inert
                       class="border-base-content/8 mt-0.5 ml-4 space-y-0.5 border-l pb-1 pl-5"
                     >
                       <a
@@ -648,20 +657,20 @@
                         th:href="@{${targetHref}}"
                         th:target="${childItem.spec.target?.value}"
                         @click="open = false"
-                        class="text-base-content/50 hover:text-base-content hover:bg-base-content/5 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
+                        class="text-base-content/90 hover:text-base-content hover:bg-base-content/5 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                       >
                         <th:block
                           th:if="${childItem.metadata?.annotations != null &amp;&amp; childItem.metadata.annotations['icon'] != null}"
                         >
                           <span
                             th:utext="${childItem.metadata.annotations['icon']}"
-                            class="nav-icon-svg text-base-content/35 h-4 w-4 flex-shrink-0"
+                            class="nav-icon-svg text-base-content/75 h-4 w-4 flex-shrink-0"
                           ></span>
                         </th:block>
                         <th:block
                           th:unless="${childItem.metadata?.annotations != null &amp;&amp; childItem.metadata.annotations['icon'] != null}"
                         >
-                          <span class="bg-base-content/20 h-1.5 w-1.5 flex-shrink-0 rounded-full"></span>
+                          <span class="bg-base-content/65 h-1.5 w-1.5 flex-shrink-0 rounded-full"></span>
                         </th:block>
                         <span
                           class="transition-transform duration-300 group-hover:translate-x-1"
@@ -679,10 +688,10 @@
                     th:with="targetHref=${menuItem.status.href == '/friends' ? '/links?view=friends' : menuItem.status.href}"
                     th:href="@{${targetHref}}"
                     th:target="${menuItem.spec.target?.value}"
-                    class="group text-base-content/60 hover:text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
+                    class="group text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
                   >
                     <span
-                      class="text-base-content/40 group-hover:text-primary/70 h-5 w-5 flex-shrink-0 transition-colors duration-200"
+                      class="text-base-content/75 group-hover:text-base-content h-5 w-5 flex-shrink-0 transition-colors duration-200"
                     >
                       <th:block
                         th:if="${menuItem.metadata?.annotations != null &amp;&amp; menuItem.metadata.annotations['icon'] != null}"

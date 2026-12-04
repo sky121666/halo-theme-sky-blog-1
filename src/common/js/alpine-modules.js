@@ -502,12 +502,64 @@ function createNavbarController() {
     _mobileFocusFrame: null,
     _mobileOpenGeneration: 0,
 
+    updateCurrentMobileLink() {
+      const menu = this.$refs.mobileMenuItems;
+      if (!menu) return null;
+
+      const current = new URL(window.location.href);
+      const path = current.pathname.replace(/\/$/, "");
+      let active = null;
+      let bestScore = -1;
+      for (const link of menu.querySelectorAll("a[href]")) {
+        link.removeAttribute("aria-current");
+        const href = link.getAttribute("href").trim();
+        if (!href || href === "#") continue;
+        let target;
+        try {
+          target = new URL(link.href);
+        } catch {
+          continue;
+        }
+        if (target.origin !== current.origin || target.pathname.replace(/\/$/, "") !== path ||
+            (target.hash && target.hash !== current.hash)) continue;
+
+        // 菜单配置的参数决定入口，额外的筛选或来源参数不影响选中状态。
+        const matchingEntries = [...current.searchParams].filter(([key]) => target.searchParams.has(key));
+        const matchingParams = new URLSearchParams(matchingEntries);
+        matchingParams.sort();
+        target.searchParams.sort();
+        if (matchingParams.toString() !== target.searchParams.toString()) continue;
+        const score = matchingEntries.length * 2 + Number(Boolean(target.hash));
+        if (score <= bestScore) continue;
+        active = link;
+        bestScore = score;
+      }
+
+      if (active) {
+        active.setAttribute("aria-current", "page");
+        active.dispatchEvent(new Event("sky:mobile-nav-current", { bubbles: true }));
+      }
+      return active;
+    },
+
+    revealCurrentMobileLink(link) {
+      const scroll = link?.closest("#mobile-nav-scroll");
+      if (!scroll) return;
+      const item = link.getBoundingClientRect();
+      const viewport = scroll.getBoundingClientRect();
+      const bottomPadding = Number.parseFloat(getComputedStyle(scroll).scrollPaddingBottom) || 0;
+      if (item.top < viewport.top || item.bottom > viewport.bottom - bottomPadding) {
+        scroll.scrollTop += item.top - viewport.top + (item.height - viewport.height) / 2;
+      }
+    },
+
     toggleMobileMenu() {
       if (this.mobileMenuOpen) {
         this.closeMobileMenu(true);
         return;
       }
       if (this._mobileQuery?.matches) return;
+      const currentLink = this.updateCurrentMobileLink();
       this.mobileMenuOpen = true;
       const generation = ++this._mobileOpenGeneration;
       const drawer = document.getElementById("mobile-menu-drawer");
@@ -521,6 +573,7 @@ function createNavbarController() {
         if (!panel?.isConnected) return;
         if (getComputedStyle(panel).visibility === "visible" && panel.getClientRects().length > 0) {
           this._mobileFocus?.open();
+          this.revealCurrentMobileLink(currentLink);
           return;
         }
         this._mobileFocusFrame = requestAnimationFrame(focusWhenVisible);

@@ -145,6 +145,77 @@
   /* 防止模糊期间误触 */
 }
 
+/* 后台被设为 inert 时，上层悬浮控件也应退出绘制，避免点击穿透到菜单。 */
+body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-owner="theme"], ncm-mini-player[data-floating]) {
+  display: none;
+}
+
+#mobile-nav-menu {
+  max-inline-size: calc(100% - 24px);
+}
+
+#mobile-nav-menu .mobile-nav-avatar {
+  inline-size: clamp(2.5rem, 15dvh, 4.5rem);
+  aspect-ratio: 1;
+}
+
+#mobile-nav-items a[aria-current="page"] {
+  color: var(--color-base-content);
+  background-color: color-mix(in oklab, var(--color-primary) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 32%, transparent);
+}
+
+[data-mobile-nav-submenu="closed"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-mobile-nav-submenu] {
+    transition: opacity .15s ease-in, translate .15s ease-in, display .15s allow-discrete;
+  }
+
+  [data-mobile-nav-submenu="open"] {
+    transition-duration: .2s;
+    transition-timing-function: ease-out;
+  }
+
+  [data-mobile-nav-submenu="closed"] {
+    opacity: 0;
+    translate: 0 -.25rem;
+  }
+
+  @starting-style {
+    [data-mobile-nav-submenu="open"] {
+      opacity: 0;
+      translate: 0 -.25rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-nav-items :is(a, button, span) {
+    transition: none;
+  }
+}
+
+@media (max-height: 28em) {
+  #mobile-nav-menu .sidebar-header-texture {
+    padding-block-end: .5rem;
+  }
+
+  #mobile-nav-menu .mobile-nav-avatar-link {
+    margin-block-end: .25rem;
+  }
+
+  #mobile-nav-menu .mobile-nav-stats {
+    margin-block-start: .5rem;
+  }
+
+  #mobile-nav-scroll > nav {
+    padding-block-start: .5rem;
+  }
+}
+
 /* 移动端抽屉渐变背景 - 简化为 5 点渐变 */
 .drawer-gradient-bg {
   background: linear-gradient(to right,

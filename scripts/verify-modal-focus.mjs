@@ -15,7 +15,12 @@ function fixture({ empty = false } = {}) {
       getClientRects: () => [{}],
       contains(target) { return target === this || this.children.some(child => child.contains(target)); },
       closest(selector) { return selector === '[inert]' ? (this.inert ? this : this.parentElement?.closest(selector)) : this.fab || null; },
-      focus() { if (!this.closest('[inert]') && this.visibility === 'visible') doc.activeElement = this; },
+      focus({ preventScroll = false } = {}) {
+        if (!this.closest('[inert]') && this.visibility === 'visible') {
+          doc.activeElement = this;
+          this.preventScrollOnFocus = preventScroll;
+        }
+      },
       blur() { doc.activeElement = doc.body; },
       querySelectorAll() { return this.children; },
       querySelector() { return this.children[0]; },
@@ -54,8 +59,11 @@ test('open moves focus inside and close restores the trigger, prior scroll state
 test('Tab and Shift+Tab wrap inside the dialog and Escape releases it', () => {
   const s = fixture(); s.api.open(); s.last.focus();
   assert.equal(s.key('Tab'), true); assert.equal(s.doc.activeElement, s.first);
+  assert.equal(s.first.preventScrollOnFocus, false, 'forward wrap must reveal a clipped first control');
   assert.equal(s.key('Tab', true), true); assert.equal(s.doc.activeElement, s.last);
+  assert.equal(s.last.preventScrollOnFocus, false, 'reverse wrap must reveal a clipped last control');
   s.key('Escape'); assert.equal(s.panel.inert, true); assert.equal(s.doc.activeElement, s.trigger);
+  assert.equal(s.trigger.preventScrollOnFocus, true, 'restoring the launcher must preserve page scroll');
   assert.equal(s.key('Tab'), false, 'closed dialogs must remove the keyboard listener');
 });
 

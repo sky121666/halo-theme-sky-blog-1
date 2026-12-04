@@ -508,7 +508,10 @@ function navbarFixture() {
   document.activeElement = trigger;
   document.getElementById = (id) => (id === "mobile-menu-drawer" ? drawer : null);
   const media = Object.assign(new EventTarget(), { matches: false });
-  const window = Object.assign(new EventTarget(), { matchMedia: () => media });
+  const window = Object.assign(new EventTarget(), {
+    matchMedia: () => media,
+    location: { href: "https://blog.example/" },
+  });
   let frameId = 0;
   const frames = new Map();
   const flushFrame = () => {
@@ -520,6 +523,9 @@ function navbarFixture() {
     document,
     window,
     AbortController,
+    Event,
+    URL,
+    URLSearchParams,
     getComputedStyle: (element) => ({ visibility: element.isVisible() ? "visible" : "hidden" }),
     requestAnimationFrame: (callback) => {
       frames.set(++frameId, callback);
@@ -550,6 +556,7 @@ function navbarFixture() {
   return {
     component,
     document,
+    window,
     drawer,
     trigger,
     triggerTag,
@@ -695,6 +702,20 @@ test("移动菜单的页内导航收起抽屉并恢复菜单入口焦点", () =>
   assert.equal(fixture.document.activeElement, fixture.trigger);
 });
 
+test("手机菜单面板内的关闭按钮复用抽屉关闭行为并恢复入口焦点", () => {
+  const fixture = navbarFixture();
+  const panel = navbarTemplate.slice(navbarTemplate.indexOf('id="mobile-nav-menu"'), navbarTemplate.indexOf("</aside>"));
+  const button = navbarTags.find(({ name, attributes }) => name === "button" && attributes["aria-label"] === "关闭移动端菜单");
+  assert.ok(button && panel.includes('aria-label="关闭移动端菜单"'));
+  assert.equal(button.attributes.type, "button");
+  fixture.activate();
+  fixture.flushTicks();
+  fixture.evaluate(button.attributes["@click"]);
+  assert.equal(fixture.expanded(), "false");
+  assert.equal(fixture.panel.inert, true);
+  assert.equal(fixture.document.activeElement, fixture.trigger);
+});
+
 test("PJAX 页面切换同时复位移动菜单状态与 checkbox，重开不受旧状态影响", () => {
   const fixture = navbarFixture();
   fixture.component.mobileMenuOpen = true;
@@ -709,6 +730,52 @@ test("PJAX 页面切换同时复位移动菜单状态与 checkbox，重开不受
   fixture.activate();
   assert.equal(fixture.modelValue(), true);
   assert.equal(fixture.expanded(), "true");
+});
+
+test("打开移动菜单时高亮匹配当前路由的最具体入口并展开所属分组", () => {
+  const f = navbarFixture();
+  const origin = "https://blog.example";
+  const links = [
+    "#",
+    "/",
+    "/links",
+    "https://other.example/links?view=friends",
+    "/links?view=friends",
+    "/links?groupName=Team+One&view=friends",
+    "/links?view=board",
+  ].map((href) => {
+    const attributes = new Map([["href", href]]);
+    return Object.assign(new EventTarget(), {
+      href: new URL(href, origin).href,
+      getAttribute: (name) => attributes.get(name) ?? null,
+      setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: (name) => attributes.delete(name),
+    });
+  });
+  f.component.$refs.mobileMenuItems = { querySelectorAll: () => links };
+  const revealed = [];
+  for (const link of links) {
+    link.addEventListener("sky:mobile-nav-current", (event) => {
+      assert.equal(event.bubbles, true);
+      revealed.push(link.getAttribute("href"));
+    });
+  }
+  for (const [location, expected] of [
+    ["/links/?scope=unread&view=friends#latest", "/links?view=friends"],
+    ["/links?view=friends&groupName=Team%20One", "/links?groupName=Team+One&view=friends"],
+    ["/links?view=board", "/links?view=board"],
+    ["/links?directoryPage=2", "/links"],
+    ["/?ref=menu", "/"],
+    ["/unlisted", null],
+  ]) {
+    f.window.location.href = origin + location;
+    f.activate();
+    const active = links.filter((link) => link.getAttribute("aria-current") === "page");
+    const expectedLinks = expected ? [expected] : [];
+    assert.deepEqual(active.map((link) => link.getAttribute("href")), expectedLinks);
+    assert.deepEqual(revealed.splice(0), expectedLinks);
+    f.cleanup();
+  }
 });
 
 test("移动子菜单先消费 Escape，收起后再次 Escape 关闭抽屉并恢复菜单按钮焦点", () => {

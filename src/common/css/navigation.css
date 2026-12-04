@@ -6,6 +6,11 @@
   view-transition-name: sky-content;
 }
 
+/* Once a visit closes the mobile drawer, its backdrop must leave with it. */
+.swup-native.is-changing .nav-wrapper > .drawer-toggle:not(:checked) ~ .drawer-side {
+  transition: none;
+}
+
 ::view-transition-old(sky-content) {
   animation: sky-content-out 120ms ease-out both;
 }

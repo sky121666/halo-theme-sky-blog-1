@@ -21,7 +21,7 @@ export function createModalFocus({ panel, backdrop, signal, onClose, initialFocu
   }
 
   function focusFirst() {
-    (controls()[0] || panel).focus({ preventScroll: true });
+    (controls()[0] || panel).focus();
   }
 
   function close({ restoreFocus = true } = {}) {
@@ -70,7 +70,8 @@ export function createModalFocus({ panel, backdrop, signal, onClose, initialFocu
         const index = items.indexOf(document.activeElement);
         if (!items.length || index === -1 || (event.shiftKey ? index === 0 : index === items.length - 1)) {
           event.preventDefault();
-          (event.shiftKey ? items.at(-1) || panel : items[0] || panel).focus({ preventScroll: true });
+          // Allow the scrollable panel to reveal the control at the other end.
+          (event.shiftKey ? items.at(-1) || panel : items[0] || panel).focus();
         }
       }
     }, options);
