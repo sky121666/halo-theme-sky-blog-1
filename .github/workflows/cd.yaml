@@ -86,6 +86,10 @@ jobs:
   appstore-release:
     name: Publish to Halo App Store
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: halo-appstore-app-squauk4h-${{ github.event.release.tag_name }}
+      cancel-in-progress: false
     needs:
       - package
       - github-release
@@ -103,7 +107,24 @@ jobs:
           name: theme-package
           path: dist
 
-      - name: Publish App Store release
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.23.0"
+
+      - name: Resume existing App Store release
+        id: existing-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HALO_PAT: ${{ secrets.HALO_PAT }}
+          HALO_APP_ID: app-squauk4h
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node scripts/resume-halo-appstore-release.mjs "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip"
+
+      - name: Create App Store release
+        if: steps.existing-release.outputs.found == 'false'
+        id: create-release
+        continue-on-error: true
         uses: halo-sigs/app-store-release-action@0b0b351312114a42a544471c1ee0b78d3f635e51 # v4 branch, 2026-06-01
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -111,3 +132,12 @@ jobs:
           release-id: ${{ github.event.release.id }}
           assets-dir: dist
           halo-pat: ${{ secrets.HALO_PAT }}
+
+      - name: Confirm or finish the App Store release
+        if: steps.create-release.outcome == 'success' || steps.create-release.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HALO_PAT: ${{ secrets.HALO_PAT }}
+          HALO_APP_ID: app-squauk4h
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node scripts/resume-halo-appstore-release.mjs "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip" --after-attempt
