@@ -10,6 +10,66 @@ import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
 const page = createPage();
 export const { mount, registerAlpine } = page;
 
+page.useAlpine((Alpine) => {
+  Alpine.data('homeContentTabs', (defaultTab) => ({
+    tab: defaultTab,
+    init() {
+      const saved = window.history.state?.skyHomeTab;
+      if ((saved === 'site' || saved === 'moments') && this.$el.querySelector(`#home-tab-${saved}`)) {
+        this.tab = saved;
+      }
+    },
+    selectTab(tab) {
+      if (this.tab === tab) return;
+      this.tab = tab;
+      window.history.replaceState({ ...window.history.state, skyHomeTab: tab, skyHomeMoment: null }, '');
+    },
+  }));
+});
+
+page.onMount(({ content, signal }) => {
+  const panel = content.querySelector('#home-panel-moments');
+  if (!panel) return;
+
+  panel.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-home-moment-link]');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const moment = { path: link.pathname, top: link.getBoundingClientRect().top };
+    window.history.replaceState({ ...window.history.state, skyHomeTab: 'moments', skyHomeMoment: moment }, '');
+  }, { signal });
+
+  const saved = window.history.state?.skyHomeMoment;
+  if (!saved || !Number.isFinite(saved.top)) return;
+  const link = Array.from(panel.querySelectorAll('a[data-home-moment-link]')).find((item) => item.pathname === saved.path);
+  if (!link) return;
+
+  const restore = new AbortController();
+  const cancel = () => restore.abort();
+  signal.addEventListener('abort', cancel, { once: true });
+  for (const type of ['pointerdown', 'wheel', 'keydown']) {
+    window.addEventListener(type, cancel, { signal: restore.signal, passive: true, capture: true });
+  }
+  const align = () => {
+    if (restore.signal.aborted || !link.getClientRects().length) return;
+    const top = Math.max(0, Math.min(saved.top, window.innerHeight - link.offsetHeight));
+    const delta = link.getBoundingClientRect().top - top;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  };
+  document.addEventListener('swup:page:view', ({ detail: { visit } }) => {
+    if (!visit.history.popstate || visit.to.hash || new URL(visit.from.url, location.href).pathname !== saved.path) {
+      cancel();
+      return;
+    }
+    // Swup 在下一帧恢复滚动位置，随后按离开时的卡片位置校准。
+    requestAnimationFrame(align);
+    document.addEventListener('swup:visit:end', () => {
+      align();
+      cancel();
+    }, { once: true, signal: restore.signal });
+  }, { once: true, signal: restore.signal });
+});
+
 page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("[data-index-sidebar]"), signal));
 
 /**

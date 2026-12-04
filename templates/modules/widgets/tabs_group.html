@@ -14,7 +14,7 @@
   >
     <div
       x-data
-      th:attr="x-data=|{ tab: '${defaultTab}' }|"
+      th:attr="x-data=|homeContentTabs('${defaultTab}')|"
       @keydown.arrow-right="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[(tabs.indexOf($event.target) + 1) % tabs.length]?.focus(); }"
       @keydown.arrow-left="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[(tabs.indexOf($event.target) - 1 + tabs.length) % tabs.length]?.focus(); }"
       @keydown.home="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); $el.querySelector('[role=tab]')?.focus(); }"
@@ -30,7 +30,7 @@
                 <!-- 全部文章 -->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
-                  @click="tab = 'site'"
+                  @click="selectTab('site')"
                   type="button"
                   role="tab"
                   id="home-tab-site"
@@ -46,7 +46,7 @@
                 <!-- 瞬间说说 -->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
-                  @click="tab = 'moments'"
+                  @click="selectTab('moments')"
                   type="button"
                   role="tab"
                   id="home-tab-moments"
@@ -75,7 +75,7 @@
                 <!-- 全部文章 -->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
-                  @click="tab = 'site'"
+                  @click="selectTab('site')"
                   type="button"
                   role="tab"
                   id="home-tab-site"
@@ -90,7 +90,7 @@
                 <!-- 瞬间说说 -->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
-                  @click="tab = 'moments'"
+                  @click="selectTab('moments')"
                   type="button"
                   role="tab"
                   id="home-tab-moments"
@@ -114,7 +114,7 @@
                 <!-- 全部文章 -->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
-                  @click="tab = 'site'"
+                  @click="selectTab('site')"
                   type="button"
                   role="tab"
                   id="home-tab-site"
@@ -129,7 +129,7 @@
                 <!-- 瞬间说说 -->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
-                  @click="tab = 'moments'"
+                  @click="selectTab('moments')"
                   type="button"
                   role="tab"
                   id="home-tab-moments"
@@ -152,7 +152,7 @@
               <th:block th:each="tabCode : ${tabsList}">
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
-                  @click="tab = 'site'"
+                  @click="selectTab('site')"
                   type="button"
                   role="tab"
                   id="home-tab-site"
@@ -166,7 +166,7 @@
                 </button>
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
-                  @click="tab = 'moments'"
+                  @click="selectTab('moments')"
                   type="button"
                   role="tab"
                   id="home-tab-moments"
@@ -189,7 +189,7 @@
               <th:block th:each="tabCode : ${tabsList}">
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
-                  @click="tab = 'site'"
+                  @click="selectTab('site')"
                   type="button"
                   role="tab"
                   id="home-tab-site"
@@ -203,7 +203,7 @@
                 </button>
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
-                  @click="tab = 'moments'"
+                  @click="selectTab('moments')"
                   type="button"
                   role="tab"
                   id="home-tab-moments"
@@ -462,7 +462,7 @@
                     </span>
                   </div>
                   <a data-glow-trigger
-                    th:href="@{'/moments/' + ${moment.metadata.name}}"
+                    data-home-moment-link th:href="@{'/moments/' + ${moment.metadata.name}}"
                     class="text-primary flex items-center gap-1 hover:underline"
                   >
                     <span>查看详情</span>
@@ -652,7 +652,7 @@
                         <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
                       </span>
                     </div>
-                    <a data-glow-trigger th:href="@{'/moments/' + ${moment.metadata.name}}" class="text-primary hover:underline"
+                    <a data-glow-trigger data-home-moment-link th:href="@{'/moments/' + ${moment.metadata.name}}" class="text-primary hover:underline"
                       >查看详情 →</a
                     >
                   </div>
