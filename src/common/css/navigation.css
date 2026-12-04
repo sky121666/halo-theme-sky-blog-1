@@ -6,9 +6,29 @@
   view-transition-name: sky-content;
 }
 
+/* Full-bleed banners can extend behind the navbar. Keep the navbar above their snapshots. */
+.swup-native.is-changing .nav-wrapper > .drawer-content > .navbar {
+  view-transition-name: sky-navbar;
+}
+
 /* Once a visit closes the mobile drawer, its backdrop must leave with it. */
 .swup-native.is-changing .nav-wrapper > .drawer-toggle:not(:checked) ~ .drawer-side {
   transition: none;
+}
+
+::view-transition-group(sky-navbar) {
+  animation: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+::view-transition-old(sky-navbar) {
+  display: none;
+}
+
+::view-transition-new(sky-navbar) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(sky-content) {

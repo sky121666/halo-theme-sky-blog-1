@@ -51,6 +51,27 @@
   margin-block-start: calc(-1 * var(--page-nav-overlap));
 }
 
+/* Keep the placeholder behind the cover during its late fade-in. */
+#page-header:has(> #page-cover:not([hidden]))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--color-base-300), transparent 60%);
+  opacity: 0;
+}
+
+#page-header:has(> #page-cover[data-page-cover-delayed]:not([hidden]))::before {
+  opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #page-header:has(> #page-cover:not([hidden]))::before {
+    transition: opacity 280ms ease-out;
+  }
+}
+
 @media (min-width: 768px) {
   #page-header {
     margin-bottom: 3rem;

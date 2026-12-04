@@ -12,6 +12,7 @@ import { ignoreDocumentVisit, resolveThemeUrl } from "./js/navigation-policy.js"
 import { prepareWidgets, mountWidgets } from "./js/widgets.js";
 import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "./js/plugin-page.js";
 import { collectionCanonical } from "./js/collection-canonical.js";
+import { stagePageCover } from "./js/page-cover-transition.js";
 
 interface PageContext {
   content: HTMLElement;
@@ -253,6 +254,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   });
 
   const pending = new WeakMap<Swup["visit"], Awaited<ReturnType<typeof prepare>>>();
+  const covers = new WeakMap<Swup["visit"], NonNullable<ReturnType<typeof stagePageCover>>>();
   const cancelled = new WeakSet<Swup["visit"]>();
   const isCurrentVisit = (visit: Swup["visit"]) => !visit.done && swup.visit === visit && !cancelled.has(visit);
   // Swup awaits abort hooks before marking the visit done.
@@ -261,6 +263,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     (visit) => {
       cancelled.add(visit);
       pending.delete(visit);
+      covers.get(visit)?.cancel();
       prunePageStyles();
     },
     { priority: -100 },
@@ -283,17 +286,20 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     const target = incoming && getPage(incoming);
     if (!incoming || !target) throw new Error("目标响应未提供可替换的主题页面");
     visit.a11y.focus = { selector: containers[0], wait: !visit.to.hash };
+    const cover = target.page === "page"
+      ? stagePageCover(target.content, new URL(visit.to.url, window.location.href), visit.from.url)
+      : undefined;
+    if (cover) covers.set(visit, cover);
     try {
-      const page = await prepare(incoming, target, false);
-      if (!isCurrentVisit(visit)) return;
-      pending.set(visit, page);
-    } catch (error) {
-      if (!isCurrentVisit(visit)) return;
-      throw error;
-    }
-    try {
+      const prepared = await Promise.all([prepare(incoming, target, false), cover?.ready]).catch((error: unknown) => {
+        if (isCurrentVisit(visit)) throw error;
+      });
+      if (!prepared || !isCurrentVisit(visit)) return;
+      pending.set(visit, prepared[0]);
       await transition?.(visit, args);
     } finally {
+      cover?.cancel();
+      covers.delete(visit);
       pending.delete(visit);
     }
   });
@@ -339,6 +345,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     const target = getPage(document);
     const prepared = pending.get(visit);
     if (!target || !prepared) return;
+    covers.get(visit)?.mount(target.content);
     if (visit.to.document) syncThemeShell(alpine, visit.to.document);
     stopMountedPage = mount(target, prepared, false);
   });
