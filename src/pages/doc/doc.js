@@ -13,13 +13,13 @@ import { renderDocsMath } from './math.js';
 import {
   buildDynamicTocTree,
   createDynamicTocHTML,
+  watchTocReadingPosition,
   smoothScrollToHeading,
   restoreHeadingFragment,
   isPlainTocClick
 } from '../../common/js/toc-utils.js';
 
 let _pageAbort = null;
-let _tocObserver = null;
 
 function getPageSignal() {
   return _pageAbort?.signal;
@@ -40,8 +40,6 @@ function isDocPage() {
 }
 
 function cleanupDocPage() {
-  _tocObserver?.disconnect();
-  _tocObserver = null;
   _pageAbort?.abort();
   _pageAbort = null;
 }
@@ -51,7 +49,7 @@ function cleanupDocPage() {
  * TOC 函数已从 toc-utils.js 导入
  */
 
-// 目录生成 (使用 Intersection Observer 优化)
+// 目录生成与阅读位置同步
 function initTOC() {
   const tocNav = document.getElementById('toc-nav');
   const tocCard = document.getElementById('toc-card');
@@ -88,55 +86,7 @@ function initTOC() {
   // 生成HTML结构
   tocNav.appendChild(tocList);
 
-  // 点击事件已在 createDynamicTocHTML 中处理
-
-  // 滚动高亮 (Intersection Observer)
-  const links = tocNav.querySelectorAll('.toc-link');
-  let currentActive = null;
-
-  /**
-   * 将活跃的 TOC 条目滚动到 .toc-container 的可见区域内
-   * 使用 scrollIntoView + block:'nearest' 避免不必要的跳动
-   */
-  function scrollActiveTocItemIntoView(activeLink) {
-    const container = tocNav.closest('.toc-container');
-    if (!container) return;
-
-    const linkRect = activeLink.getBoundingClientRect();
-    const containerRect = container.getBoundingClientRect();
-
-    // 条目在容器上方不可见
-    if (linkRect.top < containerRect.top) {
-      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-    // 条目在容器下方不可见
-    else if (linkRect.bottom > containerRect.bottom) {
-      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-    // 已在可见区域内则不做任何操作
-  }
-
-  _tocObserver?.disconnect();
-  _tocObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const headingId = entry.target.id;
-          const activeLink = Array.from(links).find(link => link.dataset.headingId === headingId);
-          if (activeLink && activeLink !== currentActive) {
-            links.forEach((l) => l.classList.remove('active'));
-            activeLink.classList.add('active');
-            currentActive = activeLink;
-            // 自动滚动目录容器，确保当前活跃项可见
-            scrollActiveTocItemIntoView(activeLink);
-          }
-        }
-      });
-    },
-    { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
-  );
-
-  headings.forEach((h) => _tocObserver.observe(h));
+  return watchTocReadingPosition(headings, tocNav, tocDrawerNav, getPageSignal());
 }
 
 // 版本选择器
@@ -269,7 +219,7 @@ function initSidebarFooterCollision() {
 }
 
 // 初始化抽屉
-function initDrawers() {
+function initDrawers(revealCurrentToc) {
   const tocDrawerNav = document.getElementById('doc-toc-drawer-nav');
   const signal = getPageSignal();
   const sidebar = mountContentDrawer({
@@ -291,6 +241,7 @@ function initDrawers() {
         tocDrawerNav.innerHTML = tocNav.innerHTML;
         bindTocDrawerEvents(tocDrawerNav, () => toc.close({ restoreFocus: false }));
       }
+      revealCurrentToc?.();
     },
   });
 }
@@ -317,10 +268,10 @@ function init() {
   cleanupDocPage();
   _pageAbort = new AbortController();
   // initLazyLoad(); - 已由 article-content.js 统一处理
-  initTOC();
+  const revealCurrentToc = initTOC();
   initDropdowns();
   initSidebarFooterCollision();
-  initDrawers();
+  initDrawers(revealCurrentToc);
 }
 
 export function mount({ initial }) {

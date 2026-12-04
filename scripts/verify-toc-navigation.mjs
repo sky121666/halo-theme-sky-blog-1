@@ -94,6 +94,7 @@ function headingFixture(ids, otherIds = []) {
         if (name === "data-heading-id") this.dataset.headingId = String(value);
       },
       getAttribute(name) { return this[name] ?? null; },
+      removeAttribute(name) { delete this[name]; },
       closest() { return null; },
       querySelectorAll(selector) {
         const nodes = this.children.flatMap(child => [child, ...child.querySelectorAll("*")]);
@@ -103,6 +104,9 @@ function headingFixture(ids, otherIds = []) {
         throw new Error(`Unsupported fixture selector: ${selector}`);
       },
       querySelector(selector) {
+        if (selector === ".toc-link.active") {
+          return this.querySelectorAll(".toc-link").find(link => link.classList.contains("active")) || null;
+        }
         // The old production callback emits an invalid quoted CSS selector for
         // these IDs. Keep literal attribute matching separate from CSS syntax.
         const match = selector.match(/^\.toc-link\[data-heading-id="((?:[^"\\]|\\.)*)"\]$/);
@@ -113,28 +117,44 @@ function headingFixture(ids, otherIds = []) {
     });
     return node;
   }
-  const headings = ids.map(id => element("h2", id));
+  const window = Object.assign(new EventTarget(), { scrollY: 0, innerHeight: 640 });
+  const headings = ids.map((id, index) => {
+    const heading = element("h2", id);
+    heading.getBoundingClientRect = () => ({ top: 200 + index * 500 - window.scrollY });
+    return heading;
+  });
   const content = element("article", "article-content");
   headings.forEach(heading => content.appendChild(heading));
   const nav = element("nav", "toc-nav");
   const drawer = element("nav", "post-toc-drawer-nav");
   const roots = [content, nav, drawer, ...otherIds.map(id => element("div", id))];
   const document = {
+    documentElement: { scrollHeight: 1600 + headings.length * 500 },
     createElement: element,
     getElementById: id => roots.flatMap(node => [node, ...node.querySelectorAll("*")]).find(node => node.id === id) || null,
     querySelectorAll: () => [],
   };
-  let observer;
+  const controller = new AbortController();
+  let pendingFrame;
+  const functions = vm.runInNewContext(`${source.replace(/^export /gm, "")};({buildDynamicTocTree,createDynamicTocHTML,isPlainTocClick,ensureHeadingIds,watchTocReadingPosition})`, {
+    window, document,
+    requestAnimationFrame(callback) { pendingFrame = callback; return 1; },
+    cancelAnimationFrame() { pendingFrame = null; },
+  });
   const destinations = [];
   const context = {
-    document, window: { closePostTocDrawer() {} },
+    ...functions, document, window, getPageSignal: () => controller.signal,
     smoothScrollToHeading: heading => destinations.push(heading),
-    setTimeout: fn => fn(), _tocObserver: null,
-    IntersectionObserver: class { constructor(callback) { observer = callback; } observe() {} disconnect() {} },
   };
-  const functions = vm.runInNewContext(`${source.replace(/^export /gm, "")};({buildDynamicTocTree,createDynamicTocHTML,isPlainTocClick,ensureHeadingIds:typeof ensureHeadingIds === "function" ? ensureHeadingIds : undefined})`, { document });
-  Object.assign(context, functions);
-  return { headings, nav, drawer, document, context, destinations, ...functions, intersect: heading => observer([{ isIntersecting: true, target: heading }]) };
+  function scrollToHeading(heading) {
+    window.scrollY += heading.getBoundingClientRect().top - 80;
+    window.dispatchEvent(new Event("scroll"));
+    const update = pendingFrame;
+    pendingFrame = null;
+    assert.equal(typeof update, "function", "滚动应触发目录的下一帧更新");
+    update();
+  }
+  return { headings, nav, drawer, document, context, destinations, ...functions, scrollToHeading, controller };
 }
 
 for (const sample of [
@@ -180,11 +200,15 @@ for (const id of ['section"quoted', "section\\path"]) {
     const end = docSource.indexOf("function initDropdowns()", start);
     const initTOC = vm.runInNewContext(`${docSource.slice(start, end)};initTOC`, f.context);
     initTOC();
-    f.intersect(f.headings[0]);
-    assert.doesNotThrow(() => f.intersect(f.headings[1]));
+    f.scrollToHeading(f.headings[0]);
     const links = f.nav.querySelectorAll(".toc-link");
+    assert.equal(links[0].getAttribute("aria-current"), "location");
+    assert.doesNotThrow(() => f.scrollToHeading(f.headings[1]));
     assert.equal(links[0].classList.contains("active"), false);
     assert.equal(links[1].classList.contains("active"), true);
+    assert.equal(links[0].getAttribute("aria-current"), null);
+    assert.equal(links[1].getAttribute("aria-current"), "location");
     assert.equal(f.headings[1].id, id);
+    f.controller.abort();
   });
 }

@@ -122,6 +122,41 @@ export function createDynamicTocHTML(tocTree, options = {}) {
   return ol;
 }
 
+/** Keep the current link visible without scrolling the article or an ancestor. */
+function revealTocLink(container, link, behavior) {
+  if (!container?.clientHeight || container.scrollHeight <= container.clientHeight) return;
+  const top = container.getBoundingClientRect().top + container.clientTop;
+  const bottom = top + container.clientHeight;
+  const item = link.getBoundingClientRect();
+  const delta = item.top < top ? item.top - top : Math.max(0, item.bottom - bottom);
+  if (delta) {
+    container.scrollTo({
+      top: container.scrollTop + delta,
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : behavior,
+    });
+  }
+}
+
+/** Index each rendered list once, including a drawer cloned with a current item. */
+function bindTocHighlight(nav) {
+  const links = new Map(Array.from(nav.querySelectorAll('.toc-link'), link => [link.dataset.headingId, link]));
+  let current = nav.querySelector('.toc-link.active');
+  return (id, opening = false) => {
+    const next = links.get(id);
+    if (current && current !== next) {
+      current.classList.remove('active');
+      current.removeAttribute('aria-current');
+    }
+    current = next;
+    if (!current) return;
+    current.classList.add('active');
+    current.setAttribute('aria-current', 'location');
+    if (opening || !nav.closest('[inert]')) {
+      revealTocLink(nav.parentElement, current, opening ? 'instant' : 'smooth');
+    }
+  };
+}
+
 /**
  * 平滑滚动到指定标题
  * @param {HTMLElement} headingElement - 目标标题元素
@@ -185,6 +220,51 @@ export function headingDocumentTop(element) {
   return element.getBoundingClientRect().top + window.scrollY;
 }
 
+/** Use the last heading above the reading line, including jumps into long sections. */
+function readingHeadingId(headings) {
+  const scrollY = window.scrollY;
+  if (scrollY > 0 && scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+    return headings[headings.length - 1].id;
+  }
+  let start = 0;
+  let end = headings.length;
+  while (start < end) {
+    const middle = Math.floor((start + end) / 2);
+    if (headings[middle].getBoundingClientRect().top <= 120) start = middle + 1;
+    else end = middle;
+  }
+  return headings[Math.max(0, start - 1)].id;
+}
+
+export function watchTocReadingPosition(headings, tocNav, drawerNav, signal) {
+  const markSidebar = tocNav && bindTocHighlight(tocNav);
+  let markDrawer;
+  let currentId;
+  let frame = null;
+  const update = (opening = false) => {
+    if (signal.aborted) return;
+    const id = readingHeadingId(headings);
+    if (opening && drawerNav && !markDrawer) markDrawer = bindTocHighlight(drawerNav);
+    if (id !== currentId) markSidebar?.(id);
+    if (opening || id !== currentId) markDrawer?.(id, opening);
+    currentId = id;
+  };
+  const schedule = () => {
+    if (frame !== null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      update();
+    });
+  };
+  window.addEventListener('scroll', schedule, { passive: true, signal });
+  window.addEventListener('resize', schedule, { signal });
+  signal.addEventListener('abort', () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+  }, { once: true });
+  update();
+  return () => update(true);
+}
+
 export function isPlainTocClick(event) {
   return !event.defaultPrevented && event.button === 0 &&
     !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -196,8 +276,8 @@ export async function restoreHeadingFragment(content, signal) {
   if (!content || !hash || signal?.aborted) return;
   let id = hash.slice(1);
   try { id = decodeURIComponent(id); } catch { /* A literal percent may be part of the ID. */ }
-  const heading = [...content.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')]
-    .find(element => element.id === id || element.id === hash.slice(1));
+  const headings = [...content.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')];
+  const heading = headings.find(element => element.id === id) || headings.find(element => element.id === hash.slice(1));
   if (!heading) return;
   // Reveal the destination before measuring: scrolling into an unrevealed
   // ancestor would otherwise start its translation after restoration.

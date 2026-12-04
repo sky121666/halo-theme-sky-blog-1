@@ -16,7 +16,7 @@ import {
   buildDynamicTocTree, 
   createDynamicTocHTML, 
   smoothScrollToHeading,
-  headingDocumentTop,
+  watchTocReadingPosition,
   restoreHeadingFragment,
   isPlainTocClick,
   analyzeHeadingHierarchy 
@@ -233,31 +233,31 @@ export const { mount, registerAlpine } = page;
 
             this.initWordCount();
             this.initHeadingAnchors();
-            this.initTOC();
+            const revealCurrentToc = this.initTOC();
             this.initReadingProgress();
             this.initCodeCopy();
             this.initScrollToTop();
-            this.initTocDrawer();
+            this.initTocDrawer(revealCurrentToc);
         },
 
         /**
          * 初始化目录抽屉（原生实现）
          */
-        initTocDrawer() {
+        initTocDrawer(revealCurrentToc) {
             const drawerNav = document.getElementById('post-toc-drawer-nav');
             if (!drawerNav) return;
-            const hasHeadings = Boolean(document.querySelector('#article-content :is(h1, h2, h3, h4, h5, h6)'));
             for (const trigger of document.querySelectorAll('[data-drawer-open="post-toc-drawer"]')) {
-                trigger.hidden = !hasHeadings;
+                trigger.hidden = !revealCurrentToc;
             }
-            if (!hasHeadings) return;
             drawerNav.replaceChildren();
+            if (!revealCurrentToc) return;
             this._tocDrawer = mountContentDrawer({
                 id: 'post-toc-drawer',
                 backdropId: 'post-toc-overlay',
                 signal: this._signal,
                 beforeOpen: () => {
                     if (!drawerNav.querySelector('.toc-list')) this.initTocDrawerContent(drawerNav);
+                    revealCurrentToc();
                 },
             });
         },
@@ -419,8 +419,9 @@ export const { mount, registerAlpine } = page;
          */
         initTOC() {
             const tocNavigation = document.getElementById('toc-nav');
+            const drawerNav = document.getElementById('post-toc-drawer-nav');
             const tocCard = document.getElementById('toc-card');
-            if (!tocNavigation) return;
+            if (!tocNavigation && !drawerNav) return;
 
             // 只从文章正文内容区域获取标题元素
             const articleContent = document.getElementById('article-content');
@@ -433,6 +434,12 @@ export const { mount, registerAlpine } = page;
             if (headingElements.length === 0) {
                 if (tocCard) tocCard.style.display = 'none';
                 return;
+            }
+
+            // 没有侧栏时，备用抽屉列出正文全部标题。
+            if (!tocNavigation) {
+                ensureHeadingIds(headingElements);
+                return watchTocReadingPosition(headingElements, tocNavigation, drawerNav, this._signal);
             }
 
             // 动态识别层级结构 - 自动检测最高级标题
@@ -456,11 +463,9 @@ export const { mount, registerAlpine } = page;
             tocNavigation.innerHTML = '';
             tocNavigation.appendChild(tocList);
 
-            // 初始化滚动高亮功能
-            this.initTocScrollHighlight(hierarchyInfo.filteredHeadings);
-
             // 初始化自适应布局监听
             this.initAdaptiveLayout();
+            return watchTocReadingPosition(hierarchyInfo.filteredHeadings, tocNavigation, drawerNav, this._signal);
         },
 
         /**
@@ -509,203 +514,6 @@ export const { mount, registerAlpine } = page;
             const maxHeight = parseFloat(getComputedStyle(tocContainer).maxHeight);
             const needsScroll = actualContentHeight > maxHeight;
             tocContainer.classList.toggle('has-scroll', needsScroll);
-        },
-
-
-
-
-        /**
-         * 初始化目录滚动高亮功能
-         * @param {NodeList} headingElements - 标题元素列表
-         */
-        initTocScrollHighlight(headingElements) {
-            let isUpdating = false;
-
-            const updateActiveSection = () => {
-                const scrollPosition = window.scrollY + 120;
-                const windowHeight = window.innerHeight;
-                const documentHeight = document.documentElement.scrollHeight;
-                let activeIndex = -1;
-
-                if (scrollPosition + windowHeight >= documentHeight - 50) {
-                    activeIndex = headingElements.length - 1;
-                } else {
-                    headingElements.forEach((headingElement, headingIndex) => {
-                        const headingTop = headingDocumentTop(headingElement);
-                        const nextHeading = headingElements[headingIndex + 1];
-                        const nextHeadingTop = nextHeading ? headingDocumentTop(nextHeading) : documentHeight;
-                        if (headingTop <= scrollPosition && scrollPosition < nextHeadingTop) {
-                            activeIndex = headingIndex;
-                        }
-                    });
-                }
-
-                this.updateTocHighlight(activeIndex);
-                isUpdating = false;
-            };
-
-            const handleScroll = () => {
-                if (!isUpdating) {
-                    requestAnimationFrame(updateActiveSection);
-                    isUpdating = true;
-                }
-            };
-
-            // 使用 abort signal 自动清理
-            window.addEventListener('scroll', handleScroll, { passive: true, signal: this._signal });
-            updateActiveSection();
-        },
-
-        /**
-         * 更新目录高亮状态 - 优化滚动定位算法
-         * @param {number} activeIndex - 当前激活的标题索引
-         */
-        updateTocHighlight(activeIndex) {
-            const tocLinks = document.querySelectorAll('.toc-link');
-
-            tocLinks.forEach((linkElement, linkIndex) => {
-                if (linkIndex === activeIndex) {
-                    linkElement.classList.add('active');
-
-                    // 确保激活项在可视区域内 - 优化滚动定位算法
-                    const tocContainer = document.querySelector('.toc-container');
-                    if (tocContainer) {
-                        // 使用更精确的位置计算方法
-                        this.scrollToActiveItem(tocContainer, linkElement);
-                    }
-                } else {
-                    linkElement.classList.remove('active');
-                }
-            });
-        },
-
-        /**
-         * 将激活的目录项滚动到可视区域中心 - 增强版滚动算法
-         * @param {HTMLElement} container - 目录容器元素
-         * @param {HTMLElement} activeItem - 激活的目录项元素
-         */
-        scrollToActiveItem(container, activeItem) {
-
-            // 计算容器的可视区域信息
-            const containerTop = container.scrollTop;
-            const containerHeight = container.clientHeight;
-            const containerScrollHeight = container.scrollHeight;
-
-            // 计算元素在容器内的相对位置
-            let itemOffsetTop = 0;
-            let currentElement = activeItem;
-            while (currentElement && currentElement !== container) {
-                itemOffsetTop += currentElement.offsetTop;
-                currentElement = currentElement.offsetParent;
-                if (currentElement === container) break;
-            }
-
-            // 如果无法通过offsetParent计算，使用getBoundingClientRect方法
-            if (currentElement !== container) {
-                const containerAbsoluteTop = container.getBoundingClientRect().top + window.scrollY;
-                const itemAbsoluteTop = activeItem.getBoundingClientRect().top + window.scrollY;
-                itemOffsetTop = itemAbsoluteTop - containerAbsoluteTop + container.scrollTop;
-            }
-
-            const itemHeight = activeItem.offsetHeight;
-
-            // 计算可视区域范围
-            const visibleTop = containerTop;
-            const visibleBottom = containerTop + containerHeight;
-            const itemTop = itemOffsetTop;
-            const itemBottom = itemOffsetTop + itemHeight;
-
-            // 增强的可见性检测 - 考虑部分可见情况
-            const isFullyVisible = itemTop >= visibleTop && itemBottom <= visibleBottom;
-            // 如果元素不完全可见，计算最佳滚动位置
-            if (!isFullyVisible) {
-                let targetScrollTop;
-
-                // 边界检测和调整 - 增强版边界处理
-                const maxScrollTop = Math.max(0, containerScrollHeight - containerHeight);
-                const minScrollTop = 0;
-
-                // 优先将元素居中显示
-                const centerOffset = containerHeight / 2 - itemHeight / 2;
-                targetScrollTop = itemOffsetTop - centerOffset;
-
-                // 智能边界处理策略
-                if (targetScrollTop < minScrollTop) {
-                    // 接近顶部边界时的处理
-                    if (itemOffsetTop < containerHeight / 3) {
-                        // 如果元素在容器上部1/3区域，滚动到顶部
-                        targetScrollTop = minScrollTop;
-                    } else {
-                        // 否则给元素留出一些上边距
-                        targetScrollTop = Math.max(minScrollTop, itemOffsetTop - 40);
-                    }
-                } else if (targetScrollTop > maxScrollTop) {
-                    // 接近底部边界时的处理
-                    const itemDistanceFromBottom = containerScrollHeight - itemOffsetTop - itemHeight;
-                    if (itemDistanceFromBottom < containerHeight / 3) {
-                        // 如果元素在容器下部1/3区域，滚动到底部
-                        targetScrollTop = maxScrollTop;
-                    } else {
-                        // 否则给元素留出一些下边距
-                        targetScrollTop = Math.min(maxScrollTop, itemOffsetTop - containerHeight + itemHeight + 40);
-                    }
-                }
-
-                // 特殊情况处理：元素完全在可视区域上方
-                if (itemBottom < visibleTop) {
-                    const distanceAbove = visibleTop - itemBottom;
-                    if (distanceAbove > containerHeight) {
-                        // 距离很远时，居中显示
-                        targetScrollTop = Math.max(minScrollTop, itemOffsetTop - centerOffset);
-                    } else {
-                        // 距离较近时，滚动到元素顶部附近
-                        targetScrollTop = Math.max(minScrollTop, itemOffsetTop - 20);
-                    }
-                }
-                // 特殊情况处理：元素完全在可视区域下方
-                else if (itemTop > visibleBottom) {
-                    const distanceBelow = itemTop - visibleBottom;
-                    if (distanceBelow > containerHeight) {
-                        // 距离很远时，居中显示
-                        targetScrollTop = Math.min(maxScrollTop, itemOffsetTop - centerOffset);
-                    } else {
-                        // 距离较近时，滚动到元素底部附近
-                        targetScrollTop = Math.min(maxScrollTop, itemOffsetTop - containerHeight + itemHeight + 20);
-                    }
-                }
-
-                // 防抖处理：避免频繁的小幅度滚动
-                const currentScrollTop = container.scrollTop;
-                const scrollDifference = Math.abs(targetScrollTop - currentScrollTop);
-
-                // 只有滚动距离超过阈值时才执行滚动
-                if (scrollDifference > 5) {
-                    // 根据滚动距离调整滚动行为
-                    const scrollBehavior = scrollDifference > containerHeight ? 'auto' : 'smooth';
-
-                    container.scrollTo({
-                        top: targetScrollTop,
-                        behavior: scrollBehavior
-                    });
-
-                    // 调试信息（开发环境可启用）
-                    // if (window.location.hostname === 'localhost') {
-                    //     console.log('TOC Scroll Debug:', {
-                    //         itemOffsetTop,
-                    //         containerHeight,
-                    //         containerScrollHeight,
-                    //         targetScrollTop,
-                    //         currentScrollTop,
-                    //         scrollDifference,
-                    //         scrollBehavior,
-                    //         isFullyVisible,
-                    //         isPartiallyVisible,
-                    //         maxScrollTop,
-                    //         minScrollTop
-                    //     });
-                    // }
-                }
-            }
         },
 
         /**

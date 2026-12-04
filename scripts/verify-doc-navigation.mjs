@@ -6,9 +6,13 @@ import test from "node:test";
 import vm from "node:vm";
 
 const modalSource = fs.readFileSync(new URL("../src/common/js/modal-focus.js", import.meta.url), "utf8").replaceAll("export function", "function");
+const tocUtils = fs.readFileSync(new URL("../src/common/js/toc-utils.js", import.meta.url), "utf8").replace(/^export /gm, "");
 const source = fs.readFileSync(new URL("../src/pages/doc/doc.js", import.meta.url), "utf8");
 const tocSource = source.slice(source.indexOf("function initTOC()"), source.indexOf("function initDropdowns()"));
-const drawerSource = source.slice(source.indexOf("function initDrawers()"), source.indexOf("// 初始化\n"));
+const drawerSource = source.slice(source.indexOf("function initDrawers("), source.indexOf("// 初始化\n"));
+const initSource = source.slice(source.indexOf("function init()"), source.indexOf("export function mount("));
+const postSource = fs.readFileSync(new URL("../src/pages/post/post.js", import.meta.url), "utf8");
+const postManager = postSource.slice(postSource.indexOf("const pageManager ="), postSource.indexOf("const handlePageEnter ="));
 const dropdownSource = source.slice(source.indexOf("function initDropdowns()"), source.indexOf("function initSidebarFooterCollision()"));
 const selectorsTemplate = fs.readFileSync(new URL("../templates/modules/doc/selectors.html", import.meta.url), "utf8");
 
@@ -22,7 +26,7 @@ test("文档正文页与目录页各自按设置渲染文档菜单抽屉", () =>
 
 // Exercise the production TOC and drawer functions without a Halo server.
 // Browser rendering and the Thymeleaf selector fragment require page acceptance.
-function element({ html = "", links = [], closeButtons = [] } = {}) {
+function element({ html = "", links = [], closeButtons = [], copyFrom } = {}) {
   const classes = new Set();
   const attributes = new Map();
   const events = new EventTarget();
@@ -33,15 +37,32 @@ function element({ html = "", links = [], closeButtons = [] } = {}) {
     set innerHTML(value) {
       html = value;
       if (!value) links = [];
+      else if (copyFrom) links = copyFrom.querySelectorAll(".toc-link").map(link => link.cloneNode());
+    },
+    replaceChildren() { this.innerHTML = ""; },
+    appendChild(child) {
+      if (child.className?.split(" ").includes("toc-link")) links.push(child);
+      else links.push(...child.querySelectorAll(".toc-link"));
+      html ||= '<ol class="toc-list"></ol>';
+    },
+    cloneNode() {
+      const copy = Object.assign(element(), { textContent: this.textContent, href: this.href });
+      for (const [name, value] of attributes) copy.setAttribute(name, value);
+      for (const name of classes) copy.classList.add(name);
+      return copy;
     },
     hidden: false,
-    setAttribute(name, value) { attributes.set(name, value); },
+    dataset: {},
+    setAttribute(name, value) {
+      attributes.set(name, value);
+      if (name === "data-heading-id") this.dataset.headingId = value;
+    },
     getAttribute(name) { return attributes.get(name); },
     removeAttribute(name) { attributes.delete(name); },
-    focus() {}, contains() { return false; },
+    focus() {}, closest() { return null; }, contains() { return false; },
     addEventListener: events.addEventListener.bind(events),
-    click() { events.dispatchEvent(new Event("click")); },
-    style: {},
+    click() { events.dispatchEvent(Object.assign(new Event("click", { cancelable: true }), { button: 0 })); },
+    style: { setProperty() {} },
     classList: {
       add: (name) => classes.add(name),
       remove: (name) => classes.delete(name),
@@ -50,6 +71,7 @@ function element({ html = "", links = [], closeButtons = [] } = {}) {
     },
     querySelector(selector) {
       if (selector === ".toc-link") return links[0] || null;
+      if (selector === ".toc-link.active") return links.find(link => link.classList.contains("active")) || null;
       if (selector === ".toc-list") return links.length ? {} : null;
       throw new Error(`Unexpected element selector: ${selector}`);
     },
@@ -62,46 +84,64 @@ function element({ html = "", links = [], closeButtons = [] } = {}) {
   };
 }
 
-function setup({ hasContent = true, hasToc = false } = {}) {
-  const links = hasToc ? [{}] : [];
+function setup({ hasContent = true, hasToc = false, headingIds = [] } = {}) {
+  const links = hasToc ? [element()] : [];
+  const tocNav = element({ html: hasToc ? '<ol class="toc-list"><li>Introduction</li></ol>' : "", links });
   const closeToc = element();
   const closeSidebar = element();
   const nodes = {
-    "toc-nav": element({ html: hasToc ? '<ol class="toc-list"><li>Introduction</li></ol>' : "", links }),
+    "toc-nav": tocNav,
     "toc-card": element(),
     "doc-toc-overlay": element(),
     "doc-toc-drawer": element({ closeButtons: [closeToc] }),
-    "doc-toc-drawer-nav": element(),
+    "doc-toc-drawer-nav": element({ copyFrom: tocNav }),
     "doc-sidebar-overlay": element(),
     "doc-sidebar-drawer": element({ closeButtons: [closeSidebar] }),
   };
+  const window = Object.assign(new EventTarget(), {
+    innerHeight: 844, scrollY: 0, location: new URL("https://halo.test/page"),
+    scrollTo({ top }) { this.scrollY = top; this.dispatchEvent(new Event("scroll")); },
+  });
+  window.history = { replaceState(_, __, href) { window.location = new URL(href, window.location); } };
+  const headings = headingIds.map((id, i) => ({
+    id, tagName: "H2", textContent: "同名章节", top: 66 + i * 400, isConnected: true,
+    hasAttribute: () => false, focus() {},
+    getBoundingClientRect() { return { top: this.top - window.scrollY }; },
+  }));
   if (hasContent) {
     nodes["article-content"] = {
       querySelectorAll(selector) {
         assert.equal(selector, "h1, h2, h3, h4, h5, h6");
-        return [];
+        return headings;
       },
     };
   }
   const triggers = [element(), element()];
   const sidebarTrigger = element();
   const controller = new AbortController();
-  const window = {};
   const document = Object.assign(new EventTarget(), {
     body: { style: { overflow: "" } },
-    getElementById: (id) => nodes[id] || null,
+    documentElement: { scrollHeight: 4800 },
+    createElement: () => element(),
+    getElementById: id => nodes[id] || headings.find(h => h.id === id) || null,
+    querySelector: () => null,
     querySelectorAll(selector) {
-      if (selector === '.doc-toc-drawer-trigger' || selector === '[data-drawer-open="doc-toc-drawer"]') return triggers;
+      if (['.doc-toc-drawer-trigger', '[data-drawer-open="doc-toc-drawer"]', '[data-drawer-open="post-toc-drawer"]'].includes(selector)) return triggers;
       if (selector === '[data-drawer-open="doc-sidebar-drawer"]') return [sidebarTrigger];
       throw new Error(`Unexpected document selector: ${selector}`);
     },
   });
-  const api = vm.runInNewContext(`${modalSource}\n${tocSource}\n${drawerSource}\n({ initTOC, initDrawers });`, {
-    window,
-    document,
-    on() {}, AbortController, getPageSignal: () => controller.signal,
+  const frames = new Map();
+  let nextFrame = 0;
+  const api = vm.runInNewContext(`${tocUtils}\n${modalSource}\n${tocSource}\n${drawerSource}\n${initSource}\n${postManager}\n({ init, initTOC, initDrawers, pageManager, restoreHeadingFragment });`, {
+    window, document, URL, _pageAbort: null, AbortController, getPageSignal: () => controller.signal,
+    cleanupDocPage() {}, initDropdowns() {}, initSidebarFooterCollision() {},
+    on(target, type, cb) { target.addEventListener(type, cb, { signal: controller.signal }); },
+    requestAnimationFrame(cb) { frames.set(++nextFrame, cb); return nextFrame; },
+    cancelAnimationFrame(id) { frames.delete(id); },
   });
-  return { ...api, nodes, triggers, closeToc, closeSidebar, sidebarTrigger, controller, document };
+  function flush() { for (const cb of frames.values()) cb(); frames.clear(); }
+  return { ...api, nodes, triggers, closeToc, closeSidebar, sidebarTrigger, controller, document, window, headings, flush };
 }
 
 function selectorNavigation({ kind = "version", currentHref, currentBase, targetHref, initializeTimes = 1 }) {
@@ -375,4 +415,130 @@ test("a document visit releases the drawer and its controls on departure", () =>
   assert.equal(state.nodes["doc-toc-drawer"].classList.contains("open"), false);
   state.triggers[0].click();
   assert.equal(state.nodes["doc-toc-drawer"].classList.contains("open"), false);
+});
+
+const headingIds = ["heading-0", "同名/标题", "同名%2F标题", "heading-3", "heading-4", "heading-5"];
+
+function assertCurrent(nav, id) {
+  const links = nav.querySelectorAll(".toc-link");
+  assert.deepEqual(links.filter(link => link.classList.contains("active")).map(link => link.dataset.headingId), [id]);
+  for (const link of links) {
+    assert.equal(link.getAttribute("aria-current"), link.dataset.headingId === id ? "location" : undefined);
+  }
+}
+
+test("文档跳入长章节、重开抽屉和点击同名编码标题后，两处保持同一阅读位置", () => {
+  const f = setup({ headingIds });
+  f.headings[5].top = 2243;
+  f.init();
+  const main = f.nodes["toc-nav"];
+  const drawer = f.nodes["doc-toc-drawer-nav"];
+  f.triggers[0].click();
+  assertCurrent(drawer, "heading-0");
+  f.closeToc.click();
+
+  const scrolls = [];
+  const box = {
+    clientTop: 2, clientHeight: 80, scrollHeight: 300, scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 100 }),
+    scrollTo({ top, behavior }) { this.scrollTop = top; scrolls.push([top, behavior]); },
+  };
+  drawer.parentElement = box;
+  drawer.closest = () => f.nodes["doc-toc-drawer"].inert ? f.nodes["doc-toc-drawer"] : null;
+  drawer.querySelectorAll(".toc-link").forEach((link, index) => {
+    link.getBoundingClientRect = () => ({ top: 102 + index * 45 - box.scrollTop, bottom: 132 + index * 45 - box.scrollTop });
+  });
+  f.window.scrollTo({ top: 1865 });
+  f.flush();
+  assertCurrent(main, "heading-4");
+  assertCurrent(drawer, "heading-4");
+  assert.deepEqual(scrolls, []);
+  f.triggers[1].click();
+  assert.deepEqual(scrolls, [[130, "instant"]]);
+  assert.equal(f.window.scrollY, 1865);
+
+  f.window.matchMedia = () => ({ matches: true });
+  f.window.scrollTo({ top: 400 });
+  f.flush();
+  assert.deepEqual(scrolls.at(-1), [45, "instant"]);
+  assertCurrent(drawer, headingIds[1]);
+  drawer.querySelectorAll(".toc-link")[2].click();
+  f.flush();
+  f.window.dispatchEvent(new Event("resize"));
+  f.flush();
+  assert.equal(f.window.location.hash, "#" + encodeURIComponent(headingIds[2]));
+  assertCurrent(main, headingIds[2]);
+  assertCurrent(drawer, headingIds[2]);
+
+  f.window.scrollTo({ top: 1865 });
+  f.triggers[0].click(); // 打开动作发生在下一帧滚动更新之前。
+  assertCurrent(main, "heading-4");
+  assertCurrent(drawer, "heading-4");
+  f.controller.abort();
+});
+
+for (const sidebar of [true, false]) {
+  test(`文章${sidebar ? "有" : "无"}侧栏时，首次打开和重开抽屉均按标题 ID 同步`, () => {
+    const f = setup({ headingIds });
+    for (const part of ["drawer-nav", "drawer", "overlay"]) f.nodes[`post-toc-${part}`] = f.nodes[`doc-toc-${part}`];
+    if (!sidebar) {
+      delete f.nodes["toc-nav"];
+      f.headings[4].tagName = "H6"; // 备用抽屉保留完整标题层级。
+    }
+    f.pageManager._signal = f.controller.signal;
+    f.pageManager.initTocDrawer(f.pageManager.initTOC());
+    f.window.scrollTo({ top: 810 });
+    f.flush();
+    f.triggers[0].click();
+    const drawer = f.nodes["post-toc-drawer-nav"];
+    assertCurrent(drawer, headingIds[2]);
+    if (sidebar) assertCurrent(f.nodes["toc-nav"], headingIds[2]);
+    f.closeToc.click();
+    f.window.scrollTo({ top: 1865 });
+    f.triggers[1].click();
+    assertCurrent(drawer, "heading-4");
+    if (sidebar) assertCurrent(f.nodes["toc-nav"], "heading-4");
+    f.controller.abort();
+    f.flush();
+  });
+}
+
+test("长目录按阅读线二分定位，带引号或反斜杠的标题 ID 保持原样", () => {
+  const ids = Array.from({ length: 1024 }, (_, i) => `h-${i}`);
+  ids[767] = 'section"quoted';
+  ids[768] = "section\\path";
+  const f = setup({ headingIds: ids });
+  f.document.documentElement.scrollHeight = f.headings.at(-1).top + 1400;
+  let measured = 0;
+  for (const heading of f.headings) {
+    const rect = heading.getBoundingClientRect.bind(heading);
+    heading.getBoundingClientRect = () => { measured++; return rect(); };
+  }
+  f.init();
+  f.triggers[0].click();
+  f.closeToc.click();
+  for (const index of [768, 767]) {
+    measured = 0;
+    f.window.scrollTo({ top: f.headings[index].top - 120 });
+    f.window.dispatchEvent(new Event("resize"));
+    f.flush();
+    assert.ok(measured > 0 && measured <= 11, `本帧读取了 ${measured} 个标题的位置`);
+    assertCurrent(f.nodes["toc-nav"], ids[index]);
+    assertCurrent(f.nodes["doc-toc-drawer-nav"], ids[index]);
+  }
+  f.controller.abort();
+});
+
+test("恢复锚点时优先定位解码一次的标题 ID，即使原始片段也是另一标题的 ID", async () => {
+  const f = setup({ headingIds: ["a%2Fb", "a/b"] });
+  f.init();
+  f.window.location.hash = "#a%2Fb";
+  const pending = f.restoreHeadingFragment({ querySelectorAll: () => f.headings }, f.controller.signal);
+  f.flush();
+  await pending;
+  f.flush();
+  assertCurrent(f.nodes["toc-nav"], "a/b");
+  f.triggers[0].click();
+  assertCurrent(f.nodes["doc-toc-drawer-nav"], "a/b");
+  f.controller.abort();
 });
