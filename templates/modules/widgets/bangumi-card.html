@@ -1,35 +1,72 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
   <th:block th:fragment="card"
-    th:with="cfg=${theme.config.components.sidebar_settings?.bangumi_card_config},
-             typeNum=${cfg?.type_num ?: 1}, status=${cfg?.status ?: 2}, size=${cfg?.size ?: 6},
-             layout=${cfg?.layout == 'shelf' ? 'shelf' : 'poster'},
-             statusLabels=${ {'全部','想看','在看','已看'} },
-             collectionUrl=@{/bangumis(typeNum=${typeNum},status=${status})},
-             records=${bangumiFinder.list({page: 1, size: size, typeNum: typeNum, status: status})}">
-    <section th:if="${records != null and !#lists.isEmpty(records.items)}"
-      th:with="allRecords=${status == 0 ? records : bangumiFinder.list({page: 1, size: 1, typeNum: typeNum, status: 0})}"
+    th:with="cfg=${theme.config?.['components']?.['sidebar_settings']?.['bangumi_card_config']},
+             typeNum=${#strings.toString(cfg?.['type_num']) == '2' ? 2 : 1},
+             statusInput=${#strings.trim(cfg?.['status']) ?: '2'},
+             status=${statusInput.matches('[0-3]') ? T(java.lang.Integer).parseInt(statusInput) : 2},
+             sizeInput=${#strings.trim(cfg?.['size']) ?: '6'},
+             size=${sizeInput.matches('[1-9]|1[0-2]') ? T(java.lang.Integer).parseInt(sizeInput) : 6},
+             layout=${cfg?.['layout'] == 'shelf' ? 'shelf' : 'poster'},
+             collectionUrl=@{/bangumis(typeNum=${typeNum},status=${status})}">
+    <section data-widget="bangumiSidebar" x-data="bangumiSidebar" :aria-busy="loading.toString()"
+      th:data-bangumi-source="@{/bangumis(typeNum=${typeNum},status=${status},size=${size},skyBangumi='card')}"
       data-glow-owner="widgets" data-glow-component="widget-bangumi" data-glow-interaction="hover focus"
       th:aria-label="${typeNum == 1 ? '追番' : '追剧'}"
       th:data-bangumi-layout="${layout}"
       class="sky-glow-card overflow-hidden rounded-2xl bg-base-100/90 text-base-content shadow-lg">
-      <th:block th:replace="${layout == 'shelf'} ? ~{:: shelf} : ~{:: poster}" />
-      <dl class="flex items-center divide-x divide-base-content/10 px-2 pb-3 text-center"
-        th:classappend="${layout == 'shelf' ? 'border-t border-base-content/10 pt-3' : (#lists.size(records.items) > 1 ? 'pt-1' : 'pt-3')}">
-        <div class="flex-1">
-          <dt class="text-[11px] leading-4 text-base-content/65">总数</dt>
-          <dd class="text-base leading-5 font-semibold tabular-nums" th:text="${allRecords?.total ?: 0}">0</dd>
+      <div x-ref="card" x-show="loaded" x-cloak></div>
+      <div x-show="!loaded" class="px-4 py-3">
+        <header class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold" th:text="${typeNum == 1 ? '我的追番' : '我的追剧'}">我的追番</h3>
+          <a th:href="${collectionUrl}" data-glow-trigger
+            class="inline-flex min-h-8 items-center gap-1 rounded text-xs text-base-content/65 hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+            查看列表<span aria-hidden="true" class="icon-[heroicons--arrow-right] size-3.5"></span>
+          </a>
+        </header>
+        <div x-show="loading || failed" x-cloak class="mt-1 flex items-center justify-between gap-3">
+          <p role="status" class="text-xs text-base-content/65" x-text="loading ? '正在加载…' : '追番数据暂时无法加载'"></p>
+          <button x-show="failed" type="button" class="btn btn-ghost btn-xs" @click="load()">重试</button>
         </div>
-        <div th:if="${status != 0}" class="flex-1">
-          <dt class="text-[11px] leading-4 text-base-content/65" th:text="${statusLabels[status]}">在看</dt>
-          <dd class="text-base leading-5 font-semibold tabular-nums text-primary" th:text="${records.total}">0</dd>
-        </div>
-        <div class="flex-1">
-          <dt class="text-[11px] leading-4 text-base-content/65">类型</dt>
-          <dd class="text-sm leading-5 font-medium" th:text="${typeNum == 1 ? '番剧' : '剧集'}">番剧</dd>
-        </div>
-      </dl>
+      </div>
     </section>
+  </th:block>
+
+  <!-- The plugin route supplies records; this fragment never makes another server-side query. -->
+  <th:block th:fragment="response(records)"
+    th:with="cfg=${theme.config?.['components']?.['sidebar_settings']?.['bangumi_card_config']},
+             typeNum=${records?.typeNum == 2 ? 2 : 1},
+             status=${records != null and records.status >= 0 and records.status <= 3 ? records.status : 0},
+             layout=${cfg?.['layout'] == 'shelf' ? 'shelf' : 'poster'},
+             statusLabels=${ {'全部','想看','在看','已看'} },
+             collectionUrl=@{/bangumis(typeNum=${typeNum},status=${status})}">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="robots" content="noindex" />
+    </head>
+    <body>
+      <template th:if="${records != null and records.items != null}" data-bangumi-card-result th:data-bangumi-total="${records.total}">
+        <th:block th:if="${!#lists.isEmpty(records.items)}">
+          <th:block th:replace="${layout == 'shelf'} ? ~{:: shelf} : ~{:: poster}" />
+          <dl class="flex items-center divide-x divide-base-content/10 px-2 pb-3 text-center"
+            th:classappend="${layout == 'shelf' ? 'border-t border-base-content/10 pt-3' : (#lists.size(records.items) > 1 ? 'pt-1' : 'pt-3')}">
+            <div class="flex-1">
+              <dt class="text-[11px] leading-4 text-base-content/65">总数</dt>
+              <dd class="text-base leading-5 font-semibold tabular-nums"
+                th:data-bangumi-all-total="${status != 0 ? 'true' : null}" th:text="${status == 0 ? records.total : '—'}">—</dd>
+            </div>
+            <div th:if="${status != 0}" class="flex-1">
+              <dt class="text-[11px] leading-4 text-base-content/65" th:text="${statusLabels[status]}">在看</dt>
+              <dd class="text-base leading-5 font-semibold tabular-nums text-primary" th:text="${records.total}">0</dd>
+            </div>
+            <div class="flex-1">
+              <dt class="text-[11px] leading-4 text-base-content/65">类型</dt>
+              <dd class="text-sm leading-5 font-medium" th:text="${typeNum == 1 ? '番剧' : '剧集'}">番剧</dd>
+            </div>
+          </dl>
+        </th:block>
+      </template>
+    </body>
   </th:block>
 
   <div th:fragment="poster" class="bangumi-carousel-card" data-widget="bangumiCarousel" x-data="bangumiCarousel">

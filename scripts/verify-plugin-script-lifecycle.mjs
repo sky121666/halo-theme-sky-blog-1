@@ -2,6 +2,111 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "../src/common/js/plugin-page.js";
 import { createPage } from "../src/common/js/page.js";
+import { registerBangumiWidgets } from "../src/common/js/bangumi-sidebar.js";
+
+function bangumiFixture(t, { total = null } = {}) {
+  const previous = { window: globalThis.window, DOMParser: globalThis.DOMParser };
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[name];
+      else globalThis[name] = value;
+    }
+  });
+  const markup = {
+    card: { content: { firstElementChild: {} }, dataset: { bangumiTotal: "6" } },
+    empty: { content: { firstElementChild: null }, dataset: { bangumiTotal: "0" } },
+  };
+  globalThis.window = { location: new URL("https://halo.test/") };
+  globalThis.DOMParser = class {
+    parseFromString(type) {
+      return { querySelector: () => markup[type] };
+    }
+  };
+  const registrations = new Map();
+  registerBangumiWidgets({ data: (name, factory) => registrations.set(name, factory) });
+  const widget = registrations.get("bangumiSidebar")();
+  const inserted = [];
+  widget.$refs = { card: { replaceChildren: content => inserted.push(content), querySelector: () => total } };
+  widget.$root = {
+    isConnected: true,
+    hidden: false,
+    dataset: { bangumiSource: "/bangumis?typeNum=2&status=2&size=6&skyBangumi=card" },
+    ownerDocument: { importNode: content => content },
+  };
+  const response = (name = "card") => ({ ok: true, text: async () => name });
+  return { widget, inserted, response };
+}
+
+test("the Bangumi sidebar bounds a slow request and can retry the same card", async (t) => {
+  const { widget, inserted, response } = bangumiFixture(t);
+  const deadlines = [];
+  t.mock.method(AbortSignal, "timeout", (milliseconds) => {
+    assert.equal(milliseconds, 6000);
+    const timer = new AbortController();
+    deadlines.push(timer);
+    return timer.signal;
+  });
+  const request = t.mock.method(globalThis, "fetch", (_url, { signal }) => {
+    if (deadlines.length > 1) return Promise.resolve(response());
+    return new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    });
+  });
+  const slow = widget.load();
+  await widget.load();
+  assert.equal(request.mock.callCount(), 1);
+  deadlines[0].abort(new DOMException("Test timeout", "TimeoutError"));
+  await slow;
+  assert.equal(widget.loading, false);
+  assert.equal(widget.failed, true);
+  await widget.load();
+  assert.equal(widget.loaded, true);
+  assert.equal(widget.failed, false);
+  assert.equal(inserted.length, 1);
+});
+
+test("the Bangumi sidebar discards a late response after leaving the page", async (t) => {
+  const { widget, inserted, response } = bangumiFixture(t);
+  let finish;
+  let requestSignal;
+  t.mock.method(globalThis, "fetch", (_url, { signal }) => {
+    requestSignal = signal;
+    return new Promise(resolve => { finish = resolve; });
+  });
+  const request = widget.load();
+  widget.destroy();
+  assert.equal(requestSignal.aborted, true);
+  finish(response());
+  await request;
+  assert.deepEqual(inserted, []);
+  assert.equal(widget.failed, false);
+});
+
+test("the Bangumi sidebar keeps a loaded list when the separate total fails", async (t) => {
+  const total = { textContent: "—" };
+  const { widget, inserted, response } = bangumiFixture(t, { total });
+  const routes = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    routes.push(String(url));
+    if (routes.length === 1) return response();
+    throw new Error("Total is temporarily unavailable");
+  });
+  await widget.load();
+  assert.equal(routes[1], "https://halo.test/bangumis?typeNum=2&status=0&size=1&skyBangumi=card");
+  assert.equal(widget.loaded, true);
+  assert.equal(widget.failed, false);
+  assert.equal(total.textContent, "—");
+  assert.equal(inserted.length, 1);
+});
+
+test("a successful empty Bangumi result collapses the sidebar placeholder", async (t) => {
+  const { widget, inserted, response } = bangumiFixture(t);
+  t.mock.method(globalThis, "fetch", async () => response("empty"));
+  await widget.load();
+  assert.equal(widget.$root.hidden, true);
+  assert.equal(widget.failed, false);
+  assert.deepEqual(inserted, []);
+});
 
 function documentFrom(scripts) {
   const close = () => {};

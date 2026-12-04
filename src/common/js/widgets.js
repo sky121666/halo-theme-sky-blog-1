@@ -6,10 +6,12 @@ const widgetRegistrations = new Set();
 export async function prepareWidgets(doc, alpine) {
   const requested = new Set(Array.from(doc.querySelectorAll("[data-widget]"),
     (element) => element.dataset.widget).filter((name) => !widgetRegistrations.has(name)));
-  if (requested.delete("bangumiCarousel")) {
-    const { bangumiCarousel } = await import("./bangumi-carousel.js");
-    if (!widgetRegistrations.has("bangumiCarousel")) {
-      alpine.data("bangumiCarousel", bangumiCarousel);
+  const needsBangumiSidebar = requested.delete("bangumiSidebar");
+  if (requested.delete("bangumiCarousel") || needsBangumiSidebar) {
+    const { registerBangumiWidgets } = await import("./bangumi-sidebar.js");
+    if (!widgetRegistrations.has("bangumiSidebar")) {
+      registerBangumiWidgets(alpine);
+      widgetRegistrations.add("bangumiSidebar");
       widgetRegistrations.add("bangumiCarousel");
     }
   }

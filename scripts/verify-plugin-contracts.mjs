@@ -414,10 +414,19 @@ for (const marker of ["new AbortController()", "controller.signal", "destroy()",
 const bangumiContent = read("templates/modules/bangumi/content.html");
 const bangumiCard = read("templates/modules/widgets/bangumi-card.html");
 const bangumiCarousel = read("src/common/js/bangumi-carousel.js");
+if (bangumiCard.includes("bangumiFinder.")) {
+  fail("The Bangumi sidebar must not call the remote finder during page rendering");
+}
 for (const marker of ["prefers-reduced-motion: reduce", "visibilitychange", "clearTimeout(timer)", "destroy()", "observer?.disconnect()", "events?.abort()"]) {
   if (!bangumiCarousel.includes(marker)) fail(`Bangumi sidebar lifecycle marker is missing: ${marker}`);
 }
-for (const marker of ['data-widget="bangumiCarousel"', "cover=${record.spec.cover ?: ''}", "this.nextElementSibling.hidden = false;"]) {
+for (const marker of [
+  'data-widget="bangumiSidebar"',
+  'data-widget="bangumiCarousel"',
+  "data-bangumi-card-result",
+  "cover=${record.spec.cover ?: ''}",
+  "this.nextElementSibling.hidden = false;",
+]) {
   if (!bangumiCard.includes(marker)) fail(`Bangumi sidebar integration marker is missing: ${marker}`);
 }
 for (const marker of ["cover=${bangumi.spec.cover ?: ''}", "this.nextElementSibling.hidden = false;"]) {

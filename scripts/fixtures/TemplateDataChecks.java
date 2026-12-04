@@ -678,6 +678,32 @@ public class TemplateDataChecks {
       "An empty Bangumi list needs no preview layer");
   }
 
+  private static void bangumiSidebarShell(Path root) throws Exception {
+    var template = parse(root, "modules/widgets/bangumi-card.html");
+    var widget = template.getElementsByAttributeValue("th:fragment", "card").first();
+    var cases = List.of(map(), map("type_num", "2", "status", "0", "size", "12", "layout", "shelf"));
+    for (var settings : cases) {
+      var config = map("components", map("sidebar_settings", map("bangumi_card_config", settings)));
+      for (Object shape : new Object[] {config, MAPPER.valueToTree(config)}) {
+        var doc = Jsoup.parse(render(widget.outerHtml(), map("theme", map("config", shape))));
+        var shell = doc.selectFirst("[data-widget=bangumiSidebar]");
+        String query = settings.isEmpty() ? "typeNum=1&status=2" : "typeNum=2&status=0";
+        String size = settings.isEmpty() ? "6" : "12";
+        check(shell.attr("data-bangumi-source").equals("/bangumis?" + query + "&size=" + size + "&skyBangumi=card")
+            && shell.selectFirst("header a").attr("href").equals("/bangumis?" + query)
+            && doc.select("[data-widget=bangumiCarousel]").isEmpty(),
+          "Bangumi sidebar renders its configured links without a remote finder: " + shape.getClass().getSimpleName());
+      }
+    }
+    var total = template.getElementsByAttribute("th:data-bangumi-all-total").first();
+    for (int status : new int[] {0, 2}) {
+      var doc = Jsoup.parse(render(total.outerHtml(), map("status", status, "records", map("total", 28))));
+      var value = doc.selectFirst("dd");
+      check(value.hasAttr("data-bangumi-all-total") == (status != 0) && value.text().equals(status == 0 ? "28" : "—"),
+        "Bangumi totals are requested separately only for a filtered status");
+    }
+  }
+
   private static void linksCover(Path root) throws Exception {
     record CoverCase(String label, Map<String, Object> config, String source) {}
 
@@ -1206,6 +1232,7 @@ public class TemplateDataChecks {
     authorPagination(root);
     doubanBanner(root);
     linksCover(root);
+    bangumiSidebarShell(root);
     linkGroupMarks(root);
     linkDirectoryInitialState(root);
     linksLayoutSelection(root);

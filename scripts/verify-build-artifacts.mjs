@@ -40,7 +40,7 @@ const logicalChunks = [
   "page",
   "toc-utils",
   "widget-components",
-  "bangumi-carousel",
+  "bangumi-sidebar",
   "ncm-sidebar-player",
   "ncm-lyrics-capsule",
   "ncm-theme-player",
