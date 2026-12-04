@@ -1,5 +1,6 @@
 import { createHistoryRecord, updateHistoryRecord } from "swup";
 import { restoreTriggerFocus } from "../../common/js/modal-focus.js";
+import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
 import { readSubscriptionUrls, requestLinkCaptcha, submitLinkApplication } from "./application.js";
 import { fillApplySubscriptions, mountApplyAvatar, mountApplyFields, saveApplyFields } from "./application-fields.js";
 import { mountLinksDialogMotion, mountLinksViewIndicator } from "./visual-motion.js";
@@ -714,6 +715,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
 
   const lifecycle = new AbortController();
   const signal = AbortSignal.any([pageSignal, lifecycle.signal]);
+  mountStickySidebar(root.querySelector(".links-sidebar"), signal);
   const programmaticDialogCloses = new WeakMap();
   const siteCopyTimers = new Map();
   const links = readLinkCatalog(root);

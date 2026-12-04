@@ -5,9 +5,12 @@
 import './index.css';
 import { skyDebug } from '../../common/js/debug.js';
 import { createPage } from "../../common/js/page.js";
+import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
+
+page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("[data-index-sidebar]"), signal));
 
 /**
  * 天气联动背景效果 - 终极卡通真实感融合版 (V3)

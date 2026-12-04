@@ -346,13 +346,12 @@ for (const file of ["templates/modules/nav.html", "templates/modules/footer.html
 for (const marker of [
   "pluginFinder.available('PluginLinks', '>=2.2.1')",
   "filteredGroups = ${",
-  "visibleLinkCount = ${",
+  "linksSettings['links_count']",
+  "group.links.subList(0, end)",
   "data-index-links-empty",
   "this.nextElementSibling.hidden = false",
-  "data-links-limit",
-  "x-init=",
 ]) {
-  if (!linksWidget.includes(marker)) fail(`Home Links PJAX limit marker is missing: ${marker}`);
+  if (!linksWidget.includes(marker)) fail(`Home Links template contract is missing: ${marker}`);
 }
 
 const photosScript = read("src/pages/photos/photos.js");

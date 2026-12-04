@@ -1,5 +1,6 @@
 [data-links-directory-layout="silk"] {
   --links-page-head-height: 216px;
+  --links-scene-depth: clamp(350px, 33vw, 470px);
   --links-mobile-heading-height: 155px;
   --silk-tone: #937ea6;
   --silk-canvas: color-mix(in oklab, var(--color-base-100) 95%, #eee5f2);
@@ -7,7 +8,6 @@
   --silk-hem: color-mix(in oklab, var(--color-base-content) 8%, transparent);
   --silk-float-shadow: color-mix(in oklab, var(--color-base-content) 4%, transparent);
   --silk-veil: 80%;
-  --silk-top-veil: 49%;
   --silk-scene-position: 70% top;
   --silk-hover: color-mix(in oklab, var(--silk-canvas) 52%, transparent);
   background-color: var(--silk-canvas);
@@ -16,20 +16,14 @@
 :where(html[data-color-scheme="dark"]) [data-links-directory-layout="silk"] {
   --silk-canvas: color-mix(in oklab, var(--color-base-100) 94%, #6a507f);
   --silk-glint: rgb(255 255 255 / 5%);
-  --silk-top-veil: 68%;
   --silk-veil: 58%;
   --silk-scene-opacity: 0.76;
   --silk-float-shadow: rgb(0 0 0 / 8%);
   --silk-hover: color-mix(in oklab, var(--silk-tone) 10%, transparent);
 }
 
-[data-links-directory-layout="silk"] {
-  --links-scene-depth: clamp(350px, 33vw, 470px);
-  --links-scene-top: -100px;
-}
-
 [data-links-directory-layout="silk"] .links-page-scene {
-  mask-image: linear-gradient(transparent, #000 8% 30%, #000b 57%, #0002 85%, transparent);
+  mask-image: linear-gradient(#000 0% 30%, #000b 57%, #0002 85%, transparent);
   opacity: var(--silk-scene-opacity, 1);
 }
 
@@ -41,13 +35,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(color-mix(in srgb, var(--silk-canvas) var(--silk-top-veil), transparent), transparent 35%),
-    linear-gradient(90deg, color-mix(in srgb, var(--silk-canvas) var(--silk-veil), transparent), transparent 70%);
-}
-
-[data-links-directory-layout="silk"] .links-main::before {
-  content: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--silk-canvas) var(--silk-veil), transparent), transparent 70%);
 }
 
 [data-links-directory-layout="silk"] .links-masthead {
@@ -329,7 +317,6 @@
   [data-links-directory-layout="silk"] {
     --silk-scene-position: 72% top;
     --links-scene-depth: 338px;
-    --links-scene-top: -80px;
   }
 
   [data-links-directory-layout="silk"] .links-page-head {

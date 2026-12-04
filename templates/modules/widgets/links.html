@@ -56,27 +56,36 @@
 
       <!-- 已安装插件时显示内容 -->
       <th:block th:if="${pluginFinder.available('PluginLinks', '>=2.2.1')}">
-        <!-- 通过 groupBy() 获取所有分组，按主题设置筛选展示，不伪造不存在的 listBy(groupNames, limit) API。 -->
+        <!-- 沿用 Finder 顺序，先筛选分组，再按首页的总数上限输出卡片。 -->
         <th:block
-          th:with="groups = ${linkFinder.groupBy()},
-                   filteredGroups = ${linksSettings.links_groups == null or #lists.isEmpty(linksSettings.links_groups) ? groups : groups.?[#lists.contains(#root.linksSettings.links_groups, metadata.name)]},
-                   visibleLinkCount = ${filteredGroups == null or #lists.isEmpty(filteredGroups) ? 0 : #aggregates.sum(filteredGroups.![#lists.size(links)])}"
+          th:with="groups = ${linkFinder.groupBy() ?: {}},
+                   selectedGroups = ${linksSettings['links_groups'] ?: {}},
+                   filteredGroups = ${groups.?[links != null and !#lists.isEmpty(links) and (#lists.isEmpty(#root.selectedGroups) or #lists.contains(#root.selectedGroups, metadata.name))]},
+                   rawLimit = ${#strings.trim(linksSettings['links_count']) ?: ''},
+                   limit = ${rawLimit.matches('[+]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?') ? T(java.lang.Math).ceil(T(java.lang.Double).parseDouble(rawLimit)).intValue() : 0},
+                   shownGroups = ${limit > 0 and limit < #lists.size(filteredGroups) ? filteredGroups.subList(0, limit) : filteredGroups}"
         >
 
           <div
-            th:if="${visibleLinkCount > 0}"
-            id="index-links-grid" th:attr="data-links-limit=${linksSettings.links_count}" x-data x-init="Array.from($el.children).forEach((link, index) => { link.hidden = Number($el.dataset.linksLimit) > 0 &amp;&amp; index >= Number($el.dataset.linksLimit) })"
-            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            th:if="${!#lists.isEmpty(shownGroups)}"
+            id="index-links-grid"
+            class="grid gap-4"
           >
             <th:block
-              th:each="group : ${filteredGroups}"
+              th:each="group, groupStat : ${shownGroups}"
+              th:with="size = ${#lists.size(group.links)},
+                       before = ${limit == 0 or groupStat.first ? 0 : #aggregates.sum(shownGroups.subList(0, groupStat.index).![#lists.size(links)])},
+                       remaining = ${limit - before},
+                       end = ${limit == 0 or remaining >= size ? size : (remaining < 0 ? 0 : remaining)}"
             >
               <a
-                th:each="link : ${group.links}"
+                th:each="link : ${group.links.subList(0, end)}"
+                th:with="description = ${(link.spec.description ?: '').replaceAll('</?[A-Za-z][^<>]*>', ' ')
+                  .replaceAll('(?U)\s+', ' ').trim()}"
                 th:href="${link.spec.url}"
                 target="_blank"
                 rel="noopener"
-                th:title="${link.spec.description}"
+                th:title="${description ?: null}"
                 class="group flex flex-col items-center gap-3 rounded-xl p-2 text-center transition-opacity hover:opacity-80"
               >
                 <!-- 头像容器 -->
@@ -111,15 +120,15 @@
                   </div>
                 </div>
 
-                <div class="flex w-full flex-col gap-0.5 px-1">
+                <div class="flex w-full grow flex-col justify-between gap-0.5 px-1">
                   <span
-                    class="text-base-content/90 w-full truncate text-xs font-semibold"
+                    class="text-base-content/90 line-clamp-2 w-full text-xs font-semibold wrap-anywhere"
                     th:text="${link.spec.displayName}"
                     >链接名</span
                   >
                   <span
                     class="text-base-content/40 w-full truncate text-[10px]"
-                    th:text="${link.spec.description ?: 'No description'}"
+                    th:text="${description ?: 'No description'}"
                     >描述</span
                   >
                 </div>
@@ -127,7 +136,7 @@
             </th:block>
           </div>
           <!-- 空状态 -->
-          <div th:if="${visibleLinkCount == 0}" data-index-links-empty class="py-12 text-center">
+          <div th:if="${#lists.isEmpty(shownGroups)}" data-index-links-empty class="py-12 text-center">
             <div class="bg-base-200/50 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl">
               <span class="icon-[heroicons--link] text-base-content/30 h-8 w-8"></span>
             </div>

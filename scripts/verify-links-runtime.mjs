@@ -4,9 +4,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
+import { getEventListeners } from "node:events";
 import "./verify-links-regressions.mjs";
 import "./verify-links-identification.mjs";
 import { isSameLinksResource } from "../src/apps/links/history.js";
+import { mountStickySidebar } from "../src/common/js/sticky-sidebar.js";
 import {
   LINK_FEED_API,
   LINK_FEED_CONSOLE_API,
@@ -32,6 +34,74 @@ const links = new Map([
 const feedGroups = new Set(["friends"]);
 const feedLinks = new Set(["link-friend"]);
 const context = { groups, links, feedGroups, feedLinks };
+
+test("A site sidebar rechecks its actual border box and inset as widgets and viewports resize", () => {
+  const view = new EventTarget();
+  const documentElement = { clientHeight: 800 };
+  view.visualViewport = Object.assign(new EventTarget(), { height: 800 });
+  let height = 700;
+  let top = "88px";
+  let resize;
+  let disconnected = false;
+  view.ResizeObserver = class {
+    constructor(update) { resize = update; }
+    observe(target, options) {
+      assert.equal(target, sidebar);
+      assert.equal(options.box, "border-box");
+    }
+    disconnect() { disconnected = true; }
+  };
+  view.getComputedStyle = () => ({ top });
+  const attributes = new Set();
+  const sidebar = {
+    ownerDocument: { defaultView: view, documentElement },
+    getBoundingClientRect: () => ({ height }),
+    toggleAttribute(name, on) { if (on) attributes.add(name); else attributes.delete(name); },
+    removeAttribute: name => attributes.delete(name),
+  };
+  const controller = new AbortController();
+  const fits = () => attributes.has("data-sticky-fit");
+  assert.equal(fits(), false);
+  mountStickySidebar(sidebar, controller.signal);
+  assert.equal(fits(), true, "an exact fit includes the bottom gap");
+  height += 0.25;
+  resize();
+  assert.equal(fits(), false, "even a fractional overflow disables sticky");
+  height = 0;
+  resize();
+  assert.equal(fits(), false, "a hidden sidebar has no measured box");
+  height = 640;
+  resize();
+  assert.equal(fits(), true, "async widget shrink or reveal restores sticky");
+
+  top = "auto";
+  view.dispatchEvent(new Event("resize"));
+  assert.equal(fits(), false, "an unresolved CSS inset stays in normal flow");
+  top = "96.5px";
+  documentElement.clientHeight = 748;
+  view.dispatchEvent(new Event("resize"));
+  assert.equal(fits(), false);
+  documentElement.clientHeight = 749;
+  view.dispatchEvent(new Event("resize"));
+  assert.equal(fits(), true, "the current CSS inset and viewport are read on resize");
+  view.visualViewport.height = 748;
+  view.visualViewport.dispatchEvent(new Event("resize"));
+  assert.equal(fits(), false);
+  view.visualViewport.height = 749;
+  view.visualViewport.dispatchEvent(new Event("resize"));
+  assert.equal(fits(), true);
+
+  controller.abort();
+  assert.ok(disconnected);
+  assert.equal(getEventListeners(view, "resize").length, 0);
+  assert.equal(getEventListeners(view.visualViewport, "resize").length, 0);
+  resize();
+  assert.equal(fits(), false, "a late notification cannot re-enable the previous page");
+  const revisit = new AbortController();
+  mountStickySidebar(sidebar, revisit.signal);
+  assert.equal(fits(), true, "a fresh visit measures independently");
+  revisit.abort();
+});
 
 function normalize(raw, extra = {}) {
   return normalizeLinksState(raw, { ...context, ...extra }).state;

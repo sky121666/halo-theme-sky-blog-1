@@ -59,76 +59,75 @@
       <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerCover)}" class="links-hero-art size-full object-cover" data-sky-cover-image th:src="${bannerCover}" width="1600" height="900"
         alt="" decoding="async" onerror="this.parentElement.dataset.linksSceneSource = 'layout'; this.remove()" />
     </div>
-    <div class="mx-auto max-w-7xl px-4 pt-1 pb-12 sm:px-6 sm:pt-3">
-      <div class="links-layout" th:data-links-sidebar="${showSidebar ? (sidebarPosition == 'left' ? 'left' : 'right') : null}">
-        <section class="links-main @container min-w-0"
-          th:classappend="${showSidebar ? '' : 'max-w-[1220px] mx-auto'}">
-          <div class="links-heading">
-            <div class="links-masthead">
-              <header
-                class="links-page-head"
-                th:with="description = ${#strings.trim(cfg?.page_description)}">
-                <h1 class="wrap-anywhere" th:text="${pageTitle}">友情链接</h1>
-                <p th:if="${!#strings.isEmpty(description)}" class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
-                <dl th:if="${hasLinkCards}" class="links-directory-stats" aria-label="目录统计">
-                  <div><dt>个站点</dt><dd th:text="${totalSites}"></dd></div>
-                  <div><dt>个分组</dt><dd th:text="${#lists.size(populatedGroups)}"></dd></div>
-                </dl>
-              </header>
+    <div class="links-frame mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+      <div class="links-heading">
+        <div class="links-masthead">
+          <header
+            class="links-page-head"
+            th:with="description = ${#strings.trim(cfg?.page_description)}">
+            <h1 class="wrap-anywhere" th:text="${pageTitle}">友情链接</h1>
+            <p th:if="${!#strings.isEmpty(description)}" class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
+            <dl th:if="${hasLinkCards}" class="links-directory-stats" aria-label="目录统计">
+              <div><dt>个站点</dt><dd th:text="${totalSites}"></dd></div>
+              <div><dt>个分组</dt><dd th:text="${#lists.size(populatedGroups)}"></dd></div>
+            </dl>
+          </header>
 
-              <div class="links-masthead-controls" data-links-masthead-controls>
-                <nav class="links-view-navigation" aria-label="友链页面视图">
-                  <span class="links-view-indicator" data-links-view-indicator aria-hidden="true" hidden></span>
-                  <a
-                    th:href="@{/links}"
-                    data-links-view-link="links"
-                    data-links-local-navigation
-                    data-no-swup
-                    th:attr="aria-current=${(currentView != 'friends' or !showLinkFeeds) and currentView != 'apply' and !(currentView == 'board' and canUseComments) ? 'page' : null}"
-                    class="links-view-tab"
-                  >
-                    <span class="icon-[heroicons--link] size-4" aria-hidden="true"></span>
-                    目录
-                  </a>
-                  <a
-                    th:if="${showLinkFeeds}"
-                    th:href="@{/links(view='friends')}"
-                    data-links-view-link="friends"
-                    data-links-local-navigation
-                    data-no-swup
-                    th:attr="aria-current=${currentView == 'friends' ? 'page' : null}"
-                    class="links-view-tab"
-                  >
-                    <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
-                    动态
-                  </a>
-                  <a th:if="${canUseComments}"
-                    th:href="@{/links(view='board')}" data-links-view-link="board" data-links-local-navigation data-no-swup
-                    th:attr="aria-current=${currentView == 'board' ? 'page' : null}" class="links-view-tab">
-                    留言
-                  </a>
-                </nav>
-                <a
-                  th:if="${applyEnabled}"
-                  th:href="@{/links(view='apply')}"
-                  class="btn btn-sm btn-ghost links-apply-entry"
-                  data-apply-open
-                  data-apply-entry
-                  data-links-local-navigation
-                  data-no-swup
-                  aria-haspopup="dialog"
-                  aria-controls="links-apply-dialog"
-                >
-                  <span class="icon-[heroicons--plus] size-4" aria-hidden="true"></span>
-                  <span data-apply-entry-label>申请友链</span>
-                </a>
-                <th:block th:if="${directorySpec['mastheadSearch'] == true}">
-                  <th:block th:replace="~{modules/links/directory :: search}" />
-                </th:block>
-              </div>
-            </div>
+          <div class="links-masthead-controls" data-links-masthead-controls>
+            <nav class="links-view-navigation" aria-label="友链页面视图">
+              <span class="links-view-indicator" data-links-view-indicator aria-hidden="true" hidden></span>
+              <a
+                th:href="@{/links}"
+                data-links-view-link="links"
+                data-links-local-navigation
+                data-no-swup
+                th:attr="aria-current=${(currentView != 'friends' or !showLinkFeeds) and currentView != 'apply' and !(currentView == 'board' and canUseComments) ? 'page' : null}"
+                class="links-view-tab"
+              >
+                <span class="icon-[heroicons--link] size-4" aria-hidden="true"></span>
+                目录
+              </a>
+              <a
+                th:if="${showLinkFeeds}"
+                th:href="@{/links(view='friends')}"
+                data-links-view-link="friends"
+                data-links-local-navigation
+                data-no-swup
+                th:attr="aria-current=${currentView == 'friends' ? 'page' : null}"
+                class="links-view-tab"
+              >
+                <span class="icon-[heroicons--rss] size-4" aria-hidden="true"></span>
+                动态
+              </a>
+              <a th:if="${canUseComments}"
+                th:href="@{/links(view='board')}" data-links-view-link="board" data-links-local-navigation data-no-swup
+                th:attr="aria-current=${currentView == 'board' ? 'page' : null}" class="links-view-tab">
+                留言
+              </a>
+            </nav>
+            <th:block th:if="${directorySpec['mastheadSearch'] == true}">
+              <th:block th:replace="~{modules/links/directory :: search}" />
+            </th:block>
+            <a
+              th:if="${applyEnabled}"
+              th:href="@{/links(view='apply')}"
+              class="btn btn-sm btn-ghost links-apply-entry"
+              data-apply-open
+              data-apply-entry
+              data-links-local-navigation
+              data-no-swup
+              aria-haspopup="dialog"
+              aria-controls="links-apply-dialog"
+            >
+              <span class="icon-[heroicons--plus] size-4" aria-hidden="true"></span>
+              <span data-apply-entry-label>申请友链</span>
+            </a>
           </div>
+        </div>
+      </div>
 
+      <div class="links-layout" th:data-links-sidebar="${showSidebar ? (sidebarPosition == 'left' ? 'left' : 'right') : null}">
+        <section class="links-main @container min-w-0">
           <div class="links-content">
             <th:block th:replace="~{modules/links/directory :: directory(${directorySpec})}" />
 
@@ -198,7 +197,7 @@
         <!-- 友链侧边栏 -->
         <aside
           th:if="${showSidebar}"
-          class="links-sidebar sticky top-20 hidden w-80 space-y-6 self-start lg:block"
+          class="links-sidebar"
         >
           <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
         </aside>

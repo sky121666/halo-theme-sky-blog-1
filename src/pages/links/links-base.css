@@ -1,9 +1,13 @@
 /* The directory, reading and exchange surfaces share the host palette and typography. */
+#swup[data-page="links"] {
+  --links-nav-height: calc(var(--spacing) * 16);
+  margin-block-start: calc(-1 * var(--links-nav-height));
+}
+
 :where([data-links-page]) {
+  padding-block-start: calc(var(--links-nav-height) + clamp(0.75rem, 2.4vw, 2rem));
   --links-banner-height: clamp(216px, 18.7vw, 288px);
-  --links-banner-rise: 42px;
-  --links-scene-top: calc(-1 * var(--links-banner-rise));
-  --links-scene-depth: calc(var(--links-banner-height) + var(--links-banner-rise) + 22px);
+  --links-scene-depth: calc(var(--links-nav-height) + var(--links-banner-height) + 4rem);
   --muted: color-mix(
     in srgb,
     var(--color-base-content) 88%,
@@ -23,7 +27,6 @@
   --links-field-radius: clamp(3px, var(--radius-field, 8px), 12px);
   --links-box-radius: clamp(5px, var(--radius-box, 14px), 20px);
   --links-paper: var(--color-base-100);
-  --links-page-wash: color-mix(in oklab, var(--links-paper) 58%, transparent);
   --links-index-rail: clamp(145px, 15cqw, 182px);
   --links-index-gap: clamp(18px, 3.4cqw, 40px);
   --surface: var(--color-base-100);
@@ -72,66 +75,56 @@
   }
 }
 
-:where([data-links-page]) .links-main {
-  position: relative;
-  isolation: isolate;
+:where([data-links-page]) .links-frame {
+  container: links-frame / inline-size;
 }
 
-@media (min-width: 64rem) {
+:where([data-links-page]) .links-layout {
+  margin-block-start: 1rem;
+}
+
+:where([data-links-page]) .links-sidebar {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  :where([data-links-page]) .links-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin-block-start: 2rem;
+  }
+}
+
+/* Keep enough room for a three-card directory and the site widgets side by side. */
+@container links-frame (width >= calc(880px + 18rem)) {
   :where([data-links-page]) .links-layout[data-links-sidebar] {
     display: grid;
-    grid-template:
-      "main ." auto
-      "main sidebar" 1fr / minmax(0, 1fr) 20rem;
-    column-gap: 2.25rem;
+    grid-template: "main sidebar" auto / minmax(880px, 1fr) minmax(16rem, 20rem);
+    align-items: start;
+    column-gap: 2rem;
   }
 
   :where([data-links-page]) .links-layout[data-links-sidebar="left"] {
-    grid-template:
-      ". main" auto
-      "sidebar main" 1fr / 20rem minmax(0, 1fr);
+    grid-template: "sidebar main" auto / minmax(16rem, 20rem) minmax(880px, 1fr);
   }
 
-  :where([data-links-page]) .links-layout[data-links-sidebar] > .links-main {
-    display: grid;
+  :where([data-links-page]) .links-main {
     grid-area: main;
-    grid-template-rows: subgrid;
-    container-type: normal;
-  }
-
-  /* Size queries still use the content column width, without containing the subgrid. */
-  :where([data-links-page]) .links-layout[data-links-sidebar] > .links-main > :is(.links-heading, .links-content) {
-    container-type: inline-size;
   }
 
   :where([data-links-page]) .links-sidebar {
     grid-area: sidebar;
-    margin-block-start: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    margin-block-start: 0;
+    top: calc(var(--links-nav-height) + 1rem);
   }
-}
 
-:where([data-links-page]) .links-main::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -25px -32px -18px;
-  background: linear-gradient(to bottom, transparent, var(--links-page-wash) 54px, var(--links-page-wash) calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
-  pointer-events: none;
-}
-@media (max-width: 1250px) {
-  :where([data-links-page]) .links-main::before {
-    inset-inline: -16px;
-    mask-image: none;
+  :where([data-links-page]) .links-sidebar[data-sticky-fit] {
+    position: sticky;
   }
-}
-:where(html[data-color-scheme="light"] [data-links-page]) .links-main::before {
-  background: radial-gradient(
-    ellipse 78% 490px at 49% 222px,
-    var(--links-paper-light),
-    transparent 92%
-  );
-  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent);
 }
 :where([data-links-page]) .links-directory-empty {
   display: flex;
@@ -793,10 +786,10 @@
 :where([data-links-page]) .links-page-scene {
   position: absolute;
   z-index: -1;
-  inset: var(--links-scene-top) 0 auto;
+  inset: 0 0 auto;
   block-size: var(--links-scene-depth);
   mask-image: linear-gradient(180deg,
-    transparent 0%, rgb(0 0 0 / 70%) 15%, #000 32% 57%,
+    #000 0% 57%,
     rgb(0 0 0 / 62%) 75%, rgb(0 0 0 / 12%) 93%, transparent);
   opacity: 0.94;
   pointer-events: none;
@@ -806,7 +799,7 @@
   position: absolute;
   inset: 0;
   object-position: 58% 18%;
-  mask-image: linear-gradient(90deg, transparent 15%, rgb(0 0 0 / 12%) 33%, #000 69%);
+  mask-image: linear-gradient(90deg, #0005, #0009 40%, #000 75%);
 }
 
 :where(html[data-color-scheme="dark"] [data-links-page]) .links-page-scene {
@@ -838,14 +831,15 @@
 
 @container (width > 700px) {
   :where([data-links-page][data-links-active-view="links"]) .links-masthead-controls:has(> .links-directory-search:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) auto clamp(13rem, 28.2cqw, 21.5rem);
-    grid-template-areas: "views apply search";
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 28.2cqw, 21.5rem) auto;
+    grid-template-areas: "views search apply";
   }
 }
 
 @container (width <= 700px) {
   :where([data-links-page][data-links-active-view="links"]) .links-masthead-controls:has(> .links-directory-search:not([hidden])) {
     grid-template-areas: "views apply" "search search";
+    reading-flow: grid-rows;
     row-gap: 8px;
   }
 
@@ -954,7 +948,7 @@
 :where([data-links-page]) .links-feed-bar {
   display: grid;
   gap: 10px;
-  padding-block: 16px;
+  padding-block-end: 16px;
   border-bottom: 1px solid var(--edge);
 }
 
@@ -1637,12 +1631,10 @@
 @media (max-width: 700px) {
   :where([data-links-page]) {
     --links-banner-height: clamp(155px, 39vw, 192px);
-    --links-banner-rise: 27px;
   }
 
   :where([data-links-page]) .links-hero-art {
     object-position: 64% 36%;
-    mask-image: linear-gradient(90deg, transparent 16%, rgb(0 0 0 / 12%) 42%, #000 83%);
   }
 }
 
@@ -1723,8 +1715,5 @@
 /* Page art can yield to the single, full-viewport wallpaper while controls keep their own surfaces. */
 body:has(.sky-wallpaper:not([data-failed])) [data-links-page] {
   background-color: transparent;
-}
-body:has(.sky-wallpaper:not([data-failed])) [data-links-page]::before {
-  opacity: 0.18;
 }
 .links-page-scene[data-links-scene-source="wallpaper"] { display: none; }

@@ -1,19 +1,10 @@
-#swup:has(> [data-links-directory-layout="avatars"]) {
-  margin-block-start: 0;
-}
-
 [data-links-page][data-links-directory-layout="avatars"] {
-  --avatars-gutter: clamp(23px, 5.4vw, 86px);
   --avatars-paper: color-mix(in oklab, var(--color-base-100) 98%, #e6eeea);
   --avatars-tone: #698f8b;
   --avatars-rule: color-mix(in oklab, var(--color-base-content) 8%, transparent);
   --avatars-muted: color-mix(in oklab, var(--color-base-content) 79%, var(--avatars-paper));
   --avatars-tint: color-mix(in oklab, var(--avatars-paper) 88%, var(--avatars-tone));
   --avatars-serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
-  --avatars-hero-height: 181px;
-  --avatars-scene-height: 310px;
-  --links-scene-depth: var(--avatars-scene-height);
-  --links-scene-top: -64px;
   --avatars-scene-opacity: 0.14;
   --avatars-control-height: 52px;
   --avatars-group-gap: 29px;
@@ -24,54 +15,20 @@
   --avatars-site-gap: 10px;
   --avatars-grid-gap: 11px 18px;
   --avatars-site-title-size: 15px;
-  --avatars-search-width: min(344px, 42%);
+  background-color: var(--avatars-paper);
 
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -2;
-    inset: -64px 0 0;
-    background: var(--avatars-paper);
-    mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
-    pointer-events: none;
-  }
-
-  > .max-w-7xl {
-    max-inline-size: calc(1190px + 2 * var(--avatars-gutter));
-    padding-inline: var(--avatars-gutter);
-    padding-block-start: 0;
-  }
-
-  .links-main {
-    max-inline-size: 1190px;
-  }
-
-  .links-main::before {
-    content: none;
-  }
-
-  .links-page-scene {
+  .links-page-scene[data-links-scene-source="layout"] {
+    background: url("./media/avatars-gallery.webp") center / cover no-repeat;
     mask-image: linear-gradient(#000, transparent 85%);
     filter: blur(16px);
     opacity: var(--avatars-scene-opacity);
   }
 
-  .links-page-scene[data-links-scene-source="layout"] {
-    /* Original gallery-art4 WebP from Sky-Links-头像艺廊.html. */
-    background: url("./media/avatars-gallery.webp")
-      center / cover no-repeat;
-  }
-
-  .links-page-scene::after {
+  .links-page-scene[data-links-scene-source="layout"]::after {
     content: "";
     position: absolute;
     inset: 0;
     background: color-mix(in oklab, var(--avatars-paper) 24%, transparent);
-  }
-
-  .links-hero-art {
-    object-position: center;
-    mask-image: none;
   }
 
   .links-masthead {
@@ -81,14 +38,17 @@
   .links-page-head {
     align-content: center;
     justify-items: center;
-    min-block-size: var(--avatars-hero-height);
     gap: 0;
-    padding-block: 29px 35px;
     text-align: center;
   }
 
-  .links-page-head:has(> p) {
-    padding-block: 20px 24px;
+  &:has(> .links-page-scene[data-links-scene-source="cover"]) .links-page-head {
+    --avatars-muted: var(--color-base-content);
+    background: radial-gradient(
+      ellipse closest-side,
+      color-mix(in srgb, var(--avatars-paper) 82%, transparent) 42%,
+      transparent 100%
+    ) center / min(100%, 64rem) 100% no-repeat;
   }
 
   .links-page-head h1 {
@@ -159,20 +119,15 @@
     block-size: 1px;
   }
 
-  .links-index-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "groups mode";
+  .links-index-toolbar:not([hidden]) {
     gap: 5px 8px;
-    padding-block: 5px 8px;
+    padding-block: 0 8px;
     border-block-end: 0;
   }
 
   .links-index-group-tabs {
     --tab-mark: var(--avatars-tint);
     --tab-radius: 7px;
-    grid-area: groups;
-    inline-size: 100%;
     gap: 5px;
   }
 
@@ -191,10 +146,6 @@
 
   [data-link-index-group-count] {
     font-size: 11px;
-  }
-
-  .links-index-view-switch {
-    grid-area: mode;
   }
 
   .links-searchbox {
@@ -442,40 +393,24 @@
   --avatars-scene-opacity: 0.09;
 }
 
-@container (width > 700px) {
-  [data-links-directory-layout="avatars"]
-    .links-main:has(
-      [data-links-view-panel="links"]:not([hidden]) .links-index-toolbar > .links-directory-search:not([hidden])
-    )
-    .links-masthead-controls {
-    grid-template-columns: minmax(0, 1fr) auto var(--avatars-search-width);
-    grid-template-areas: "views apply .";
-  }
-}
-
 @container links-index (width > 700px) {
-  [data-links-directory-layout="avatars"] .links-index-toolbar {
-    position: relative;
-  }
-
-  /* The search belongs to the shared directory. Align it with the masthead views. */
   [data-links-directory-layout="avatars"] .links-index-toolbar > .links-directory-search {
-    position: absolute;
-    inset-block-start: calc((var(--avatars-control-height) + 43px) / -2);
-    inset-inline-end: 0;
-    inline-size: var(--avatars-search-width);
+    flex: 0 1 clamp(12rem, 26cqw, 21.5rem);
+    min-inline-size: 0;
   }
 }
 
 @container links-index (width <= 700px) {
-  [data-links-page][data-links-directory-layout="avatars"] .links-index-toolbar {
-    grid-template-areas: "search search" "groups mode";
-    gap: 9px 7px;
-    padding-block: 8px 2px;
-  }
+  [data-links-page][data-links-directory-layout="avatars"] .links-index-toolbar:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 7px;
+    padding-block-end: 2px;
 
-  [data-links-directory-layout="avatars"] .links-index-toolbar > .links-directory-search {
-    grid-area: search;
+    > .links-directory-search {
+      order: -1;
+      flex: 1 1 100%;
+    }
   }
 
   [data-links-directory-layout="avatars"] .links-index-toolbar .links-searchbox {
@@ -485,6 +420,7 @@
 
   [data-links-directory-layout="avatars"] .links-index-group-tabs {
     align-items: center;
+    inline-size: auto;
     min-block-size: 44px;
   }
 }
@@ -501,17 +437,8 @@
   }
 }
 
-@media (width <= 900px) {
-  [data-links-page][data-links-directory-layout="avatars"] {
-    --avatars-gutter: 25px;
-  }
-}
-
 @media (width <= 640px) {
   [data-links-page][data-links-directory-layout="avatars"] {
-    --avatars-gutter: 17px;
-    --avatars-hero-height: 145px;
-    --avatars-scene-height: 230px;
     --avatars-control-height: 44px;
     --avatars-responsive-columns: 3;
     --avatars-site-height: 133px;
@@ -522,14 +449,6 @@
     --avatars-grid-gap: 8px 7px;
     --avatars-site-title-size: 13.5px;
     --avatars-description-size: 11.5px;
-
-    .links-page-head {
-      padding-block: 22px 24px;
-    }
-
-    .links-page-head:has(> p) {
-      padding-block: 16px 18px;
-    }
 
     .links-page-head h1 {
       font-size: 37px;
@@ -569,7 +488,6 @@
 
 @media (width <= 360px) {
   [data-links-page][data-links-directory-layout="avatars"] {
-    --avatars-gutter: 13px;
     --avatars-responsive-columns: 2;
 
     .links-view-navigation {

@@ -110,6 +110,35 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
  * 1. 首页通用样式
  * ==================================================*/
 
+[data-index-sidebar][data-sticky-fit] {
+  position: sticky;
+}
+
+[data-glow-component="home-links"] {
+  container: home-links / inline-size;
+}
+
+#index-links-grid {
+  grid-template-columns: repeat(var(--home-links-columns, 2), minmax(0, 1fr));
+}
+
+/* Preserve two columns on phones, and reserve 9rem per card when adding wider columns. */
+@container home-links (width >= 29rem) {
+  #index-links-grid { --home-links-columns: 3; }
+}
+
+@container home-links (width >= 39rem) {
+  #index-links-grid { --home-links-columns: 4; }
+}
+
+@container home-links (width >= 49rem) {
+  #index-links-grid { --home-links-columns: 5; }
+}
+
+@container home-links (width >= 59rem) {
+  #index-links-grid { --home-links-columns: 6; }
+}
+
 /**
  * 1.1 简约按钮效果
  * 简约优雅的交互按钮，减少过度发光效果

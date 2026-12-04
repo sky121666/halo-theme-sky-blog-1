@@ -709,6 +709,10 @@ public class TemplateDataChecks {
 
     var template = parse(root, "modules/links/content.html");
     var header = template.selectFirst(".links-page-head");
+    check(template.select(".links-frame > .links-heading .links-page-head").size() == 1
+        && template.select(".links-frame > .links-layout > .links-main").size() == 1
+        && template.select(".links-frame > .links-layout > .links-sidebar").size() == 1,
+      "The links masthead spans the frame independently of the content and sidebar columns");
     var scene = wallpaperScope(root, "host='links', bannerSource=${displayCfg?.['cover_source']}, candidate=${displayCfg?.['cover_image']}, defaultBanner='/scenery.webp'",
       template.selectFirst(".links-page-scene"));
     var attachment = "/upload/cover.webp";
@@ -784,6 +788,82 @@ public class TemplateDataChecks {
     check(blankDescription.select(".links-page-head > p").isEmpty(), "links masthead omits a blank description");
   }
 
+  public record HomeLinksFinder(List<Map<String, Object>> groups) {
+    public List<Map<String, Object>> groupBy() { return groups; }
+  }
+
+  public static class HomeLinksPluginFinder {
+    public boolean available(String name, String version) {
+      return name.equals("PluginLinks") && version.equals(">=2.2.1");
+    }
+  }
+
+  private static void homeLinksLimit(Path root) throws Exception {
+    record Sample(String label, Object limit, List<String> groups, int count, List<String> firstLinks) {}
+
+    var widget = Files.readString(root.resolve("templates/modules/widgets/links.html"));
+    var groups = new ArrayList<Map<String, Object>>();
+    for (var entry : List.of(Map.entry("personal", 4), Map.entry("empty", 0),
+        Map.entry("friends", 9), Map.entry("archive", 404))) {
+      var links = new ArrayList<Map<String, Object>>();
+      for (int i = 1; i <= entry.getValue(); i++) {
+        String id = entry.getKey() + i;
+        links.add(map("spec", map("displayName", id, "url", "https://fixture.test/" + id, "logo", "", "description", "")));
+      }
+      groups.add(map("metadata", map("name", entry.getKey()), "links", links));
+    }
+
+    var samples = List.of(
+      new Sample("numeric string across groups", "6", List.of(), 6,
+        List.of("personal1", "personal2", "personal3", "personal4", "friends1", "friends2")),
+      new Sample("selection before limiting in finder order", 2, List.of("archive", "friends"), 2, List.of("friends1", "friends2")),
+      new Sample("legacy decimal count", "2.5", List.of(), 3, List.of("personal1", "personal2", "personal3")),
+      new Sample("zero shows all", 0, List.of(), 417, List.of("personal1")),
+      new Sample("missing count shows all", null, List.of(), 417, List.of("personal1")),
+      new Sample("invalid count shows selected group", "invalid", List.of("friends"), 9, List.of("friends1")),
+      new Sample("limit above group size", 100, List.of("friends"), 9, List.of("friends1")),
+      new Sample("empty group", "6", List.of("empty"), 0, List.of()),
+      new Sample("unknown group", "6", List.of("missing"), 0, List.of()));
+    for (var sample : samples) {
+      var settings = map("enable_links", true, "links_title", "友链", "links_subtitle", "", "links_groups", sample.groups());
+      if (sample.limit() != null) settings.put("links_count", sample.limit());
+      var config = map("pages", map("index", map("links_settings", settings)));
+      for (Object shape : new Object[] {config, MAPPER.valueToTree(config)}) {
+        var page = Jsoup.parse(render(widget, map("theme", map("config", shape),
+          "pluginFinder", new HomeLinksPluginFinder(), "linkFinder", new HomeLinksFinder(groups))));
+        var cards = page.select("#index-links-grid > a");
+        var expected = sample.firstLinks().stream().map(id -> "https://fixture.test/" + id).toList();
+        check(cards.size() == sample.count() && cards.eachAttr("href").stream().limit(expected.size()).toList().equals(expected)
+            && page.select("[data-index-links-empty]").size() == (sample.count() == 0 ? 1 : 0),
+          "home links: " + sample.label() + " " + shape.getClass().getSimpleName());
+      }
+    }
+    var disabledConfig = map("pages", map("index", map("links_settings", map("enable_links", true,
+      "links_title", "友链", "links_subtitle", ""))));
+    var fallback = Jsoup.parse(render(widget, map("theme", map("config", disabledConfig), "pluginFinder", new DisabledPluginFinder())));
+    check(fallback.text().contains("需要安装友链插件") && fallback.select("#index-links-grid").isEmpty(),
+      "home links renders the plugin fallback without a link finder");
+  }
+
+  private static void homeLinkDescriptions(Path root) throws Exception {
+    var card = parse(root, "modules/widgets/links.html").getElementsByAttributeValue("th:href", "${link.spec.url}").first();
+    card.removeAttr("th:each");
+    for (String[] sample : new String[][] {
+      {"前段<br>后段", "前段 后段"},
+      {" 首行<br/><BR />\r\n<strong class='note'>祝你开心</strong> ", "首行 祝你开心"},
+      {"第一行\r\n\t第二行", "第一行 第二行"},
+      {"博客 \"A&B\"，2 < 3，5 > 4", "博客 \"A&B\"，2 < 3，5 > 4"},
+      {null, ""}, {"", ""}, {" \t ", ""}, {"<Br />", ""}
+    }) {
+      var spec = map("displayName", "Fixture", "url", "/friend", "logo", "", "description", sample[0]);
+      var rendered = Jsoup.parse(render(card.outerHtml(), map("link", map("spec", spec)))).selectFirst("a");
+      var description = rendered.selectFirst("span + span");
+      String expectedText = sample[1].isEmpty() ? "No description" : sample[1];
+      check(sample[1].equals(rendered.attr("title")) && expectedText.equals(description.wholeText()) && description.children().isEmpty(),
+        "home link description and title for " + sample[0]);
+    }
+  }
+
   private static void linkGroupMarks(Path root) throws Exception {
     var mark = parse(root, "modules/links/directory.html")
       .getElementsByAttributeValue("th:fragment", "groupMark(icon)").first().clone()
@@ -836,9 +916,10 @@ public class TemplateDataChecks {
   private static void linksLayoutSelection(Path root) throws Exception {
     var layout = parse(root, "modules/links/layout.html");
     var probe = new Element("div").attr("th:with", layout.selectFirst("html").attr("th:with"));
-    probe.appendChild(layout.selectFirst("link[data-links-layout-style]").clone());
+    layout.select("link[data-swup-page-style]").forEach(style -> probe.appendChild(style.clone()));
     probe.appendChild(new Element("main")
       .attr("data-page-entry", layout.selectFirst("main#swup").attr("data-page-entry"))
+      .attr("th:data-page-entry-version", layout.selectFirst("main#swup").attr("th:data-page-entry-version"))
       .attr("th:data-overview", "${directorySpec['overview']}"));
     var valid = Set.of("land", "silk", "avatars", "editorial", "stars");
     for (String value : new String[] {null, "", "classic", "terrain", "fold", "invalid",
@@ -848,10 +929,13 @@ public class TemplateDataChecks {
       for (Object shape : new Object[] {config, MAPPER.valueToTree(config)}) {
         var theme = map("config", shape, "spec", map("version", "test"));
         var page = Jsoup.parse(render(probe.outerHtml(), map("theme", theme)));
-        check(page.select("link[data-links-layout-style]").size() == 1
-          && page.selectFirst("link").attr("href").equals("/assets/css/links-" + expected + ".css?v=test"),
-          "links layout CSS matches " + value + " " + shape.getClass().getSimpleName());
         var target = page.selectFirst("main");
+        var version = target.attr("data-page-entry-version");
+        var styles = List.of("base", "catalog", expected).stream()
+          .map(name -> "/assets/css/links-" + name + ".css?v=" + version).toList();
+        check(version.startsWith("test-") && page.select("link[data-links-layout-style]").size() == 1
+          && page.select("link").eachAttr("href").equals(styles),
+          "links layout CSS matches the entry version and layout " + value + " " + shape.getClass().getSimpleName());
         check(target.attr("data-page-entry").equals("links")
           && target.attr("data-overview").equals("modules/links/layouts/" + expected),
           "links layout entry and overview match " + value + " " + shape.getClass().getSimpleName());
@@ -1233,6 +1317,8 @@ public class TemplateDataChecks {
     doubanBanner(root);
     linksCover(root);
     bangumiSidebarShell(root);
+    homeLinksLimit(root);
+    homeLinkDescriptions(root);
     linkGroupMarks(root);
     linkDirectoryInitialState(root);
     linksLayoutSelection(root);

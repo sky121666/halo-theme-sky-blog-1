@@ -6,11 +6,11 @@
       'silk': {'scene': 'silk-wisteria', 'overview': 'modules/links/layouts/silk', 'preview': 6, 'mastheadSearch': true},
       'avatars': {'scene': 'avatars-gallery', 'overview': 'modules/links/layouts/avatars', 'preview': 6},
       'editorial': {'scene': 'editorial-scene', 'overview': 'modules/links/layouts/editorial', 'preview': 6, 'mastheadSearch': true},
-      'stars': {'scene': 'stars-atmosphere', 'overview': 'modules/links/layouts/stars', 'preview': 6}
+      'stars': {'scene': 'stars-atmosphere', 'overview': 'modules/links/layouts/stars', 'preview': 6, 'mastheadSearch': true}
     })},
     directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
     directorySpec=${registry.get(directoryMode)},
-    linksAssetVersion=${theme.spec.version + '-feed.2'}">
+    linksAssetVersion=${theme.spec.version + '-layout.2'}">
   <!-- ========================================== -->
   <!--        友情链接页面布局                     -->
   <!-- 路由：/links                               -->
@@ -34,11 +34,11 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!-- 主题样式 -->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion + '-sidebar.2'})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
     <link rel="stylesheet" data-swup-page-style
-      th:href="@{/assets/css/links-catalog.css?v={version}(version=${theme.spec.version})}" />
+      th:href="@{/assets/css/links-catalog.css?v={version}(version=${linksAssetVersion})}" />
     <link rel="stylesheet" data-swup-page-style data-links-layout-style
-      th:href="@{'/assets/css/links-' + ${directoryMode} + '.css'(v=${theme.spec.version})}" />
+      th:href="@{'/assets/css/links-' + ${directoryMode} + '.css'(v=${linksAssetVersion})}" />
   </head>
 
   <body
@@ -58,7 +58,7 @@
 
       <!-- 主要内容区域 -->
       <main id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
-        th:data-page-entry-version="${linksAssetVersion}" class="mt-6 flex-1 md:mt-8">
+        th:data-page-entry-version="${linksAssetVersion}" class="flex-1">
         <th:block th:replace="~{modules/component-settings :: sidebar('links',
           ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
       </main>
