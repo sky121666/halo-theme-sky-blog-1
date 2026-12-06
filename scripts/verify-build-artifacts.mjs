@@ -38,7 +38,6 @@ const logicalChunks = [
   "modal-focus",
   "navigation-policy",
   "page",
-  "sticky-sidebar",
   "toc-utils",
   "widget-components",
   "bangumi-sidebar",

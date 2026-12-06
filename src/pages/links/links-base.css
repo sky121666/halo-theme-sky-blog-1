@@ -119,11 +119,8 @@
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     margin-block-start: 0;
-    top: calc(var(--links-nav-height) + 1rem);
-  }
-
-  :where([data-links-page]) .links-sidebar[data-sticky-fit] {
     position: sticky;
+    top: calc(var(--links-nav-height) + 1rem);
   }
 }
 :where([data-links-page]) .links-directory-empty {
