@@ -286,9 +286,10 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     const target = incoming && getPage(incoming);
     if (!incoming || !target) throw new Error("目标响应未提供可替换的主题页面");
     visit.a11y.focus = { selector: containers[0], wait: !visit.to.hash };
-    const cover = target.page === "page"
-      ? stagePageCover(target.content, new URL(visit.to.url, window.location.href), visit.from.url)
-      : undefined;
+    const cover =
+      target.page === "page"
+        ? stagePageCover(target.content, new URL(visit.to.url, window.location.href), visit.from.url)
+        : undefined;
     if (cover) covers.set(visit, cover);
     try {
       const prepared = await Promise.all([prepare(incoming, target, false), cover?.ready]).catch((error: unknown) => {

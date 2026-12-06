@@ -48,7 +48,7 @@ node scripts/migrate-theme-settings.mjs theme-config.before.json > theme-config.
 3. 使用已授权的 Halo 后台或管理工具，将可迁移项直接保存到该站点的 Sky Blog Theme 设置。仅更新本次迁移涉及的设置，保留新版中无关配置。跳过已移除的播放器、加载屏等字段。缺少写入能力时，交付待导入的配置或可直接填写的后台清单，并标明尚未应用。
 4. 保存后重新读取设置，报告已迁移、需人工处理的项目以及回滚备份位置。
 
-升级与迁移指南：https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.3/docs/releases/upgrade-to-3.md
+升级与迁移指南：https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.4/docs/releases/upgrade-to-3.md
 ```
 
 ## 3. 手动处理破坏性变更
