@@ -2010,6 +2010,7 @@ spec:
             - { label: 首页, value: index }
             - { label: 分类页, value: category }
             - { label: 标签页, value: tag }
+            - { label: 商城页, value: shop }
         - $formkit: hidden
           id: sky_post_list_navigation_rule_options
           ignore: true
@@ -3323,7 +3324,7 @@ spec:
                 - $cmp: SkyBlogSettingsRules
                   props:
                     sectionId: sky-post-list-rules
-                    description: 为首页、分类页和标签页设置文章列表样式、页内导航和替代封面。
+                    description: 为首页、分类页和标签页设置文章列表样式、页内导航和替代封面；商城页使用其中的页内导航样式。
                     count: $get(sky_rule_count_post_list).value
                     priority: *sky_scene_priority
                   children:
@@ -4486,7 +4487,7 @@ spec:
                   props:
                     fieldId: sky_home_layout_order
                     label: 显示的模块与顺序
-                    help: 拖动手柄或点击箭头调整顺序。加入布局的图库和友链显示在正文列。
+                    help: 拖动手柄或点击箭头调整顺序。加入布局的图库、友链和商店精选显示在正文列。
                     selected: "$get(sky_home_layout_order).value"
                     options: &sky_home_layout_options
                       - { label: 热力图, value: heatmap }
@@ -4494,6 +4495,7 @@ spec:
                       - { label: 文章与瞬间, value: tabs_group }
                       - { label: 图库, value: gallery }
                       - { label: 友链, value: links }
+                      - { label: 商店精选, value: shop, source: 插件 → 商城 }
                 - $cmp: SkyBlogHomeLayoutNotice
                   if: $get(index_enable_custom_layout).value === true
                   key: sky_home_layout_excluded_summary
@@ -4512,6 +4514,7 @@ spec:
                           else: "$: undefined"
                       gallery: $get(enable_gallery).value
                       links: $get(enable_links).value
+                      shop: "$get(sky_home_content_status).value.shopShowcaseEnabled"
               __raw__sectionsSchema:
                 outer:
                   attrs:
@@ -4996,12 +4999,13 @@ spec:
                 - $formkit: hidden
                   id: sky_home_content_status
                   ignore: true
-                  value: { pluginsLoaded: false, githubConfigured: null, moments: "", photos: "", links: "", docs: "" }
+                  value: { pluginsLoaded: false, githubConfigured: null, shopShowcaseEnabled: null, moments: "", photos: "", links: "", docs: "" }
                 - $cmp: SkyBlogHomeContentStatus
                   props:
                     stateId: sky_home_content_status
                     active: '$get(sky_page_section).value === "index" && $get(sky_home_section).value === "modules"'
                     checkGithub: '$get(index_show_heatmap).value === true && $get(sky_home_heatmap_type).value === "github"'
+                    checkShop: '$get(sky_page_section).value === "index" && $get(sky_home_section).value === "layout" && $get(index_enable_custom_layout).value === true'
                 - $el: details
                   attrs:
                     class: sky-settings-details sky-home-content-card
@@ -7281,6 +7285,7 @@ spec:
               show_catalog_count: true
             display_settings:
               catalog_filter_layout: sidebar
+              enable_share: true
               enable_related_products: true
               related_count: 4
               enable_guest_cart_badge: true
@@ -7290,7 +7295,13 @@ spec:
               image: ""
             home_showcase:
               enable: false
+              title: 商店新上架
+              count: 4
           children:
+            - $el: p
+              attrs:
+                class: mb-3 max-w-lg text-sm text-gray-600
+              children: 适用于 Halo 商业版商城；商城总开关与支付/游客结算在 Halo「系统设置」管理。导航购物车、悬浮栏、分享渠道和分类导航样式在「公共组件」设置，卡片光晕在「视觉系统」设置。
             - $formkit: group
               name: basic_info
               label: 商店页头
@@ -7299,37 +7310,62 @@ spec:
                   name: page_title
                   label: 主标题
                   value: 精选商店
+                  placeholder: 精选商店
+                  help: 同时用作商品目录页的页面标题与 SEO 标题。留空时回退为「精选商店」。
+                  validation: length:0,40
                 - $formkit: text
                   name: page_subtitle
                   label: 副标题
                   value: 数字主题、插件工具、精选出版物与工作室好物
+                  placeholder: 数字主题、插件工具、精选出版物与工作室好物
+                  help: 显示在目录主标题下方并用于目录页描述。清空后隐藏副标题。
+                  validation: length:0,120
                 - $formkit: switch
                   name: show_catalog_count
                   label: 显示商品数量
+                  help: 未启用筛选条件时，在标题旁显示当前商品总数。
                   value: true
             - $formkit: group
               name: display_settings
               label: 展示与交互
               children:
-                - $formkit: select
+                - $formkit: radio
                   name: catalog_filter_layout
+                  id: sky_shop_catalog_filter_layout
+                  key: sky_shop_catalog_filter_layout
                   label: 桌面筛选布局
+                  __raw__outer-class: *sky_settings_preview_outer_class
+                  fieldset-class: *sky_settings_list_display_fieldset_class
+                  __raw__legend-class: *sky_settings_preview_legend_class
+                  options-class: *sky_settings_preview_options_class
+                  wrapper-class: *sky_settings_preview_wrapper_class
+                  __raw__sectionsSchema: *sky_settings_preview_label
                   value: sidebar
-                  help: 左侧常驻分类和价格，或在顶部显示分类并按需展开价格。手机使用筛选抽屉。
+                  help: 左侧常驻分类和价格，或在顶部显示分类并按需展开价格。手机统一使用筛选抽屉。
                   options:
                     - label: 左侧筛选栏
                       value: sidebar
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/shop/filter-sidebar.svg }
                     - label: 顶部筛选条
                       value: toolbar
+                      attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/shop/filter-toolbar.svg }
+                - $formkit: switch
+                  name: enable_share
+                  id: sky_shop_enable_share
+                  label: 显示分享按钮
+                  help: 同时控制商品详情页头与悬浮栏的分享入口；分享渠道在「公共组件 → 分享规则」按商品详情页配置。
+                  value: true
                 - $formkit: switch
                   name: enable_related_products
                   id: sky_shop_enable_related_products
                   label: 商品详情推荐
+                  help: 在商品详情底部优先展示同分类商品，不足时回退为「更多商品」。
                   value: true
                 - $formkit: number
                   name: related_count
                   key: sky_shop_related_count
                   label: 推荐商品数
+                  help: 建议为 2–8 个；桌面端每行展示 4 张紧凑卡片。
                   value: 4
                   min: 2
                   max: 8
@@ -7340,11 +7376,12 @@ spec:
                 - $formkit: switch
                   name: enable_guest_cart_badge
                   label: 游客购物车角标
-                  help: Halo 开启游客结算后，显示游客当前会话的购物车数量。
+                  help: Halo 开启游客结算后，显示游客当前会话的购物车数量。关闭时不主动探测游客结算配置。
                   value: true
                 - $formkit: switch
                   name: enable_3d_ring_gallery
                   label: 多图环视画廊
+                  help: 桌面端且商品拥有 3 张及以上可用图片时启用轻景深环视；手机和减弱动态效果模式保持平面浏览。
                   value: true
             - $formkit: group
               name: cover_fallback
@@ -7380,13 +7417,39 @@ spec:
               children:
                 - $formkit: switch
                   name: enable
+                  id: sky_shop_home_showcase_enable
                   label: 在首页展示精选商品
-                  help: 商城启用时展示近期上架商品。
+                  help: 商城启用时异步展示近期上架商品。如首页开启了「自定义模块布局」，请在「页面 → 首页 → 模块布局」加入「商店精选」并调整顺序。
                   value: false
+                - $formkit: text
+                  name: title
+                  key: sky_shop_home_showcase_title
+                  label: 栏目名称
+                  value: 商店新上架
+                  placeholder: 商店新上架
+                  validation: length:0,40
+                  if: $get(sky_shop_home_showcase_enable).value === true
+                  preserve: true
+                - $formkit: number
+                  name: count
+                  key: sky_shop_home_showcase_count
+                  label: 展示商品数
+                  help: 可填 2–8 个，默认 4 个。
+                  value: 4
+                  min: 2
+                  max: 8
+                  step: 1
+                  validation: number|between:2,8
+                  if: $get(sky_shop_home_showcase_enable).value === true
+                  preserve: true
           __raw__sectionsSchema:
             outer:
               attrs:
                 hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'shop' || $get(sky_show_shop).value === false
+                data-sky-settings-reveal: "sky_plugin_settings_section:editor sky_plugin_section:shop"
+                data-sky-settings-section: 商城
+                data-sky-settings-fallback: "sky_plugin_settings_section:visibility"
+                data-sky-settings-fallback-focus: '#sky-plugin-entry-shop button[role="switch"]'
         - $formkit: group
           name: visible_modules
           label: 设置入口管理
@@ -7470,6 +7533,10 @@ spec:
               wrapper-class: *sky_settings_inline_switch_wrapper_class
               label: 商城
               value: true
+              __raw__sectionsSchema:
+                outer:
+                  attrs:
+                    id: sky-plugin-entry-shop
           __raw__sectionsSchema:
             outer:
               attrs:

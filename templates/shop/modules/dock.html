@@ -18,7 +18,8 @@
   </th:block>
 
   <th:block th:fragment="commonActions(isCatalog, hasShare)"
-    th:with="showCart=${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}">
+    th:with="showCart=${theme.config?.components?.nav?.right_settings?.show_shop_cart != false},
+             enableShare=${hasShare and theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'}">
     <!-- 全部商品入口 -->
     <div th:if="${side}">
       <span class="text-sm whitespace-nowrap hidden sm:block">全部商品</span>
@@ -37,7 +38,7 @@
     </a>
 
     <!-- 详情页分享按钮 -->
-    <th:block th:if="${hasShare}">
+    <th:block th:if="${enableShare}">
       <div th:if="${side}">
         <span class="text-sm whitespace-nowrap hidden sm:block">分享商品</span>
         <button type="button" class="btn btn-circle dock-btn"

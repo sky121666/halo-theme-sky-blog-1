@@ -32,11 +32,11 @@ async function fetchJson(url, signal) {
 }
 
 export const SkyBlogHomeContentStatus = defineComponent({
-  props: { active: Boolean, checkGithub: Boolean, stateId: String },
+  props: { active: Boolean, checkGithub: Boolean, checkShop: Boolean, stateId: String },
   setup(props) {
     const controller = new AbortController();
     let requestedPlugins = false;
-    let requestedGithub = false;
+    let requestedThemeConfig = false;
 
     function update(patch) {
       if (controller.signal.aborted) return;
@@ -45,10 +45,9 @@ export const SkyBlogHomeContentStatus = defineComponent({
     }
 
     watch(
-      () => [props.active, props.checkGithub],
-      ([active, checkGithub]) => {
-        if (!active) return;
-        if (!requestedPlugins) {
+      () => [props.active, props.checkGithub, props.checkShop],
+      ([active, checkGithub, checkShop]) => {
+        if (active && !requestedPlugins) {
           requestedPlugins = true;
           void fetchJson("/apis/api.console.halo.run/v1alpha1/plugins?size=0", controller.signal)
             .then(({ items, last }) => {
@@ -63,10 +62,15 @@ export const SkyBlogHomeContentStatus = defineComponent({
             .catch(() => ({}))
             .then((messages) => update({ ...messages, pluginsLoaded: true }));
         }
-        if (checkGithub && !requestedGithub) {
-          requestedGithub = true;
+        if (((active && checkGithub) || checkShop) && !requestedThemeConfig) {
+          requestedThemeConfig = true;
           void fetchJson("/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config", controller.signal)
-            .then(({ general }) => update({ githubConfigured: Boolean(general?.github?.username?.trim()) }))
+            .then(({ general, plugins }) =>
+              update({
+                githubConfigured: Boolean(general?.github?.username?.trim()),
+                shopShowcaseEnabled: plugins?.shop?.home_showcase?.enable === true,
+              }),
+            )
             .catch(() => {});
         }
       },

@@ -32,12 +32,17 @@
 
   <th:block th:fragment="homeSource">
     <th:block th:if="${#ctx.getVariable('productFinder') != null}"
-      th:with="featured=${productFinder.list({page: 1, size: 4, sort: {'id,desc'}})}">
+      th:with="homeCfg=${theme.config?.['plugins']?.['shop']?.['home_showcase']},
+               rawTitle=${homeCfg?.['title'] != null ? #strings.trim(#strings.toString(homeCfg['title'])) : ''},
+               sectionTitle=${!#strings.isEmpty(rawTitle) ? rawTitle : '商店新上架'},
+               countSetting=${homeCfg?.['count'] != null ? #strings.trim(#strings.toString(homeCfg['count'])) : ''},
+               count=${countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4},
+               featured=${productFinder.list({page: 1, size: count, sort: {'id,desc'}})}">
       <template data-shop-home-source th:if="${!featured.items.isEmpty()}">
         <th:block th:replace="~{shop/modules/custom-styles}" />
         <section class="shop-entry sky-shop-shelf" aria-labelledby="sky-shop-home-title">
           <div class="sky-shop-shelf__head">
-            <h2 id="sky-shop-home-title">商店新上架</h2>
+            <h2 id="sky-shop-home-title" th:text="${sectionTitle}">商店新上架</h2>
             <a class="sky-shop-shelf__link" th:href="@{/shop/products}">
               全部商品 <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
             </a>

@@ -1176,6 +1176,14 @@
   gap: clamp(10px, 1.8vw, 20px);
 }
 
+[data-shop-home-showcase="main"] .sky-shop-shelf {
+  margin-block: 0;
+}
+
+[data-shop-home-showcase="main"] .sky-shop-shelf__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}
+
 .sky-shop-card--compact .sky-shop-card__info {
   padding: clamp(10px, 1.6vw, 15px);
 }

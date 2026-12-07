@@ -61,3 +61,23 @@ test("按选项顺序列出已加入且关闭的模块，无关模块与就绪�
   );
   assert.equal(notice([{ id: "gallery" }, "retired"], enabled), "");
 });
+
+test("来自插件分组的商店精选提示正确的开启位置", () => {
+  const withShop = [...options, { value: "shop", label: "商店精选", source: "插件 → 商城" }];
+  assert.equal(
+    homeLayoutNotice({ selected: ["gallery"], options: withShop, enabled: { gallery: true, shop: true } }),
+    "商店精选已开启，尚未加入首页模块布局。",
+  );
+  assert.equal(
+    homeLayoutNotice({ selected: ["gallery", "shop"], options: withShop, enabled: { gallery: true, shop: false } }),
+    "商店精选已加入布局，尚未在「插件 → 商城」中开启。",
+  );
+  assert.equal(
+    homeLayoutNotice({ selected: ["gallery", "shop"], options: withShop, enabled: { gallery: false, shop: false } }),
+    "图库已加入布局，尚未在「内容模块」中开启。商店精选已加入布局，尚未在「插件 → 商城」中开启。",
+  );
+  assert.equal(
+    homeLayoutNotice({ selected: ["gallery", "shop"], options: withShop, enabled: { gallery: true, shop: null } }),
+    "",
+  );
+});

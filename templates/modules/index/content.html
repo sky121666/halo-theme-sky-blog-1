@@ -46,6 +46,11 @@
               />
               <th:block th:case="'gallery'" th:insert="~{modules/widgets/gallery :: gallery(context='main')}" />
               <th:block th:case="'links'" th:insert="~{modules/widgets/links :: links(context='main')}" />
+              <th:block th:case="'shop'">
+                <div hidden data-shop-home-showcase="main"
+                  th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
+                  th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
+              </th:block>
             </th:block>
           </th:block>
         </th:block>
@@ -58,14 +63,15 @@
       </aside>
     </div>
 
-    <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase
-      th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
-      th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
-
     <!-- ========== 首页扩展模块区域 ========== -->
 
     <!-- 默认底宽模块 (兼容老配置) -->
     <th:block th:unless="${theme.config.pages.index.index_layout?.enabled}">
+      <!-- 商店精选模块 -->
+      <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase="wide"
+        th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
+        th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
+
       <!-- 图库模块 -->
       <div class="mt-10 lg:mt-16">
         <th:block th:insert="~{modules/widgets/gallery :: gallery(context='main')}" />

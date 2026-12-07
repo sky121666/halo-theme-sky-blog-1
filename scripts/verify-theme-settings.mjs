@@ -230,6 +230,38 @@ test("友链配置迁移将停用布局改为开放远景，并保留其他展�
   }
 });
 
+test("配置迁移完整保留商城设置、显式关闭项与首页商店精选排序", () => {
+  const shop = {
+    basic_info: { page_title: "工作室商店", page_subtitle: "", show_catalog_count: false },
+    display_settings: {
+      catalog_filter_layout: "toolbar",
+      enable_share: false,
+      enable_related_products: false,
+      related_count: 6,
+      enable_guest_cart_badge: false,
+      enable_3d_ring_gallery: false,
+    },
+    cover_fallback: { mode: "image", image: "/upload/shop-fallback.webp" },
+    home_showcase: { enable: true, title: "精选好物", count: 6 },
+  };
+  const input = {
+    plugins: { shop, visible_modules: { shop: false } },
+    pages: { index: { index_layout: { enabled: true, modules: ["tabs_group", "shop", "links"] } } },
+    components: {
+      post_lists: {
+        defaults: { navigation_style: "chips" },
+        overrides: [{ host: "shop", navigation_style: "underline" }],
+      },
+    },
+  };
+  const migrated = migrateThemeSettings(input);
+  assert.deepEqual(migrated.plugins.shop, shop);
+  assert.equal(migrated.plugins.visible_modules.shop, false);
+  assert.deepEqual(migrated.pages.index.index_layout.modules, ["tabs_group", "shop", "links"]);
+  assert.deepEqual(migrated.components.post_lists.overrides, input.components.post_lists.overrides);
+  assert.deepEqual(migrateThemeSettings(migrated), migrated);
+});
+
 test("Swup 只替换设置变化的共享区，运行对应的挂载和页脚刷新", () => {
   const navigation = readFileSync(new URL("../src/common/navigation.ts", import.meta.url), "utf8");
   const start = navigation.indexOf("function syncThemeShell(");
