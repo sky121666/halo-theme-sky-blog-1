@@ -16,7 +16,7 @@
 
 - 先查共享技能 `halo-theme-commerce-contract` 的官方说明与固定源码，再按目标构建核对目录、商品链接、Finder 和交易组件。HTTP 目录和 `productFinder.list` 各用其参数类型及页大小上限，商品链接沿用 `product.permalink`。 [商城主题开发](https://docs.halo.run/developer-guide/shop/theme/) · [版本差异](https://docs.halo.run/developer-guide/shop/theme/api-changelog)
 - `plugins.shop.display_settings.catalog_filter_layout` 决定桌面左侧筛选栏或顶部筛选条。服务端同时决定所选结构和样式。两种布局共用目录查询、价格编辑与手机筛选抽屉。首页精选模块配置归属 `页面 → 首页 → 内容模块 → 插件模块`（`pages.index.shop_settings`，模板与迁移脚本兼容旧键 `plugins.shop.home_showcase`）；可选博客侧边栏「商店卡片」归属 `公共组件 → 侧边栏`（`shop_card` / `shop_card_config`），均通过 `/shop/products` 轻量片段（`skyShopShowcase=1` / `card`）按需加载且在商城停用或无商品时自动隐藏。 [目录入口](../../../../templates/shop/products.html) · [目录运行时](../../../../src/pages/shop/catalog.js) · [多布局架构](layout-architecture.md)
-- 当前文档复核日期、商城构建和实际验收范围以项目适配记录为准。核对目录模板、交易组件属性及访客访问时运行 `pnpm run verify:shop`，真实交易按对应授权和样本独立验收。 [商城适配记录](../../../../docs/system/adaptation/plugin-adaptation.md) · [商城检查](../../../../scripts/verify-shop-templates.mjs)
+- 当前文档复核日期、商城构建和实际验收范围以项目适配记录为准。核对目录模板、交易组件属性及访客访问时运行 `pnpm run verify:shop`，真实交易按对应授权和样本独立验收。 [商城适配记录](../../../../docs/system/adaptation/plugin-adaptation.md) · [商城属性检查](../../../../scripts/verify-shop-properties.mjs)
 
 ## 常用接入实例
 
@@ -27,7 +27,7 @@
 - **入口**从模板的 `applyEnabled` 和 `linkApplicationEnabled`，追到 `renderApplyCapability`、`canSubmitGuestApplication` 及申请接口。 [友链模板](../../../../templates/modules/links/content.html) · [运行时](../../../../src/apps/links/runtime.js) · [申请接口适配](../../../../src/apps/links/application.js)
 - **生效条件**读取主题入口开关和插件自助申请状态。新增友链按现有管理权限与访客条件显示直接添加、验证码提交或生成草稿。更新路径读取同一运行时，包括有权限时的后台编辑入口。
 - **回退**沿内容模板调用的申请片段核对有效提交地址、启用的留言入口和复制草稿。意外走草稿时，分别查首屏门控和运行时降级，重点看 `refreshApplyCaptcha`、提交响应及对应的错误分支。验证码错误或过期时保留已填资料和重试入口。
-- **验收**按改动核对可用分支、失败后的重试与实际结果。访客申请受理后检查待审核回执中的站点名称、地址、时间与状态。`verify:plugin-upgrades` 里有申请接口夹具，按实际覆盖区分夹具与目标实例。 [申请接口检查](../../../../scripts/verify-plugin-upgrades.mjs)
+- **验收**按改动核对可用分支、失败后的重试与实际结果。访客申请受理后检查待审核回执中的站点名称、地址、时间与状态，通过 `pnpm run verify:plugins:deep` 与目标 Halo 实例核验真实路由与接口。 [实机路由巡检](../../../../scripts/verify-plugin-pages.mjs)
 
 ### 浏览、评论与媒体
 

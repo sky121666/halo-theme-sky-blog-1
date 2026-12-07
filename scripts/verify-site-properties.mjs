@@ -291,3 +291,28 @@ test("SITE-PBT 12. 全站模板与静态二维码页零内联 DOM 事件属性 (
   }
   assert.equal(inlineEventRe.test(readText("src/static/qrcode/qrcode-share.html")), false, "qrcode-share.html has inline event handler");
 });
+
+test("SITE-PBT 13. 发布 .zip 硬准则：严禁打入 scripts/、src/、docs/、测试或本地 QA 文件", () => {
+  const pkg = JSON.parse(readText("package.json"));
+  const buildCmd = String(pkg.scripts?.build || "");
+  assert.match(buildCmd, /\btheme-package\b/, "package.json scripts.build must invoke theme-package");
+  assert.equal(
+    /\btheme-package\b[^&|;]*(?:\s-a\b|\s--all\b)/.test(buildCmd),
+    false,
+    "package.json scripts.build must NEVER pass -a/--all to theme-package",
+  );
+  assert.match(buildCmd, /\bverify:seo:package\b/, "package.json scripts.build must run verify:seo:package");
+
+  const seoChecker = readText("scripts/verify-seo-contracts.mjs");
+  assert.match(seoChecker, /\bscripts\b/, "verify-seo-contracts.mjs must explicitly forbid scripts/ in zip archive");
+
+  const cliPath = join(ROOT, "node_modules/@halo-dev/theme-package-cli/index.js");
+  if (existsSync(cliPath)) {
+    const cli = readFileSync(cliPath, "utf8");
+    const essential = cli.match(/const\s+essentialPaths\s*=\s*\[([\s\S]*?)\];/);
+    assert.ok(essential, "theme-package-cli essentialPaths block not found");
+    for (const banned of ["scripts", "src/", "docs/", ".local-qa", ".agents", "test"]) {
+      assert.equal(essential[1].includes(banned), false, `theme-package-cli essentialPaths must not include ${banned}`);
+    }
+  }
+});

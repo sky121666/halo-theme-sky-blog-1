@@ -13,8 +13,9 @@
 | `pnpm verify:plugins`          | 检查本地 Halo 核心插件页是否可访问            |
 | `pnpm verify:plugins:deep`     | 做更完整的插件页面和接口 smoke 检查           |
 | `pnpm verify:plugin-versions`  | 通过 Halo 后端 API 检查插件安装版本和主题契约 |
-| `pnpm verify:plugin-contracts` | 校验契约清单、文档矩阵和关键模板断言          |
-| `pnpm verify:theme-settings`    | 校验主题配置迁移与 Swup 设置同步              |
+| `pnpm verify:shop`             | 校验商城属性不变量、YAML 别名与状态边界        |
+| `pnpm verify:site`             | 校验全站不变量、零内联事件与 `.zip` 排除守卫   |
+| `pnpm verify:theme-settings`   | 校验主题配置迁移与 Swup 设置同步              |
 
 构建默认执行全套纯 Node 配置、契约、属性与产物回归（含 `verify:shop` 与 `verify:site`）。原离线 Java 模板夹具已迁出 Git 跟踪以保持主题仓库纯前端；真实页面路由验收使用 `pnpm verify:plugins` 与本地 Halo 实例。认证显隐回归还可通过 `HALO_AUTH_CORE_SCRIPT` 读取目标 Halo 的核心认证脚本。记录验收结果时注明 Halo 版本。
 

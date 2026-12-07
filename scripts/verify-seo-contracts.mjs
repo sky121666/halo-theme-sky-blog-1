@@ -291,13 +291,13 @@ function createArchiveReader(requestedPath) {
 function verifyThemePackage(context) {
   const releaseDirectory = /^(?:templates\/|ui-plugin\/dist\/|i18n\/)/;
   const releaseRootFile = /^(?:README\.md|LICENSE|screenshot\.(?:png|jpe?g|webp)|[^/]+\.ya?ml)$/;
-  const forbiddenPart = /^(?:\.{1,2}|\.git|\.env(?:\..*)?|\.local-qa|\.DS_Store|node_modules)$/i;
+  const forbiddenPart = /^(?:\.{1,2}|\.git|\.github|\.agents|\.env(?:\..*)?|\.local-qa|\.DS_Store|node_modules|scripts|src|docs|tests?|__tests__|dist)$/i;
   for (const file of context.files) {
     if (
       (!releaseDirectory.test(file) && !releaseRootFile.test(file)) ||
       file.split("/").some((part) => !part || forbiddenPart.test(part)) ||
       file.includes("\\") ||
-      /\.(?:map|log)$/i.test(file)
+      /\.(?:map|log|test\.[cm]?[jt]s|spec\.[cm]?[jt]s)$/i.test(file)
     ) {
       fail(`主题包含非发布文件：${file}`);
     }
