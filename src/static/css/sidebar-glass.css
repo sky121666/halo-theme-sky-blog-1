@@ -44,6 +44,7 @@
   background:
     linear-gradient(105deg, var(--music-paper) 6%, color-mix(in srgb, var(--music-veil) calc(.65 * var(--music-strength)), transparent) 42%, transparent 90%),
     color-mix(in srgb, var(--music-veil) calc(var(--music-density) * var(--music-strength)), transparent);
+  -webkit-backdrop-filter: blur(.8px) saturate(1.4) brightness(var(--music-light)) var(--music-lens, );
   backdrop-filter: blur(.8px) saturate(1.4) brightness(var(--music-light)) var(--music-lens, );
 
 }

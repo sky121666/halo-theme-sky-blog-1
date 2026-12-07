@@ -216,7 +216,7 @@ export function analyzeHeadingHierarchy(headingElements) {
 }
 
 /** Document coordinates also work for headings inside positioned ancestors. */
-export function headingDocumentTop(element) {
+function headingDocumentTop(element) {
   return element.getBoundingClientRect().top + window.scrollY;
 }
 

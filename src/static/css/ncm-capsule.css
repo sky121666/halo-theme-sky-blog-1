@@ -29,6 +29,7 @@
   color-scheme: inherit;
   /* The fixed host samples the page. A backdrop on its child only samples the host's compositing layer. */
   border-radius:24px;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
   backdrop-filter:blur(24px) saturate(180%);
 }
 [data-color-scheme="dark"] .ncm-capsule {
@@ -256,5 +257,5 @@
 
 @media (prefers-reduced-motion:reduce) {.nc-word[data-current] {transform:none;filter:none}}
 @media(prefers-contrast:more),(forced-colors:active) {.ncm-capsule .nc-lyrics button {opacity:1;filter:none}.nc-word[data-current] {color:var(--nc-ink)}}
-@media(prefers-reduced-transparency:reduce) {.ncm-capsule {backdrop-filter:none}.ncm-capsule .nc-shell {background:var(--nc-solid)}}
-@supports not (backdrop-filter:blur(1px)) {.ncm-capsule .nc-shell {background:var(--nc-solid)}}
+@media(prefers-reduced-transparency:reduce) {.ncm-capsule {-webkit-backdrop-filter:none;backdrop-filter:none}.ncm-capsule .nc-shell {background:var(--nc-solid)}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {.ncm-capsule .nc-shell {background:var(--nc-solid)}}

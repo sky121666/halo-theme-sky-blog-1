@@ -42,7 +42,7 @@ export async function requestLinkCaptcha({ signal, fetchImpl = fetch } = {}) {
   return captcha;
 }
 
-export function buildLinkApplicationPayload(values, challengeId) {
+function buildLinkApplicationPayload(values, challengeId) {
   return {
     url: values.url,
     displayName: values.displayName,

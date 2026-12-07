@@ -13,10 +13,10 @@ const PAGE_SIZE = 20;
 
 export const LINK_FEED_API = "/apis/api.link.halo.run/v1alpha1/linkfeeds";
 export const LINK_FEED_CONSOLE_API = "/apis/console.api.link.halo.run/v1alpha1/rss/items";
-export const LINK_FEED_UNREAD_SUMMARY_API = `${LINK_FEED_CONSOLE_API}/-/unread-summary`;
+const LINK_FEED_UNREAD_SUMMARY_API = `${LINK_FEED_CONSOLE_API}/-/unread-summary`;
 export const LINK_DETAIL_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/detail";
 export const LINK_FEED_DISCOVERY_API = "/apis/console.api.link.halo.run/v1alpha1/rss/discovery";
-export const LINK_AI_STATUS_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/ai-status";
+const LINK_AI_STATUS_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/ai-status";
 export const LINK_CORE_API = "/apis/core.halo.run/v1alpha1/links";
 export const CURRENT_USER_API = "/apis/api.console.halo.run/v1alpha1/users/-";
 export const USER_PERMISSIONS_API = "/apis/api.console.halo.run/v1alpha1/users";
@@ -51,7 +51,7 @@ function linkCatalog(value) {
   );
 }
 
-export function parseLinksState(source) {
+function parseLinksState(source) {
   const base = globalThis.location?.origin || "https://theme.local";
   const url = source instanceof URL ? source : new URL(String(source || "/links"), base);
   const state = {};
@@ -183,7 +183,7 @@ export function normalizeLinksUrl(source, context = {}) {
   return { ...result, url: applyLinksStateToUrl(input, result.state) };
 }
 
-export function historyPath(url) {
+function historyPath(url) {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
@@ -418,7 +418,7 @@ function metadataSubscriptions(documentNode, baseUrl) {
   return [...new Set(addresses)].join("\n");
 }
 
-export function parseSiteMetadata(html, baseUrl) {
+function parseSiteMetadata(html, baseUrl) {
   if (typeof DOMParser === "undefined") throw new Error("当前浏览器不支持网页元数据解析");
   const documentNode = new DOMParser().parseFromString(String(html || ""), "text/html");
   const generator = metadataValue(documentNode, ['meta[name="generator"]']);
