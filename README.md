@@ -17,6 +17,8 @@
 
 主题要求 **Halo 2.27.0 或更高版本**。
 
+商城页面（`/shop/products`、`/shop/products/{handle}` 等）需要 **Halo 商城版 2.27 及以上**；普通 Halo 版本不启用商城时不受影响。
+
 1. 在 Halo Console 打开「外观 → 主题 → 主题管理」，从应用市场安装 **Sky Blog Theme**，或者上传从 GitHub Releases 下载的主题 ZIP。
 2. 选择已安装的主题并启用，在「视觉系统」配置浅色、深色、壁纸和光晕。
 3. 在「公共组件」设置菜单、文章列表、侧边栏和悬浮栏，在「页面 → 首页」配置横幅与模块。 [3.x 配置文档](https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.5/docs/README.md) · [在线手册](https://5ee.net/docs/halo-theme-sky-blog-1/jianjie)

@@ -1,10 +1,14 @@
 # 视觉效果与 daisyUI
 
-## 组件和主题外观
+## 全站视觉系统兼容（强制基线）
 
-- **前台**在 Thymeleaf、Tailwind CSS、daisyUI 和项目图标体系中选用与行为匹配的组件。沿用当前页面的 Alpine.js 或原生交互。链接、按钮、表单和弹层保留相应的导航、焦点和反馈。
-- **配色与字体**沿用主题的外观初始化和字体配置。使用 `base-100`、`base-content`、`primary` 等主题语义色及其对应前景色，按实际 `data-theme` 和 `data-color-scheme` 检查主用明暗主题。站点的自定义颜色走现有配置。 [外观初始化](../../../../templates/modules/theme-script.html) · [字体加载](../../../../templates/modules/font-loader.html) · [Tailwind 入口](../../../../src/common/css/tailwind.css)
-- **视觉决策**根据真实内容的长度、密度、主要操作和阅读顺序决定排版。需要比较方向时用相同的数据和视口，比较构图和操作路径。案例中的列数、字号、过渡和装饰是按内容选择的方案。
+所有前台界面（含公共页、多布局专题与插件自定义页）都必须接入并完整尊重 Sky Blog 1 四项视觉基线：
+
+- **组件与交互选型**在 Thymeleaf、Tailwind CSS、daisyUI 5 与项目图标体系中选用语义匹配的组件，沿用页面 Alpine.js 或模块化原生交互，保留表单、导航、焦点环与操作反馈。
+- **主题配色 (`theme_settings`)**全量适配 `data-theme` 与 `data-color-scheme` 下的所有内置明暗主题（包含暖调浅色 `retro`/`cupcake`/`silk`、低彩度 `lofi`/`wireframe` 与各类暗色主题）。一律使用 `base-100`、`base-200`、`base-300`、`base-content`、`primary` 等语义 Token 及其前景色。**禁止**硬编码固定十六进制色或将表面与纯白直接混色（如 `color-mix(in oklch, var(--color-base-100) 58%, white)` 会漂白暖调主题）；派生态表面或边框优先使用 `color-mix(in oklab, var(--color-base-100) ..., var(--color-base-content) ...)`，避免在中性混色时触发无彩度色相偏移，并禁止用固定 `oklch(from ... L c h)` 强改明度破坏低彩度或高对比主题。保留边框对比度、`:focus-visible` 与 `forced-colors` 可用性。 [外观初始化](../../../../templates/modules/theme-script.html) · [Tailwind 入口](../../../../src/common/css/tailwind.css)
+- **全局背景 (`global_background`)**全面遵循全站背景系统（实色、`grid` 网格、`image` 壁纸、`surface` 表面层级）。内容宿主区保持在 `.relative.z-10` 之上，背景层挂载于 `#swup-page-extras`。**禁止**用 `body:has(...) { background-color: ... }` 或 `.sky-global-grid { display: none }` 抹除用户配置的壁纸或网格；存在壁纸时，卡片与面板表面需保留适度通透度以融入全局背景。 [壁纸与背景解析](../../../../templates/modules/global-background.html)
+- **字体系统 (`font_settings`)**沿用 `theme-script.html`、`font-loader.html` 与 `html.font-*` 注入的全站 `body_font`。**禁止**在业务页根容器重新声明 `font-family: var(--font-sans)` 覆盖主题字体；金额、数量与计数等数字对比项开启 `font-variant-numeric: tabular-nums`，等宽字体仅用于代码与明确标牌。 [字体加载](../../../../templates/modules/font-loader.html) · [基础样式](../../../../src/common/css/base.css)
+- **视觉决策**按真实内容长度、信息密度、主要操作路径和阅读顺序决定排版。对照相同数据与视口评估构图和操作效率，不照搬装饰性固定列数或写死高度。
 
 ## 公共导航与通栏封面
 
@@ -18,15 +22,23 @@
 
 ## 样式范围与布局隔离
 
-- 全站层只放主题共用能力。页面公共样式以页面根限定作用域，布局样式在相应根节点内使用语义类、主题变量和组件状态。局部冲突优先收紧选择器与样式归属，避免用全局覆盖或累加 `!important` 解决。作用域属性负责限定样式，布局资源由服务端选定。 [多布局架构](layout-architecture.md)
-- 保持现有全局 Tailwind 入口。当前通过 `source(none)` 与显式 `@source` 扫描模板和源码，在 `main.css` 共用工具类和 daisyUI 主题。检查变动后扫描仍覆盖所需工具类，生成目录与静态原型留在扫描范围外。布局独有材质、特效和专属 CSS 由选中资源提供，核对产物是否误入全局包。各布局共用同一套 Tailwind、daisyUI、Preflight 与主题变量。 [Tailwind 入口](../../../../src/common/css/tailwind.css) · [全局入口](../../../../src/common/main.ts)
+- 全站层只放主题共用能力。页面公共样式以页面根限定作用域，布局样式在相应根节点内使用语义类、主题变量和组件状态。局部冲突优先收紧选择器与样式归属，避免用全局覆盖、尾部重复覆写同文件旧变量，或累加 `!important` 掩盖冲突。作用域属性负责限定样式，布局资源由服务端选定。 [多布局架构](layout-architecture.md)
+- 保持现有全局 Tailwind 入口。当前通过 `source(none)` 与显式 `@source` 扫描模板和源码，在 `main.css` 共用工具类和 daisyUI 主题。若新界面模板不在 `templates/modules/**`（例如 `templates/shop/**`），须核对 `@source` 扫描范围或明确使用自包含语义样式，避免类名未编译失效；同时将生成目录与静态原型留在扫描范围外。各布局共用同一套 Tailwind、daisyUI、Preflight 与主题变量。 [Tailwind 入口](../../../../src/common/css/tailwind.css) · [全局入口](../../../../src/common/main.ts)
 
 ## 接入主题效果
 
-- **光晕**从 `visual_glow_catalog` 查目标和 owner。核对从全站、归属、页面到具体组件的选择器，再检查最终变量和样式。新界面优先接入现有目标。需要单独控制时核对目标确有设置与选择器支持。 [设置目录](../../../../settings.yaml) · [光晕模板](../../../../templates/modules/card-glow.html) · [共用 CSS](../../../../src/common/css/card-glow.css)
-- **交互状态**按目标适用情况复用 `.sky-glow-card`、`data-glow-owner`、`data-glow-component`、`data-glow-interaction` 与 `data-glow-trigger`。例如友链页的 `links-page` 规则目前匹配 `#swup[data-page="links"]` 下 owner 为 `personal` 的光晕卡片。分别核对触发元素、外框与后台作用范围。检查继承、自定义与关闭效果，以及独立的键盘焦点。
-- **导航指示线**沿用 `data-motion-tabs`。先让 `aria-current` 或 `aria-pressed` 与内容、筛选和 URL 同步。校验触屏、键盘、切换方向和减少动态效果偏好。 [通用指示线](../../../../src/common/js/tab-indicator.js) · [组件挂载](../../../../src/common/js/widgets.js)
-- **音乐小组件层级**复用播放器自身的层级设置。展开和收起时核对其他浮动控件与正文坐标保持一致。 [音乐小组件模板](../../../../templates/modules/ncm-player.html)
+- **光晕**从 `visual_glow_catalog` 查目标和 owner。所有卡片、列表项、状态汇总框与交互面板都应按目标接入 `.sky-glow-card`、`data-glow-owner`、`data-glow-component`、`data-glow-interaction` 与 `data-glow-trigger`。核对 `#swup[data-page="..."]` 与模板中实际 `data-page`、owner 和组件选择器是否匹配；若新增页面类型或插件入口使用默认 `data-page`（如 `page`）或专属页面标识，须核实已有目标覆盖或按需求补充注册，切勿挂了类名却因选择器不命中而退化为无效果。检查继承、自定义与后台关闭状态，以及独立的键盘 `:focus-visible`。 [设置目录](../../../../settings.yaml) · [光晕模板](../../../../templates/modules/card-glow.html) · [共用 CSS](../../../../src/common/css/card-glow.css)
+- **导航指示线**沿用 `data-motion-tabs`。先让 `aria-current` 或 `aria-pressed` / `aria-selected` 与内容、筛选和 URL 同步；校验触屏、键盘、切换方向与减少动态效果偏好。 [通用指示线](../../../../src/common/js/tab-indicator.js) · [组件挂载](../../../../src/common/js/widgets.js)
+- **音乐小组件与 Dock 层级**复用播放器与 Dock 自身的层级与位置设置；任何页面内置底部操作栏都须在开启 Dock（底部/侧边）和音乐胶囊展开/收起时互不遮挡。 [音乐小组件模板](../../../../templates/modules/ncm-player.html) · [浮动 Dock 样式](../../../../src/common/css/floating-dock.css)
+
+## 高质感动效与交互细节
+
+- **局部更新与状态保持**：筛选、排序、分页、视图切换、优惠券与收货地址选择不得以高频整页重载（`location.assign`）或整块 `root.innerHTML` 暴力重建响应每次微操（尤其禁止在键盘导航选项或输入防抖中销毁重写菜单节点），否则会导致闪烁、输入法（IME）中断、焦点丢失与滚动跳变。改用局部 `fetch` 更新列表容器、原地 DOM patch 或无刷新状态同步。
+- **合成器动效与平滑布局切换**：交互动效统一驱动合成器属性（`transform`、`opacity`）与短促自然曲线；共享转场与元素位移动画禁止直接动画化 `left`/`top`/`width`/`height` 等触发布局重排的属性。卡片多视图切换（如 Grid ↔ List）避免对图片强行做比例畸变，应将封面裁切/淡换与文字区错峰渐显分离。
+- **顶层弹层、抽屉与灯箱 (`<dialog>` / `[popover]`)**：使用 `@starting-style` 与 `transition-behavior: allow-discrete`（含 `overlay allow-discrete`）实现平滑且可打断的打开与关闭过渡，禁止关闭瞬间直接清空内容导致硬切；遮罩统一带背景模糊与可点击退场；接入焦点环与原触发元素焦点归还；图集/灯箱支持 `pointerdown`/`pointermove` 指针拖拽与触控滑动双通道，并补齐前后切换、键盘方向键与张数指示。 [弹层焦点管理](../../../../src/common/js/modal-focus.js)
+- **滑块、移动端能力对齐与触控人体工学**：双端范围滑块（如价格区间）禁止硬编码 `0~1000` 上限而不考虑实际商品极值，且必须处理两滑块交汇时的层级提升（当前操作端或靠左挤压时自动提高 `z-index`）与实时气泡读数；移动端抽屉必须完整保留桌面核心筛选能力（不可悄然丢失价格区间等条件）；`@media (pointer: coarse)` 下保持至少 `44×44px` 触控目标。
+- **分段导航与悬浮避让**：点击视野内标签页时平滑更新内容与指示线，禁止无缘由调用 `scrollIntoView` 导致页面突然跳跃；页面底部浮动栏（如移动端购买条）须同时避让 `[data-sky-dock]` 与 `.ncm-capsule` 的安全距离与 `env(safe-area-inset-bottom)`。
+- **减弱动态效果 (`prefers-reduced-motion`)**：使用 `@media (prefers-reduced-motion: no-preference)` 作为动效增强门控，或仅对位移/缩放类变换降级为温和透明度切换；**禁止**使用 `* { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }` 全局清零（会掩盖必要的过渡完成事件与功能状态反馈）。
 
 ## 遇到新组件时
 

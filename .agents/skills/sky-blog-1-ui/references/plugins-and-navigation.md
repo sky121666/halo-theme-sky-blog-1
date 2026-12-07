@@ -12,6 +12,12 @@
 - 用目标实例的官方入口复现。分别检查插件原生接口、组件或模板的返回，以及主题传参、挂载、样式和切页行为。主题可使用 Halo 明确支持的同名模板覆盖。官方接口直接复现的问题按插件版本、配置、操作、预期与实测记录，主题侧保留官方提供的能力和限制。
 - 权限由官方服务端执行。分别核对公开读取、本人操作和管理操作的实际权限。禁止用 CSS 隐藏、改写插件响应或新增代理来宣称已实现后端权限。
 
+## 商城适配
+
+- 先查共享技能 `halo-theme-commerce-contract` 的官方说明与固定源码，再按目标构建核对目录、商品链接、Finder 和交易组件。HTTP 目录和 `productFinder.list` 各用其参数类型及页大小上限，商品链接沿用 `product.permalink`。 [商城主题开发](https://docs.halo.run/developer-guide/shop/theme/) · [版本差异](https://docs.halo.run/developer-guide/shop/theme/api-changelog)
+- `plugins.shop.display_settings.catalog_filter_layout` 决定桌面左侧筛选栏或顶部筛选条。服务端同时决定所选结构和样式。两种布局共用目录查询、价格编辑与手机筛选抽屉。 [目录入口](../../../../templates/shop/products.html) · [目录运行时](../../../../src/pages/shop/catalog.js) · [多布局架构](layout-architecture.md)
+- 当前文档复核日期、商城构建和实际验收范围以项目适配记录为准。核对目录模板、交易组件属性及访客访问时运行 `pnpm run verify:shop`，真实交易按对应授权和样本独立验收。 [商城适配记录](../../../../docs/system/adaptation/plugin-adaptation.md) · [商城检查](../../../../scripts/verify-shop-templates.mjs)
+
 ## 常用接入实例
 
 以下从稳定的页面入口定位示例，拆出的片段和运行时按当前分支的调用关系查找。

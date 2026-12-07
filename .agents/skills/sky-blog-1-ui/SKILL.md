@@ -16,9 +16,10 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 | 改动 | 优先参考 |
 | --- | --- |
 | 公共 Header 与页首 Banner 的衔接、独立页封面 | [公共导航与通栏封面](references/appearance-and-daisyui.md#公共导航与通栏封面) |
-| 常规页面、组件、视觉或动效 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
-| 设置继承、侧栏、Dock、分享、列表与 Console 表单 | [设置与共用组件](references/settings-and-components.md) |
+| 视觉系统兼容（光晕/背景/字体/配色）与动效交互细节 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
+| 统一外壳（Nav/Dock/Footer）、侧栏边界、分享与全站列表样式 | [设置与共用组件](references/settings-and-components.md) |
 | Finder、API、权限、功能降级、插件挂载或切页故障 | [插件能力与切页](references/plugins-and-navigation.md) |
+| 商城目录筛选、商品详情、购物车与交易页面 | [商城适配](references/plugins-and-navigation.md#商城适配) |
 | 后台选布局、调整布局与共享层的边界、拆分资源入口或改布局切页生命周期 | [多布局架构与验收](references/layout-architecture.md)，需要完整接入实例时查[六套友链案例](references/links-layout-case.md) |
 
 常规排版、样式和组件修复查受影响的组件及其直接调用处。触及上表的布局边界时再加载多布局参考。Halo 开发和插件契约相关技能用于核对官方或版本契约，设计技能用于视觉探索，Blueprint 等工具用于按需查组件。这里负责把结果接回 Sky Blog 1 的设置、模板、构建和生命周期。
@@ -31,6 +32,9 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 4. **明确页面标识、入口与生命周期。** `data-page` 保持稳定的业务语义。独立入口由服务端在随导航更新的宿主中声明，Swup 加载器按受控路径加载和缓存，沿用 Head 与 mount/cleanup。共享业务每次进入只挂载一次，离开时清理样式与行为，晚到任务不得挂载到其他页面。
 5. **功能与设置沿真实入口查证。** 从后台字段追到消费方，从页面动作追到 Halo 或插件的实际权限与结果。前端能力只决定控件及交互，鉴权、授权和写入校验由服务端执行。插件版本、字段和选项查当前源码与目标实例。保留配置继承、显式关闭和业务降级。
 6. **官方插件只做主题侧适配。** 使用已发布的模板标签、设置、资源、Finder 和 API，主题接入问题在主题仓库内修。保持官方安装包和升级渠道。禁止修改官方插件源码或发布产物、安装同名自编译 JAR，或通过旁路插件接管其业务与权限。官方插件本身的问题记录实际版本、复现条件和结果。
+7. **所有主题界面全量接入视觉系统。** 任何页面与组件（含插件定制页与公共兜底布局）都必须兼容主题四项视觉基线：**统一光晕**（`.sky-glow-card` 与 `visual_glow_catalog` 体系）、**全局背景**（遵循 `global_background` 实色/网格/壁纸与透明层次，禁止隐藏 `.sky-global-grid` 或硬写 `body` 底色）、**字体系统**（继承 `font_settings`/`body_font`，不在页面根覆写 `--font-sans`）、**主题配色**（全量适配 daisyUI `data-theme`/`data-color-scheme` 语义色，禁止硬编码色值或纯白漂白）。
+8. **统一公共外壳并严格区分组件适用边界。** 凡属主题适配的界面都必须接入统一**顶部导航（`modules/nav`）、悬浮 Dock（`modules/floating-dock` 于 `#swup-page-extras`）和页脚（`modules/footer`）**，页面底部浮动控件须协调避让 Dock 与音乐胶囊。页面按职能继承后台能力：具备分享动作的页面须复用 `share` 与 `share-modal`；呈现内容列表或分栏导航的页面须适配 `postList`（`list_style`、`navigation_style`）与 `data-motion-tabs`；内容/分类/个人展示页接入 `sidebar` 小工具系统，但**强独立功能模块（如商城 `/shop/*`、文档中心 `/docs/*`）严禁挂载博客侧边栏小工具**，改用各自领域内导航或筛选栏。
+9. **高质感交互与动效基线。** 筛选、排序、Tab 切换与选项变更加强局部增量更新与就地反馈，禁止微操触发整根重绘或整页重载而丢失焦点与输入态；动效仅驱动 `transform`/`opacity` 合成器属性，顶层弹层与抽屉保留完整进出场与遮罩过渡；遵循 `prefers-reduced-motion` 正向启用而非全局 `* { 0.01ms !important }` 一刀切。
 
 ## 验收与交付
 
