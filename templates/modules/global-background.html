@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- One server decision serves both the page banner and the viewport wallpaper. -->
+  <!--/* One server decision serves both the page banner and the viewport wallpaper. */-->
   <th:block th:fragment="scope(host, bannerSource, candidate, defaultBanner, contents)"
     th:with="config = ${theme.config?.['visual']?.['global_background']},
       home = ${theme.config?.['pages']?.['index']?.['background_settings']},

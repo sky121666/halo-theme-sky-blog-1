@@ -1,7 +1,7 @@
-<!-- ========================================== -->
-<!--        瞬间详情页（跳转使用）                 -->
-<!-- 兼容基线：PluginMoments v1.16.1；插件变量：moment，评论 subject 为 moment.halo.run/Moment。 -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        瞬间详情页（跳转使用）                 */-->
+<!--/* 兼容基线：PluginMoments v1.16.1；插件变量：moment，评论 subject 为 moment.halo.run/Moment。 */-->
+<!--/* ========================================== */-->
 <th:block th:fragment="content">
 
   <th:block th:with="
@@ -21,7 +21,7 @@
         瞬间详情
       </h1>
 
-      <!-- 返回按钮 -->
+      <!--/* 返回按钮 */-->
       <div class="mb-6">
         <a th:href="@{/moments}" class="btn btn-sm btn-ghost gap-1">
           <span class="icon-[heroicons--arrow-left] size-4"></span>
@@ -29,10 +29,10 @@
         </a>
       </div>
 
-      <!-- 瞬间卡片 - 与列表页样式一致 -->
+      <!--/* 瞬间卡片 - 与列表页样式一致 */-->
       <article data-glow-owner="personal" class="sky-glow-card card bg-base-100 shadow-sm rounded-2xl overflow-hidden">
         <div class="p-4">
-          <!-- 头部：头像 + 用户名 + 时间 -->
+          <!--/* 头部：头像 + 用户名 + 时间 */-->
           <div class="flex items-center gap-3 mb-3">
             <div class="avatar">
               <a th:if="${moment.owner?.name != null}" th:href="@{/authors/{name}(name=${moment.owner?.name})}"
@@ -59,15 +59,15 @@
             </div>
           </div>
 
-          <!-- 文字内容 -->
+          <!--/* 文字内容 */-->
           <div th:if="${not #strings.isEmpty(content.html)}" class="text-sm text-base-content leading-relaxed mb-3"
             th:utext="${content.html}">
             今天的天气真好...
           </div>
 
-          <!-- 媒体区域 -->
+          <!--/* 媒体区域 */-->
           <div th:if="${content.medium != null && !content.medium.isEmpty()}" class="moment-media mb-3">
-            <!-- 单图 -->
+            <!--/* 单图 */-->
             <th:block th:if="${#lists.size(content.medium) == 1}">
               <th:block th:each="medium : ${content.medium}">
                 <a
@@ -91,7 +91,7 @@
               </th:block>
             </th:block>
 
-            <!-- 多媒体网格：POST 单独放在网格后，避免影响图片排版 -->
+            <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
             <th:block th:if="${#lists.size(content.medium) > 1}" th:with="
               nonPostMedia = ${content.medium.?[type.name() != 'POST']},
               postMedia = ${content.medium.?[type.name() == 'POST']}
@@ -138,34 +138,34 @@
             </th:block>
           </div>
 
-          <!-- 标签 -->
+          <!--/* 标签 */-->
           <div th:if="${moment.spec.tags != null && !moment.spec.tags.isEmpty()}" class="mb-3 flex flex-wrap gap-1.5">
             <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}"
               class="badge badge-sm badge-ghost text-primary" th:text="'#' + ${tag}">#标签</a>
           </div>
 
-          <!-- 互动操作 -->
+          <!--/* 互动操作 */-->
           <div class="flex items-center gap-4 pt-2 border-t border-base-200 text-sm text-base-content/50">
-            <!-- 点赞按钮 -->
+            <!--/* 点赞按钮 */-->
             <button type="button" aria-label="点赞瞬间" th:if="${enableUpvote}" class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
               th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
               onclick="handleMomentUpvote(this)">
               <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
               <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
             </button>
-            <!-- 评论数 -->
+            <!--/* 评论数 */-->
             <div th:if="${enableComment}" class="inline-flex items-center gap-1.5">
               <span class="icon-[heroicons--chat-bubble-left] size-5"></span>
               <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
             </div>
-            <!-- 分享 -->
+            <!--/* 分享 */-->
             <button type="button" aria-label="分享瞬间" th:if="${enableShare}" x-data @click="$dispatch('open-share-modal')"
               class="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
               <span class="icon-[heroicons--share] size-5"></span>
             </button>
           </div>
 
-          <!-- 评论区 - 直接显示 -->
+          <!--/* 评论区 - 直接显示 */-->
           <div th:if="${enableComment}" class="mt-3 pt-3 border-t border-base-200">
             <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moment.metadata.name}"
               colorScheme="system">
@@ -176,7 +176,7 @@
 
     </div>
 
-    <!-- 分享弹窗 - 使用通用组件 -->
+    <!--/* 分享弹窗 - 使用通用组件 */-->
     <th:block th:if="${enableShare}">
       <th:block th:replace="~{modules/share-modal :: shareFor(
       host='momentsDetail',

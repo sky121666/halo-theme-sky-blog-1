@@ -1,7 +1,7 @@
-<!-- ========================================== -->
-<!--        图库照片详情页                       -->
-<!-- 兼容基线：PluginPhotos v2.1.1；使用 photo/detail 模型，EXIF 不包含 GPS 字段。 -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        图库照片详情页                       */-->
+<!--/* 兼容基线：PluginPhotos v2.1.1；使用 photo/detail 模型，EXIF 不包含 GPS 字段。 */-->
+<!--/* ========================================== */-->
 <th:block th:fragment="content">
   <th:block
     th:if="${photo != null}"
@@ -18,7 +18,7 @@
   "
   >
     <div class="photo-detail-page mx-auto max-w-[90rem] px-4 py-6 md:px-8 md:py-8">
-      <!-- 顶部导航：返回与上下文 -->
+      <!--/* 顶部导航：返回与上下文 */-->
       <div class="photo-detail-toolbar mb-6 flex items-center justify-between gap-4">
         <a
           th:href="@{${backUrl ?: '/photos'}}"
@@ -36,7 +36,7 @@
       </div>
 
       <div class="photo-detail-layout grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <!-- 左侧：照片舞台 -->
+        <!--/* 左侧：照片舞台 */-->
         <section class="photo-detail-viewer group relative">
           <a
             th:if="${photoUrl != null and prev != null}"
@@ -59,7 +59,7 @@
           </a>
         </section>
 
-        <!-- 右侧：策展信息面板 -->
+        <!--/* 右侧：策展信息面板 */-->
         <aside class="photo-detail-panel">
           <section>
             <p class="text-base-content/35 mb-3 text-[11px] font-bold tracking-[0.26em] uppercase">Photo</p>
@@ -110,7 +110,7 @@
             </a>
           </section>
 
-          <!-- EXIF 信息区 -->
+          <!--/* EXIF 信息区 */-->
           <section th:if="${hasExifFields}">
             <h2 class="text-base-content mb-4 flex items-center gap-2 text-sm font-semibold">
               <span class="icon-[heroicons--camera] text-base-content/70 size-4"></span>
@@ -168,7 +168,7 @@
             </div>
           </section>
 
-          <!-- 附近照片 -->
+          <!--/* 附近照片 */-->
           <section th:if="${photoUrl != null and neighbors != null and !#lists.isEmpty(neighbors)}">
             <h2 class="text-base-content mb-4 text-sm font-semibold">附近探索</h2>
             <div class="grid grid-cols-3 gap-3">

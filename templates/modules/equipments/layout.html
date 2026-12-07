@@ -1,14 +1,14 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html"
   th:with="equipmentAssetVersion=${theme.spec.version + '-duplex.13'}">
-  <!-- ========================================== -->
-  <!--        装备页面布局                         -->
-  <!-- 路由：/equipments                            -->
-  <!-- 插件：plugin-equipment              -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*        装备页面布局                         */-->
+  <!--/* 路由：/equipments                            */-->
+  <!--/* 插件：plugin-equipment              */-->
+  <!--/* ========================================== */-->
 
   <head
-    th:with="cfg = ${theme.config.plugins.equipment?.basic_info},
+    th:with="cfg = ${theme.config?.['plugins']?.['equipment']?.['basic_info']},
              pageNumber = ${equipments?.page ?: 1},
              pageTitle = ${cfg?.page_title ?: (title ?: '装备')},
              documentTitle = ${pageTitle + (pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
@@ -18,19 +18,19 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- 防止主题闪烁 -->
+    <!--/* 防止主题闪烁 */-->
     <th:block th:replace="~{modules/theme-script :: head}" />
 
     <th:block
       th:replace="~{modules/seo-head :: meta(${documentTitle}, ${cfg?.page_description}, ${pageCanonical}, ${site.logo}, 'website')}"
     />
 
-    <!-- Favicon -->
+    <!--/* Favicon */-->
     <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
 
-    <!-- 字体 -->
+    <!--/* 字体 */-->
     <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!-- 主题样式 -->
+    <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/equipment.css?v={version}(version=${equipmentAssetVersion})}" />
 
@@ -48,27 +48,27 @@
     <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
-      <!-- 导航栏 -->
+      <!--/* 导航栏 */-->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
-      <!-- 主要内容区域 -->
+      <!--/* 主要内容区域 */-->
       <main id="swup" data-page="equipment" class="mt-6 flex-1 md:mt-8"
         data-page-entry="equipment"
         th:data-page-entry-version="${equipmentAssetVersion}">
         <th:block th:replace="~{modules/component-settings :: sidebar('equipment', ~{modules/equipments/content :: equipment-content})}" />
       </main>
 
-      <!-- 页脚 -->
+      <!--/* 页脚 */-->
       <th:block th:replace="~{modules/footer :: footer}" />
     </div>
 
     <div id="swup-page-extras">
       <th:block th:replace="~{modules/global-background :: layer}" />
-      <!-- 悬浮 Dock 控制栏 -->
+      <!--/* 悬浮 Dock 控制栏 */-->
       <th:block th:replace="~{modules/floating-dock :: dockWithConfig('equipment', 'basic')}" />
     </div>
 
-    <!-- JavaScript -->
+    <!--/* JavaScript */-->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
     </th:block>

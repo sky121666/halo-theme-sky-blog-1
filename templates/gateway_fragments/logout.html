@@ -1,10 +1,10 @@
-<!-- ========================================== -->
-<!--    Gateway Fragments - Logout             -->
-<!--    登出表单片段                            -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*    Gateway Fragments - Logout             */-->
+<!--/*    登出表单片段                            */-->
+<!--/* ========================================== */-->
 
 <form th:fragment="form" class="space-y-6" th:action="@{/logout}" method="post">
-    <!-- 用户信息卡片 -->
+    <!--/* 用户信息卡片 */-->
     <div th:if="${currentUser != null}"
         class="flex items-center gap-4 p-4 rounded-2xl bg-base-200/50 border border-base-content/5">
         <img th:src="${currentUser.spec.avatar ?: '/images/default-avatar.png'}"
@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    <!-- 确认登出按钮 -->
+    <!--/* 确认登出按钮 */-->
     <div class="auth-actions space-y-3">
         <button type="submit"
             class="btn btn-error btn-lg w-full transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]">

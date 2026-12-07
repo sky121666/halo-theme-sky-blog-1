@@ -1,8 +1,8 @@
-<!-- ========================================== -->
-<!--        图库页面内容                         -->
-<!-- 兼容基线：PluginPhotos v2.1.1；使用插件提供的 photos/groups/photoUrl 变量。 -->
-<!-- 分页数量在 Console → 插件 → 图库 → 设置     -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        图库页面内容                         */-->
+<!--/* 兼容基线：PluginPhotos v2.1.1；使用插件提供的 photos/groups/photoUrl 变量。 */-->
+<!--/* 分页数量在 Console → 插件 → 图库 → 设置     */-->
+<!--/* ========================================== */-->
 <th:block th:fragment="content">
   <th:block
     th:with="
@@ -22,7 +22,7 @@
       class="mx-auto px-3 py-8 sm:px-4 md:px-6 md:py-12 lg:px-8"
       th:classappend="${fullWidth} ? ' w-full' : ' max-w-7xl'"
     >
-      <!-- 页面标题区域 -->
+      <!--/* 页面标题区域 */-->
       <header class="animate-fade-in-up mb-10 text-center">
         <h1 class="text-base-content text-2xl font-bold tracking-tight md:text-3xl" th:text="${pageTitle}">图库</h1>
         <p class="text-base-content/50 mt-2" th:text="${pageDesc}">记录生活中的美好瞬间</p>
@@ -31,7 +31,7 @@
         </p>
       </header>
 
-      <!-- 分组切换 -->
+      <!--/* 分组切换 */-->
       <div
         th:if="${groups != null && #lists.size(groups) > 1}"
         id="photos-groups" tabindex="-1" aria-label="照片分组"
@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <!-- 图片网格 -->
+      <!--/* 图片网格 */-->
       <div
         th:if="${photos != null && photos.total > 0}"
         id="photo-grid"
@@ -90,7 +90,7 @@
               <button class="photo-image-retry" type="button">重新加载</button>
             </div>
 
-            <!-- 下载按钮 -->
+            <!--/* 下载按钮 */-->
             <a
               th:if="${showDownloadBtn}"
               th:href="${photo.spec.url}"
@@ -114,7 +114,7 @@
               </svg>
             </a>
 
-            <!-- 详情按钮：独立入口，避免整张图链接影响 lightgallery 点击放大 -->
+            <!--/* 详情按钮：独立入口，避免整张图链接影响 lightgallery 点击放大 */-->
             <a
               th:if="${photoUrl != null or photo.permalink != null}"
               th:href="@{${photoUrl != null ? photoUrl.detail(photo) : photo.permalink}}"
@@ -126,7 +126,7 @@
               <span class="hidden sm:inline">详情</span>
             </a>
 
-            <!-- 悬浮信息层 -->
+            <!--/* 悬浮信息层 */-->
             <div
               th:if="${showPhotoInfo or showDownloadBtn or photoUrl != null or photo.permalink != null}"
               class="photo-overlay"
@@ -153,7 +153,7 @@
         </th:block>
       </div>
 
-      <!-- 懒加载哨兵 -->
+      <!--/* 懒加载哨兵 */-->
       <div th:if="${photos != null}" class="mt-12 flex flex-col items-center justify-center py-6">
         <a th:if="${photos.hasNext()}" id="next-page-url" th:href="@{${photos.nextUrl}}" class="hidden"></a>
 
@@ -179,7 +179,7 @@
         </div>
       </div>
 
-      <!-- 空状态 -->
+      <!--/* 空状态 */-->
       <div th:if="${photos == null || photos.total == 0}" class="py-20 text-center">
         <span class="icon-[mdi--image-off-outline] text-base-content/30 mx-auto mb-4 h-16 w-16"></span>
         <p class="text-base-content/50 text-lg">暂无照片</p>

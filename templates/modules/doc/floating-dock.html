@@ -12,7 +12,7 @@
     <th:block th:replace="~{modules/floating-dock :: dockFor('docsCatalog', ~{:: catalog-actions})}" />
   </th:block>
 
-  <th:block th:fragment="doc-actions" th:with="cfg=${theme.config.plugins.docsme?.doc_settings}">
+  <th:block th:fragment="doc-actions" th:with="cfg=${theme.config?.['plugins']?.['docsme']?.['doc_settings']}">
     <button th:if="${cfg?.enable_toc_drawer}" type="button" class="btn dock-btn doc-toc-drawer-trigger"
       th:classappend="${side == true ? 'btn-circle' : 'btn-ghost'}"
       data-drawer-open="doc-toc-drawer" aria-controls="doc-toc-drawer" aria-expanded="false"
@@ -23,7 +23,7 @@
   </th:block>
 
   <th:block th:fragment="catalog-actions">
-    <th:block th:replace="~{:: tree-action(${theme.config.plugins.docsme?.doc_catalog_settings})}" />
+    <th:block th:replace="~{:: tree-action(${theme.config?.['plugins']?.['docsme']?.['doc_catalog_settings']})}" />
   </th:block>
 
   <th:block th:fragment="tree-action(cfg)" th:if="${cfg?.enable_sidebar_drawer != false}">
@@ -35,14 +35,14 @@
     </button>
   </th:block>
 
-<!-- 目录抽屉 - 原生实现 -->
-<th:block th:fragment="doc-toc-drawer" th:with="cfg = ${theme.config.plugins.docsme?.doc_settings}">
+<!--/* 目录抽屉 - 原生实现 */-->
+<th:block th:fragment="doc-toc-drawer" th:with="cfg = ${theme.config?.['plugins']?.['docsme']?.['doc_settings']}">
   <th:block th:if="${cfg?.enable_toc_drawer}">
-    <!-- 遮罩层 -->
+    <!--/* 遮罩层 */-->
     <div id="doc-toc-overlay" class="content-drawer-backdrop" aria-hidden="true"></div>
-    <!-- 抽屉面板 -->
+    <!--/* 抽屉面板 */-->
     <div id="doc-toc-drawer" class="content-drawer" data-drawer-side="right" role="dialog" aria-modal="true" aria-label="文档目录" tabindex="-1" inert aria-hidden="true">
-      <!-- 标题栏 -->
+      <!--/* 标题栏 */-->
       <div class="flex items-center justify-between px-5 py-4 border-b border-base-200">
         <h3 class="text-base font-semibold flex items-center gap-2">
           <span class="icon-[heroicons--list-bullet] w-5 h-5 text-primary"></span>
@@ -52,28 +52,28 @@
           <span class="icon-[heroicons--x-mark] w-5 h-5"></span>
         </button>
       </div>
-      <!-- 目录内容 -->
+      <!--/* 目录内容 */-->
       <div class="flex-1 overflow-y-auto p-5 scrollbar-thin">
         <nav id="doc-toc-drawer-nav" class="space-y-1" role="navigation" aria-label="文档目录">
-          <!-- 目录由 JS 生成 -->
+          <!--/* 目录由 JS 生成 */-->
         </nav>
       </div>
     </div>
   </th:block>
 </th:block>
 
-<!-- ========================================== -->
-<!--              菜单抽屉（文档树）              -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*              菜单抽屉（文档树）              */-->
+<!--/* ========================================== */-->
 
-<!-- 菜单抽屉 - 原生实现 -->
+<!--/* 菜单抽屉 - 原生实现 */-->
 <th:block th:fragment="doc-sidebar-drawer(config)">
   <th:block th:if="${config?.enable_sidebar_drawer != false}">
-    <!-- 遮罩层 -->
+    <!--/* 遮罩层 */-->
     <div id="doc-sidebar-overlay" class="content-drawer-backdrop" aria-hidden="true"></div>
-    <!-- 抽屉面板 -->
+    <!--/* 抽屉面板 */-->
     <div id="doc-sidebar-drawer" class="content-drawer" data-drawer-side="left" role="dialog" aria-modal="true" aria-label="文档菜单" tabindex="-1" inert aria-hidden="true">
-      <!-- 标题栏 -->
+      <!--/* 标题栏 */-->
       <div class="flex items-center justify-between px-5 py-4 border-b border-base-200">
         <a th:href="@{${project.status.permalink}}"
            class="text-base font-semibold flex items-center gap-2 hover:text-primary transition-colors">
@@ -84,7 +84,7 @@
           <span class="icon-[heroicons--x-mark] w-5 h-5"></span>
         </button>
       </div>
-      <!-- 文档树内容 -->
+      <!--/* 文档树内容 */-->
       <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-5 scrollbar-thin">
         <th:block th:replace="~{modules/doc/selectors :: selectors}" />
         <ul class="doc-nav-tree">

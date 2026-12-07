@@ -1,11 +1,11 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--     文章底部功能区 - 苹果风双卡片布局        -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*     文章底部功能区 - 苹果风双卡片布局        */-->
+  <!--/* ========================================== */-->
 
   <th:block th:fragment="interaction(content)"
-    th:with="settings=${theme.config.pages.article?.post_interaction},
+    th:with="settings=${theme.config?.['pages']?.['article']?.['post_interaction']},
              canLike=${settings?.enable_like != false},
              canShare=${settings?.enable_share != false},
              canComment=${haloCommentEnabled == true and settings?.enable_comment != false and post.spec.allowComment != false}">
@@ -20,10 +20,10 @@
     th:fragment="resolvedFooter"
     th:with="postCursor = ${postFinder.cursor(post.metadata.name)}"
   >
-    <!-- 创作与版权声明卡片 -->
+    <!--/* 创作与版权声明卡片 */-->
     <th:block th:replace="~{modules/post/copyright-notice :: notice}" />
 
-    <!-- 互动卡片 - 使用 DaisyUI card -->
+    <!--/* 互动卡片 - 使用 DaisyUI card */-->
     <div
       data-glow-owner="reading" class="sky-glow-card card bg-base-100/80 border-base-content/5 mt-8 rounded-2xl border shadow-lg backdrop-blur-xl"
       data-post-like-owner
@@ -31,9 +31,9 @@
     >
       <div class="card-body p-4 sm:p-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <!-- 左侧：互动按钮 -->
+          <!--/* 左侧：互动按钮 */-->
           <div class="flex items-center gap-3">
-            <!-- 点赞按钮 -->
+            <!--/* 点赞按钮 */-->
             <div
               th:if="${canLike}"
               x-data="postLike()"
@@ -62,7 +62,7 @@
                class="text-error text-xs"></p>
             </div>
 
-            <!-- 分享按钮 -->
+            <!--/* 分享按钮 */-->
             <button
               type="button"
               aria-label="分享文章"
@@ -76,9 +76,9 @@
             </button>
           </div>
 
-          <!-- 右侧：翻页导航 -->
+          <!--/* 右侧：翻页导航 */-->
           <div class="flex w-full gap-2 sm:w-auto sm:max-w-[60%]">
-            <!-- 上一篇 -->
+            <!--/* 上一篇 */-->
             <a
               th:if="${postCursor.hasPrevious()}"
               th:href="@{${postCursor.previous.status.permalink}}"
@@ -105,7 +105,7 @@
               </div>
             </div>
 
-            <!-- 下一篇 -->
+            <!--/* 下一篇 */-->
             <a
               th:if="${postCursor.hasNext()}"
               th:href="@{${postCursor.next.status.permalink}}"
@@ -136,12 +136,12 @@
       </div>
     </div>
 
-    <!-- 评论卡片 - 使用 DaisyUI card -->
+    <!--/* 评论卡片 - 使用 DaisyUI card */-->
     <div
       th:if="${canComment}"
       data-glow-owner="reading" class="sky-glow-card card bg-base-100/80 border-base-content/5 mt-4 overflow-hidden rounded-2xl border shadow-lg backdrop-blur-xl"
     >
-      <!-- 评论区标题 -->
+      <!--/* 评论区标题 */-->
       <div class="border-base-content/5 bg-base-200/30 flex items-center justify-between border-b px-4 py-3 sm:px-6">
         <h2 id="post-comments" tabindex="-1" class="text-base-content scroll-mt-24 flex items-center gap-2 text-sm font-semibold">
           <span class="icon-[heroicons--chat-bubble-left-right] text-primary h-4 w-4"></span>
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Halo 评论组件 -->
+      <!--/* Halo 评论组件 */-->
       <div class="card-body p-4 sm:p-6" data-dock-editor>
         <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" colorScheme="system">
         </halo:comment>

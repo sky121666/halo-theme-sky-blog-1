@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ============================================= -->
-<!--   分类页专用：左图右文非卡片布局（media_text）   -->
-<!--   路径控制：仅在 /categories 与 /categories/:slug 使用 -->
-<!--   不使用卡片背景；图片左侧固定比例，右侧文字自适应 -->
-<!-- ============================================= -->
+<!--/* ============================================= */-->
+<!--/*   分类页专用：左图右文非卡片布局（media_text）   */-->
+<!--/*   路径控制：仅在 /categories 与 /categories/:slug 使用 */-->
+<!--/*   不使用卡片背景；图片左侧固定比例，右侧文字自适应 */-->
+<!--/* ============================================= */-->
 
-<!-- 片段：media_text(posts) -->
+<!--/* 片段：media_text(posts) */-->
 <section th:fragment="media_text(posts, settings)" class="space-y-8 [overflow-wrap:anywhere]">
-  <!-- 循环文章列表：使用非卡片、左图右文布局 -->
+  <!--/* 循环文章列表：使用非卡片、左图右文布局 */-->
   <article th:each="post : ${posts.items}"
     th:with="isPinned = ${post.spec.pinned == true},
                     isPrivate = ${post.spec.visible != null and post.spec.visible.name() == 'PRIVATE' and currentUser != null and currentUser.metadata.name == post.spec.owner},
                     isLocked = ${post.metadata.annotations != null and post.metadata.annotations['content.halo.run/content-restriction'] != null and post.metadata.annotations['content.halo.run/content-restriction'] != ''}"
     th:data-glow-owner="${postCardGlowOwner ?: 'discovery'}" data-glow-interaction="hover press focus" class="sky-glow-card group card relative cursor-pointer bg-base-100/80 backdrop-blur-xl border border-base-content/5 rounded-[1.5rem] p-4 md:p-5 flex flex-col md:flex-row md:items-stretch gap-4 md:gap-6 shadow-lg hover:border-primary/20 transition-all duration-300">
 
-    <!-- 封面计算：支持主题的封面回退设置 (Context-Aware Fix) -->
+    <!--/* 封面计算：支持主题的封面回退设置 (Context-Aware Fix) */-->
     <th:block th:with="
         nested = ${settings?.cover_fallback},
         flatEnable = ${settings?.cover_fallback_enable},
@@ -30,46 +30,46 @@
         actualOk=${actual != null and not #strings.isEmpty(actual) ? actual : null},
         coverUrl=${(enable == true) ? ((mode == 'always' and defaultImg != null) ? defaultImg : (actualOk != null ? actualOk : defaultImg)) : actualOk}
     ">
-      <!-- 左侧图片区域：4:3 比例 -->
+      <!--/* 左侧图片区域：4:3 比例 */-->
       <figure class="relative w-full md:basis-[25%] md:max-w-[25%] shrink-0 overflow-hidden rounded-xl">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="block w-full aspect-4/3">
           <img th:if="${coverUrl != null}" th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy"
             class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
-          <!-- 无封面占位：与有图片时尺寸完全一致 -->
+          <!--/* 无封面占位：与有图片时尺寸完全一致 */-->
           <div th:if="${coverUrl == null}"
             class="w-full h-full bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15 transition-all duration-200 flex items-center justify-center group-hover:from-primary/20 group-hover:to-accent/20">
             <span
               class="icon-[heroicons--photo] w-16 h-16 text-primary/30 group-hover:text-primary/50 transition-colors"></span>
           </div>
         </a>
-        <!-- 置顶/推荐角标 -->
+        <!--/* 置顶/推荐角标 */-->
         <span th:if="${isPinned}"
           class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold text-white bg-gradient-to-r from-pink-500 to-rose-500 shadow-sm backdrop-blur-md">置顶</span>
       </figure>
     </th:block>
 
-    <!-- 右侧文字区域：自适应高度与宽度，支持多段落排版 -->
+    <!--/* 右侧文字区域：自适应高度与宽度，支持多段落排版 */-->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- 标题：可点击，强调可读性 -->
+      <!--/* 标题：可点击，强调可读性 */-->
       <h3 class="text-base md:text-lg font-bold leading-6 md:leading-7 tracking-tight">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="hover:text-primary transition-colors"
           th:text="${post.spec.title}">文章标题</a>
       </h3>
 
-      <!-- 摘要：响应式占满宽度，双行省略，移除固定宽度与高度以适配窄屏 -->
+      <!--/* 摘要：响应式占满宽度，双行省略，移除固定宽度与高度以适配窄屏 */-->
       <p class="mt-2 text-sm text-base-content/70 line-clamp-2 w-full leading-relaxed">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="hover:text-base-content"
           th:text="${(post.spec.excerpt != null and post.spec.excerpt.raw != null and !post.spec.excerpt.raw.isEmpty()) ? post.spec.excerpt.raw : (post.status.excerpt ?: '')}"></a>
       </p>
 
-      <!-- 元信息行：固定在右侧内容底部；按要求分两行：
-           行1（左）：分类 + 标签；行2（右）：时间 + 浏览量 + 点赞 + 评论 -->
+      <!--/* 元信息行：固定在右侧内容底部；按要求分两行：
+           行1（左）：分类 + 标签；行2（右）：时间 + 浏览量 + 点赞 + 评论 */-->
       <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-y-2">
-        <!-- 行1（左）：分类 + 标签 -->
+        <!--/* 行1（左）：分类 + 标签 */-->
         <div class="flex items-center gap-2 overflow-hidden"
           th:with="firstCat=${!#lists.isEmpty(post.categories) ? post.categories[0] : null}, end=${post.tags.size() >= 4 ? 4 : post.tags.size()}, limited=${post.tags.subList(0, end)}">
 
-          <!-- 分类胶囊 -->
+          <!--/* 分类胶囊 */-->
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/5 text-primary text-[10px] font-medium shrink-0"
             th:if="${firstCat != null}">
@@ -77,7 +77,7 @@
               th:text="${firstCat.spec.displayName}">分类</a>
           </span>
 
-          <!-- 标签文字 -->
+          <!--/* 标签文字 */-->
           <div class="flex items-center gap-2 text-xs text-base-content/50 truncate">
             <th:block th:each="tag : ${limited}">
               <a th:href="@{${tag.status.permalink}}" class="hover:text-primary transition-colors">#<span
@@ -86,9 +86,9 @@
           </div>
         </div>
 
-        <!-- 行2（右）：元信息胶囊组 -->
+        <!--/* 行2（右）：元信息胶囊组 */-->
         <div class="flex items-center gap-2">
-          <!-- 时间 -->
+          <!--/* 时间 */-->
           <span class="text-xs text-base-content/40 mr-1"
             th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}">2025-01-01</span>
 
@@ -112,7 +112,7 @@
     </div>
   </article>
 
-  <!-- 分隔：列表项间自然留白由 space-y-8 控制，无需额外边框 -->
+  <!--/* 分隔：列表项间自然留白由 space-y-8 控制，无需额外边框 */-->
 </section>
 
 </html>

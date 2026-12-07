@@ -1,23 +1,26 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)" th:with="authLayout = ${theme.config.pages.auth?.auth_settings?.auth_layout ?: 'default'},
-               brandStyle = ${theme.config.pages.auth?.auth_settings?.brand_style ?: 'simple'},
-               cardEffect = ${(theme.config.pages.auth?.auth_settings?.card_effect == 'none' || theme.config.pages.auth?.auth_settings?.card_effect == null) ? '3d' : theme.config.pages.auth?.auth_settings?.card_effect},
-               brandSlogan = ${theme.config.pages.auth?.auth_settings?.brand_slogan ?: '探索、记录、分享'},
+<html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)" th:with="authCfg = ${theme.config?.['pages']?.['auth']?.['auth_settings']},
+               authLayout = ${authCfg?.['auth_layout'] ?: 'default'},
+               brandStyle = ${authCfg?.['brand_style'] ?: 'simple'},
+               rawCardEffect = ${authCfg?.['card_effect']},
+               cardEffect = ${(rawCardEffect == 'none' || rawCardEffect == null) ? '3d' : rawCardEffect},
+               brandSlogan = ${authCfg?.['brand_slogan'] ?: '探索、记录、分享'},
 
-               featuresWelcome = ${theme.config.pages.auth?.auth_settings?.features_welcome ?: '欢迎来到'},
-               feature1Title = ${theme.config.pages.auth?.auth_settings?.feature_1_title ?: '安全可靠'},
-               feature1Desc = ${theme.config.pages.auth?.auth_settings?.feature_1_desc ?: '基于 Spring Security 的账户保护'},
-               feature1Icon = ${theme.config.pages.auth?.auth_settings?.feature_1_icon},
-               feature2Title = ${theme.config.pages.auth?.auth_settings?.feature_2_title ?: '内容推荐'},
-               feature2Desc = ${theme.config.pages.auth?.auth_settings?.feature_2_desc ?: '为您量身定制的阅读体验'},
-               feature2Icon = ${theme.config.pages.auth?.auth_settings?.feature_2_icon},
-               feature3Title = ${theme.config.pages.auth?.auth_settings?.feature_3_title ?: '多端同步'},
-               feature3Desc = ${theme.config.pages.auth?.auth_settings?.feature_3_desc ?: '随时随地访问您的创作'},
-               feature3Icon = ${theme.config.pages.auth?.auth_settings?.feature_3_icon},
-               authSideImage = ${theme.config.pages.auth?.auth_settings?.auth_side_image},
-               authLogo = ${theme.config.pages.auth?.auth_settings?.auth_logo},
-               authSiteTitle = ${theme.config.pages.auth?.auth_settings?.auth_site_title},
-               authSiteTitleSimple = ${theme.config.pages.auth?.auth_settings?.auth_site_title_simple}">
+               featuresWelcome = ${authCfg?.['features_welcome'] ?: '欢迎来到'},
+               feature1Title = ${authCfg?.['feature_1_title'] ?: '安全可靠'},
+               feature1Desc = ${authCfg?.['feature_1_desc'] ?: '基于 Spring Security 的账户保护'},
+               feature1Icon = ${authCfg?.['feature_1_icon']},
+               feature2Title = ${authCfg?.['feature_2_title'] ?: '内容推荐'},
+               feature2Desc = ${authCfg?.['feature_2_desc'] ?: '为您量身定制的阅读体验'},
+               feature2Icon = ${authCfg?.['feature_2_icon']},
+               feature3Title = ${authCfg?.['feature_3_title'] ?: '多端同步'},
+               feature3Desc = ${authCfg?.['feature_3_desc'] ?: '随时随地访问您的创作'},
+               feature3Icon = ${authCfg?.['feature_3_icon']},
+               rawAuthSideImage = ${authCfg?.['auth_side_image'] != null and authCfg['auth_side_image'].toString() != 'null' ? #strings.replace(#strings.trim(#strings.toString(authCfg['auth_side_image'])), ' ', '%20') : ''},
+               authSideImage = ${rawAuthSideImage.matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f()]+') ? rawAuthSideImage : null},
+               authLogo = ${authCfg?.['auth_logo']},
+               authSiteTitle = ${authCfg?.['auth_site_title']},
+               authSiteTitleSimple = ${authCfg?.['auth_site_title_simple']}">
 
 <head>
     <meta charset="UTF-8" />
@@ -29,7 +32,7 @@
     <th:block th:replace="~{modules/theme-script :: head}" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
 
-    <!-- Auth 布局 CSS -->
+    <!--/* Auth 布局 CSS */-->
     <link
         rel="stylesheet"
         th:href="@{'/assets/css/auth-' + ${authLayout} + '.css?v=' + ${theme.spec.version}}"
@@ -44,13 +47,13 @@
 
 <body class="font-sans text-base-content antialiased selection:bg-primary selection:text-primary-content">
 
-    <!-- ======================== -->
-    <!-- 布局 1: 简洁默认          -->
-    <!-- ======================== -->
+    <!--/* ======================== */-->
+    <!--/* 布局 1: 简洁默认          */-->
+    <!--/* ======================== */-->
     <th:block th:if="${authLayout == 'default'}">
         <div class="auth-page-default">
             <div data-glow-owner="system" class="sky-glow-card auth-card-default">
-                <!-- Logo -->
+                <!--/* Logo */-->
                 <div class="auth-logo-default">
                     <a th:href="@{/}" class="flex items-center justify-center gap-3 group">
                         <img th:if="${site.logo != null and !site.logo.isEmpty()}" th:src="${site.logo}"
@@ -58,12 +61,12 @@
                         <span class="text-2xl font-bold text-primary" th:text="${site.title}">Site</span>
                     </a>
                 </div>
-                <!-- 表单内容 -->
+                <!--/* 表单内容 */-->
                 <main class="auth-form-container">
                     <th:block th:replace="${body}" />
                 </main>
             </div>
-            <!-- 版权 -->
+            <!--/* 版权 */-->
             <div class="auth-copyright-default">
                 <span>©</span>
                 <a th:href="@{/}" class="ml-1" th:text="${site.title}">Site</a>
@@ -71,12 +74,12 @@
         </div>
     </th:block>
 
-    <!-- ======================== -->
-    <!-- 布局 2: 分屏布局          -->
-    <!-- ======================== -->
+    <!--/* ======================== */-->
+    <!--/* 布局 2: 分屏布局          */-->
+    <!--/* ======================== */-->
     <th:block th:if="${authLayout == 'split'}">
         <div class="auth-page-split">
-            <!-- 品牌区 - 简约风格 -->
+            <!--/* 品牌区 - 简约风格 */-->
             <div th:if="${brandStyle == 'simple'}" class="auth-brand">
                 <div class="grid-overlay"></div>
                 <div class="floating-shape floating-shape-1"></div>
@@ -89,11 +92,11 @@
                 </div>
             </div>
 
-            <!-- 品牌区 - 功能特性风格 -->
+            <!--/* 品牌区 - 功能特性风格 */-->
             <div th:if="${brandStyle == 'features'}" class="auth-brand auth-brand-features"
-                th:style="${authSideImage != null ? 'background-image: url(' + authSideImage + ');' : ''}"
+                th:style="${authSideImage != null} ? |background-image: url('${authSideImage}');| : null"
                 th:data-has-image="${authSideImage != null}">
-                <!-- 图片遮罩 -->
+                <!--/* 图片遮罩 */-->
                 <div th:if="${authSideImage}" class="auth-brand-overlay"></div>
                 <div class="features-content">
                     <div class="features-logo">
@@ -145,11 +148,11 @@
                 </div>
             </div>
 
-            <!-- 品牌区 - 动态插画风格 -->
+            <!--/* 品牌区 - 动态插画风格 */-->
             <div th:if="${brandStyle == 'illustration'}" class="auth-brand auth-brand-illustration">
                 <div id="art-scene" class="art-scene state-idle">
 
-                    <!-- 1. 紫色角色 -->
+                    <!--/* 1. 紫色角色 */-->
                     <div class="char char-purple" style="--delay: 0.1;">
                         <div class="breathe-wrap">
                             <div class="face">
@@ -170,7 +173,7 @@
                         </div>
                     </div>
 
-                    <!-- 2. 黑色角色 -->
+                    <!--/* 2. 黑色角色 */-->
                     <div class="char char-black" style="--delay: 0.8;">
                         <div class="breathe-wrap">
                             <div class="face">
@@ -191,7 +194,7 @@
                         </div>
                     </div>
 
-                    <!-- 3. 黄色角色 -->
+                    <!--/* 3. 黄色角色 */-->
                     <div class="char char-yellow" style="--delay: 0.4;">
                         <div class="breathe-wrap">
                             <div class="face">
@@ -204,7 +207,7 @@
                         </div>
                     </div>
 
-                    <!-- 4. 橙色角色 -->
+                    <!--/* 4. 橙色角色 */-->
                     <div class="char char-orange" style="--delay: 0.6;">
                         <div class="breathe-wrap">
                             <div class="face">
@@ -235,19 +238,19 @@
         </div>
     </th:block>
 
-    <!-- ======================== -->
-    <!-- 布局 3: 居中卡片          -->
-    <!-- ======================== -->
+    <!--/* ======================== */-->
+    <!--/* 布局 3: 居中卡片          */-->
+    <!--/* ======================== */-->
     <th:block th:if="${authLayout == 'centered'}">
         <div class="auth-page-centered">
-            <!-- 聚光灯页面光晕 -->
+            <!--/* 聚光灯页面光晕 */-->
             <div th:if="${cardEffect == 'spotlight'}" class="spotlight-page-glow"></div>
 
-            <!-- 卡片 -->
+            <!--/* 卡片 */-->
             <div
                 data-glow-owner="system" th:class="${'sky-glow-card ' + (cardEffect == '3d' ? 'auth-card auth-card-3d' : (cardEffect == 'spotlight' ? 'auth-card auth-card-spotlight' : 'auth-card'))}">
 
-                <!-- 聚光灯卡片光晕 -->
+                <!--/* 聚光灯卡片光晕 */-->
                 <th:block th:if="${cardEffect == 'spotlight'}">
                     <div class="spotlight-glow-container">
                         <div class="spotlight-card-glow"></div>
@@ -262,7 +265,7 @@
             </div>
         </div>
 
-        <!-- 3D 效果脚本 - 放在 DOM 之后确保元素存在 -->
+        <!--/* 3D 效果脚本 - 放在 DOM 之后确保元素存在 */-->
         <script th:if="${cardEffect == '3d'}" th:inline="none">
             (function () {
                 var card = document.querySelector('.auth-card-3d');
@@ -282,7 +285,7 @@
             })();
         </script>
 
-        <!-- 聚光灯效果脚本 - 放在 DOM 之后确保元素存在 -->
+        <!--/* 聚光灯效果脚本 - 放在 DOM 之后确保元素存在 */-->
         <script th:if="${cardEffect == 'spotlight'}" th:inline="none">
             (function () {
                 var pageGlow = document.querySelector('.spotlight-page-glow');
@@ -309,7 +312,7 @@
         </script>
     </th:block>
 
-    <!-- Auth 布局 JS -->
+    <!--/* Auth 布局 JS */-->
     <script
         type="module"
         th:src="@{'/assets/js/auth-' + ${authLayout} + '.js?v=' + ${theme.spec.version}}"

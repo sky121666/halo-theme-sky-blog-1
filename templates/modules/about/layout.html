@@ -1,24 +1,24 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
-  <!-- ========================================== -->
-  <!--        关于页面布局                         -->
-  <!-- 自定义模板：page_about.html                 -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*        关于页面布局                         */-->
+  <!--/* 自定义模板：page_about.html                 */-->
+  <!--/* ========================================== */-->
 
   <head th:with="documentTitle=${singlePage.spec.title + ' - ' + site.title}">
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- 防止主题闪烁 -->
+    <!--/* 防止主题闪烁 */-->
     <th:block th:replace="~{modules/theme-script :: head}" />
 
     <th:block
       th:replace="~{modules/seo-head :: meta(${documentTitle}, ${singlePage.status.excerpt}, ${singlePage.status.permalink}, ${!#strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : site.logo}, 'profile')}"
     />
-    <!-- 字体 -->
+    <!--/* 字体 */-->
     <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!-- 主题样式 -->
+    <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" th:href="@{/assets/css/about.css?v={version}(version=${theme.spec.version})}" />
 
@@ -33,25 +33,25 @@
   >
     <div class="relative z-10">
 
-      <!-- 导航栏 -->
+      <!--/* 导航栏 */-->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
-      <!-- 主要内容区域 -->
+      <!--/* 主要内容区域 */-->
       <main id="swup" data-page="about" class="mt-6 flex-1 md:mt-8">
         <th:block th:replace="${content}" />
       </main>
 
-      <!-- 页脚 -->
+      <!--/* 页脚 */-->
       <th:block th:replace="~{modules/footer :: footer}" />
     </div>
 
     <div id="swup-page-extras">
       <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
-      <!-- 悬浮 Dock 控制栏 -->
+      <!--/* 悬浮 Dock 控制栏 */-->
       <th:block th:replace="~{modules/floating-dock :: dockWithConfig('about', 'comment')}" />
     </div>
 
-    <!-- JavaScript - 使用 ES Module -->
+    <!--/* JavaScript - 使用 ES Module */-->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
   </body>

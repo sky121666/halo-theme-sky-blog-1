@@ -32,7 +32,7 @@
     </section>
   </th:block>
 
-  <!-- The plugin route supplies records; this fragment never makes another server-side query. -->
+  <!--/* The plugin route supplies records; this fragment never makes another server-side query. */-->
   <th:block th:fragment="response(records)"
     th:with="cfg=${theme.config?.['components']?.['sidebar_settings']?.['bangumi_card_config']},
              typeNum=${records?.typeNum == 2 ? 2 : 1},

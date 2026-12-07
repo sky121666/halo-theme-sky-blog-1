@@ -135,7 +135,7 @@
     </div>
 
     <div class="shop-product-info">
-      <!-- 购买区：官方组件，属性与结构不改 -->
+      <!--/* 购买区：官方组件，属性与结构不改 */-->
       <shop-buy-box
         class="sky-glow-card"
         data-glow-owner="integration"
@@ -220,7 +220,7 @@
     <th:block th:replace="~{shop/modules/recommendations :: related(${product})}" />
   </th:block>
 
-  <!-- 移动端购买栏：避让音乐胶囊与主题 Dock -->
+  <!--/* 移动端购买栏：避让音乐胶囊与主题 Dock */-->
   <div class="sky-shop-mobile-bar" data-shop-mobile-bar th:attr="data-shop-mobile-kind=${pType}" hidden>
     <span class="sky-shop-mobile-bar__price" data-shop-current-price hidden></span>
     <button type="button" class="shop-btn shop-btn-primary" data-shop-select>查看购买选项</button>

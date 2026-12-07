@@ -1,10 +1,10 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!--
+  <!--/*
     商城页悬浮 Dock 扩展动作：
     - 保留全站 Dock 样式（bottom / side）与后台规则控制；
     - 提供返回商城、购物车实时角标入口，及详情页分享弹窗触发器。
-  -->
+  */-->
   <th:block th:fragment="catalogActions">
     <th:block th:replace="~{:: commonActions(true, false)}" />
   </th:block>
@@ -21,7 +21,7 @@
     th:with="showCart=${theme.config?.['components']?.['nav']?.['right_settings']?.['show_shop_cart']?.toString() != 'false'},
              enableShare=${hasShare and theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'},
              guestBadge=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_guest_cart_badge']?.toString() != 'false'}">
-    <!-- 全部商品入口 -->
+    <!--/* 全部商品入口 */-->
     <div th:if="${side}">
       <span class="text-sm whitespace-nowrap hidden sm:block">全部商品</span>
       <a th:href="@{/shop/products}"
@@ -38,7 +38,7 @@
       <span class="icon-[heroicons--shopping-bag] dock-icon" aria-hidden="true"></span>
     </a>
 
-    <!-- 详情页分享按钮 -->
+    <!--/* 详情页分享按钮 */-->
     <th:block th:if="${enableShare}">
       <div th:if="${side}">
         <span class="text-sm whitespace-nowrap hidden sm:block">分享商品</span>
@@ -55,7 +55,7 @@
       </button>
     </th:block>
 
-    <!-- 购物车入口 -->
+    <!--/* 购物车入口 */-->
     <th:block th:if="${showCart}">
       <div th:if="${side}">
         <span class="text-sm whitespace-nowrap hidden sm:block">购物车</span>

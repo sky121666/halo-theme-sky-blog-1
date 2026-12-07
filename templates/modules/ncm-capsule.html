@@ -1,5 +1,5 @@
 <div xmlns:th="https://www.thymeleaf.org" th:fragment="host"
-  th:with="capsule=${theme.config?.plugins?.ncm?.floating_style == 'lyrics_capsule' and pluginFinder.available('plugin-ncm')}"
+  th:with="capsule=${theme.config?.['plugins']?.['ncm']?.['floating_style'] == 'lyrics_capsule' and pluginFinder.available('plugin-ncm')}"
   th:data-sky-ncm-settings="${capsule ? 'capsule' : 'plugin'}">
   <th:block th:if="${capsule}">
     <link rel="stylesheet" th:href="@{/assets/css/ncm-capsule.css?v={version}(version=${theme.spec.version})}" />

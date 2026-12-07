@@ -4,7 +4,7 @@
     <th:block th:replace="~{:: dockFor(null, null)}" />
   </th:block>
 
-  <!-- 兼容原有公开片段。页面操作由明确的片段提供。 -->
+  <!--/* 兼容原有公开片段。页面操作由明确的片段提供。 */-->
   <th:block th:fragment="dockWithConfig(host, pageType)">
     <th:block th:replace="~{:: dockFor(${host}, null)}" />
   </th:block>

@@ -13,7 +13,7 @@
   </th:block>
 
   <th:block th:fragment="actions">
-    <button th:if="${theme.config.pages.article?.dock_settings?.enable_toc_drawer}"
+    <button th:if="${theme.config?.['pages']?.['article']?.['dock_settings']?.['enable_toc_drawer']}"
       th:classappend="${(side == true ? 'btn-circle' : 'btn-ghost') + (sidebarHasToc == true ? ' lg:hidden!' : '')}"
       type="button" class="btn dock-btn" data-dock-label="文章目录"
       data-drawer-open="post-toc-drawer" aria-controls="post-toc-drawer" aria-expanded="false" aria-label="文章目录">
@@ -59,13 +59,13 @@
     )}" />
   </th:block>
 
-<!-- 目录抽屉 - 原生实现，不依赖 Alpine 组件 -->
+<!--/* 目录抽屉 - 原生实现，不依赖 Alpine 组件 */-->
 <th:block th:fragment="tocDrawer" th:if="${theme.config.pages.article.dock_settings.enable_toc_drawer}">
-  <!-- 遮罩层 -->
+  <!--/* 遮罩层 */-->
   <div id="post-toc-overlay" class="content-drawer-backdrop" aria-hidden="true"></div>
-  <!-- 抽屉面板 -->
+  <!--/* 抽屉面板 */-->
   <div id="post-toc-drawer" class="content-drawer" data-drawer-side="right" role="dialog" aria-modal="true" aria-label="文章目录" tabindex="-1" inert aria-hidden="true">
-    <!-- 标题栏 -->
+    <!--/* 标题栏 */-->
     <div class="flex items-center justify-between px-5 py-4 border-b border-base-200">
       <h3 class="text-base font-semibold flex items-center gap-2">
         <span class="icon-[heroicons--list-bullet] w-5 h-5 text-primary"></span>
@@ -75,10 +75,10 @@
         <span class="icon-[heroicons--x-mark] w-5 h-5" aria-hidden="true"></span>
       </button>
     </div>
-    <!-- 目录内容 -->
+    <!--/* 目录内容 */-->
     <div class="flex-1 overflow-y-auto p-5 scrollbar-thin">
       <nav id="post-toc-drawer-nav" class="space-y-1" role="navigation" aria-label="文章目录">
-        <!-- 目录由 JS 生成 -->
+        <!--/* 目录由 JS 生成 */-->
       </nav>
     </div>
   </div>

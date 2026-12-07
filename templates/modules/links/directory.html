@@ -39,7 +39,7 @@
     <div th:each="entry : ${populatedGroups}" th:data-catalog-group="${entry.metadata.name}"
       th:data-catalog-label="${entry.spec.displayName}"
       th:with="size=${#lists.size(entry.links)}, batch=50">
-      <!-- Bound each SpEL projection for large single-group directories. -->
+      <!--/* Bound each SpEL projection for large single-group directories. */-->
       <script type="application/json" th:inline="javascript"
         th:each="part : ${#numbers.sequence(0, (size - 1) / batch)}"
         th:with="start=${part * batch}, end=${start + batch < size ? start + batch : size},

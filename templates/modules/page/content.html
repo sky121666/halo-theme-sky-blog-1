@@ -1,4 +1,4 @@
-<!-- 单页面内容 -->
+<!--/* 单页面内容 */-->
 <th:block th:fragment="content">
   <article id="page-container">
     <header id="page-header">
@@ -16,10 +16,10 @@
     </header>
 
     <div class="page-body">
-      <!-- 分割线 -->
+      <!--/* 分割线 */-->
       <div class="divider"></div>
 
-      <!-- 文章内容 -->
+      <!--/* 文章内容 */-->
       <div
         id="article-content"
         th:utext="${singlePage.content?.content}"
@@ -27,15 +27,15 @@
         <p>页面内容...</p>
       </div>
 
-      <!-- 底部分割线 -->
+      <!--/* 底部分割线 */-->
       <div class="divider"></div>
 
-      <!-- 底部提示 -->
+      <!--/* 底部提示 */-->
       <footer id="page-footer">
         <p>如有疑问，请通过站点提供的联系方式与我们取得联系。</p>
       </footer>
 
-      <!-- 单页评论也是 Restricted Reading「评论后可见」模式的解锁锚点。 -->
+      <!--/* 单页评论也是 Restricted Reading「评论后可见」模式的解锁锚点。 */-->
       <section
         id="page-comments"
         th:if="${haloCommentEnabled and (singlePage.spec.allowComment == null || singlePage.spec.allowComment)}"

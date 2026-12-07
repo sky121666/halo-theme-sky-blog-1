@@ -1,12 +1,12 @@
-<!-- 契约基线：PluginMoments 1.16.1；当前验收版本：1.19.0。首页只读取需要展示的 3 条。 -->
+<!--/* 契约基线：PluginMoments 1.16.1；当前验收版本：1.19.0。首页只读取需要展示的 3 条。 */-->
 
-<!-- 瞬间模块 - 统一布局方案 -->
+<!--/* 瞬间模块 - 统一布局方案 */-->
 <div
   class="index-hero-moments z-30 flex items-end justify-center px-4"
   th:classappend="${indexHasScene} ? 'absolute inset-x-0 bottom-0 pb-20' : 'relative'"
   th:if="${theme.config.pages.index.moment_settings.show_moment}"
 >
-  <!-- 瞬间卡片容器 -->
+  <!--/* 瞬间卡片容器 */-->
   <div class="w-full max-w-6xl">
     <div
       class="moment-card border-primary/20 rounded-2xl border shadow-xl backdrop-blur-sm"
@@ -27,13 +27,14 @@
     >
       <div class="moment-glow-container" x-ref="momentGlow" aria-hidden="true"></div>
 
-      <!-- 未安装插件时的简单提醒 -->
+      <!--/* 未安装插件时的简单提醒 */-->
       <th:block th:unless="${pluginFinder.available('PluginMoments', '>=1.16.1')}">
         <div class="moment-card-content p-5 text-center">
           <p class="mb-4 text-white/80">需要安装瞬间插件来展示动态内容</p>
           <a
             href="https://github.com/halo-sigs/plugin-moments"
             target="_blank"
+            rel="noopener noreferrer"
             class="bg-primary/20 border-primary/30 hover:text-primary hover:bg-primary/30 inline-flex items-center space-x-2 rounded-lg border px-4 py-2 text-white transition-all duration-300"
           >
             <span class="icon-[material-symbols--download] h-4 w-4"></span>
@@ -42,13 +43,13 @@
         </div>
       </th:block>
 
-      <!-- 已安装插件时显示完整功能 -->
+      <!--/* 已安装插件时显示完整功能 */-->
       <th:block th:if="${pluginFinder.available('PluginMoments', '>=1.16.1')}">
         <div class="moment-card-content p-5">
-          <!-- 标题栏 -->
+          <!--/* 标题栏 */-->
           <div class="mb-4 flex items-center justify-between md:mb-6">
             <div class="flex items-center space-x-2 md:space-x-3">
-              <!-- 对齐优化：标题图标与文字行高匹配，消除视觉偏差 -->
+              <!--/* 对齐优化：标题图标与文字行高匹配，消除视觉偏差 */-->
               <span
                 class="icon-[material-symbols--chat-rounded] text-primary h-5 w-5 transition-all duration-300 md:h-6 md:w-6"
               ></span>
@@ -59,7 +60,7 @@
                 瞬间
               </h3>
             </div>
-            <!-- 查看全部瞬间 -->
+            <!--/* 查看全部瞬间 */-->
             <a
               th:href="@{/moments}"
               class="bg-primary/20 hover:bg-primary/30 border-primary/30 hover:text-primary-200 inline-flex size-8 items-center justify-center rounded-full border text-white transition-all duration-300 ease-out hover:scale-105 md:size-9"
@@ -70,7 +71,7 @@
             </a>
           </div>
 
-          <!-- 响应式网格布局：优化间距和视觉效果 -->
+          <!--/* 响应式网格布局：优化间距和视觉效果 */-->
           <div
             class="grid grid-cols-1 gap-3 transition-all duration-500 ease-out md:grid-cols-2 md:gap-4 lg:grid-cols-3 lg:gap-5"
           >
@@ -78,26 +79,26 @@
               th:each="moment, momentStat : ${momentFinder.list(1, 3).items}"
               th:with="content=${moment.spec.content}, hasText=${content != null and (not #strings.isEmpty(content.html) or not #strings.isEmpty(content.raw))}, hasMedia=${content?.medium != null and not content.medium.isEmpty()}"
             >
-              <!-- 根据索引动态设置响应式显示类 -->
+              <!--/* 根据索引动态设置响应式显示类 */-->
               <!-- prettier-ignore -->
               <div
                 th:if="${hasText or hasMedia}"
                 th:class="${'moment-item rounded-xl p-3 md:p-4 backdrop-blur-sm transition-all duration-300 ease-out hover:scale-105 hover:backdrop-blur-md hover-lift tablet-optimized text-white h-24 md:h-28 flex-col justify-between' + (momentStat.index == 1 ? ' hidden md:flex' : '') + (momentStat.index == 2 ? ' hidden lg:flex' : ' flex')}"
                 th:classappend="${momentStat.index % 2 == 0 ? ' rotate-slight-left' : ' rotate-slight-right'}"
               >
-                <!-- 瞬间内容 -->
+                <!--/* 瞬间内容 */-->
                 <div class="max-h-12 flex-1 overflow-hidden text-sm leading-snug *:m-0 *:p-0 md:max-h-16 md:text-base">
-                  <!-- 有文本内容时显示文本 -->
+                  <!--/* 有文本内容时显示文本 */-->
                   <div th:if="${not #strings.isEmpty(content?.html)}" th:utext="${content.html}"></div>
                   <div th:if="${#strings.isEmpty(content?.html) and not #strings.isEmpty(content?.raw)}" th:text="${content.raw}"></div>
-                  <!-- 只有媒体时显示媒体提示 -->
+                  <!--/* 只有媒体时显示媒体提示 */-->
                   <span th:unless="${hasText}" class="flex items-center gap-2 text-white/70">
                     <span class="icon-[material-symbols--image] h-5 w-5"></span>
                     <span th:text="${#lists.size(content.medium) + ' 个媒体内容'}"></span>
                   </span>
                 </div>
 
-                <!-- 标签 -->
+                <!--/* 标签 */-->
                 <div
                   th:if="${moment.spec.tags != null and !moment.spec.tags.isEmpty()}"
                   class="mt-1 flex max-h-5 flex-wrap gap-1 overflow-hidden"
@@ -111,10 +112,10 @@
                   >
                 </div>
 
-                <!-- 底部信息栏 -->
+                <!--/* 底部信息栏 */-->
                 <div class="mt-2 flex items-center justify-between">
                   <div class="flex items-center space-x-1.5 md:space-x-2">
-                    <!-- 对齐优化：时间图标与文本使用紧凑行高与居中 -->
+                    <!--/* 对齐优化：时间图标与文本使用紧凑行高与居中 */-->
                     <span
                       class="icon-[material-symbols--schedule] h-3 w-3 text-white/60 transition-colors duration-200 md:h-3.5 md:w-3.5"
                     ></span>
@@ -124,7 +125,7 @@
                     ></span>
                   </div>
                   <div class="flex items-center space-x-1.5">
-                    <!-- 链接按钮 -->
+                    <!--/* 链接按钮 */-->
                     <a
                       th:href="@{/moments/{name}(name=${moment.metadata.name})}"
                       class="hover:border-primary/30 group moment-link-btn flex items-center rounded-full border border-white/10 bg-white/5 p-1 transition-all duration-300 ease-out hover:scale-110 hover:bg-white/10 md:p-1.5"

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--     标签云组件 - Premium Refined Style    -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*     标签云组件 - Premium Refined Style    */-->
+<!--/* ========================================== */-->
 
 <div th:fragment="cloud"
   data-glow-owner="widgets" class="sky-glow-card card bg-base-100/80 backdrop-blur-xl shadow-lg border border-base-content/5 rounded-[1.5rem] p-5"
   th:with="tags = ${tagFinder.list(1,20)}">
 
-  <!-- 标题栏 -->
+  <!--/* 标题栏 */-->
   <div class="flex items-center justify-between mb-5">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-warning/20 to-warning/10 flex items-center justify-center">
@@ -24,12 +24,12 @@
       th:text="|${tags.total}|">0</span>
   </div>
 
-  <!-- 标签网格 - 精致药丸 -->
+  <!--/* 标签网格 - 精致药丸 */-->
   <div class="flex flex-wrap gap-2">
     <a th:each="tag, iterStat : ${tags.items}" th:if="${iterStat.index < 15}" th:href="@{${tag.status.permalink}}"
       th:with="tagIcon = ${tag.metadata.annotations?.get('icon')}"
       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-base-200/50 text-base-content/60 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/20 transition-all cursor-pointer group">
-      <!-- 自定义图标或默认 # -->
+      <!--/* 自定义图标或默认 # */-->
       <th:block th:if="${tagIcon != null and !tagIcon.isEmpty()}">
         <span th:utext="${tagIcon}"
           class="w-3 h-3 text-base-content/40 group-hover:text-primary/70 [&>svg]:w-3 [&>svg]:h-3"></span>

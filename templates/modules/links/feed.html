@@ -8,7 +8,7 @@
     aria-labelledby="links-feed-title"
     th:hidden="${currentView != 'friends'}"
   >
-    <!-- 来源目录仅给路由校验和列表元数据使用，不生成额外“来源首页”。 -->
+    <!--/* 来源目录仅给路由校验和列表元数据使用，不生成额外“来源首页”。 */-->
     <div class="hidden" aria-hidden="true" data-feed-source-catalog>
       <section
         th:each="feedGroup : ${linkFeedGroups}"

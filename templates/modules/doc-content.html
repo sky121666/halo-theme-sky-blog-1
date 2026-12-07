@@ -1,36 +1,36 @@
-<!-- 文档内容页 - 现代全宽文档风格 -->
+<!--/* 文档内容页 - 现代全宽文档风格 */-->
 <div th:fragment="content" class="doc-layout">
 
-  <!-- 左侧文档树 - 固定定位 -->
+  <!--/* 左侧文档树 - 固定定位 */-->
   <aside data-glow-owner="reading" class="sky-glow-card doc-sidebar hidden lg:block">
     <div class="doc-sidebar-inner scrollbar-thin" data-swup-scroll-container>
 
       <th:block th:replace="~{modules/doc/selectors :: selectors}" />
 
-      <!-- 项目标题 -->
+      <!--/* 项目标题 */-->
       <a th:href="@{${project.status.permalink}}" class="doc-project-title">
         <span class="icon-[heroicons--book-open] w-5 h-5 text-primary shrink-0"></span>
         <span class="truncate" th:text="${project.spec.displayName}">文档项目</span>
       </a>
 
-      <!-- 文档树导航 -->
+      <!--/* 文档树导航 */-->
       <ul class="doc-nav-tree">
         <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${docTrees})}" />
       </ul>
     </div>
   </aside>
 
-  <!-- 主内容区 -->
+  <!--/* 主内容区 */-->
   <main class="doc-main">
     <div class="doc-content-wrapper">
 
-      <!-- 访问限制提示 - 非公开文档 -->
+      <!--/* 访问限制提示 - 非公开文档 */-->
       <div th:if="${project?.spec?.authorizeRequired == true}" class="doc-restricted-banner">
         <span class="icon-[heroicons--lock-closed] w-5 h-5 shrink-0"></span>
         <span>此文档需要授权访问</span>
       </div>
 
-      <!-- 面包屑 -->
+      <!--/* 面包屑 */-->
       <nav class="doc-breadcrumb" aria-label="面包屑导航">
         <a th:href="@{${project.status.permalink}}" class="flex items-center gap-1">
           <span class="icon-[heroicons--home] w-4 h-4"></span>
@@ -42,10 +42,10 @@
         </th:block>
       </nav>
 
-      <!-- 文档标题 -->
+      <!--/* 文档标题 */-->
       <h1 class="doc-title" th:text="${docTree.spec.title}">文档标题</h1>
 
-      <!-- 文档正文内容 -->
+      <!--/* 文档正文内容 */-->
       <article class="doc-article">
         <div id="article-content" class="prose prose-lg max-w-none"
           th:utext="${docInfo.content?.content}">
@@ -53,18 +53,18 @@
         </div>
       </article>
 
-      <!-- 互动卡片 - 作者/分享/翻页 -->
+      <!--/* 互动卡片 - 作者/分享/翻页 */-->
       <div data-glow-owner="reading" class="sky-glow-card card bg-base-100/80 backdrop-blur-xl shadow-lg border border-base-content/5 rounded-2xl mt-8">
         <div class="card-body p-4 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
-            <!-- 左侧：作者信息 + 分享 -->
+            <!--/* 左侧：作者信息 + 分享 */-->
             <div class="flex items-center gap-4">
-              <!-- 作者头像+信息 -->
+              <!--/* 作者头像+信息 */-->
               <div th:if="${docInfo.doc.spec.owner}"
                 th:with="contributor = ${contributorFinder.getContributor(docInfo.doc.spec.owner)}"
                 class="flex items-center gap-3">
-                <!-- 头像 -->
+                <!--/* 头像 */-->
                 <div class="avatar">
                   <a th:href="@{/authors/{name}(name=${contributor?.name ?: docInfo.doc.spec.owner})}"
                     class="group/avatar block w-10 h-10 rounded-full ring ring-primary/20 ring-offset-base-100 ring-offset-1 overflow-hidden">
@@ -77,7 +77,7 @@
                     </div>
                   </a>
                 </div>
-                <!-- 作者名+时间 -->
+                <!--/* 作者名+时间 */-->
                 <div class="flex flex-col">
                   <a th:href="@{/authors/{name}(name=${contributor?.name ?: docInfo.doc.spec.owner})}"
                     class="text-sm font-medium text-base-content hover:text-primary transition-colors"
@@ -91,10 +91,10 @@
                 </div>
               </div>
 
-              <!-- 分隔线 -->
+              <!--/* 分隔线 */-->
               <div class="divider divider-horizontal mx-0 h-8 hidden sm:flex"></div>
 
-              <!-- 分享按钮 - 使用文档独立配置 -->
+              <!--/* 分享按钮 - 使用文档独立配置 */-->
               <button type="button" aria-label="分享文档" th:if="${theme?.config?.get('plugins')?.get('docsme')?.get('doc_settings')?.get('enable_share')?.toString() != 'false'}" x-data
                 @click="$dispatch('open-share-modal')"
                 class="btn btn-sm btn-ghost bg-base-200 border-0 rounded-full gap-2 transition-all duration-200 hover:bg-primary/10 hover:text-primary">
@@ -103,9 +103,9 @@
               </button>
             </div>
 
-            <!-- 右侧：翻页导航 -->
+            <!--/* 右侧：翻页导航 */-->
             <div th:if="${linkNavigation}" class="flex gap-2 w-full sm:w-auto sm:max-w-[60%]">
-              <!-- 上一篇 -->
+              <!--/* 上一篇 */-->
               <a th:if="${linkNavigation.hasPrevious}" th:href="@{${linkNavigation.previous.link}}"
                 class="flex-1 btn btn-ghost bg-base-200 border-0 rounded-xl h-auto py-2 px-3 flex-nowrap justify-start gap-2 hover:bg-primary/10 hover:text-primary group overflow-hidden">
                 <span
@@ -125,7 +125,7 @@
                 </div>
               </div>
 
-              <!-- 下一篇 -->
+              <!--/* 下一篇 */-->
               <a th:if="${linkNavigation.hasNext}" th:href="@{${linkNavigation.next.link}}"
                 class="flex-1 btn btn-ghost bg-base-200 border-0 rounded-xl h-auto py-2 px-3 flex-nowrap justify-end gap-2 hover:bg-primary/10 hover:text-primary group overflow-hidden">
                 <div class="flex flex-col items-end min-w-0 overflow-hidden">
@@ -149,17 +149,17 @@
         </div>
       </div>
 
-      <!-- 评论卡片 - 叠加 Halo 全局与项目评论开关 -->
+      <!--/* 评论卡片 - 叠加 Halo 全局与项目评论开关 */-->
       <div th:if="${haloCommentEnabled and project?.spec?.enableComment == true}"
         data-glow-owner="reading" class="sky-glow-card card bg-base-100/80 backdrop-blur-xl shadow-lg border border-base-content/5 rounded-2xl mt-4 overflow-hidden">
-        <!-- 评论区标题 -->
+        <!--/* 评论区标题 */-->
         <div class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-base-content/5 bg-base-200/30">
           <div class="flex items-center gap-2 text-sm font-semibold text-base-content">
             <span class="icon-[heroicons--chat-bubble-left-right] w-4 h-4 text-primary"></span>
             <span>评论交流</span>
           </div>
         </div>
-        <!-- Halo 评论组件 - Docsme 1.7 使用 DocTree 作为评论关联资源 -->
+        <!--/* Halo 评论组件 - Docsme 1.7 使用 DocTree 作为评论关联资源 */-->
         <div class="card-body p-4 sm:p-6">
           <halo:comment group="doc.halo.run" kind="DocTree" th:attr="name=${docTree.metadata.name}"
             colorScheme="system" />
@@ -168,7 +168,7 @@
     </div>
   </main>
 
-  <!-- 右侧目录 - 固定定位，与文章页目录样式一致 -->
+  <!--/* 右侧目录 - 固定定位，与文章页目录样式一致 */-->
   <aside class="doc-toc hidden xl:block">
     <div id="toc-card" data-glow-owner="reading" class="sky-glow-card doc-toc-card">
       <h3 class="text-xs font-bold text-base-content/40 uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -177,13 +177,13 @@
       </h3>
       <div class="toc-container overflow-y-auto pr-2 scrollbar-thin">
         <nav id="toc-nav" class="space-y-1" role="navigation" aria-label="文档目录">
-          <!-- 目录将由 JavaScript 自动生成 -->
+          <!--/* 目录将由 JavaScript 自动生成 */-->
         </nav>
       </div>
     </div>
   </aside>
 
-  <!-- 分享弹窗 - 条件须在片段替换外层，关闭时不求值分享参数。 -->
+  <!--/* 分享弹窗 - 条件须在片段替换外层，关闭时不求值分享参数。 */-->
   <th:block th:if="${theme?.config?.get('plugins')?.get('docsme')?.get('doc_settings')?.get('enable_share')?.toString() != 'false'}">
     <th:block th:replace="~{modules/share-modal :: shareFor(
       host='docsBody',
@@ -195,16 +195,16 @@
 
 </div>
 
-<!-- 递归渲染文档树 - 参考 Docsme 官方模板 -->
+<!--/* 递归渲染文档树 - 参考 Docsme 官方模板 */-->
 <th:block th:fragment="tree-item(docTrees)">
   <li th:each="currentDocTree : ${docTrees}">
-    <!-- 文档链接 -->
+    <!--/* 文档链接 */-->
     <a th:if="${currentDocTree.spec.type == 'DOC'}" th:href="@{${currentDocTree.status.permalink}}"
       th:title="${currentDocTree.spec.title}"
       th:classappend="${currentDocTree.metadata.name == docTree.metadata.name} ? 'active' : ''">
       <span th:text="${currentDocTree.spec.title}" class="truncate">标题</span>
     </a>
-    <!-- 目录（可展开 + 可点击导航至目录页） -->
+    <!--/* 目录（可展开 + 可点击导航至目录页） */-->
     <details th:if="${currentDocTree.spec.type == 'TREE'}" th:id="${currentDocTree.metadata.name}"
       th:open="${#arrays.contains(crumbs, currentDocTree) || currentDocTree.metadata.name == docTree.metadata.name}">
       <summary th:title="${currentDocTree.spec.title}">

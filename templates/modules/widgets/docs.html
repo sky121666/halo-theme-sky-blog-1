@@ -1,5 +1,5 @@
 <th:block th:fragment="docs(context)">
-  <!-- 兼容基线：plugin-docsme v1.7.0；Finder >=1.4.0；0 篇文档项目不生成详情链接。 -->
+  <!--/* 兼容基线：plugin-docsme v1.7.0；Finder >=1.4.0；0 篇文档项目不生成详情链接。 */-->
   <th:block th:with="docsSettings = ${theme.config.pages.index.docs_settings}">
     <section
       th:if="${docsSettings != null and docsSettings.enable_docs == true}"
@@ -66,7 +66,7 @@
                 class="group hover:bg-primary/[0.03] flex items-center justify-between px-4 py-3 transition-colors duration-200 sm:py-3.5"
               >
                 <div class="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-4">
-                  <!-- 小图标 -->
+                  <!--/* 小图标 */-->
                   <div
                     class="from-primary/10 to-secondary/10 ring-base-content/5 group-hover:ring-primary/20 relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ring-1 transition-all duration-300 group-hover:scale-105 sm:h-9 sm:w-9 sm:rounded-xl"
                   >
@@ -90,7 +90,7 @@
                     </span>
                   </div>
 
-                  <!-- 名字与一句话描述同行 (侧边排布) -->
+                  <!--/* 名字与一句话描述同行 (侧边排布) */-->
                   <div class="flex min-w-0 flex-1 flex-col pr-4 sm:flex-row sm:items-center sm:gap-3">
                     <span
                       class="text-base-content group-hover:text-primary truncate text-sm font-semibold transition-colors"
@@ -105,7 +105,7 @@
                   </div>
                 </div>
 
-                <!-- 尾部状态与动作 -->
+                <!--/* 尾部状态与动作 */-->
                 <div class="flex flex-shrink-0 items-center gap-4">
                   <span
                     class="text-base-content/40 bg-base-content/5 hidden items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] sm:flex"
@@ -164,7 +164,7 @@
             </th:block>
           </div>
 
-          <!-- 空状态 -->
+          <!--/* 空状态 */-->
           <div th:if="${result == null or result.items == null or result.items.isEmpty()}" class="py-10 text-center">
             <span class="icon-[heroicons--book-open] text-base-content/20 mx-auto mb-3 block h-8 w-8"></span>
             <p class="text-base-content/40 text-xs font-medium">暂无文档项目，准备大作中</p>

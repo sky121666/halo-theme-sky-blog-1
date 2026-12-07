@@ -1,24 +1,24 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--        追番页面主体内容                     -->
-  <!-- 兼容基线：plugin-bilibili-bangumi 1.4.0；本地兼容测 1.4.1；消费 bangumis.items/prevUrl/nextUrl/typeNum/status。 -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*        追番页面主体内容                     */-->
+  <!--/* 兼容基线：plugin-bilibili-bangumi 1.4.0；本地兼容测 1.4.1；消费 bangumis.items/prevUrl/nextUrl/typeNum/status。 */-->
+  <!--/* ========================================== */-->
 
   <div class="bangumi-page relative" th:fragment="bangumi-content">
     <div class="mx-auto max-w-6xl px-4 py-8">
-      <!-- 页面头部 -->
+      <!--/* 页面头部 */-->
       <header class="bangumi-header bangumi-animate-in">
-        <h1 class="bangumi-title" th:text="${theme.config.plugins.bangumi?.page_title} ?: '追番列表'">追番列表</h1>
+        <h1 class="bangumi-title" th:text="${theme.config?.['plugins']?.['bangumi']?.['page_title']} ?: '追番列表'">追番列表</h1>
         <p
           class="bangumi-subtitle"
-          th:text="${theme.config.plugins.bangumi?.page_description} ?: '记录我的二次元之旅'"
+          th:text="${theme.config?.['plugins']?.['bangumi']?.['page_description']} ?: '记录我的二次元之旅'"
         >
           记录我的二次元之旅
         </p>
       </header>
 
-      <!-- 筛选栏 -->
+      <!--/* 筛选栏 */-->
       <nav
         class="bangumi-nav bangumi-animate-in bangumi-stagger-1"
         th:with="currentType = ${bangumis?.typeNum ?: 1}, currentStatus = ${bangumis?.status ?: 0}"
@@ -29,7 +29,7 @@
             th:classappend="${currentType == 1} ? 'active' : ''"
             class="bangumi-nav-item"
           >
-            <!-- 追番图标 -->
+            <!--/* 追番图标 */-->
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path
                 d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
@@ -42,7 +42,7 @@
             th:classappend="${currentType == 2} ? 'active' : ''"
             class="bangumi-nav-item"
           >
-            <!-- 追剧图标 -->
+            <!--/* 追剧图标 */-->
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
               <polyline points="17 2 12 7 7 2" />
@@ -82,16 +82,16 @@
         </span>
       </nav>
 
-      <!-- 番剧列表 -->
+      <!--/* 番剧列表 */-->
       <section
         th:if="${bangumis != null && bangumis.items != null}"
         class="bangumi-section bangumi-animate-in bangumi-stagger-2"
       >
-        <!-- 番剧卡片网格 -->
+        <!--/* 番剧卡片网格 */-->
         <div th:if="${!bangumis.items.isEmpty()}" class="bangumi-grid">
           <th:block th:each="bangumi : ${bangumis.items}" th:with="cover=${bangumi.spec.cover ?: ''}">
             <a th:href="${bangumi.spec.url}" th:title="${bangumi.spec.title}" target="_blank" rel="noopener noreferrer" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
-              <!-- 封面 -->
+              <!--/* 封面 */-->
               <div class="bangumi-cover">
                 <img
                   th:if="${!cover.isEmpty()}"
@@ -121,13 +121,13 @@
           </th:block>
         </div>
 
-        <!-- 空状态 -->
+        <!--/* 空状态 */-->
         <div th:if="${bangumis.items.isEmpty()}" data-glow-owner="integration" class="sky-glow-card bangumi-empty">
           <div class="bangumi-empty-icon">📺</div>
           <p>暂无追番数据</p>
         </div>
 
-        <!-- 分页 -->
+        <!--/* 分页 */-->
         <div th:if="${bangumis.hasPrevious or bangumis.hasNext}" class="bangumi-pagination">
           <a th:if="${bangumis.hasPrevious}" th:href="@{${bangumis.prevUrl}}" class="bangumi-page-btn" aria-label="上一页">
             <span class="icon-[heroicons--chevron-left] h-5 w-5" aria-hidden="true"></span>
@@ -141,7 +141,7 @@
         </div>
       </section>
 
-      <!-- 错误提示 -->
+      <!--/* 错误提示 */-->
       <div th:if="${bangumis == null}" class="bangumi-error bangumi-animate-in">
         <p>追番数据加载失败，请检查插件配置</p>
       </div>

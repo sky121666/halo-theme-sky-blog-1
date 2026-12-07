@@ -1,13 +1,13 @@
-<!-- 兼容基线：plugin-docsme v1.7.0；0 篇文档项目不生成详情链接。 -->
-<!-- 文档列表页 - Apple 简约风格 -->
+<!--/* 兼容基线：plugin-docsme v1.7.0；0 篇文档项目不生成详情链接。 */-->
+<!--/* 文档列表页 - Apple 简约风格 */-->
 <main th:fragment="content" class="mx-auto max-w-7xl px-4 py-12">
-  <!-- 页面标题 - 居中简约 -->
+  <!--/* 页面标题 - 居中简约 */-->
   <header class="mb-12 text-center">
     <h1 class="text-base-content text-2xl font-bold tracking-tight md:text-3xl">文档中心</h1>
     <p class="text-base-content/50 mt-2">查阅项目文档和使用指南</p>
   </header>
 
-  <!-- 文档项目列表 -->
+  <!--/* 文档项目列表 */-->
   <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
     <th:block th:each="project : ${projects}" th:with="docCount=${project.status.totalDocs ?: 0}">
       <a
@@ -15,7 +15,7 @@
         th:href="@{${project.status.permalink}}"
         data-glow-owner="reading" data-glow-interaction="hover press focus" class="sky-glow-card group bg-base-100/80 border-base-content/[0.06] hover:border-base-content/10 block cursor-pointer rounded-2xl border p-6 shadow-sm backdrop-blur-xl transition-all duration-300"
       >
-        <!-- 图标 -->
+        <!--/* 图标 */-->
         <div
           class="bg-primary/10 group-hover:bg-primary/20 mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
         >
@@ -31,7 +31,7 @@
           ></span>
         </div>
 
-        <!-- 标题 -->
+        <!--/* 标题 */-->
         <h2
           class="text-base-content group-hover:text-primary mb-2 text-lg font-semibold transition-colors"
           th:text="${project.spec.displayName}"
@@ -39,13 +39,13 @@
           项目名称
         </h2>
 
-        <!-- 统计信息 -->
+        <!--/* 统计信息 */-->
         <div class="text-base-content/50 flex items-center gap-2 text-sm">
           <span class="icon-[heroicons--document-duplicate] h-4 w-4"></span>
           <span th:text="${docCount + ' 篇文档'}">0 篇文档</span>
         </div>
 
-        <!-- 箭头指示 -->
+        <!--/* 箭头指示 */-->
         <div class="text-base-content/30 group-hover:text-primary mt-4 flex items-center justify-end transition-colors">
           <span class="icon-[heroicons--arrow-right] h-5 w-5"></span>
         </div>
@@ -82,7 +82,7 @@
     </th:block>
   </div>
 
-  <!-- 空状态 -->
+  <!--/* 空状态 */-->
   <div
     th:if="${projects == null || projects.isEmpty()}"
     data-glow-owner="reading" class="sky-glow-card bg-base-100/80 border-base-content/[0.06] rounded-2xl border p-12 text-center shadow-lg backdrop-blur-xl"

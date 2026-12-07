@@ -1,5 +1,5 @@
 <th:block th:fragment="sidebar(host, content)"
-  th:with="settings=${theme.config?.components},
+  th:with="settings=${theme.config?.['components']},
            defaults=${settings?.sidebar_settings},
            overrides=${settings?.sidebar_overrides},
            suites=${settings?.sidebar_suites},
@@ -27,7 +27,7 @@
 </th:block>
 
 <th:block th:fragment="dock(host, content)"
-  th:with="settings=${theme.config?.components},
+  th:with="settings=${theme.config?.['components']},
            defaults=${settings?.floating_dock},
            overrides=${settings?.dock_overrides},
            suites=${settings?.dock_suites},
@@ -46,7 +46,7 @@
 </th:block>
 
 <th:block th:fragment="share(host, content)"
-  th:with="settings=${theme.config?.components},
+  th:with="settings=${theme.config?.['components']},
            overrides=${settings?.share_overrides},
            suites=${settings?.share_suites},
            local=${overrides == null ? null : overrides.^[#this['host'] == #vars.host and #this['share_item_ids'] != null]},
@@ -56,7 +56,7 @@
 </th:block>
 
 <th:block th:fragment="postList(host, content)"
-  th:with="postLists=${theme.config?.components?.post_lists},
+  th:with="postLists=${theme.config?.['components']?.['post_lists']},
            listDefaults=${postLists?.defaults},
            overrides=${postLists?.overrides},
            suites=${postLists?.suites},

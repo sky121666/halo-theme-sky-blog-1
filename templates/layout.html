@@ -3,7 +3,7 @@
   th:fragment="shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)">
 <html th:lang="${#locale.toLanguageTag}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
-  <!-- Halo 2.26+ public layout: callers provide only head/content (or shell parameters), never post/singlePage. -->
+  <!--/* Halo 2.26+ public layout: callers provide only head/content (or shell parameters), never post/singlePage. */-->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,7 +23,7 @@
       <main id="swup" data-page="page" th:attr="data-page=${skyPageId ?: 'page'}" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8" data-plugin-page-layout>
         <th:block th:replace="${content}" />
       </main>
-      <!-- The shared footer owns the single halo:footer injection. -->
+      <!--/* The shared footer owns the single halo:footer injection. */-->
       <th:block th:replace="~{modules/footer :: footer}" />
     </div>
     <div id="swup-page-extras">

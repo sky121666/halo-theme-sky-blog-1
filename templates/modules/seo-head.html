@@ -6,7 +6,7 @@
              pageType=${!#strings.isEmpty(type) ? type : 'website'},
              coreDescriptionAvailable=${(_templateId == 'index' and !#strings.isEmpty(site.seo?.description)) or _templateId == 'post' or _templateId == 'page' or docTree != null},
              seoPluginAvailable=${pluginFinder.available('seo-tools')},
-             themeCanonicalOverride=${theme.config.general?.seo_settings?.theme_canonical == true},
+             themeCanonicalOverride=${theme.config?.['general']?.['seo_settings']?.['theme_canonical'] == true},
              rawCanonical=${canonical != null ? canonical.toString() : ''},
              rawImage=${image != null ? image.toString() : ''},
              siteBaseUrl=${site.url != null ? site.url.toString() : ''},
@@ -16,7 +16,7 @@
   >
     <title th:text="${title}"></title>
 
-    <!-- Halo 会按 meta[name] 去重；标准描述由主题补齐，插件继续独占 canonical/OG/JSON-LD。 -->
+    <!--/* Halo 会按 meta[name] 去重；标准描述由主题补齐，插件继续独占 canonical/OG/JSON-LD。 */-->
     <meta
       th:if="${!coreDescriptionAvailable and !#strings.isEmpty(pageDescription)}"
       name="description"
@@ -25,7 +25,7 @@
     />
 
     <!-- plugin-contract: seo-tools; contract-version: 1.10.1; status: compatible-tested; source: docs/system/adaptation/plugin-adaptation.md -->
-    <!-- SEO Tools 规范链接关闭后，才可启用主题接管；插件不可用时也由主题兜底。 -->
+    <!--/* SEO Tools 规范链接关闭后，才可启用主题接管；插件不可用时也由主题兜底。 */-->
     <link
       th:if="${!#strings.isEmpty(absoluteCanonical) and (!seoPluginAvailable or themeCanonicalOverride)}"
       rel="canonical"
@@ -33,7 +33,7 @@
       th:href="${absoluteCanonical}"
     />
 
-    <!-- SEO Tools 继续独占社交标签和结构化数据；仅在插件不可用时提供最小 SSR 降级。 -->
+    <!--/* SEO Tools 继续独占社交标签和结构化数据；仅在插件不可用时提供最小 SSR 降级。 */-->
     <th:block th:unless="${seoPluginAvailable}">
 
       <meta

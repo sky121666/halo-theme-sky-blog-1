@@ -1,12 +1,12 @@
 <section xmlns:th="https://www.thymeleaf.org" class="shop-entry shop-order" data-shop-order>
-  <!--
+  <!--/*
     订单详情内容模块（覆盖内置 shop/modules/order）。
     按原型订单视图重排：单列 840px，订单头、履约/物流、商品清单与行内合计、收货地址。
     保留官方全部条件分支：locked 访问凭据找回、canPay、canCancel、CSRF 字段。
     现实数据只有承运商与运单号，没有物流步骤时间线，所以物流以标签列表呈现。
-  -->
+  */-->
 
-  <!-- locked：访问凭据失效，用下单邮箱重新获取访问链接 -->
+  <!--/* locked：访问凭据失效，用下单邮箱重新获取访问链接 */-->
   <div class="shop-card sky-glow-card shop-order-locked sky-shop-order-locked" data-glow-owner="integration" data-glow-interaction="hover" th:if="${locked}">
     <h1 class="shop-card__title">验证下单邮箱</h1>
     <p class="shop-product-info__desc">填写下单时使用的邮箱以申请新的订单访问链接。</p>
@@ -45,7 +45,7 @@
       <span class="sky-shop-order__date" th:if="${order.createdAt != null}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
     </div>
 
-    <!-- 订单头 -->
+    <!--/* 订单头 */-->
     <div class="shop-card sky-glow-card sky-shop-order__head" data-glow-owner="integration" data-glow-interaction="hover">
       <div class="sky-shop-order__head-main">
         <div class="sky-shop-order__code-row">
@@ -82,7 +82,7 @@
       </div>
     </div>
 
-    <!-- 订单进度：使用后端订单时间戳，不虚构物流节点 -->
+    <!--/* 订单进度：使用后端订单时间戳，不虚构物流节点 */-->
     <div class="shop-card sky-glow-card sky-shop-order__timeline" data-glow-owner="integration" data-glow-interaction="hover" th:if="${(order.paidAt != null) or (order.fulfilledAt != null) or orderState == 'CANCELLED'}">
       <h2 class="shop-card__title">订单进度</h2>
       <ol class="sky-shop-order__steps">
@@ -117,7 +117,7 @@
       </ol>
     </div>
 
-    <!-- 履约：物流与虚拟交付 -->
+    <!--/* 履约：物流与虚拟交付 */-->
     <div class="shop-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover" th:each="fulfillment : ${fulfillments}">
       <div class="shop-order-fulfillment__head">
         <h2 class="shop-card__title" th:switch="${fulfillment.type?.name()}">
@@ -191,7 +191,7 @@
       </div>
     </div>
 
-    <!-- 商品清单与合计 -->
+    <!--/* 商品清单与合计 */-->
     <div class="shop-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover">
       <h2 class="shop-card__title">商品清单</h2>
       <div class="shop-order-items">
@@ -245,7 +245,7 @@
       </div>
     </div>
 
-    <!-- 收货地址 -->
+    <!--/* 收货地址 */-->
     <div class="shop-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover"
       th:if="${order.shippingAddress != null}"
       th:with="addr=${order.shippingAddress},

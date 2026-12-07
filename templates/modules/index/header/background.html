@@ -1,28 +1,28 @@
-<!-- ========================================== -->
-<!--           首页背景层模块                    -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*           首页背景层模块                    */-->
+<!--/* ========================================== */-->
 
 <th:block th:if="${indexHasScene}">
 
-    <!-- 背景层：天气联动特效 -->
+    <!--/* 背景层：天气联动特效 */-->
     <div class="absolute inset-0 z-0 overflow-hidden weather-effect-container"
         th:if="${indexBackgroundType == 'weather'}" id="weather-effect-root">
 
-        <!-- 天气效果容器 - JS 会动态更新 class -->
+        <!--/* 天气效果容器 - JS 会动态更新 class */-->
         <div class="weather-effect">
-            <!-- 效果层 - JS 动态生成内容 -->
+            <!--/* 效果层 - JS 动态生成内容 */-->
             <div class="weather-effect-layer"></div>
         </div>
 
-        <!-- 滚动蒙版 -->
+        <!--/* 滚动蒙版 */-->
         <div class="scroll-mask absolute inset-0 bg-black/5 transition-opacity duration-700" style="opacity: 0;"></div>
     </div>
 
-    <!-- 背景层：图片/视频背景 -->
+    <!--/* 背景层：图片/视频背景 */-->
     <div class="absolute inset-0 z-0" data-index-media-cover th:if="${indexBackgroundType == 'image'}"
         th:with="mediaPath=${#strings.toLowerCase(indexMedia.replaceFirst('[?#].*', ''))},
               isVideo=${mediaPath.matches('.*[.](mp4|webm|ogg|ogv|mov|m4v)')}">
-        <!-- 原始媒体背景（视频优先，其次图片） -->
+        <!--/* 原始媒体背景（视频优先，其次图片） */-->
         <video th:if="${isVideo}"
             class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 filter blur-[0.5px] will-change-transform"
             th:src="${indexMedia}" autoplay loop muted playsinline></video>
@@ -30,7 +30,7 @@
             class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 filter blur-[0.5px] will-change-transform"
             th:src="${indexMedia}" decoding="async" alt="">
 
-        <!-- 组合蒙版容器 - 支持明暗主题独立配置 -->
+        <!--/* 组合蒙版容器 - 支持明暗主题独立配置 */-->
         <th:block th:with="
         lightScheme = ${indexCover?.['light_scheme'] ?: 'black'},
         lightScrim = ${lightScheme == 'custom' ? (indexCover?.['light_custom_color'] ?: '#000000') : (lightScheme == 'white' ? '#ffffff' : (lightScheme == 'theme' ? 'var(--color-base-300)' : '#000000'))},
@@ -38,41 +38,41 @@
         darkScrim = ${darkScheme == 'custom' ? (indexCover?.['dark_custom_color'] ?: '#000000') : (darkScheme == 'white' ? '#ffffff' : (darkScheme == 'theme' ? 'var(--color-base-300)' : '#000000'))}
     ">
             <div class="absolute inset-0">
-                <!-- 浅色主题蒙版 (data-color-scheme=light 时显示) -->
+                <!--/* 浅色主题蒙版 (data-color-scheme=light 时显示) */-->
                 <div class="overlay-light absolute inset-0" th:style="|--index-cover-scrim: ${lightScrim}|"></div>
-                <!-- 深色主题蒙版 (data-color-scheme=dark 时显示) -->
+                <!--/* 深色主题蒙版 (data-color-scheme=dark 时显示) */-->
                 <div class="overlay-dark absolute inset-0" th:style="|--index-cover-scrim: ${darkScrim}|"></div>
-                <!-- 滚动深邃效果蒙版 -->
+                <!--/* 滚动深邃效果蒙版 */-->
                 <div class="index-media-dim absolute inset-0 bg-black"></div>
             </div>
         </th:block>
     </div>
 
-    <!-- 背景层：CSS 特效（4种优化特效） -->
+    <!--/* 背景层：CSS 特效（4种优化特效） */-->
     <div class="absolute inset-0 z-0 overflow-hidden"
         th:if="${indexBackgroundType == 'effect'}">
 
-        <!-- 特效 1：流体渐变 - 优化加强版 -->
+        <!--/* 特效 1：流体渐变 - 优化加强版 */-->
         <div class="effect-fluid-gradient"
             th:if="${indexEffect == 'fluid-gradient'}">
-            <!-- 暗色基底 -->
+            <!--/* 暗色基底 */-->
             <div class="effect-bg-base"></div>
-            <!-- 流体层 - 6个blob -->
+            <!--/* 流体层 - 6个blob */-->
             <div class="fluid-blob fluid-blob-1"></div>
             <div class="fluid-blob fluid-blob-2"></div>
             <div class="fluid-blob fluid-blob-3"></div>
             <div class="fluid-blob fluid-blob-4"></div>
             <div class="fluid-blob fluid-blob-5"></div>
             <div class="fluid-blob fluid-blob-6"></div>
-            <!-- 柔和蒙版 -->
+            <!--/* 柔和蒙版 */-->
             <div class="effect-overlay"></div>
         </div>
 
-        <!-- 特效 2：霓虹线条 -->
+        <!--/* 特效 2：霓虹线条 */-->
         <div class="effect-neon-lines" th:if="${indexEffect == 'neon-lines'}">
-            <!-- 暗色基底 -->
+            <!--/* 暗色基底 */-->
             <div class="effect-bg-base"></div>
-            <!-- 霓虹线条 - 8条 -->
+            <!--/* 霓虹线条 - 8条 */-->
             <div class="neon-line neon-1"></div>
             <div class="neon-line neon-2"></div>
             <div class="neon-line neon-3"></div>
@@ -81,36 +81,36 @@
             <div class="neon-line neon-6"></div>
             <div class="neon-line neon-7"></div>
             <div class="neon-line neon-8"></div>
-            <!-- 柔和蒙版 -->
+            <!--/* 柔和蒙版 */-->
             <div class="effect-overlay"></div>
         </div>
 
-        <!-- 特效 4：深邃星空 -->
+        <!--/* 特效 4：深邃星空 */-->
         <div class="effect-starry-sky" th:if="${indexEffect == 'starry-sky'}">
-            <!-- 暗色基底 -->
+            <!--/* 暗色基底 */-->
             <div class="effect-bg-base"></div>
-            <!-- 星空层 -->
+            <!--/* 星空层 */-->
             <div class="star-field">
-                <!-- 远景星空层 -->
+                <!--/* 远景星空层 */-->
                 <div class="star-layer-far"></div>
-                <!-- 中景星空层 -->
+                <!--/* 中景星空层 */-->
                 <div class="star-layer-mid"></div>
-                <!-- 近景星空层 -->
+                <!--/* 近景星空层 */-->
                 <div class="star-layer-near"></div>
             </div>
-            <!-- 主题色特别星星 -->
+            <!--/* 主题色特别星星 */-->
             <div class="star-accent-1"></div>
             <div class="star-accent-2"></div>
             <div class="star-accent-3"></div>
             <div class="star-accent-4"></div>
             <div class="star-accent-5"></div>
-            <!-- 银河带 -->
+            <!--/* 银河带 */-->
             <div class="milky-way"></div>
-            <!-- 柔和蒙版 -->
+            <!--/* 柔和蒙版 */-->
             <div class="effect-overlay"></div>
         </div>
 
-        <!-- 滚动交互蒙版（所有特效共用） -->
+        <!--/* 滚动交互蒙版（所有特效共用） */-->
         <div class="scroll-mask absolute inset-0 bg-black transition-opacity duration-700 ease-out"
             style="opacity: 0.05;"></div>
 

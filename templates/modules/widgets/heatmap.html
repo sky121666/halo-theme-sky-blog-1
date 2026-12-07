@@ -1,10 +1,10 @@
 <th:block th:fragment="heatmap(context)">
-  <!-- GitHub 热力图 -->
+  <!--/* GitHub 热力图 */-->
   <div th:if="${showHeatmap and heatmapType == 'github' and githubUsername != null and !githubUsername.isEmpty()}"
     data-glow-owner="home" data-glow-component="home-heatmap" class="sky-glow-card heatmap-card rounded-[1.5rem] backdrop-blur-xl bg-base-100/70 border border-base-content/5 shadow-lg p-5"
     data-widget="githubHeatmap" th:attr="data-github-username=${githubUsername}" x-data="githubHeatmap()" x-cloak>
 
-    <!-- 骨架屏加载状态 -->
+    <!--/* 骨架屏加载状态 */-->
     <div x-show="loading" class="heatmap-skeleton">
       <div class="flex flex-wrap gap-[3px]">
         <template x-for="i in 371" :key="i">
@@ -13,12 +13,12 @@
       </div>
     </div>
 
-    <!-- 热力图图片 -->
+    <!--/* 热力图图片 */-->
     <img x-show="!loading && !error" x-ref="img" x-transition:enter="transition ease-out duration-300"
       x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="github-heatmap-img"
       alt="GitHub Contributions" />
 
-    <!-- 错误状态 -->
+    <!--/* 错误状态 */-->
     <div x-show="error" x-cloak class="heatmap-error">
       <span class="icon-[heroicons--exclamation-triangle] heatmap-error-icon"></span>
       <p class="heatmap-error-text">GitHub 热力图加载失败</p>
@@ -28,7 +28,7 @@
       </button>
     </div>
 
-    <!-- 底部信息栏 -->
+    <!--/* 底部信息栏 */-->
     <div x-show="!loading && !error" class="heatmap-footer flex items-center justify-between mt-3">
       <span class="text-xs text-base-content/40">GitHub 年度贡献</span>
       <div class="heatmap-legend hidden sm:flex items-center gap-1 text-xs text-base-content/40">
@@ -46,13 +46,13 @@
 
 
 
-  <!-- 文章热力图 -->
+  <!--/* 文章热力图 */-->
   <th:block th:if="${showHeatmap and heatmapType == 'article'}">
       <div
         data-glow-owner="home" data-glow-component="home-heatmap" class="sky-glow-card heatmap-card rounded-[1.5rem] backdrop-blur-xl bg-base-100/70 border border-base-content/5 shadow-lg p-5"
         th:data-archives-base="@{${site.routes?.archivesUri ?: '/archives'}}" data-widget="articleHeatmap" x-data="articleHeatmap()" x-cloak>
 
-        <!-- 热力图容器 -->
+        <!--/* 热力图容器 */-->
         <div x-ref="container" class="w-full overflow-x-auto"></div>
 
         <p x-show="isLoading" class="heatmap-empty-text" role="status">正在加载年度文章…</p>
@@ -61,13 +61,13 @@
           <button type="button" @click="loadData()" class="heatmap-retry-btn">重试</button>
         </div>
 
-        <!-- 空态提示 -->
+        <!--/* 空态提示 */-->
         <div x-show="!isLoading && !error && isEmpty" x-cloak class="heatmap-empty">
           <span class="icon-[heroicons--document-text] heatmap-empty-icon"></span>
           <p class="heatmap-empty-text">暂无文章发布记录</p>
         </div>
 
-        <!-- 底部信息栏 -->
+        <!--/* 底部信息栏 */-->
         <div x-show="!isLoading && !error && !isEmpty" class="heatmap-footer flex items-center justify-between mt-3">
           <span class="text-xs text-base-content/40">年度文章 · <span x-text="totalCount"></span> 篇</span>
           <div class="heatmap-legend hidden sm:flex items-center gap-1 text-xs text-base-content/40">
@@ -82,7 +82,7 @@
           </div>
         </div>
 
-        <!-- 自定义 Tooltip：必须放在 articleHeatmap 根节点内部，避免 切页后 x-ref 丢失根作用域 -->
+        <!--/* 自定义 Tooltip：必须放在 articleHeatmap 根节点内部，避免 切页后 x-ref 丢失根作用域 */-->
         <div x-ref="tooltip" class="heatmap-tooltip" style="display:none;"></div>
       </div>
 

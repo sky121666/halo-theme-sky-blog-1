@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--   欢迎卡片组件 - 天气 + 问候 + 动态背景     -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*   欢迎卡片组件 - 天气 + 问候 + 动态背景     */-->
+<!--/* ========================================== */-->
 
 <div th:fragment="card"
   data-glow-owner="widgets" data-glow-component="widget-welcome" class="sky-glow-card card backdrop-blur-xl shadow-lg border border-base-content/5 rounded-2xl p-5 relative overflow-hidden group transition-all duration-500"
@@ -17,15 +17,15 @@
     'bg-gradient-to-br from-sky-200/20 via-blue-100/10 to-white/20 hover:border-sky-400/20': weatherBg === 'snowy',
     'bg-gradient-to-br from-purple-600/15 via-slate-700/10 to-indigo-600/15 hover:border-purple-500/20': weatherBg === 'stormy',
   }" x-data="welcomeWeatherCard()"
-  th:with="fallbackRegion = ${theme.config.components.sidebar_settings?.welcome_card_config?.fallback_region ?: '北京'}"
+  th:with="fallbackRegion = ${theme.config?.['components']?.['sidebar_settings']?.['welcome_card_config']?.['fallback_region'] ?: '北京'}"
   th:attr="
     data-weather-provider='auto',
     data-fallback-region=${fallbackRegion}
   ">
 
-  <!-- 动态背景装饰 -->
+  <!--/* 动态背景装饰 */-->
   <div class="absolute inset-0 pointer-events-none overflow-hidden">
-    <!-- 晴天 - 阳光光晕 -->
+    <!--/* 晴天 - 阳光光晕 */-->
     <template x-if="weatherBg === 'sunny'">
       <div>
         <div
@@ -35,7 +35,7 @@
       </div>
     </template>
 
-    <!-- 多云 -->
+    <!--/* 多云 */-->
     <template x-if="weatherBg === 'cloudy'">
       <div>
         <div
@@ -45,7 +45,7 @@
       </div>
     </template>
 
-    <!-- 晴朗夜晚 - 星空效果 -->
+    <!--/* 晴朗夜晚 - 星空效果 */-->
     <template x-if="weatherBg === 'night-clear'">
       <div>
         <div
@@ -59,7 +59,7 @@
       </div>
     </template>
 
-    <!-- 多云夜晚 -->
+    <!--/* 多云夜晚 */-->
     <template x-if="weatherBg === 'night-cloudy'">
       <div>
         <div
@@ -68,7 +68,7 @@
       </div>
     </template>
 
-    <!-- 雾天 -->
+    <!--/* 雾天 */-->
     <template x-if="weatherBg === 'foggy'">
       <div>
         <div class="absolute inset-0 bg-gradient-to-b from-gray-300/10 to-transparent"></div>
@@ -76,7 +76,7 @@
       </div>
     </template>
 
-    <!-- 雨天 - 雨滴效果 -->
+    <!--/* 雨天 - 雨滴效果 */-->
     <template x-if="weatherBg === 'rainy'">
       <div>
         <div
@@ -94,7 +94,7 @@
       </div>
     </template>
 
-    <!-- 雪天 - 雪花效果 -->
+    <!--/* 雪天 - 雪花效果 */-->
     <template x-if="weatherBg === 'snowy'">
       <div>
         <div
@@ -109,7 +109,7 @@
       </div>
     </template>
 
-    <!-- 雷暴 - 闪电效果 -->
+    <!--/* 雷暴 - 闪电效果 */-->
     <template x-if="weatherBg === 'stormy'">
       <div>
         <div
@@ -121,7 +121,7 @@
       </div>
     </template>
 
-    <!-- 默认背景 -->
+    <!--/* 默认背景 */-->
     <template x-if="!weatherBg">
       <div
         class="absolute -top-8 -right-8 w-28 h-28 bg-gradient-to-br from-primary/10 to-accent/10 rounded-full blur-2xl">
@@ -129,35 +129,35 @@
     </template>
   </div>
 
-  <!-- 加载状态 -->
+  <!--/* 加载状态 */-->
   <div x-show="loading" class="relative flex items-center justify-center py-4">
     <span class="loading loading-spinner loading-sm text-primary"></span>
   </div>
 
-  <!-- 内容区域 -->
+  <!--/* 内容区域 */-->
   <div x-show="!loading" x-cloak class="relative space-y-3">
-    <!-- 问候语 -->
+    <!--/* 问候语 */-->
     <div class="flex items-center justify-between">
       <div>
         <p class="text-xs text-base-content/50" x-text="currentDate"></p>
         <h3 class="text-lg font-semibold text-base-content" x-text="greeting"></h3>
       </div>
-      <!-- 天气图标（Meteocons 动态 SVG 内联） -->
+      <!--/* 天气图标（Meteocons 动态 SVG 内联） */-->
       <div x-show="weather && weatherIconSvg" class="flex-shrink-0 w-12 h-12" x-html="weatherIconSvg"></div>
     </div>
 
-    <!-- 天气信息 -->
+    <!--/* 天气信息 */-->
     <div x-show="weather" class="flex items-center gap-4">
-      <!-- 温度 -->
+      <!--/* 温度 */-->
       <div class="flex items-baseline gap-1">
         <span class="text-3xl font-bold text-base-content" x-text="formatWeatherMetric(weather?.temp)"></span>
         <span class="text-base-content/50">°C</span>
       </div>
 
-      <!-- 详情 -->
+      <!--/* 详情 */-->
       <div class="flex-1 text-xs text-base-content/60 space-y-0.5">
         <p class="flex items-center gap-1">
-          <!-- 位置图标（动画） -->
+          <!--/* 位置图标（动画） */-->
           <svg class="w-4 h-4 " viewBox="0 0 24 24">
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M12 20.5c0 0 -6 -7 -6 -11.5c0 -3.31 2.69 -6 6 -6c3.31 0 6 2.69 6 6c0 4.5 -6 11.5 -6 11.5Z">
@@ -177,11 +177,11 @@
       </div>
     </div>
 
-    <!-- 额外信息 -->
+    <!--/* 额外信息 */-->
     <div x-show="weather"
       class="flex items-center justify-between pt-2 border-t border-base-content/5 text-xs text-base-content/60 !mb-0">
       <span class="flex items-center gap-1">
-        <!-- 温度计图标（动画） -->
+        <!--/* 温度计图标（动画） */-->
         <svg class="w-6 h-6" viewBox="0 0 512 512">
           <defs>
             <symbol id="thermo-bulb" viewBox="0 0 72 168">
@@ -207,7 +207,7 @@
         <span x-text="formatWeatherMetric(weather?.feels_like)"></span>°
       </span>
       <span class="flex items-center gap-1">
-        <!-- 湿度图标（水滴动画） -->
+        <!--/* 湿度图标（水滴动画） */-->
         <svg class="w-6 h-6" viewBox="0 0 512 512">
           <defs>
             <symbol id="drop-inner" viewBox="0 0 175 260">
@@ -224,7 +224,7 @@
         <span x-text="formatWeatherMetric(weather?.humidity)"></span>%
       </span>
       <span class="flex items-center gap-1">
-        <!-- 风速图标（动画） -->
+        <!--/* 风速图标（动画） */-->
         <svg class="w-6 h-6" viewBox="0 0 512 512">
           <defs>
             <symbol id="wind-lines" viewBox="0 0 342 234">
@@ -244,7 +244,7 @@
       </span>
     </div>
 
-    <!-- 无天气数据时的简化显示 -->
+    <!--/* 无天气数据时的简化显示 */-->
     <div x-show="!weather && !loading" class="text-center py-2 !mb-0">
       <p class="text-sm text-base-content/60" x-text="errorMsg || '欢迎访问'"></p>
     </div>

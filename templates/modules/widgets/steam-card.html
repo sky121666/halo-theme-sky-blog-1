@@ -1,14 +1,14 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--   Steam Mini Profile 卡片组件              -->
-  <!--   使用 REST API 异步加载，不阻塞页面渲染    -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*   Steam Mini Profile 卡片组件              */-->
+  <!--/*   使用 REST API 异步加载，不阻塞页面渲染    */-->
+  <!--/* ========================================== */-->
 
   <th:block th:fragment="card">
-    <!-- Steam 卡片容器 - 使用 Alpine.js 异步加载 -->
+    <!--/* Steam 卡片容器 - 使用 Alpine.js 异步加载 */-->
     <div data-widget="steamCard" x-data="steamCard()" class="steam-card-wrapper">
-      <!-- 加载状态 -->
+      <!--/* 加载状态 */-->
       <div
         x-show="loading"
         data-glow-owner="widgets" data-glow-component="widget-steam" class="sky-glow-card card bg-base-100/80 border-base-content/5 overflow-hidden rounded-[1.5rem] border p-5 shadow-lg backdrop-blur-xl"
@@ -36,7 +36,7 @@
         </div>
       </div>
 
-      <!-- 实际内容 -->
+      <!--/* 实际内容 */-->
       <a
         x-show="!loading && profile"
         x-cloak
@@ -44,7 +44,7 @@
         data-glow-owner="widgets" data-glow-component="widget-steam" data-glow-interaction="hover press focus" class="sky-glow-card card bg-base-100/80 border-base-content/5 group relative block overflow-hidden rounded-[1.5rem] border shadow-lg backdrop-blur-xl transition-all duration-300"
         :class="profile?.playing ? 'ring-2 ring-accent/50 hover:ring-accent/70' : 'hover:border-primary/20'"
       >
-        <!-- 游戏中背景 -->
+        <!--/* 游戏中背景 */-->
         <div x-show="gameHeaderUrl" class="absolute inset-0 z-0">
           <img
             :src="gameHeaderUrl"
@@ -57,7 +57,7 @@
           <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20"></div>
         </div>
 
-        <!-- Steam Logo 水印 -->
+        <!--/* Steam Logo 水印 */-->
         <div
           x-show="!profile?.playing"
           class="text-base-content/5 group-hover:text-base-content/8 pointer-events-none absolute -right-6 -bottom-6 z-0 rotate-[-15deg] transition-all duration-500 group-hover:scale-110 group-hover:rotate-[-10deg]"
@@ -69,9 +69,9 @@
           </svg>
         </div>
 
-        <!-- 内容层 -->
+        <!--/* 内容层 */-->
         <div class="relative z-10 flex items-center gap-4 p-5">
-          <!-- 头像 -->
+          <!--/* 头像 */-->
           <div class="relative shrink-0">
             <div
               class="h-14 w-14 overflow-hidden rounded-xl shadow-md ring-2 transition-all"
@@ -90,7 +90,7 @@
             ></div>
           </div>
 
-          <!-- 用户信息 -->
+          <!--/* 用户信息 */-->
           <div class="min-w-0 flex-1">
             <h3
               class="truncate text-sm font-bold"
@@ -113,7 +113,7 @@
           </div>
         </div>
 
-        <!-- 底部统计栏 -->
+        <!--/* 底部统计栏 */-->
         <div class="relative z-10 px-4 pb-3">
           <div
             class="flex items-center border-t pt-2"
@@ -155,7 +155,7 @@
         </div>
       </a>
 
-      <!-- 错误/无数据状态 - 不显示任何内容 -->
+      <!--/* 错误/无数据状态 - 不显示任何内容 */-->
     </div>
 
 

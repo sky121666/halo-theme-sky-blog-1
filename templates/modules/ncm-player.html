@@ -2,7 +2,7 @@
   xmlns:th="https://www.thymeleaf.org"
   th:fragment="styles"
   th:if="${pluginFinder.available('plugin-ncm')}"
-  th:with="ncm=${theme.config?.plugins?.ncm}, ncmColorSource=${ncm?.color_source ?: 'theme'}"
+  th:with="ncm=${theme.config?.['plugins']?.['ncm']}, ncmColorSource=${ncm?.color_source ?: 'theme'}"
 >
   <style data-sky-ncm-layer>
     /* Floating controls share the viewport without changing each other's position. */

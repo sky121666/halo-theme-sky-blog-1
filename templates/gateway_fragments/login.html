@@ -1,12 +1,12 @@
-<!-- ========================================== -->
-<!--    Gateway Fragments - Login              -->
-<!--    登录表单片段 (Premium Style)            -->
-<!--    Passkey：保留 1.x 表单嵌入与 .halo-form、#remember-me、公共 submit；兼容 2.0 原页认证入口。 -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*    Gateway Fragments - Login              */-->
+<!--/*    登录表单片段 (Premium Style)            */-->
+<!--/*    Passkey：保留 1.x 表单嵌入与 .halo-form、#remember-me、公共 submit；兼容 2.0 原页认证入口。 */-->
+<!--/* ========================================== */-->
 
-<!-- 登录表单 -->
+<!--/* 登录表单 */-->
 <div th:fragment="form" class="space-y-5">
-    <!-- 错误提示 -->
+    <!--/* 错误提示 */-->
     <div class="p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3"
         role="alert" th:if="${param.error.size() > 0}" th:with="error = ${param.error[0]}">
         <span class="icon-[heroicons--exclamation-circle] w-5 h-5 shrink-0 mt-0.5"></span>
@@ -24,7 +24,7 @@
         <span>第三方账号登录失败，请重试或使用其他登录方式</span>
     </div>
 
-    <!-- 成功提示 -->
+    <!--/* 成功提示 */-->
     <div class="p-4 rounded-xl bg-success/10 border border-success/20 text-success text-sm flex items-start gap-3"
         role="alert" th:if="${param.logout.size() > 0}">
         <span class="icon-[heroicons--check-circle] w-5 h-5 shrink-0 mt-0.5"></span>
@@ -46,27 +46,27 @@
         <span>密码已重置，请使用新密码登录</span>
     </div>
 
-    <!-- 统一表单容器 -->
-    <!-- 重要：保留 halo-form class 以兼容 Passkey 插件的 JS 选择器 -->
+    <!--/* 统一表单容器 */-->
+    <!--/* 重要：保留 halo-form class 以兼容 Passkey 插件的 JS 选择器 */-->
     <form class="halo-form space-y-5" name="login-form" id="login-form"
         th:action="${authProvider.spec.authenticationUrl}" th:method="${authProvider.spec.method}">
 
-        <!-- 动态表单内容 (Passkey 或 Standard) -->
-        <!-- 注意：Passkey 模版会嵌入到这里，它自带了 script 阻止默认提交 -->
+        <!--/* 动态表单内容 (Passkey 或 Standard) */-->
+        <!--/* 注意：Passkey 模版会嵌入到这里，它自带了 script 阻止默认提交 */-->
         <div th:replace="~{__${fragmentTemplateName}__::form}"></div>
 
-        <!-- 记住我 (仅非 Passkey 显示，或视 Passkey 需求而定) -->
+        <!--/* 记住我 (仅非 Passkey 显示，或视 Passkey 需求而定) */-->
         <div th:if="${authProvider.spec.rememberMeSupport}" class="flex items-center gap-3">
             <input type="checkbox" id="remember-me" name="remember-me" value="true" th:checked="${rememberMe}"
                 class="w-5 h-5 rounded-md border-2 border-base-content/20 text-primary focus:ring-primary focus:ring-offset-0 cursor-pointer" />
             <label for="remember-me" class="text-base-content/70 cursor-pointer select-none">保持登录状态</label>
         </div>
 
-        <!-- Altcha 验证码 -->
+        <!--/* Altcha 验证码 */-->
         <div halo:captcha class="w-full"></div>
 
-        <!-- 提交按钮 (公共按钮，所有登录方式共享) -->
-        <!-- Passkey 的 JS 会自动劫持这个按钮并修改其文字 -->
+        <!--/* 提交按钮 (公共按钮，所有登录方式共享) */-->
+        <!--/* Passkey 的 JS 会自动劫持这个按钮并修改其文字 */-->
         <div class="pt-2">
             <button type="submit" class="premium-btn">
                 登 录
@@ -75,7 +75,7 @@
     </form>
 </div>
 
-<!-- 其他登录方式 -->
+<!--/* 其他登录方式 */-->
 <div th:remove="tag" th:fragment="formAuthProviders">
     <th:block th:replace="~{gateway_fragments/common::formAuthProviders}"></th:block>
 </div>

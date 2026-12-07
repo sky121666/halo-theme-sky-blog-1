@@ -3,11 +3,11 @@
   xmlns:th="https://www.thymeleaf.org"
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: tradeActions}, skyExtras = null)}"
 >
-  <!--
+  <!--/*
     订单提交成功页（覆盖内置 shop/checkout-success）。
     内置版引用 modules/layout :: html(title, content)，该片段在主题和 Halo 程序里都不存在，
     并且把订单号、下单时间、支付金额写死成示例值。这里改用主题布局，只输出可确认的文案与入口。
-  -->
+  */-->
   <th:block th:fragment="head">
     <title th:text="|订单已提交 - ${site.title}|"></title>
     <meta name="robots" content="noindex, nofollow" />

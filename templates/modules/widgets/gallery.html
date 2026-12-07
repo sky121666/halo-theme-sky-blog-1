@@ -1,4 +1,4 @@
-<!-- 兼容基线：PluginPhotos v2.1.1；首页图库模块使用 photoFinder.groupBy()。 -->
+<!--/* 兼容基线：PluginPhotos v2.1.1；首页图库模块使用 photoFinder.groupBy()。 */-->
 <th:block th:fragment="gallery(context)">
   <th:block th:with="gallerySettings = ${theme.config.pages.index.gallery_settings}">
     <section
@@ -38,7 +38,7 @@
         </a>
       </div>
 
-      <!-- 未安装插件时的提醒 -->
+      <!--/* 未安装插件时的提醒 */-->
       <th:block th:unless="${pluginFinder.available('PluginPhotos', '>=2.1.1')}">
         <div class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-12 text-center">
           <span class="icon-[heroicons--photo] text-base-content/20 mx-auto mb-4 block h-12 w-12"></span>
@@ -46,6 +46,7 @@
           <a
             href="https://www.halo.run/store/apps/app-BmQJW"
             target="_blank"
+            rel="noopener noreferrer"
             class="bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-lg border px-4 py-2 transition-colors duration-300"
           >
             <span class="icon-[material-symbols--download] h-4 w-4"></span>
@@ -54,7 +55,7 @@
         </div>
       </th:block>
 
-      <!-- 已安装插件时显示内容 -->
+      <!--/* 已安装插件时显示内容 */-->
       <th:block th:if="${pluginFinder.available('PluginPhotos', '>=2.1.1')}">
         <th:block th:with="groups = ${photoFinder.groupBy()}">
           <div
@@ -66,7 +67,7 @@
               th:href="@{/photos(group=${group.metadata.name})}"
               class="group ring-base-content/5 hover:ring-primary/30 relative aspect-[4/3] cursor-pointer overflow-hidden rounded-[1.25rem] shadow-md ring-1 transition-all duration-500 ease-out hover:shadow-2xl"
             >
-              <!-- 背景图容器 -->
+              <!--/* 背景图容器 */-->
               <div class="bg-base-200 absolute inset-0 overflow-hidden">
                 <img
                   th:if="${group.photos != null && !group.photos.isEmpty()}"
@@ -83,7 +84,7 @@
                 </div>
               </div>
 
-              <!-- 渐变遮罩 & 文字内容 -->
+              <!--/* 渐变遮罩 & 文字内容 */-->
               <div
                 class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100"
               >
@@ -104,13 +105,13 @@
                 </div>
               </div>
 
-              <!-- 玻璃高光效果 -->
+              <!--/* 玻璃高光效果 */-->
               <div
                 class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/8 to-transparent"
               ></div>
             </a>
           </div>
-          <!-- 空状态 -->
+          <!--/* 空状态 */-->
           <div
             th:if="${groups == null || groups.isEmpty()}"
             class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-16 text-center"

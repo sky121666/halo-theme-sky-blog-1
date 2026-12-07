@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--        标签切换块组件 - 现代化简约风格      -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        标签切换块组件 - 现代化简约风格      */-->
+<!--/* ========================================== */-->
 
-<!-- 
+<!--/* 
   风格说明 (所有风格都支持折叠):
   1. pills - 药丸风格：简约标签，无外层容器
   2. chips - 芯片风格：圆角边框，带计数
   3. underline - 下划线风格：极简，文字+下划线
   4. glass - 玻璃拟态：轻量毛玻璃
--->
+*/-->
 
 <th:block th:fragment="navigation(tags, currentTag)"
   th:replace="~{modules/component-settings :: postList('tag', ~{modules/tags/tag-switch :: styledNavigation(${tags}, ${currentTag})})}" />
@@ -32,9 +32,9 @@
   </th:block>
 </th:block>
 
-<!-- ===================== -->
-<!-- 药丸风格 - 胶囊徽章 -->
-<!-- ===================== -->
+<!--/* ===================== */-->
+<!--/* 药丸风格 - 胶囊徽章 */-->
+<!--/* ===================== */-->
 <div th:fragment="pills(tags, currentTag)" class="tags-switch-pills mb-8" data-sky-art-filters
   th:with="maxVisible = 6, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="6" x-data="{ expanded: false, hiddenCount: 0 }"
@@ -47,7 +47,7 @@
     hiddenCount = items.filter(item => item.dataset.collapsible === 'true').length;
   ">
   <div class="flex flex-wrap items-center gap-2">
-    <!-- 全部按钮 -->
+    <!--/* 全部按钮 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-base-100 text-base-content shadow-sm border-base-content/10' : 'bg-base-100/60 text-base-content/60 border-base-content/5 hover:bg-base-100 hover:text-base-content hover:shadow-sm hover:border-base-content/10'">
@@ -55,7 +55,7 @@
       <span>全部</span>
     </a>
 
-    <!-- 标签 -->
+    <!--/* 标签 */-->
     <th:block th:each="t, iterStat : ${tags}">
       <a th:href="@{${t.status.permalink}}" th:with="postCount=${t.postCount ?: 0}"
         class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all duration-200"
@@ -69,7 +69,7 @@
       </a>
     </th:block>
 
-    <!-- 展开/收起 -->
+    <!--/* 展开/收起 */-->
     <button type="button" th:if="${needsCollapse}" @click="expanded = !expanded"
       :aria-expanded="expanded" :aria-label="expanded ? '收起标签' : '展开另外 ' + hiddenCount + ' 个标签'"
       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium border border-dashed border-base-content/20 text-base-content/50 hover:text-base-content hover:border-base-content/30 hover:bg-base-100/50 transition-all duration-200 cursor-pointer">
@@ -81,9 +81,9 @@
   </div>
 </div>
 
-<!-- ===================== -->
-<!-- 芯片风格 - 边框卡片   -->
-<!-- ===================== -->
+<!--/* ===================== */-->
+<!--/* 芯片风格 - 边框卡片   */-->
+<!--/* ===================== */-->
 <div th:fragment="chips(tags, currentTag)" class="tags-switch-chips mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
@@ -96,7 +96,7 @@
     hiddenCount = items.filter(item => item.dataset.collapsible === 'true').length;
   ">
   <div class="flex flex-wrap justify-center gap-2">
-    <!-- 全部芯片 -->
+    <!--/* 全部芯片 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
       class="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-sm font-medium border transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-primary/10 text-primary border-primary/30' : 'bg-base-100 text-base-content/60 border-base-content/10 hover:border-primary/30 hover:text-primary'">
@@ -104,7 +104,7 @@
       <span>全部</span>
     </a>
 
-    <!-- 标签芯片 -->
+    <!--/* 标签芯片 */-->
     <th:block th:each="t, iterStat : ${tags}">
       <a th:href="@{${t.status.permalink}}" th:with="postCount=${t.postCount ?: 0}"
         class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-sm font-medium border transition-all duration-200"
@@ -118,7 +118,7 @@
       </a>
     </th:block>
 
-    <!-- 展开/收起 -->
+    <!--/* 展开/收起 */-->
     <button type="button" th:if="${needsCollapse}" @click="expanded = !expanded"
       :aria-expanded="expanded" :aria-label="expanded ? '收起标签' : '展开另外 ' + hiddenCount + ' 个标签'"
       class="inline-flex items-center gap-1 h-9 px-3 rounded-lg text-sm font-medium border border-dashed border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/5 transition-all duration-200 cursor-pointer">
@@ -130,9 +130,9 @@
   </div>
 </div>
 
-<!-- ===================== -->
-<!-- 下划线风格 - 极简     -->
-<!-- ===================== -->
+<!--/* ===================== */-->
+<!--/* 下划线风格 - 极简     */-->
+<!--/* ===================== */-->
 <div th:fragment="underline(tags, currentTag)" class="tags-switch-underline mb-8" data-sky-art-filters
   th:with="maxVisible = 12, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="12" x-data="{ expanded: false, hiddenCount: 0 }"
@@ -145,14 +145,14 @@
     hiddenCount = items.filter(item => item.dataset.collapsible === 'true').length;
   ">
   <div class="flex flex-wrap justify-center items-center gap-x-1 gap-y-0 border-b border-base-content/10 pb-px">
-    <!-- 全部 -->
+    <!--/* 全部 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}" class="relative px-3 py-2.5 text-sm font-medium transition-colors duration-200"
       th:classappend="${currentTag == null} ? 'text-primary' : 'text-base-content/50 hover:text-base-content'">
       <span>全部</span>
       <span th:if="${currentTag == null}" class="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"></span>
     </a>
 
-    <!-- 标签 -->
+    <!--/* 标签 */-->
     <th:block th:each="t, iterStat : ${tags}">
       <a th:href="@{${t.status.permalink}}" th:with="postCount=${t.postCount ?: 0}"
         class="relative px-3 py-2.5 text-sm font-medium transition-colors duration-200"
@@ -167,7 +167,7 @@
       </a>
     </th:block>
 
-    <!-- 展开/收起 -->
+    <!--/* 展开/收起 */-->
     <button type="button" th:if="${needsCollapse}" @click="expanded = !expanded"
       :aria-expanded="expanded" :aria-label="expanded ? '收起标签' : '展开另外 ' + hiddenCount + ' 个标签'"
       class="px-3 py-2.5 text-sm font-medium text-primary/60 hover:text-primary transition-colors duration-200 cursor-pointer">
@@ -177,9 +177,9 @@
   </div>
 </div>
 
-<!-- ===================== -->
-<!-- 玻璃拟态风格 - 轻量   -->
-<!-- ===================== -->
+<!--/* ===================== */-->
+<!--/* 玻璃拟态风格 - 轻量   */-->
+<!--/* ===================== */-->
 <div th:fragment="glass(tags, currentTag)" class="tags-switch-glass mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
   data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
@@ -192,13 +192,13 @@
     hiddenCount = items.filter(item => item.dataset.collapsible === 'true').length;
   ">
   <div class="flex flex-wrap justify-center gap-2 p-3 rounded-2xl bg-base-200/40 backdrop-blur-sm dark:bg-base-300/30">
-    <!-- 全部 -->
+    <!--/* 全部 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}" class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-base-100 text-base-content shadow-sm dark:bg-base-100/90' : 'text-base-content/50 hover:text-base-content hover:bg-base-100/60'">
       全部
     </a>
 
-    <!-- 标签 -->
+    <!--/* 标签 */-->
     <th:block th:each="t, iterStat : ${tags}">
       <a th:href="@{${t.status.permalink}}" th:with="postCount=${t.postCount ?: 0}"
         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
@@ -212,7 +212,7 @@
       </a>
     </th:block>
 
-    <!-- 展开/收起 -->
+    <!--/* 展开/收起 */-->
     <button type="button" th:if="${needsCollapse}" @click="expanded = !expanded"
       :aria-expanded="expanded" :aria-label="expanded ? '收起标签' : '展开另外 ' + hiddenCount + ' 个标签'"
       class="px-4 py-2 rounded-xl text-sm font-medium text-primary/70 hover:text-primary hover:bg-base-100/60 transition-all duration-200 cursor-pointer">

@@ -1,6 +1,6 @@
 <section xmlns:th="https://www.thymeleaf.org" th:fragment="card" aria-label="网抑云播放器"
   class="sky-glow-card music-shelf" data-glow-owner="widgets" data-glow-component="widget-ncm" data-glow-interaction="hover focus"
-  th:with="opts=${theme.config.components.sidebar_settings?.ncm_card_config},
+  th:with="opts=${theme.config?.['components']?.['sidebar_settings']?.['ncm_card_config']},
     light=${#strings.toString(opts?.glass_light)}, dark=${#strings.toString(opts?.glass_dark)}, pct='[0-9]|[1-9][0-9]|1[0-4][0-9]|150'"
   th:style="|--music-light-strength:${light != null and light.matches(pct) ? light : '100'}%;--music-dark-strength:${dark != null and dark.matches(pct) ? dark : '100'}%;|"
   data-widget="ncmSidebarPlayer" x-data="ncmSidebarPlayer" x-show="connected || musicPage" x-cloak>

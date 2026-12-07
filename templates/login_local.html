@@ -1,20 +1,20 @@
-<!-- ========================================== -->
-<!--    Login Local - 本地登录表单              -->
-<!--    Premium Style                          -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*    Login Local - 本地登录表单              */-->
+<!--/*    Premium Style                          */-->
+<!--/* ========================================== */-->
 
 <div th:remove="tag" th:fragment="form">
-    <!-- 隐藏的加密密码字段 (加密逻辑在 common.html 的 basicScriptResources 中) -->
+    <!--/* 隐藏的加密密码字段 (加密逻辑在 common.html 的 basicScriptResources 中) */-->
     <input type="hidden" name="password" id="password" />
 
-    <!-- 用户名 -->
+    <!--/* 用户名 */-->
     <div class="space-y-2">
         <label for="username" class="block text-sm font-medium text-base-content/70">用户名</label>
         <input id="username" name="username" type="text" placeholder="请输入用户名或邮箱" autocomplete="off" spellcheck="false"
             autocorrect="off" autocapitalize="off" required autofocus class="premium-input" />
     </div>
 
-    <!-- 密码 -->
+    <!--/* 密码 */-->
     <div class="space-y-2">
         <div class="flex items-center justify-between">
             <label for="plainPassword" class="block text-sm font-medium text-base-content/70">密码</label>
@@ -24,7 +24,7 @@
         <div class="relative toggle-password-display-flag">
             <input id="plainPassword" type="password" placeholder="请输入密码" autocomplete="off" spellcheck="false"
                 autocorrect="off" autocapitalize="off" required maxlength="257" class="premium-input pr-12" />
-            <!-- 密码显示/隐藏切换 -->
+            <!--/* 密码显示/隐藏切换 */-->
             <button type="button" aria-label="显示密码" aria-controls="plainPassword" aria-pressed="false"
                 class="absolute right-4 top-1/2 -translate-y-1/2 toggle-password-button cursor-pointer text-base-content/40 hover:text-base-content transition-colors">
                 <svg class="password-hidden-icon w-5 h-5" style="display: none" viewBox="0 0 24 24">

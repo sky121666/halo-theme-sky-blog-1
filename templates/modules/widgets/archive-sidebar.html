@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--           文章归档侧边栏组件                  -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*           文章归档侧边栏组件                  */-->
+<!--/* ========================================== */-->
 
 <th:block th:fragment="widget" th:with="globalArchives = ${postFinder.archives(1, 100)}">
     <div th:if="${globalArchives != null and globalArchives.items != null}" class="archive-sidebar-widget mb-8" th:data-archives-base="${site.routes?.archivesUri ?: '/archives'}">
         <h3 class="text-[11px] font-bold text-base-content/40 uppercase tracking-[0.15em] pl-3 mb-5 flex items-center gap-2.5"
-            th:with="cfg = ${theme.config.components.sidebar_settings?.archive_sidebar_config}">
-            <!-- Default icon if nothing is set -->
+            th:with="cfg = ${theme.config?.['components']?.['sidebar_settings']?.['archive_sidebar_config']}">
+            <!--/* Default icon if nothing is set */-->
             <th:block th:if="${cfg == null or cfg.icon == null or #strings.isEmpty(cfg.icon)}">
                 <span class="icon-[heroicons--archive-box] w-3.5 h-3.5"></span>
             </th:block>
 
-            <!-- Backward compatibility: purely CSS class name icon -->
+            <!--/* Backward compatibility: purely CSS class name icon */-->
             <th:block
                 th:if="${cfg != null and cfg.icon != null and !#strings.isEmpty(cfg.icon) and !#strings.startsWith(cfg.icon, '<svg')}">
                 <span th:class="${cfg.icon + ' w-4 h-4'}"></span>
             </th:block>
 
-            <!-- New implementation: SVG code returned from formkit iconify with value-only=true -->
+            <!--/* New implementation: SVG code returned from formkit iconify with value-only=true */-->
             <th:block
                 th:if="${cfg != null and cfg.icon != null and !#strings.isEmpty(cfg.icon) and #strings.startsWith(cfg.icon, '<svg')}">
                 <span class="w-4 h-4 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
@@ -30,10 +30,10 @@
             <span th:text="${cfg?.title ?: '近期归档'}">近期归档</span>
         </h3>
 
-        <!-- 归档树形菜单 -->
+        <!--/* 归档树形菜单 */-->
         <div class="space-y-2">
             <div th:each="archive, iterStat : ${globalArchives.items}" class="archive-year-group">
-                <!-- 年份头部 -->
+                <!--/* 年份头部 */-->
                 <button type="button" data-glow-owner="widgets" data-glow-interaction="hover press toggle focus"
                     class="sky-glow-card w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-base-content/5 transition-all group text-base-content archive-toggle-btn"
                     th:data-year="${archive.year}" th:data-expanded="${iterStat.first}"
@@ -49,7 +49,7 @@
                         th:classappend="${iterStat.first ? 'rotate-180' : ''}"></span>
                 </button>
 
-                <!-- 月份列表 (利用 grid 动画实现平滑折叠) -->
+                <!--/* 月份列表 (利用 grid 动画实现平滑折叠) */-->
                 <div class="grid transition-all duration-300 ease-out archive-list-wrapper"
                     th:classappend="${iterStat.first ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}">
                     <div class="overflow-hidden">

@@ -1,18 +1,18 @@
-<!-- 主要内容区域 -->
+<!--/* 主要内容区域 */-->
 <div class="relative post-stage" th:fragment="post-content"
   th:with="contentCfg = ${theme.config.pages.article.content_settings},
                showExcerpt = ${contentCfg?.show_excerpt != false}">
-  <!-- 顶部 Banner -->
+  <!--/* 顶部 Banner */-->
   <th:block th:replace="~{modules/post/header :: banner}" />
 
-  <!-- 主体内容区域 -->
+  <!--/* 主体内容区域 */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧文章内容区 -->
+      <!--/* 左侧文章内容区 */-->
       <article class="article-container flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : 'lg:w-3/4'}">
         <div class="prose prose-lg max-w-none">
-          <!-- 文章摘要 - 打字机效果 -->
+          <!--/* 文章摘要 - 打字机效果 */-->
           <th:block th:if="${showExcerpt}" th:with="excerptText = ${post.status.excerpt ?: ''}">
             <div th:if="${!#strings.isEmpty(excerptText)}"
                  class="article-excerpt" x-data="articleExcerpt" :class="{ 'is-typing': typing }">
@@ -23,7 +23,7 @@
             </div>
           </th:block>
 
-          <!-- 文章正文内容 -->
+          <!--/* 文章正文内容 */-->
           <div id="article-content"
             th:utext="${post.content?.content}"
             class="prose prose-lg max-w-none">
@@ -31,15 +31,15 @@
           </div>
         </div>
 
-        <!-- 文章底部交互栏 (点赞/分享/评论) -->
+        <!--/* 文章底部交互栏 (点赞/分享/评论) */-->
         <th:block th:replace="~{modules/post/article-footer :: footer}" />
 
       </article>
 
-      <!-- 右侧功能区块 - 整体跟随滚动 -->
+      <!--/* 右侧功能区块 - 整体跟随滚动 */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
-        <!-- 动态小工具 (包括文章目录 toc) -->
+        <!--/* 动态小工具 (包括文章目录 toc) */-->
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>

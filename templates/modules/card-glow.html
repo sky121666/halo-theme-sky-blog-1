@@ -1,4 +1,4 @@
-<th:block th:fragment="styles" th:with="visual=${theme.config?.visual}">
+<th:block th:fragment="styles" th:with="visual=${theme.config?.['visual']}">
   <th:block th:if="${visual != null}">
     <th:block th:replace="~{modules/card-glow :: profile(':root', 'site-', ${visual.card_base}, ${visual.interaction}, 'custom')}" />
     <style th:if="${visual.card_base?.enabled == false}" data-card-glow-settings>
@@ -30,7 +30,7 @@
   <th:block th:replace="~{modules/card-glow :: profile(${selector}, '', ${profile?.appearance}, ${profile?.interaction}, ${profile?.mode})}" />
 </th:block>
 
-<!-- Only fixed selectors, hex colors and bounded integers are emitted as CSS. -->
+<!--/* Only fixed selectors, hex colors and bounded integers are emitted as CSS. */-->
 <style th:fragment="profile(selector, prefix, appearance, interaction, mode)"
   th:if="${mode == 'custom' or mode == 'off'}"
   data-card-glow-settings

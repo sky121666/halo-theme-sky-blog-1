@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ============================================= -->
-<!--   极简风格：精致优雅的阅读体验                -->
-<!--   设计理念：克制、呼吸、层次、细节            -->
-<!-- ============================================= -->
+<!--/* ============================================= */-->
+<!--/*   极简风格：精致优雅的阅读体验                */-->
+<!--/*   设计理念：克制、呼吸、层次、细节            */-->
+<!--/* ============================================= */-->
 
 <section th:fragment="minimal(posts, settings)" class="max-w-2xl mx-auto px-4 sm:px-6 [overflow-wrap:anywhere]">
   <article th:each="post, iterStat : ${posts.items}"
@@ -13,14 +13,14 @@
                     isLocked = ${post.metadata.annotations != null and post.metadata.annotations['content.halo.run/content-restriction'] != null and post.metadata.annotations['content.halo.run/content-restriction'] != ''}"
     class="group relative py-12 sm:py-16">
 
-    <!-- 文章序号：优雅的视觉引导 -->
+    <!--/* 文章序号：优雅的视觉引导 */-->
     <div class="absolute left-0 top-12 sm:top-16 -ml-12 hidden lg:block">
       <span
         class="text-6xl font-extralight text-base-content/10 group-hover:text-primary/20 transition-all duration-500"
         th:text="${iterStat.index < 9 ? '0' + (iterStat.index + 1) : (iterStat.index + 1)}">01</span>
     </div>
 
-    <!-- 上方元信息：时间、分类、角标 -->
+    <!--/* 上方元信息：时间、分类、角标 */-->
     <div class="flex items-center flex-wrap gap-3 mb-5 text-xs tracking-wider uppercase text-base-content/40">
       <time th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}">2025-01-24</time>
       <span class="w-1 h-1 rounded-full bg-base-content/20"></span>
@@ -28,18 +28,18 @@
         class="hover:text-primary transition-colors">
         <a th:href="@{${firstCat.status.permalink}}" th:text="${firstCat.spec.displayName}">Category</a>
       </span>
-      <!-- 置顶角标 -->
+      <!--/* 置顶角标 */-->
       <span th:if="${isPinned}"
         class="px-2 py-0.5 rounded text-[10px] font-medium text-primary/80 bg-primary/10 normal-case tracking-normal">置顶</span>
     </div>
 
-    <!-- 标题：优雅的字体编排 -->
+    <!--/* 标题：优雅的字体编排 */-->
     <h2
       class="text-3xl sm:text-4xl lg:text-5xl font-light leading-tight mb-6 group-hover:text-primary transition-colors duration-300 tracking-tight">
       <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">文章标题</a>
     </h2>
 
-    <!-- 摘要：舒适的阅读体验 -->
+    <!--/* 摘要：舒适的阅读体验 */-->
     <th:block th:with="excerptText = ${(post.spec.excerpt != null and post.spec.excerpt.raw != null and !post.spec.excerpt.raw.isEmpty()) ? post.spec.excerpt.raw : (post.status.excerpt ?: '')}">
       <p th:if="${excerptText != null and !excerptText.isEmpty()}"
         class="text-lg sm:text-xl text-base-content/60 leading-relaxed mb-8 font-light" style="line-height: 1.8;">
@@ -47,9 +47,9 @@
       </p>
     </th:block>
 
-    <!-- 底部信息栏 -->
+    <!--/* 底部信息栏 */-->
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-8 border-t border-base-content/5">
-      <!-- 标签 -->
+      <!--/* 标签 */-->
       <div th:if="${!#lists.isEmpty(post.tags)}" class="flex min-w-0 max-w-full flex-wrap gap-2">
         <a th:each="tag, tagStat : ${post.tags}" th:if="${tagStat.index < 3}" th:href="@{${tag.status.permalink}}"
           class="inline-block text-xs text-base-content/40 hover:text-primary transition-colors px-2.5 py-1 rounded-full border border-base-content/10 hover:border-primary/30"
@@ -58,7 +58,7 @@
           th:text="'+ ' + ${post.tags.size() - 3}">+2</span>
       </div>
 
-      <!-- 阅读指示 -->
+      <!--/* 阅读指示 */-->
       <div class="flex shrink-0 items-center gap-4 whitespace-nowrap text-xs text-base-content/40"
         th:classappend="${!#lists.isEmpty(post.tags)} ? 'ml-auto' : ''">
         <span th:if="${(post.stats.visit ?: 0) > 0}" class="inline-flex items-center gap-1.5">
@@ -73,13 +73,13 @@
       </div>
     </div>
 
-    <!-- 分隔线：微妙优雅 -->
+    <!--/* 分隔线：微妙优雅 */-->
     <div th:unless="${iterStat.last}"
       class="absolute left-0 right-0 bottom-0 h-px bg-gradient-to-r from-transparent via-base-content/15 to-transparent">
     </div>
   </article>
 
-  <!-- 底部留白 -->
+  <!--/* 底部留白 */-->
   <div class="h-16"></div>
 </section>
 

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--   装备页面 - 科技风 (Tech Style)            -->
-<!--   双面收藏卡与明暗自适应展示区               -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*   装备页面 - 科技风 (Tech Style)            */-->
+<!--/*   双面收藏卡与明暗自适应展示区               */-->
+<!--/* ========================================== */-->
 
-<th:block th:fragment="style-tech" th:with="cfg = ${theme.config.plugins.equipment?.basic_info},
-             styleCfg = ${theme.config.plugins.equipment?.style_settings},
+<th:block th:fragment="style-tech" th:with="cfg = ${theme.config?.['plugins']?.['equipment']?.['basic_info']},
+             styleCfg = ${theme.config?.['plugins']?.['equipment']?.['style_settings']},
              savedNav=${#strings.trim(styleCfg?.['group_navigation'] ?: '')},
              oldTabs=${styleCfg?.['tab_style'] ?: ''},
              groupNav=${savedNav.matches('directory|tabs|index') ? savedNav : (oldTabs == 'underline' or oldTabs == 'chips' ? 'tabs' : (oldTabs == 'glass' ? 'index' : 'directory'))},

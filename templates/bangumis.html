@@ -1,9 +1,10 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org"
-  th:with="sidebarRequest=${param?.['skyBangumi'] != null and !#lists.isEmpty(param['skyBangumi']) and param['skyBangumi'][0] == 'card'}">
+  th:with="skyBangumiValues=${param != null ? param['skyBangumi'] : null},
+           sidebarRequest=${skyBangumiValues != null and #lists.size(skyBangumiValues) == 1 and 'card'.equals(#strings.toString(skyBangumiValues[0]))}">
 
-<!-- 页面：追番列表（/bangumis）-->
-<!-- 兼容基线：plugin-bilibili-bangumi 1.4.0；本地兼容测 1.4.1；消费 bangumis 分页模型与 typeNum/status 查询参数。 -->
+<!--/* 页面：追番列表（/bangumis）*/-->
+<!--/* 兼容基线：plugin-bilibili-bangumi 1.4.0；本地兼容测 1.4.1；消费 bangumis 分页模型与 typeNum/status 查询参数。 */-->
 
 <th:block th:replace="${sidebarRequest} ? ~{modules/widgets/bangumi-card :: response(${bangumis})} :
   ~{modules/bangumi/layout :: html (~{modules/bangumi/content :: bangumi-content})}" />

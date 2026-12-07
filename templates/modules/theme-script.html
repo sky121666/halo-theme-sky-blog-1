@@ -18,18 +18,18 @@
     </style>
   </th:block>
 
-  <!-- ========================================== -->
-  <!--          主题切换内联脚本（防闪烁）          -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*          主题切换内联脚本（防闪烁）          */-->
+  <!--/* ========================================== */-->
 
-  <!--
+  <!--/*
   此脚本必须在 <head> 中尽早执行，在页面渲染前应用主题
   避免页面加载时的主题闪烁问题
   
   优先级逻辑：
   1. 如果前端开关开启 && localStorage 有缓存 → 使用缓存主题
   2. 否则 → 使用默认配置主题
--->
+*/-->
   <script th:fragment="theme-bootstrap" data-sky-appearance
     th:attr="data-show-theme-toggle=${theme.config.components.nav.theme_settings.show_theme_toggle},
              data-default-theme=${theme.config.visual.theme_settings.default_theme},

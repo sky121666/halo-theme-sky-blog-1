@@ -1,29 +1,29 @@
 <!doctype html>
-<!-- Docsme 文档内容页面 - 完全自定义 -->
-<!-- 兼容基线：plugin-docsme v1.7.0；消费 project/docTree/docTrees/crumbs/versions/languages/linkNavigation。 -->
+<!--/* Docsme 文档内容页面 - 完全自定义 */-->
+<!--/* 兼容基线：plugin-docsme v1.7.0；消费 project/docTree/docTrees/crumbs/versions/languages/linkNavigation。 */-->
 <html xmlns:th="https://www.thymeleaf.org"
   th:replace="~{modules/doc-layout :: html(head = ~{::head}, content = ~{::content}, scripts = ~{::scripts}, dock = ~{::dock})}">
 <th:block th:fragment="head">
-  <!-- 代码高亮样式 -->
+  <!--/* 代码高亮样式 */-->
   <th:block th:replace="~{plugin:plugin-docsme:modules/prism}" />
 </th:block>
 <th:block th:fragment="content">
   <th:block th:replace="~{modules/doc-content :: content}" />
 </th:block>
-<!-- 文档页专用 Dock 和抽屉 -->
+<!--/* 文档页专用 Dock 和抽屉 */-->
 <th:block th:fragment="dock">
   <th:block th:replace="~{modules/doc/floating-dock :: doc-dock}" />
   <th:block th:replace="~{modules/doc/floating-dock :: doc-toc-drawer}" />
-  <th:block th:replace="~{modules/doc/floating-dock :: doc-sidebar-drawer(config=${theme.config.plugins.docsme?.doc_settings})}" />
+  <th:block th:replace="~{modules/doc/floating-dock :: doc-sidebar-drawer(config=${theme.config?.['plugins']?.['docsme']?.['doc_settings']})}" />
 </th:block>
 <th:block th:fragment="scripts">
-  <!-- 禁用插件的主题切换功能，使用主题自带的 -->
+  <!--/* 禁用插件的主题切换功能，使用主题自带的 */-->
   <script>
     var docsme = { disableThemeFunction: true };
   </script>
-  <!-- 其他插件脚本（搜索、绘图、KaTeX） -->
+  <!--/* 其他插件脚本（搜索、绘图、KaTeX） */-->
   <th:block th:replace="~{plugin:plugin-docsme:modules/plugin-scripts}" />
-  <!-- 目录生成脚本已移至 doc.js -->
+  <!--/* 目录生成脚本已移至 doc.js */-->
 </th:block>
 
 </html>

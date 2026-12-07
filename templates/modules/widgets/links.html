@@ -1,5 +1,5 @@
 <th:block th:fragment="links(context)">
-  <!-- 兼容基线：PluginLinks v2.2.1；首页模块使用 groupBy()，并对主题分组筛选后的真实空集显示空态。 -->
+  <!--/* 兼容基线：PluginLinks v2.2.1；首页模块使用 groupBy()，并对主题分组筛选后的真实空集显示空态。 */-->
   <th:block th:with="linksSettings = ${theme.config.pages.index.links_settings}">
     <section
       th:if="${linksSettings != null and linksSettings.enable_links == true}"
@@ -38,7 +38,7 @@
         </a>
       </div>
 
-      <!-- 未安装插件时的提醒 -->
+      <!--/* 未安装插件时的提醒 */-->
       <th:block th:unless="${pluginFinder.available('PluginLinks', '>=2.2.1')}">
         <div class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-12 text-center">
           <span class="icon-[heroicons--link] text-base-content/20 mx-auto mb-4 block h-12 w-12"></span>
@@ -46,6 +46,7 @@
           <a
             href="https://www.halo.run/store/apps/app-hfbQg"
             target="_blank"
+            rel="noopener noreferrer"
             class="bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-lg border px-4 py-2 transition-colors duration-300"
           >
             <span class="icon-[material-symbols--download] h-4 w-4"></span>
@@ -54,9 +55,9 @@
         </div>
       </th:block>
 
-      <!-- 已安装插件时显示内容 -->
+      <!--/* 已安装插件时显示内容 */-->
       <th:block th:if="${pluginFinder.available('PluginLinks', '>=2.2.1')}">
-        <!-- 沿用 Finder 顺序，先筛选分组，再按首页的总数上限输出卡片。 -->
+        <!--/* 沿用 Finder 顺序，先筛选分组，再按首页的总数上限输出卡片。 */-->
         <th:block
           th:with="groups = ${linkFinder.groupBy() ?: {}},
                    selectedGroups = ${linksSettings['links_groups'] ?: {}},
@@ -88,13 +89,13 @@
                 th:title="${description ?: null}"
                 class="group flex flex-col items-center gap-3 rounded-xl p-2 text-center transition-opacity hover:opacity-80"
               >
-                <!-- 头像容器 -->
+                <!--/* 头像容器 */-->
                 <div class="relative transition-transform duration-300 group-hover:scale-105">
-                  <!-- 阴影 -->
+                  <!--/* 阴影 */-->
                   <div
                     class="absolute inset-2 translate-y-2 rounded-full bg-black/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-40"
                   ></div>
-                  <!-- 头像主体 -->
+                  <!--/* 头像主体 */-->
                   <div
                     class="bg-base-100 ring-base-content/5 relative h-16 w-16 overflow-hidden rounded-[1.25rem] shadow-sm ring-1"
                   >
@@ -135,7 +136,7 @@
               </a>
             </th:block>
           </div>
-          <!-- 空状态 -->
+          <!--/* 空状态 */-->
           <div th:if="${#lists.isEmpty(shownGroups)}" data-index-links-empty class="py-12 text-center">
             <div class="bg-base-200/50 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl">
               <span class="icon-[heroicons--link] text-base-content/30 h-8 w-8"></span>

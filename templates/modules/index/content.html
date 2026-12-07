@@ -1,4 +1,4 @@
-<!-- 首页内容区 -->
+<!--/* 首页内容区 */-->
 <th:block th:fragment="main-content"
   th:replace="~{modules/component-settings :: postList('index', ~{modules/index/content :: list-content})}" />
 
@@ -27,19 +27,19 @@
 >
   <!-- prettier-ignore -->
   <div data-index-content th:class="${indexHasScene} ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 lg:pt-24 lg:pb-12' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 lg:pt-8 lg:pb-12'">
-    <!-- 主内容区：内容 + 侧边栏 -->
+    <!--/* 主内容区：内容 + 侧边栏 */-->
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：热力图 + Tab切换 + 文章列表 -->
+      <!--/* 左侧：热力图 + Tab切换 + 文章列表 */-->
       <section class="flex min-w-0 flex-1 flex-col gap-6 lg:gap-8">
-        <!-- 默认排版流 (兼容老配置) -->
-        <th:block th:unless="${theme.config.pages.index.index_layout?.enabled}">
+        <!--/* 默认排版流 (兼容老配置) */-->
+        <th:block th:unless="${theme.config?.['pages']?.['index']?.['index_layout']?.['enabled']}">
           <th:block th:insert="~{modules/widgets/heatmap :: heatmap(context='main')}" />
           <th:block th:insert="~{modules/widgets/docs :: docs(context='main')}" />
           <th:block th:insert="~{modules/widgets/tabs_group :: tabs_group(context='main')}" />
         </th:block>
 
-        <!-- 自由排序排版流 -->
-        <th:block th:if="${theme.config.pages.index.index_layout?.enabled}">
+        <!--/* 自由排序排版流 */-->
+        <th:block th:if="${theme.config?.['pages']?.['index']?.['index_layout']?.['enabled']}">
           <th:block th:each="module : ${theme.config.pages.index.index_layout.modules}">
             <th:block th:switch="${module instanceof T(java.lang.String) ? module : module?.id}">
               <th:block th:case="'heatmap'" th:insert="~{modules/widgets/heatmap :: heatmap(context='main')}" />
@@ -60,28 +60,28 @@
         </th:block>
       </section>
 
-      <!-- 右侧：侧边栏 -->
+      <!--/* 右侧：侧边栏 */-->
       <aside th:if="${showSidebar}" data-index-sidebar class="top-20 hidden w-80 shrink-0 space-y-6 self-start lg:block">
-        <!-- 动态小工具 -->
+        <!--/* 动态小工具 */-->
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
       </aside>
     </div>
 
-    <!-- ========== 首页扩展模块区域 ========== -->
+    <!--/* ========== 首页扩展模块区域 ========== */-->
 
-    <!-- 默认底宽模块 (兼容老配置) -->
-    <th:block th:unless="${theme.config.pages.index.index_layout?.enabled}">
-      <!-- 商店精选模块 -->
+    <!--/* 默认底宽模块 (兼容老配置) */-->
+    <th:block th:unless="${theme.config?.['pages']?.['index']?.['index_layout']?.['enabled']}">
+      <!--/* 商店精选模块 */-->
       <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase="wide"
         th:if="${showHomeShop}"
         th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
 
-      <!-- 图库模块 -->
+      <!--/* 图库模块 */-->
       <div class="mt-10 lg:mt-16">
         <th:block th:insert="~{modules/widgets/gallery :: gallery(context='main')}" />
       </div>
 
-      <!-- 友情链接模块 -->
+      <!--/* 友情链接模块 */-->
       <div class="mt-10 lg:mt-16">
         <th:block th:insert="~{modules/widgets/links :: links(context='main')}" />
       </div>

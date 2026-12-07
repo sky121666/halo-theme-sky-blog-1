@@ -1,31 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--           作者归档页主体内容               -->
-<!-- 路由：/authors/:name                       -->
-<!-- 变量：author (UserVo), posts (分页列表)    -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*           作者归档页主体内容               */-->
+<!--/* 路由：/authors/:name                       */-->
+<!--/* 变量：author (UserVo), posts (分页列表)    */-->
+<!--/* ========================================== */-->
 
 <div class="relative" th:fragment="author-content"
-  th:with="sizeText=${#strings.toString(theme.config?.pages?.author?.content_settings?.page_size)},
+  th:with="sizeText=${#strings.toString(theme.config?.['pages']?.['author']?.['content_settings']?.['page_size'])},
            pageSize=${sizeText != null and sizeText.matches('[5-9]|[1-4][0-9]|50') ? T(java.lang.Integer).parseInt(sizeText) : posts.size},
            useRoutePosts=${pageSize == posts.size},
            authorPosts=${useRoutePosts ? posts : postFinder.list({page: posts.page, size: pageSize, owner: author.metadata.name})},
            authorPath=${author.status.permalink},
            pageUnavailable=${authorPosts.page > 1 and authorPosts.page > authorPosts.totalPages}">
 
-  <!-- 主体内容区域 -->
+  <!--/* 主体内容区域 */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
 
-      <!-- 左侧：作者信息 + 内容区 -->
+      <!--/* 左侧：作者信息 + 内容区 */-->
       <section class="flex-1 min-w-0" th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : ''}">
 
-        <!-- ========== 作者信息卡片 ========== -->
+        <!--/* ========== 作者信息卡片 ========== */-->
         <div
           data-glow-owner="discovery" class="sky-glow-card author-hero card bg-base-100/80 backdrop-blur-xl shadow-lg border border-base-content/5 rounded-2xl p-6 md:p-8 mb-8 relative overflow-hidden group transition-all duration-300">
-          <!-- 背景装饰 -->
+          <!--/* 背景装饰 */-->
           <div
             class="absolute -top-20 -right-20 w-48 h-48 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-500">
           </div>
@@ -34,7 +34,7 @@
           </div>
 
           <div class="relative flex flex-col md:flex-row items-center md:items-start gap-6">
-            <!-- 头像 -->
+            <!--/* 头像 */-->
             <div class="flex-shrink-0">
               <div
                 class="relative w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden ring-2 ring-base-content/10 group-hover:ring-primary/30 transition-all shadow-lg">
@@ -48,26 +48,26 @@
               </div>
             </div>
 
-            <!-- 作者信息 -->
+            <!--/* 作者信息 */-->
             <div class="flex-1 text-center md:text-left min-w-0">
-              <!-- 显示名称 -->
+              <!--/* 显示名称 */-->
               <h1 class="text-2xl md:text-3xl font-bold text-base-content mb-1" th:text="${author.spec.displayName}">用户名
               </h1>
 
-              <!-- @用户名 -->
+              <!--/* @用户名 */-->
               <p class="text-sm text-base-content/50 mb-3 flex items-center justify-center md:justify-start gap-1">
                 <span class="icon-[heroicons--at-symbol] w-4 h-4"></span>
                 <span th:text="${author.metadata.name}">username</span>
               </p>
 
-              <!-- 个人简介 -->
+              <!--/* 个人简介 */-->
               <p th:if="${author.spec.bio != null and !#strings.isEmpty(author.spec.bio)}"
                 class="text-base-content/70 leading-relaxed mb-4 line-clamp-2" th:text="${author.spec.bio}">这是个人简介...
               </p>
 
-              <!-- 统计信息 -->
+              <!--/* 统计信息 */-->
               <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 text-sm">
-                <!-- 文章数 -->
+                <!--/* 文章数 */-->
                 <div
                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                   <span class="icon-[heroicons--document-text] w-4 h-4"></span>
@@ -75,7 +75,7 @@
                   <span class="text-primary/70">篇文章</span>
                 </div>
 
-                <!-- 注册时间 -->
+                <!--/* 注册时间 */-->
                 <div th:if="${author.spec.registeredAt != null}"
                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/50 text-base-content/60 border border-base-content/5">
                   <span class="icon-[heroicons--calendar] w-4 h-4"></span>
@@ -87,8 +87,8 @@
           </div>
         </div>
 
-        <!-- ========== Tab 切换 (DaisyUI Radio Tabs, 无 JS) ========== -->
-        <!-- 兼容基线：PluginMoments v1.16.1；作者页瞬间 Tab 使用 momentFinder.list({owner, sort})。 -->
+        <!--/* ========== Tab 切换 (DaisyUI Radio Tabs, 无 JS) ========== */-->
+        <!--/* 兼容基线：PluginMoments v1.16.1；作者页瞬间 Tab 使用 momentFinder.list({owner, sort})。 */-->
         <th:block th:with="
           hasMomentsPlugin = ${pluginFinder.available('PluginMoments', '>=1.16.1')},
           authorMoments = ${hasMomentsPlugin ? momentFinder.list({
@@ -103,18 +103,18 @@
             data-plugin-moments-contract="PluginMoments>=1.16.1"
             th:attr="data-plugin-moments-available=${hasMomentsPlugin}">
 
-            <!-- === 文章 Tab (默认选中) === -->
+            <!--/* === 文章 Tab (默认选中) === */-->
             <input type="radio" name="author_tab" role="tab"
               class="tab text-base font-medium transition-all duration-300 hover:text-primary checked:text-primary checked:font-bold checked:border-primary"
               th:attr="aria-label='文章 (' + ${authorPosts.total} + ')'" checked="checked" />
             <div role="tabpanel" class="tab-content pt-6">
-              <!-- 文章列表 -->
+              <!--/* 文章列表 */-->
               <div th:unless="${#lists.isEmpty(authorPosts.items)}" class="author-posts-list space-y-4">
                 <th:block th:each="post : ${authorPosts.items}"
                   th:with="postTitle=${!useRoutePosts and post.spec.visible?.name() == 'PRIVATE' ? '（私有）' + post.spec.title : post.spec.title}">
                   <article
                     data-glow-owner="discovery" data-glow-interaction="hover press focus" class="sky-glow-card group card bg-base-100/80 backdrop-blur-xl border border-base-content/5 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-stretch gap-4 md:gap-5 shadow-sm hover:border-primary/20 transition-all duration-300">
-                    <!-- 封面 -->
+                    <!--/* 封面 */-->
                     <figure th:if="${post.spec.cover != null and !#strings.isEmpty(post.spec.cover)}"
                       class="relative w-full md:w-40 md:h-28 shrink-0 overflow-hidden rounded-xl">
                       <a data-glow-trigger th:href="@{${post.status.permalink}}" class="block w-full aspect-video md:aspect-auto md:h-full">
@@ -122,7 +122,7 @@
                           class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                       </a>
                     </figure>
-                    <!-- 内容 -->
+                    <!--/* 内容 */-->
                     <div class="flex-1 flex flex-col min-w-0">
                       <h3 class="text-base md:text-lg font-bold leading-snug">
                         <a data-glow-trigger th:href="@{${post.status.permalink}}" class="hover:text-primary transition-colors"
@@ -168,7 +168,7 @@
                   </article>
                 </th:block>
               </div>
-              <!-- 空状态 -->
+              <!--/* 空状态 */-->
               <div th:if="${#lists.isEmpty(authorPosts.items)}"
                 data-glow-owner="discovery" class="sky-glow-card card bg-base-100/80 backdrop-blur-sm border border-base-content/5 rounded-xl p-12 text-center">
                 <span
@@ -180,7 +180,7 @@
                   class="btn btn-sm btn-ghost mt-3" data-author-page-recovery
                   th:text="${authorPosts.totalPages > 1 ? '返回最后一页' : '返回作者首页'}"></a>
               </div>
-              <!-- 分页 -->
+              <!--/* 分页 */-->
               <div th:if="${!pageUnavailable and authorPosts.totalPages > 1}"
                 th:with="previousUrl=${useRoutePosts ? posts.prevUrl : (authorPosts.page > 2 ? authorPath + '/page/' + (authorPosts.page - 1) : authorPath)},
                          nextUrl=${useRoutePosts ? posts.nextUrl : authorPath + '/page/' + (authorPosts.page + 1)}"
@@ -208,7 +208,7 @@
               </div>
             </div>
 
-            <!-- === 瞬间 Tab (仅当作者有瞬间时渲染) === -->
+            <!--/* === 瞬间 Tab (仅当作者有瞬间时渲染) === */-->
             <th:block th:if="${hasMoments}">
               <input type="radio" name="author_tab" role="tab"
                 class="tab text-base font-medium transition-all duration-300 hover:text-primary checked:text-primary checked:font-bold checked:border-primary"
@@ -217,14 +217,14 @@
                 <div class="space-y-4">
                   <article th:each="moment : ${authorMoments.items}" th:with="content=${moment.spec.content}"
                     data-glow-owner="discovery" class="sky-glow-card card bg-base-100/80 backdrop-blur-xl border border-base-content/5 rounded-2xl p-4 md:p-5 flex flex-col min-w-0 shadow-sm hover:border-primary/20 transition-all duration-300">
-                    <!-- 文本 -->
+                    <!--/* 文本 */-->
                     <div th:if="${not #strings.isEmpty(content.html)}"
                       class="prose prose-sm max-w-none text-base-content/80 mb-4 prose-a:text-primary hover:prose-a:text-primary-focus leading-relaxed [&_a.tag]:hidden"
                       th:utext="${content.html}"></div>
-                    <!-- 多媒体 -->
+                    <!--/* 多媒体 */-->
                     <div th:if="${not #lists.isEmpty(content.medium)}" class="mb-4 mt-1">
 
-                      <!-- 单图 -->
+                      <!--/* 单图 */-->
                       <th:block th:if="${#lists.size(content.medium) == 1}">
                         <th:block th:each="momentItem : ${content.medium}">
                           <a th:if="${momentItem.type.name() == 'PHOTO'}" th:href="${momentItem.url}"
@@ -248,7 +248,7 @@
                         </th:block>
                       </th:block>
 
-                      <!-- 多媒体网格：POST 单独放在网格后，避免影响图片排版 -->
+                      <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
                       <th:block th:if="${#lists.size(content.medium) > 1}" th:with="
                         nonPostMedia = ${content.medium.?[type.name() != 'POST']},
                         postMedia = ${content.medium.?[type.name() == 'POST']}
@@ -281,13 +281,13 @@
                             <img th:src="${momentItem.url}" th:alt="${author.spec.displayName + ' 的瞬间图片'}"
                               loading="lazy" />
                           </a>
-                          <!-- 视频 -->
+                          <!--/* 视频 */-->
                           <div th:if="${momentItem.type.name() == 'VIDEO'}"
                             class="col-span-full rounded-xl overflow-hidden bg-base-200 border border-base-content/5">
                             <video th:src="${momentItem.url}" controls="controls"
                               class="w-full max-h-[400px] object-contain bg-black/5"></video>
                           </div>
-                          <!-- 音频 -->
+                          <!--/* 音频 */-->
                           <div th:if="${momentItem.type.name() == 'AUDIO'}"
                             class="col-span-full bg-base-200/50 rounded-xl p-3 border border-base-content/5">
                             <audio th:src="${momentItem.url}" controls="controls"
@@ -304,7 +304,7 @@
 
                     </div>
 
-                    <!-- 底部元信息 -->
+                    <!--/* 底部元信息 */-->
                     <div class="mt-auto pt-3 flex flex-wrap items-center justify-between gap-y-2">
                       <div class="flex items-center gap-2 overflow-hidden">
                         <div th:if="${moment.spec.tags != null and !moment.spec.tags.isEmpty()}"
@@ -342,7 +342,7 @@
                     </div>
                   </article>
                 </div>
-                <!-- 查看全部 -->
+                <!--/* 查看全部 */-->
                 <div th:if="${authorMoments.total > 5}" class="mt-4 text-center">
                   <a th:href="@{/moments(owner=${author.metadata.name})}"
                     class="inline-flex items-center gap-2 text-sm text-primary hover:text-primary-focus transition-colors">
@@ -353,12 +353,12 @@
               </div>
             </th:block>
 
-          </div> <!-- end tabs -->
+          </div> <!--/* end tabs */-->
         </th:block>
 
       </section>
 
-      <!-- 右侧：侧边栏 -->
+      <!--/* 右侧：侧边栏 */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />

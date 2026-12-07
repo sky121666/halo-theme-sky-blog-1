@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--   装备页面 - 主入口                          -->
-<!-- 兼容基线：plugin-equipment v1.1.1；路由注入 groups/equipments，公开 API 仅作 headless 备用。 -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*   装备页面 - 主入口                          */-->
+<!--/* 兼容基线：plugin-equipment v1.1.1；路由注入 groups/equipments，公开 API 仅作 headless 备用。 */-->
+<!--/* ========================================== */-->
 
 <th:block th:replace="~{plugin:equipment:modules/style}"></th:block>
 
@@ -24,24 +24,24 @@
             </p>
         </header>
 
-        <!-- 主体内容区域（支持两列布局） -->
+        <!--/* 主体内容区域（支持两列布局） */-->
         <div class="equipment-columns" th:data-sidebar="${showSidebar ? sidebarPosition : null}">
 
-            <!-- 主内容区 -->
+            <!--/* 主内容区 */-->
             <section class="equipment-main">
 
                 <th:block th:if="${not #lists.isEmpty(groups)}">
                     <th:block th:replace="~{modules/equipments/style-tech :: style-tech}" />
                 </th:block>
 
-                <!-- 空状态 -->
+                <!--/* 空状态 */-->
                 <div th:if="${#lists.isEmpty(groups) && groups != null}"
                     class="py-20 flex flex-col items-center justify-center text-base-content/40">
                     <span class="icon-[heroicons--inbox-stack] w-16 h-16 mb-4 opacity-40"></span>
                     <p class="text-lg font-medium">暂无装备分组</p>
                 </div>
 
-                <!-- 插件错误 -->
+                <!--/* 插件错误 */-->
                 <div th:if="${groups == null}"
                     class="py-20 flex flex-col items-center justify-center text-base-content/40">
                     <span class="icon-[heroicons--exclamation-triangle] w-16 h-16 mb-4 text-warning/60"></span>
@@ -50,7 +50,7 @@
 
             </section>
 
-            <!-- 侧边栏 -->
+            <!--/* 侧边栏 */-->
             <aside th:if="${showSidebar}" class="right-sidebar equipment-sidebar">
                 <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}"></th:block>
             </aside>

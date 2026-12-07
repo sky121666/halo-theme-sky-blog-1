@@ -1,4 +1,4 @@
-<!-- 首页 Tab 只展示文章和瞬间；友链动态由 PluginLinks 的 /links?view=friends 提供。 -->
+<!--/* 首页 Tab 只展示文章和瞬间；友链动态由 PluginLinks 的 /links?view=friends 提供。 */-->
 <th:block th:fragment="tabs_group(context)" th:if="${showPostsTab or showMomentsTab}">
   <th:block
     th:with="
@@ -20,14 +20,14 @@
       @keydown.home="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); $el.querySelector('[role=tab]')?.focus(); }"
       @keydown.end="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[tabs.length - 1]?.focus(); }"
     >
-      <!-- Tab 切换块 -->
+      <!--/* Tab 切换块 */-->
       <th:block th:switch="${tabStyle}">
-        <!-- 药丸风格 - 胶囊徽章 -->
+        <!--/* 药丸风格 - 胶囊徽章 */-->
         <th:block th:case="'pills'">
           <div class="mb-8">
             <div role="tablist" aria-label="首页内容分类" class="flex flex-wrap items-center gap-2">
               <th:block th:each="tabCode : ${tabsList}">
-                <!-- 全部文章 -->
+                <!--/* 全部文章 */-->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
                   @click="selectTab('site')"
@@ -43,7 +43,7 @@
                   <span class="icon-[heroicons--home] h-3.5 w-3.5"></span>
                   全部文章
                 </button>
-                <!-- 瞬间说说 -->
+                <!--/* 瞬间说说 */-->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
                   @click="selectTab('moments')"
@@ -63,7 +63,7 @@
             </div>
           </div>
         </th:block>
-        <!-- 芯片风格 - iOS Style with Icons -->
+        <!--/* 芯片风格 - iOS Style with Icons */-->
         <th:block th:case="'chips'">
           <div class="mb-8">
             <div
@@ -72,7 +72,7 @@
               class="bg-base-200/50 border-base-content/10 dark:bg-base-300/40 dark:border-base-content/10 inline-flex rounded-xl border p-1 backdrop-blur-sm"
             >
               <th:block th:each="tabCode : ${tabsList}">
-                <!-- 全部文章 -->
+                <!--/* 全部文章 */-->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
                   @click="selectTab('site')"
@@ -87,7 +87,7 @@
                 >
                   <span class="icon-[heroicons--squares-2x2] h-4 w-4"></span>全部文章
                 </button>
-                <!-- 瞬间说说 -->
+                <!--/* 瞬间说说 */-->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
                   @click="selectTab('moments')"
@@ -106,12 +106,12 @@
             </div>
           </div>
         </th:block>
-        <!-- 下划线风格 -->
+        <!--/* 下划线风格 */-->
         <th:block th:case="'underline'">
           <div class="border-base-200 mb-8 border-b">
             <div role="tablist" data-motion-tabs aria-label="首页内容分类" class="-mb-px flex flex-wrap items-center gap-1">
               <th:block th:each="tabCode : ${tabsList}">
-                <!-- 全部文章 -->
+                <!--/* 全部文章 */-->
                 <button
                   th:if="${tabCode == 'posts' and showPostsTab}"
                   @click="selectTab('site')"
@@ -126,7 +126,7 @@
                 >
                   全部文章
                 </button>
-                <!-- 瞬间说说 -->
+                <!--/* 瞬间说说 */-->
                 <button
                   th:if="${tabCode == 'moments' and showMomentsTab}"
                   @click="selectTab('moments')"
@@ -145,7 +145,7 @@
             </div>
           </div>
         </th:block>
-        <!-- 玻璃拟态风格 -->
+        <!--/* 玻璃拟态风格 */-->
         <th:block th:case="'glass'">
           <div class="mb-8">
             <div role="tablist" aria-label="首页内容分类" class="flex flex-wrap items-center gap-2">
@@ -182,7 +182,7 @@
             </div>
           </div>
         </th:block>
-        <!-- 默认药丸风格 -->
+        <!--/* 默认药丸风格 */-->
         <th:block th:case="*">
           <div class="mb-8">
             <div role="tablist" aria-label="首页内容分类" class="flex flex-wrap items-center gap-3">
@@ -221,7 +221,7 @@
         </th:block>
       </th:block>
 
-      <!-- 全部文章 -->
+      <!--/* 全部文章 */-->
       <th:block th:if="${showPostsTab}">
         <div
           id="home-panel-site"
@@ -246,7 +246,7 @@
         </div>
       </th:block>
 
-      <!-- 瞬间说说 -->
+      <!--/* 瞬间说说 */-->
       <th:block th:if="${showMomentsTab}">
         <div
           id="home-panel-moments"
@@ -258,14 +258,14 @@
           th:with="momentsResult = ${momentFinder.list(1, momentsCount)},
                           momentsList = ${momentsResult.items}"
         >
-          <!-- 两列样式 (瀑布流) -->
+          <!--/* 两列样式 (瀑布流) */-->
           <div th:if="${momentsListStyle == 'two_columns'}" class="columns-1 gap-6 [column-fill:_balance] md:columns-2">
             <th:block th:each="moment : ${momentsList}">
               <article
                 th:with="content = ${moment.spec.content}"
                 data-glow-owner="home" data-glow-interaction="hover press focus" class="sky-glow-card card group bg-base-100/80 border-base-content/5 hover:bg-base-100 relative mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-[1.5rem] border shadow-lg backdrop-blur-xl transition-all duration-300"
               >
-                <!-- 头部信息 -->
+                <!--/* 头部信息 */-->
                 <div class="p-5 pb-3">
                   <div class="mb-3 flex items-center gap-3">
                     <div class="relative">
@@ -294,7 +294,7 @@
                       >
                         <span class="icon-[heroicons--user] text-base-content/40 h-5 w-5"></span>
                       </div>
-                      <!-- 在线状态点 -->
+                      <!--/* 在线状态点 */-->
                       <div
                         class="bg-base-100 absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full"
                       >
@@ -322,7 +322,7 @@
                     </div>
                   </div>
 
-                  <!-- 文字内容 -->
+                  <!--/* 文字内容 */-->
                   <div
                     th:if="${content.html != null and !#strings.isEmpty(content.html)}"
                     class="text-base-content/80 line-clamp-4 text-sm leading-relaxed [&_a.tag]:hidden"
@@ -331,7 +331,7 @@
                     内容...
                   </div>
 
-                  <!-- 标签 -->
+                  <!--/* 标签 */-->
                   <div
                     th:if="${moment.spec.tags != null and !moment.spec.tags.isEmpty()}"
                     class="mt-2 flex flex-wrap gap-1.5"
@@ -346,9 +346,9 @@
                   </div>
                 </div>
 
-                <!-- 媒体区域 -->
+                <!--/* 媒体区域 */-->
                 <div th:if="${content.medium != null and !content.medium.isEmpty()}" class="px-5 pb-3">
-                  <!-- 单图 -->
+                  <!--/* 单图 */-->
                   <th:block th:if="${#lists.size(content.medium) == 1}">
                     <th:block th:each="medium : ${content.medium}">
                       <div th:if="${medium.type.name == 'PHOTO'}" class="moment-single-img-wrap">
@@ -359,7 +359,7 @@
                           loading="lazy"
                         />
                       </div>
-                      <!-- 视频播放器 (只有单视频为主) -->
+                      <!--/* 视频播放器 (只有单视频为主) */-->
                       <video
                         th:if="${medium.type.name == 'VIDEO'}"
                         th:src="${medium.url}"
@@ -367,7 +367,7 @@
                         preload="metadata"
                         class="max-h-72 w-full rounded-xl object-cover"
                       ></video>
-                      <!-- 音频播放器 -->
+                      <!--/* 音频播放器 */-->
                       <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 rounded-xl p-3">
                         <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
                       </div>
@@ -377,7 +377,7 @@
                     </th:block>
                   </th:block>
 
-                  <!-- 多媒体网格：POST 单独放在网格后，避免影响图片排版 -->
+                  <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
                   <th:block
                     th:if="${#lists.size(content.medium) > 1}"
                     th:with="
@@ -425,7 +425,7 @@
                             >
                           </div>
                         </div>
-                        <!-- 视频播放器 -->
+                        <!--/* 视频播放器 */-->
                         <video
                           th:if="${medium.type.name == 'VIDEO'}"
                           th:src="${medium.url}"
@@ -433,7 +433,7 @@
                           preload="metadata"
                           class="col-span-full max-h-72 w-full rounded-xl object-cover"
                         ></video>
-                        <!-- 音频播放器 -->
+                        <!--/* 音频播放器 */-->
                         <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 col-span-full rounded-xl p-3">
                           <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
                         </div>
@@ -447,7 +447,7 @@
                   </th:block>
                 </div>
 
-                <!-- 互动信息 -->
+                <!--/* 互动信息 */-->
                 <div
                   class="border-base-content/5 text-base-content/40 flex items-center justify-between border-t px-5 py-3 text-xs"
                 >
@@ -473,7 +473,7 @@
             </th:block>
           </div>
 
-          <!-- 单列样式 -->
+          <!--/* 单列样式 */-->
           <div th:if="${momentsListStyle == 'single_column'}" class="space-y-4">
             <th:block th:each="moment : ${momentsList}">
               <article
@@ -481,7 +481,7 @@
                 data-glow-owner="home" data-glow-interaction="hover press focus" class="sky-glow-card card group bg-base-100/80 border-base-content/5 hover:bg-base-100 overflow-hidden rounded-[1.5rem] border shadow-lg backdrop-blur-xl transition-all duration-300"
               >
                 <div class="p-5">
-                  <!-- 头部 -->
+                  <!--/* 头部 */-->
                   <div class="mb-4 flex items-center gap-3">
                     <div class="relative shrink-0">
                       <img
@@ -497,7 +497,7 @@
                       >
                         <span class="icon-[heroicons--user] text-primary/60 h-6 w-6"></span>
                       </div>
-                      <!-- 在线状态点 -->
+                      <!--/* 在线状态点 */-->
                       <div
                         class="bg-base-100 absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full"
                       >
@@ -520,7 +520,7 @@
                     </div>
                   </div>
 
-                  <!-- 内容 -->
+                  <!--/* 内容 */-->
                   <div
                     th:if="${content.html != null and !#strings.isEmpty(content.html)}"
                     class="text-base-content/80 mb-2 text-base leading-relaxed [&_a.tag]:hidden"
@@ -529,7 +529,7 @@
                     内容...
                   </div>
 
-                  <!-- 标签 -->
+                  <!--/* 标签 */-->
                   <div
                     th:if="${moment.spec.tags != null and !moment.spec.tags.isEmpty()}"
                     class="mb-4 flex flex-wrap gap-1.5"
@@ -543,9 +543,9 @@
                     >
                   </div>
 
-                  <!-- 媒体 -->
+                  <!--/* 媒体 */-->
                   <div th:if="${content.medium != null and !content.medium.isEmpty()}" class="mb-4">
-                    <!-- 单图 -->
+                    <!--/* 单图 */-->
                     <th:block th:if="${#lists.size(content.medium) == 1}">
                       <th:block th:each="medium : ${content.medium}">
                         <div th:if="${medium.type.name == 'PHOTO'}" class="moment-single-img-wrap">
@@ -572,7 +572,7 @@
                       </th:block>
                     </th:block>
 
-                    <!-- 多媒体网格：POST 单独放在网格后，避免影响图片排版 -->
+                    <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
                     <th:block
                       th:if="${#lists.size(content.medium) > 1}"
                       th:with="
@@ -640,7 +640,7 @@
                     </th:block>
                   </div>
 
-                  <!-- 互动 -->
+                  <!--/* 互动 */-->
                   <div class="text-base-content/50 flex items-center justify-between text-sm">
                     <div class="flex items-center gap-4">
                       <span class="flex items-center gap-1.5">

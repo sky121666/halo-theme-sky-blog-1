@@ -1,16 +1,16 @@
 <!doctype html>
 <html>
-  <!-- ========================================== -->
-  <!--              页脚主容器                    -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*              页脚主容器                    */-->
+  <!--/* ========================================== */-->
 
-  <!-- 主页脚容器 -->
+  <!--/* 主页脚容器 */-->
   <footer
     class="relative overflow-hidden"
     data-sky-footer
     th:fragment="footer"
   >
-    <!-- 底色、磨砂和装饰共用同一段渐隐。 -->
+    <!--/* 底色、磨砂和装饰共用同一段渐隐。 */-->
     <div class="sky-footer-backdrop pointer-events-none absolute inset-0 bg-base-100/80 backdrop-blur-xl" aria-hidden="true">
       <div
         class="absolute inset-0 opacity-[0.015]"
@@ -28,19 +28,19 @@
       ></div>
     </div>
 
-    <!-- 页脚内容区域 -->
+    <!--/* 页脚内容区域 */-->
     <div class="relative mx-auto max-w-7xl px-6 lg:px-8"
-      th:with="footerSettings=|${theme.config?.components?.footer} ${site.title} ${site.logo} ${site.subtitle}|"
+      th:with="footerSettings=|${theme.config?.['components']?.['footer']} ${site.title} ${site.logo} ${site.subtitle}|"
       th:data-sky-footer-settings="${footerSettings.hashCode()}">
-      <!-- 主要内容区域 -->
+      <!--/* 主要内容区域 */-->
       <div class="pt-12 pb-8">
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
-          <!-- 品牌信息 -->
+          <!--/* 品牌信息 */-->
           <div class="md:col-span-2 lg:col-span-1" th:fragment="brand-section">
             <div class="mb-4 flex items-center gap-3">
-              <!-- 站点图标 - 支持 Iconify、SVG 代码和图片上传 -->
+              <!--/* 站点图标 - 支持 Iconify、SVG 代码和图片上传 */-->
               <div class="text-primary flex h-10 w-10 items-center justify-center">
-                <!-- Iconify 图标选择器类型 - 兼容两种数据格式 -->
+                <!--/* Iconify 图标选择器类型 - 兼容两种数据格式 */-->
                 <span
                   th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'iconify' and theme.config.components.footer.brand_settings.brand_icon != null and !theme.config.components.footer.brand_settings.brand_icon.toString().startsWith('<svg')}"
                   th:utext="${theme.config.components.footer.brand_settings.brand_icon['value']}"
@@ -53,14 +53,14 @@
                   class="flex h-full w-full items-center justify-center"
                 >
                 </span>
-                <!-- SVG 代码类型 -->
+                <!--/* SVG 代码类型 */-->
                 <span
                   th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'svg'}"
                   th:utext="${theme.config.components.footer.brand_settings.brand_icon_html}"
                   class="flex h-full w-full items-center justify-center"
                 >
                 </span>
-                <!-- 图片类型 -->
+                <!--/* 图片类型 */-->
                 <img
                   th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'image' && !#strings.isEmpty(theme.config.components.footer.brand_settings.brand_icon_image)}"
                   th:src="${theme.config.components.footer.brand_settings.brand_icon_image}"
@@ -90,7 +90,7 @@
               </div>
             </div>
 
-            <!-- 站点运行天数 -->
+            <!--/* 站点运行天数 */-->
             <div
               id="site-days"
               th:data-site-start-date="${theme.config.components.footer.brand_settings.site_start_date}"
@@ -105,7 +105,7 @@
             </div>
           </div>
 
-          <!-- 快速导航 -->
+          <!--/* 快速导航 */-->
           <div
             th:fragment="navigation-section"
             th:if="${theme.config.components.footer.navigation_settings.show_quick_nav and not #strings.isEmpty(theme.config.components.footer.navigation_settings.nav_menu)}"
@@ -127,7 +127,7 @@
             </th:block>
           </div>
 
-          <!-- 关注我们 -->
+          <!--/* 关注我们 */-->
           <div th:fragment="social-section" th:if="${theme.config.components.footer.social_settings.show_social_links}">
             <h4
               class="text-base-content mb-4 text-sm font-semibold"
@@ -159,17 +159,17 @@
         </div>
       </div>
 
-      <!-- 装饰分隔线 -->
+      <!--/* 装饰分隔线 */-->
       <div class="relative flex items-center gap-2 py-4">
         <div class="via-base-content/10 to-base-content/5 h-px flex-1 bg-gradient-to-r from-transparent"></div>
         <span class="icon-[heroicons--sparkles] text-base-content/10 h-3 w-3"></span>
         <div class="via-base-content/10 to-base-content/5 h-px flex-1 bg-gradient-to-l from-transparent"></div>
       </div>
 
-      <!-- 底部版权信息 -->
+      <!--/* 底部版权信息 */-->
       <div class="pb-8" th:fragment="copyright-section">
         <div class="flex flex-col gap-4">
-          <!-- 法律链接 -->
+          <!--/* 法律链接 */-->
           <div
             class="text-base-content/50 flex items-center justify-center gap-3 text-xs"
             th:if="${theme.config.components.footer.copyright_settings.show_legal_links}"
@@ -188,9 +188,9 @@
             </th:block>
           </div>
 
-          <!-- 版权文字 -->
+          <!--/* 版权文字 */-->
           <div class="text-base-content/40 flex items-center justify-center gap-1 text-center text-xs font-light">
-            <!-- 版权图标（可选） -->
+            <!--/* 版权图标（可选） */-->
             <th:block th:if="${theme.config.components.footer.copyright_settings.copyright_icon != null}">
               <th:block th:with="cIcon = ${theme.config.components.footer.copyright_settings.copyright_icon}">
                 <span
@@ -208,7 +208,7 @@
             <span th:text="${theme.config.components.footer.copyright_settings.copyright_text}"></span>
           </div>
 
-          <!-- 备案信息 -->
+          <!--/* 备案信息 */-->
           <div class="text-base-content/30 space-y-2 text-center text-xs">
             <div class="flex flex-wrap items-center justify-center gap-2">
               <a
@@ -218,7 +218,7 @@
                 rel="noopener"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
-                <!-- ICP 图标：自定义或默认 -->
+                <!--/* ICP 图标：自定义或默认 */-->
                 <th:block th:with="icpIcon = ${theme.config.components.footer.copyright_settings.icp_icon}">
                   <th:block th:if="${icpIcon != null}">
                     <span
@@ -250,7 +250,7 @@
                 rel="noopener"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
-                <!-- 公安图标：自定义或默认 -->
+                <!--/* 公安图标：自定义或默认 */-->
                 <th:block th:with="policeIcon = ${theme.config.components.footer.copyright_settings.police_icon}">
                   <th:block th:if="${policeIcon != null}">
                     <span
@@ -275,7 +275,7 @@
               </a>
             </div>
 
-            <!-- 托管信息 -->
+            <!--/* 托管信息 */-->
             <div
               th:if="${theme.config.components.footer.copyright_settings.show_hosting_info}"
               class="flex flex-wrap items-center justify-center gap-2"
@@ -287,7 +287,7 @@
                   rel="noopener"
                   class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
                 >
-                  <!-- 托管图标（可选） -->
+                  <!--/* 托管图标（可选） */-->
                   <th:block th:if="${hosting.icon != null}">
                     <th:block th:if="${!hosting.icon.toString().startsWith('<svg')}">
                       <span th:utext="${hosting.icon['value']}" class="flex h-3 w-3 items-center justify-center"></span>
@@ -316,7 +316,7 @@
               </a>
             </div>
 
-            <!-- 如果没有托管信息，单独显示主题链接 -->
+            <!--/* 如果没有托管信息，单独显示主题链接 */-->
             <div th:unless="${theme.config.components.footer.copyright_settings.show_hosting_info}">
               <a
                 href="https://github.com/sky121666/halo-theme-sky-blog-1"
@@ -333,7 +333,7 @@
       </div>
     </div>
 
-    <!-- 原生 JavaScript 页脚功能 -->
+    <!--/* 原生 JavaScript 页脚功能 */-->
     <script>
       /**
        * 计算站点运行天数
@@ -389,7 +389,7 @@
       document.addEventListener("sky:footer-updated", initFooter);
     </script>
 
-    <!-- 系统页脚代码注入 -->
+    <!--/* 系统页脚代码注入 */-->
     <div id="swup-halo-footer">
       <halo:footer />
     </div>

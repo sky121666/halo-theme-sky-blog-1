@@ -11,28 +11,28 @@
     directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
     directorySpec=${registry.get(directoryMode)},
     linksAssetVersion=${theme.spec.version + '-layout.3'}">
-  <!-- ========================================== -->
-  <!--        友情链接页面布局                     -->
-  <!-- 路由：/links                               -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*        友情链接页面布局                     */-->
+  <!--/* 路由：/links                               */-->
+  <!--/* ========================================== */-->
 
   <head
-    th:with="pageTitle=${!#strings.isEmpty(theme.config.plugins.links?.basic_info?.page_title) ? theme.config.plugins.links.basic_info.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
+    th:with="pageTitle=${!#strings.isEmpty(theme.config?.['plugins']?.['links']?.['basic_info']?.['page_title']) ? theme.config.plugins.links.basic_info.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
              documentTitle=${pageTitle + ' - ' + site.title}"
   >
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- 防止主题闪烁 -->
+    <!--/* 防止主题闪烁 */-->
     <th:block th:replace="~{modules/theme-script :: head}" />
 
     <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config.plugins.links?.basic_info?.page_description}, '/links', ${site.logo}, 'website')}"
+      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config?.['plugins']?.['links']?.['basic_info']?.['page_description']}, '/links', ${site.logo}, 'website')}"
     />
-    <!-- 字体 -->
+    <!--/* 字体 */-->
     <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!-- 主题样式 -->
+    <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
     <link rel="stylesheet" data-swup-page-style
@@ -53,27 +53,27 @@
     <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 
-      <!-- 导航栏 -->
+      <!--/* 导航栏 */-->
       <th:block th:replace="~{modules/nav :: navbar}" />
 
-      <!-- 主要内容区域 -->
+      <!--/* 主要内容区域 */-->
       <main id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
         th:data-page-entry-version="${linksAssetVersion}" class="flex-1">
         <th:block th:replace="~{modules/component-settings :: sidebar('links',
           ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
       </main>
 
-      <!-- 页脚 -->
+      <!--/* 页脚 */-->
       <th:block th:replace="~{modules/footer :: footer}" />
     </div>
 
     <div id="swup-page-extras">
       <th:block th:replace="~{modules/global-background :: layer}" />
-      <!-- 悬浮 Dock 控制栏 -->
+      <!--/* 悬浮 Dock 控制栏 */-->
       <th:block th:replace="~{modules/links/content :: dock}" />
     </div>
 
-    <!-- JavaScript -->
+    <!--/* JavaScript */-->
 
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
     </th:block>

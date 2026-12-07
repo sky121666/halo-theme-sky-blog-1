@@ -1,38 +1,38 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--        标签页主体内容（索引与归档）          -->
-<!-- 说明：结构参考 modules/categories/content.html -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        标签页主体内容（索引与归档）          */-->
+<!--/* 说明：结构参考 modules/categories/content.html */-->
+<!--/* ========================================== */-->
 
-<!-- 标签集合内容片段：/tags -->
+<!--/* 标签集合内容片段：/tags */-->
 <div class="relative" th:fragment="tag-collection">
   <h1 class="sr-only">文章标签</h1>
-  <!-- 主体内容区域（两列布局） -->
+  <!--/* 主体内容区域（两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：标签切换块与文章列表 -->
+      <!--/* 左侧：标签切换块与文章列表 */-->
       <section class="flex-1 min-w-0" th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <th:block th:with="tags = ${tagFinder.listAll()}">
 
-          <!-- 标签切换块 - 根据后台设置渲染不同风格 -->
+          <!--/* 标签切换块 - 根据后台设置渲染不同风格 */-->
           <th:block th:replace="~{modules/tags/tag-switch :: navigation(${tags}, null)}" />
 
-          <!-- 无标签提示 -->
+          <!--/* 无标签提示 */-->
           <th:block th:if="${#lists.isEmpty(tags)}">
             <div class="mt-6 flex items-center justify-center">
               <span class="text-sm font-light text-base-content/60">暂无标签</span>
             </div>
           </th:block>
 
-          <!-- 标签为空不影响全部文章；分页与页头共用布局中的结果。 -->
+          <!--/* 标签为空不影响全部文章；分页与页头共用布局中的结果。 */-->
           <th:block th:with="posts=${collectionPosts}">
             <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-            <!-- 动态渲染不同风格的列表 -->
+            <!--/* 动态渲染不同风格的列表 */-->
             <th:block th:replace="~{modules/categories/post-list :: render('tag', ${posts}, null)}" />
 
-            <!-- 分页 -->
+            <!--/* 分页 */-->
             <th:block th:replace="~{modules/categories/pagination :: pagination(
                 context=${collectionBase},
                 prevUrl=@{${collectionBase}(p=${posts.page - 1})},
@@ -46,7 +46,7 @@
         </th:block>
       </section>
 
-      <!-- 右侧：侧边栏 -->
+      <!--/* 右侧：侧边栏 */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -55,26 +55,26 @@
   </div>
 </div>
 
-<!-- 标签归档内容片段：/tags/:slug -->
+<!--/* 标签归档内容片段：/tags/:slug */-->
 <div class="relative" th:fragment="tag-archive">
   <h1 class="sr-only" th:text="${tag.spec.displayName + ' 标签'}">标签文章</h1>
-  <!-- 主体内容区域 -->
+  <!--/* 主体内容区域 */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：标签切换块与当前标签文章列表 -->
+      <!--/* 左侧：标签切换块与当前标签文章列表 */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
 
-        <!-- 标签切换块 -->
+        <!--/* 标签切换块 */-->
         <th:block th:with="tags = ${tagFinder.listAll()}">
           <th:block th:replace="~{modules/tags/tag-switch :: navigation(${tags}, ${tag})}" />
         </th:block>
 
-        <!-- 文章列表（当前标签） -->
+        <!--/* 文章列表（当前标签） */-->
         <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
         <th:block th:replace="~{modules/categories/post-list :: render('tag', ${posts}, null)}" />
 
-        <!-- 分页 -->
+        <!--/* 分页 */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${tag.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -86,7 +86,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：侧边栏 -->
+      <!--/* 右侧：侧边栏 */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />

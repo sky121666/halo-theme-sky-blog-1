@@ -1,45 +1,45 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org">
 
-<!-- ========================================== -->
-<!--        分类页主体内容（索引与归档）          -->
-<!-- 说明：结构参考 modules/post/content.html      -->
-<!-- ========================================== -->
+<!--/* ========================================== */-->
+<!--/*        分类页主体内容（索引与归档）          */-->
+<!--/* 说明：结构参考 modules/post/content.html      */-->
+<!--/* ========================================== */-->
 
-<!-- 分类集合和归档共享场景规则。分类专用模板可覆盖样式。 -->
+<!--/* 分类集合和归档共享场景规则。分类专用模板可覆盖样式。 */-->
 
-<!-- 分类集合内容片段：/categories -->
+<!--/* 分类集合内容片段：/categories */-->
 <div class="relative" th:fragment="category-collection" x-data="categoriesPage()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only">文章分类</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与列表 */-->
 
-  <!-- 主体内容区域（两列布局，与 post 一致） -->
+  <!--/* 主体内容区域（两列布局，与 post 一致） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8 lazy-anim" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与全部文章前 N（后台配置），并提供更多链接 -->
+      <!--/* 左侧：分类按钮与全部文章前 N（后台配置），并提供更多链接 */-->
       <section class="flex-1 min-w-0" th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
         <th:block th:with="categories = ${categoryFinder.listAsTree()}">
-          <!-- 分类切换块 - 根据后台设置渲染不同风格 -->
+          <!--/* 分类切换块 - 根据后台设置渲染不同风格 */-->
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, null)}" />
 
-          <!-- 无分类提示 -->
+          <!--/* 无分类提示 */-->
           <th:block th:if="${#lists.isEmpty(categories)}">
             <div class="mt-6 flex items-center justify-center">
               <span class="text-sm font-light text-gray-600">暂无分类</span>
             </div>
           </th:block>
 
-          <!-- 分类为空不影响全部文章；分页与页头共用布局中的结果。 -->
+          <!--/* 分类为空不影响全部文章；分页与页头共用布局中的结果。 */-->
           <th:block th:with="posts=${collectionPosts}">
-            <!-- 动态渲染不同风格的列表 - 使用后台默认设置 -->
+            <!--/* 动态渲染不同风格的列表 - 使用后台默认设置 */-->
             <div id="category-posts">
               <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
               <th:block th:replace="~{modules/categories/post-list :: render('category', ${posts}, null)}" />
             </div>
 
-            <!-- 分页：上一页/下一页 + 下拉选择（索引页） -->
+            <!--/* 分页：上一页/下一页 + 下拉选择（索引页） */-->
             <th:block th:replace="~{modules/categories/pagination :: pagination(
                 context=${collectionBase},
                 prevUrl=@{${collectionBase}(p=${posts.page - 1})},
@@ -53,7 +53,7 @@
         </th:block>
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -62,31 +62,31 @@
   </div>
 </div>
 
-<!-- 分类归档内容片段：/categories/:slug -->
+<!--/* 分类归档内容片段：/categories/:slug */-->
 <div class="relative" th:fragment="category-archive" x-data="categoryArchive()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
-  <!-- 主体内容区域（与 post 一致的两列布局） -->
+  <!--/* 主体内容区域（与 post 一致的两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与当前分类文章列表（分页） -->
+      <!--/* 左侧：分类按钮与当前分类文章列表（分页） */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
-        <!-- 分类切换块 - 根据后台设置渲染不同风格 -->
+        <!--/* 分类切换块 - 根据后台设置渲染不同风格 */-->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-          <!-- 文章列表（当前分类）：使用后台默认设置 -->
+          <!--/* 文章列表（当前分类）：使用后台默认设置 */-->
           <th:block th:replace="~{modules/categories/post-list :: render('category', ${posts}, null)}" />
         </div>
 
-        <!-- 分页（案例片段复用） -->
+        <!--/* 分页（案例片段复用） */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${category.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -98,7 +98,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -107,32 +107,32 @@
   </div>
 </div>
 
-<!-- 分类归档内容片段：/categories/:slug - 强制卡片风格 -->
+<!--/* 分类归档内容片段：/categories/:slug - 强制卡片风格 */-->
 <div class="relative" th:fragment="category-archive-card" x-data="categoryArchive()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
-  <!-- 主体内容区域（与 post 一致的两列布局） -->
+  <!--/* 主体内容区域（与 post 一致的两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与当前分类文章列表（分页） -->
+      <!--/* 左侧：分类按钮与当前分类文章列表（分页） */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
-        <!-- 分类切换块 -->
+        <!--/* 分类切换块 */-->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-          <!-- 文章列表（当前分类）：强制使用卡片风格 -->
+          <!--/* 文章列表（当前分类）：强制使用卡片风格 */-->
           <th:block
             th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'modern')}" />
         </div>
 
-        <!-- 分页（案例片段复用） -->
+        <!--/* 分页（案例片段复用） */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${category.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -144,7 +144,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -153,32 +153,32 @@
   </div>
 </div>
 
-<!-- 分类归档内容片段：/categories/:slug - 强制列表风格 -->
+<!--/* 分类归档内容片段：/categories/:slug - 强制列表风格 */-->
 <div class="relative" th:fragment="category-archive-list" x-data="categoryArchive()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
-  <!-- 主体内容区域（与 post 一致的两列布局） -->
+  <!--/* 主体内容区域（与 post 一致的两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与当前分类文章列表（分页） -->
+      <!--/* 左侧：分类按钮与当前分类文章列表（分页） */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
-        <!-- 分类切换块 -->
+        <!--/* 分类切换块 */-->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-          <!-- 文章列表（当前分类）：强制使用列表风格 -->
+          <!--/* 文章列表（当前分类）：强制使用列表风格 */-->
           <th:block
             th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'media_text')}" />
         </div>
 
-        <!-- 分页（案例片段复用） -->
+        <!--/* 分页（案例片段复用） */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${category.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -190,7 +190,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -199,32 +199,32 @@
   </div>
 </div>
 
-<!-- 分类归档内容片段：/categories/:slug - 强制杂志风格 -->
+<!--/* 分类归档内容片段：/categories/:slug - 强制杂志风格 */-->
 <div class="relative" th:fragment="category-archive-magazine" x-data="categoryArchive()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
-  <!-- 主体内容区域（与 post 一致的两列布局） -->
+  <!--/* 主体内容区域（与 post 一致的两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与当前分类文章列表（分页） -->
+      <!--/* 左侧：分类按钮与当前分类文章列表（分页） */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
-        <!-- 分类切换块 -->
+        <!--/* 分类切换块 */-->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-          <!-- 文章列表（当前分类）：强制使用杂志风格 -->
+          <!--/* 文章列表（当前分类）：强制使用杂志风格 */-->
           <th:block
             th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'magazine')}" />
         </div>
 
-        <!-- 分页（案例片段复用） -->
+        <!--/* 分页（案例片段复用） */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${category.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -236,7 +236,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
@@ -245,32 +245,32 @@
   </div>
 </div>
 
-<!-- 分类归档内容片段：/categories/:slug - 强制极简风格 -->
+<!--/* 分类归档内容片段：/categories/:slug - 强制极简风格 */-->
 <div class="relative" th:fragment="category-archive-minimal" x-data="categoryArchive()"
   th:with="rootCfg = ${theme.config.pages.category},
                cfg = ${rootCfg.basic_info}">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
-  <!-- 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 -->
+  <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
-  <!-- 主体内容区域（与 post 一致的两列布局） -->
+  <!--/* 主体内容区域（与 post 一致的两列布局） */-->
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
-      <!-- 左侧：分类按钮与当前分类文章列表（分页） -->
+      <!--/* 左侧：分类按钮与当前分类文章列表（分页） */-->
       <section class="flex-1 min-w-0"
         th:classappend="${not showSidebar ? 'max-w-6xl mx-auto' : ''}">
-        <!-- 分类切换块 -->
+        <!--/* 分类切换块 */-->
         <th:block th:with="categories=${categoryFinder.listAsTree()}">
           <th:block th:replace="~{modules/categories/category-switch :: navigation(${categories}, ${category})}" />
         </th:block>
 
         <div id="category-posts">
           <p th:if="${posts.total == 0}" role="status" class="py-10 text-center text-base-content/60">暂无文章</p>
-          <!-- 文章列表（当前分类）：强制使用极简风格 -->
+          <!--/* 文章列表（当前分类）：强制使用极简风格 */-->
           <th:block
             th:replace="~{modules/categories/post-list :: render('category', ${posts}, 'minimal')}" />
         </div>
 
-        <!-- 分页（案例片段复用） -->
+        <!--/* 分页（案例片段复用） */-->
         <th:block th:replace="~{modules/categories/pagination :: pagination(
             context=${category.status.permalink},
             prevUrl=${posts.prevUrl},
@@ -282,7 +282,7 @@
         )}" />
       </section>
 
-      <!-- 右侧：通用功能区块（不含文章目录） -->
+      <!--/* 右侧：通用功能区块（不含文章目录） */-->
       <aside th:if="${showSidebar}"
         class="right-sidebar w-80 space-y-6 hidden lg:block sticky top-20 self-start">
         <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />

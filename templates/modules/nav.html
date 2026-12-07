@@ -1,19 +1,26 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
-  <!-- ========================================== -->
-  <!--              标准导航栏组件                -->
-  <!-- ========================================== -->
+  <!--/* ========================================== */-->
+  <!--/*              标准导航栏组件                */-->
+  <!--/* ========================================== */-->
 
-  <!-- 主导航栏容器 -->
+  <!--/* 主导航栏容器 */-->
   <div
     th:fragment="navbar"
-    th:with="navSettings=|${theme.config?.components?.nav} ${theme.config?.visual?.theme_settings} ${theme.config?.visual?.components} ${site.title} ${site.logo}|"
+    th:with="navCfg=${theme.config?.['components']?.['nav']},
+             visualCfg=${theme.config?.['visual']},
+             navRight=${navCfg?.['right_settings']},
+             showShopCart=${navRight?.['show_shop_cart']?.toString() != 'false'},
+             shopCartIcon=${navRight?.['shop_cart_icon']},
+             hasShopCartIcon=${shopCartIcon != null and !#strings.isEmpty(#strings.toString(shopCartIcon))},
+             guestCartBadge=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_guest_cart_badge']?.toString() != 'false'},
+             navSettings=|${navCfg} ${visualCfg?.['theme_settings']} ${visualCfg?.['components']} ${site.title} ${site.logo}|"
     th:data-sky-nav-settings="${navSettings.hashCode()}"
     class="drawer nav-wrapper sticky top-0 z-50"
     x-data="navbarController"
     @keydown.escape="if (mobileMenuOpen) { $event.preventDefault(); closeMobileMenu(true) }"
   >
-    <!-- 移动端抽屉开关 -->
+    <!--/* 移动端抽屉开关 */-->
     <input
       id="mobile-menu-drawer"
       type="checkbox"
@@ -23,19 +30,19 @@
       aria-hidden="true"
     />
 
-    <!-- 导航栏内容区域 -->
+    <!--/* 导航栏内容区域 */-->
     <div class="drawer-content">
       <nav
         class="navbar"
         data-glow-owner="nav"
         data-glow-component="nav-bar"
-        th:with="profiles=${theme.config?.visual?.components},
+        th:with="profiles=${visualCfg?.['components']},
           barGlow=${profiles?.^[#this != null and #this['id'] == 'nav-bar' and (#this['mode'] == 'custom' or #this['mode'] == 'off')]},
           navGlow=${profiles?.^[#this != null and #this['id'] == 'nav' and #this['mode'] == 'custom']}"
         th:classappend="${(barGlow ?: navGlow)?.mode == 'custom' ? 'sky-glow-card' : ''}"
       >
         <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2 sm:gap-4 sm:px-6 lg:px-8">
-          <!-- Logo 区域 -->
+          <!--/* Logo 区域 */-->
           <div class="flex-shrink-0" data-sky-nav-brand>
             <a th:href="@{/}" class="flex items-center gap-2.5 text-lg font-bold sm:text-xl">
               <th:block th:replace="~{modules/logo :: icon('w-8 h-8')}" />
@@ -43,14 +50,14 @@
             </a>
           </div>
 
-          <!-- 主菜单区域（桌面端） -->
+          <!--/* 主菜单区域（桌面端） */-->
           <div class="hidden flex-1 justify-end lg:flex">
             <nav class="flex items-center gap-0.5">
               <th:block
                 th:with="primaryMenu = ${menuFinder.getByName(theme.config.components.nav.menu_settings.primary_menu ?: 'primary')}"
               >
                 <div th:each="menuItem, iterStat : ${primaryMenu.menuItems}" class="group relative">
-                  <!-- 带子菜单的菜单项 -->
+                  <!--/* 带子菜单的菜单项 */-->
                   <th:block
                     th:if="${menuItem.children != null and !menuItem.children.isEmpty()}"
                   >
@@ -117,7 +124,7 @@
                     </div>
                   </th:block>
 
-                  <!-- 普通菜单项（无子菜单） -->
+                  <!--/* 普通菜单项（无子菜单） */-->
                   <th:block th:unless="${menuItem.children != null and !menuItem.children.isEmpty()}">
                     <a
                       th:with="targetHref=${menuItem.status.href == '/friends' ? '/links?view=friends' : menuItem.status.href}"
@@ -139,9 +146,9 @@
             </nav>
           </div>
 
-          <!-- 功能区域（右侧操作区） -->
+          <!--/* 功能区域（右侧操作区） */-->
           <div class="flex flex-shrink-0 items-center gap-1.5 sm:gap-2" data-sky-nav-tools>
-            <!-- 搜索功能：兼容 PluginSearchWidget v1.7.1，入口只调用全局 SearchWidget.open()。 -->
+            <!--/* 搜索功能：兼容 PluginSearchWidget v1.7.1，入口只调用全局 SearchWidget.open()。 */-->
             <div
               th:if="${theme.config.components.nav.right_settings.show_search and pluginFinder.available('PluginSearchWidget', '>=1.7.1')}"
             >
@@ -170,29 +177,25 @@
               </button>
             </div>
 
-            <!-- 购物车入口：默认 hidden，由 shop-cart-indicator 按 /actuator/globalinfo 安全判定（兼容非专业版与禁用开关） -->
+            <!--/* 购物车入口：默认 hidden，由 shop-cart-indicator 按 /actuator/globalinfo 安全判定（兼容非专业版与禁用开关） */-->
             <a
-              th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}"
+              th:if="${showShopCart}"
               th:href="@{/shop/cart}"
               data-shop-cart-link
               hidden
-              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestCartBadge}"
               class="shop-cart-entry relative flex h-10 w-10 items-center justify-center rounded-full transition-transform"
               aria-label="购物车"
               title="购物车"
             >
-              <th:block
-                th:if="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
-              >
+              <th:block th:if="${hasShopCartIcon}">
                 <span
-                  th:utext="${theme.config.components.nav.right_settings.shop_cart_icon}"
+                  th:utext="${shopCartIcon}"
                   class="shop-cart-icon text-base-content/60 block h-5 w-5 transition-colors [&>svg]:h-full [&>svg]:w-full"
                   aria-hidden="true"
                 ></span>
               </th:block>
-              <th:block
-                th:unless="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
-              >
+              <th:block th:unless="${hasShopCartIcon}">
                 <svg
                   class="shop-cart-icon text-base-content/60 h-5 w-5 transition-colors"
                   viewBox="0 0 24 24"
@@ -211,7 +214,7 @@
               <span class="shop-cart-badge" data-shop-cart-count aria-live="polite" hidden></span>
             </a>
 
-            <!-- 主题切换功能 -->
+            <!--/* 主题切换功能 */-->
             <div
               th:if="${theme.config.components.nav.theme_settings.show_theme_toggle}"
               class="relative"
@@ -275,10 +278,10 @@
               </button>
             </div>
 
-            <!-- 用户操作功能 -->
+            <!--/* 用户操作功能 */-->
             <div th:if="${theme.config.components.nav.right_settings.show_user_actions}" class="flex items-center">
               <div th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)}">
-                <!-- 已登录用户 -->
+                <!--/* 已登录用户 */-->
                 <div
                   th:if="${!#strings.equals(currentUser.name, 'anonymousUser')}"
                   class="group/user relative"
@@ -317,7 +320,7 @@
                     </div>
                   </div>
 
-                  <!-- 用户下拉菜单 -->
+                  <!--/* 用户下拉菜单 */-->
                   <div
                     x-show="userMenuOpen"
                     x-transition:enter="transition ease-out duration-200"
@@ -393,7 +396,7 @@
                   </div>
                 </div>
 
-                <!-- 未登录用户 -->
+                <!--/* 未登录用户 */-->
                 <a
                   th:unless="${!#strings.equals(currentUser.name, 'anonymousUser')}"
                   th:href="@{/login}"
@@ -420,7 +423,7 @@
               </div>
             </div>
 
-            <!-- 移动端菜单按钮 -->
+            <!--/* 移动端菜单按钮 */-->
             <div class="-mr-1 lg:hidden">
               <button
                 type="button"
@@ -442,7 +445,7 @@
       </nav>
     </div>
 
-    <!-- ========== 移动端菜单抽屉 ========== -->
+    <!--/* ========== 移动端菜单抽屉 ========== */-->
     <div class="drawer-side z-[100]">
       <label for="mobile-menu-drawer" x-ref="mobileMenuBackdrop" @click.prevent="closeMobileMenu(true)" aria-label="关闭移动端菜单" class="drawer-overlay"></label>
 
@@ -460,7 +463,7 @@
         data-glow-component="nav-drawer"
         class="sky-glow-card bg-base-100 text-base-content border-base-content/6 drawer-slide-in relative flex h-full w-[17rem] flex-col overflow-hidden border-r"
       >
-        <!-- 滚动条美化样式 -->
+        <!--/* 滚动条美化样式 */-->
         <style>
           #mobile-nav-scroll::-webkit-scrollbar {
             width: 3px;
@@ -494,14 +497,14 @@
           }
         </style>
 
-        <!-- 層次装饰光晕 -->
-        <!-- 左上 primary 光晕 -->
+        <!--/* 層次装饰光晕 */-->
+        <!--/* 左上 primary 光晕 */-->
         <div class="bg-primary/8 pointer-events-none absolute -top-16 -left-8 h-52 w-52 rounded-full blur-3xl"></div>
-        <!-- 右下 second 对角光晕 (与左上呗应) -->
+        <!--/* 右下 second 对角光晕 (与左上呗应) */-->
         <div
           class="bg-secondary/6 pointer-events-none absolute -right-10 -bottom-20 h-48 w-48 rounded-full blur-3xl"
         ></div>
-        <!-- 右侧渐变光边（增加立体感）-->
+        <!--/* 右侧渐变光边（增加立体感）*/-->
         <div
           class="via-base-content/10 pointer-events-none absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent to-transparent"
         ></div>
@@ -516,7 +519,7 @@
         </button>
 
         <div id="mobile-nav-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-6 wrap-anywhere">
-          <!-- ===== 头部：居中头像/Logo + 名称 + 统计 ===== -->
+          <!--/* ===== 头部：居中头像/Logo + 名称 + 统计 ===== */-->
           <div
             class="sidebar-header-texture relative isolate overflow-hidden px-6 pt-2 pb-5"
             th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
@@ -532,7 +535,7 @@
                        and (navLogoIcon.toString().startsWith('&lt;svg') or !#strings.isEmpty(navLogoIcon['value']))}"
           >
             <div class="flex flex-col items-center text-center" th:classappend="${!isLoggedIn and !hasGuestLogo ? 'px-7' : ''}">
-              <!-- 已登录：用户头像 -->
+              <!--/* 已登录：用户头像 */-->
               <a th:if="${isLoggedIn}" href="/uc" class="mobile-nav-avatar-link group mb-3">
                 <div
                   class="mobile-nav-avatar ring-primary/20 ring-offset-base-100 group-hover:ring-primary/50 shadow-primary/10 overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
@@ -551,7 +554,7 @@
                   />
                 </div>
               </a>
-              <!-- 未登录：站点 Logo -->
+              <!--/* 未登录：站点 Logo */-->
               <a th:if="${!isLoggedIn and hasGuestLogo}" th:href="@{/}" aria-label="返回首页" class="mobile-nav-avatar-link group mb-3">
                 <div
                   class="mobile-nav-avatar bg-base-200 ring-base-content/10 ring-offset-base-100 group-hover:ring-primary/30 shadow-base-content/5 flex items-center justify-center overflow-hidden rounded-full shadow-lg ring-2 ring-offset-2 transition-all duration-300"
@@ -560,7 +563,7 @@
                 </div>
               </a>
 
-              <!-- 名称 -->
+              <!--/* 名称 */-->
               <a
                 th:if="${isLoggedIn}"
                 href="/uc"
@@ -576,7 +579,7 @@
                 >站点名称</a
               >
 
-              <!-- 副标题 -->
+              <!--/* 副标题 */-->
               <p
                 th:if="${!isLoggedIn and !#strings.isEmpty(site.subtitle)}"
                 class="text-base-content/90 mt-1 text-xs"
@@ -629,13 +632,13 @@
             </div>
           </div>
 
-          <!-- ===== 菜单区域 ===== -->
+          <!--/* ===== 菜单区域 ===== */-->
           <nav id="mobile-nav-items" x-ref="mobileMenuItems" class="space-y-0.5 px-3 pt-4 pb-8">
             <th:block
               th:with="primaryMenu = ${menuFinder.getByName(theme.config.components.nav.menu_settings.primary_menu ?: 'primary')}"
             >
               <div th:each="menuItem, iterStat : ${primaryMenu.menuItems}">
-                <!-- 带子菜单 -->
+                <!--/* 带子菜单 */-->
                 <th:block
                   th:if="${menuItem.children != null and !menuItem.children.isEmpty()}"
                 >
@@ -723,7 +726,7 @@
                   </div>
                 </th:block>
 
-                <!-- 无子菜单 -->
+                <!--/* 无子菜单 */-->
                 <th:block th:unless="${menuItem.children != null and !menuItem.children.isEmpty()}">
                   <a
                     th:with="targetHref=${menuItem.status.href == '/friends' ? '/links?view=friends' : menuItem.status.href}"
@@ -757,28 +760,24 @@
                 </th:block>
               </div>
             </th:block>
-            <!-- 移动端抽屉购物车入口 -->
+            <!--/* 移动端抽屉购物车入口 */-->
             <a
-              th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}"
+              th:if="${showShopCart}"
               th:href="@{/shop/cart}"
               data-shop-cart-link
               hidden
-              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestCartBadge}"
               class="shop-cart-entry shop-cart-entry--drawer group text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
             >
               <span class="text-base-content/75 group-hover:text-base-content h-5 w-5 flex-shrink-0 transition-colors duration-200">
-                <th:block
-                  th:if="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
-                >
+                <th:block th:if="${hasShopCartIcon}">
                   <span
-                    th:utext="${theme.config.components.nav.right_settings.shop_cart_icon}"
+                    th:utext="${shopCartIcon}"
                     class="shop-cart-icon block h-full w-full"
                     aria-hidden="true"
                   ></span>
                 </th:block>
-                <th:block
-                  th:unless="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
-                >
+                <th:block th:unless="${hasShopCartIcon}">
                   <svg
                     class="shop-cart-icon h-full w-full"
                     viewBox="0 0 24 24"
@@ -801,15 +800,15 @@
           </nav>
         </div>
 
-        <!-- 底部遮罩淡出 -->
+        <!--/* 底部遮罩淡出 */-->
         <div
           class="from-base-100 pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-6 bg-gradient-to-t to-transparent"
         ></div>
       </aside>
     </div>
 
-    <!-- 商城购物车入口：独立小入口，避免全局 main.js 的长缓存 -->
-    <th:block th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}">
+    <!--/* 商城购物车入口：独立小入口，避免全局 main.js 的长缓存 */-->
+    <th:block th:if="${showShopCart}">
       <link
         rel="stylesheet"
         th:href="@{/assets/css/shop-cart.css?v={version}(version=${theme.spec.version})}"
