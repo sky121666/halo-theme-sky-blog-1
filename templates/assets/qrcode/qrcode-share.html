@@ -1,173 +1,11 @@
 <!doctype html>
-<!--
-  Sky Blog Theme - 微信二维码分享页面
-  
-  功能：独立的静态页面，用于生成文章分享二维码
-  特点：
-    - 完全静态，不依赖Halo后端
-    - 纯黑背景，简洁大气
-    - 使用QRCode.js生成二维码
-    - 支持错误处理和加载动画
-  
-  访问方式：
-  /assets/qrcode/qrcode-share.html?url=[文章URL]
-  
-  @author Sky
-  @version 1.0.0
--->
+
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>微信扫码分享</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      margin: 0;
-      padding: 0;
-      background: #000000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-    }
-    
-    .container {
-      text-align: center;
-      padding: 2rem;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 1.5rem;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      animation: fadeInUp 0.5s ease-out;
-      max-width: 90vw;
-    }
-    
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1f2937;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-    
-    .wechat-icon {
-      width: 2rem;
-      height: 2rem;
-      color: #07c160;
-      flex-shrink: 0;
-    }
-    
-    .subtitle {
-      font-size: 0.875rem;
-      color: #6b7280;
-      margin-bottom: 1.5rem;
-    }
-    
-    #qrcode-wrapper {
-      background: white;
-      padding: 1rem;
-      border-radius: 1rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      display: inline-block;
-      margin-bottom: 1rem;
-    }
-    
-    #qrcode {
-      display: block;
-    }
-    
-    #qrcode img {
-      display: block;
-      margin: 0 auto;
-    }
-    
-    .tips {
-      font-size: 0.75rem;
-      color: #9ca3af;
-      margin-top: 1rem;
-      line-height: 1.5;
-    }
-    
-    .tips p {
-      margin: 0.25rem 0;
-    }
-    
-    .loading {
-      display: inline-block;
-      width: 200px;
-      height: 200px;
-      border: 3px solid #f3f4f6;
-      border-top-color: #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    
-    .error {
-      color: #ef4444;
-      padding: 2rem;
-      text-align: center;
-    }
-    
-    .error h2 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
-      color: #ef4444;
-    }
-    
-    .error p {
-      font-size: 0.875rem;
-      color: #6b7280;
-      margin-bottom: 1rem;
-    }
-    
-    .error button {
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      background: #667eea;
-      color: white;
-      border: none;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      font-size: 0.875rem;
-      transition: all 0.2s;
-    }
-    
-    .error button:hover {
-      background: #5568d3;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
-    }
-    
-    .error button:active {
-      transform: translateY(0);
-    }
-  </style>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{margin:0;padding:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif}.container{text-align:center;padding:2rem;background:#fffffff2;backdrop-filter:blur(10px);border-radius:1.5rem;box-shadow:0 20px 60px #0000004d;animation:fadeInUp .5s ease-out;max-width:90vw}@keyframes fadeInUp{0%{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}h1{font-size:1.5rem;font-weight:600;color:#1f2937;margin-bottom:.5rem;display:flex;align-items:center;justify-content:center;gap:.5rem}.wechat-icon{width:2rem;height:2rem;color:#07c160;flex-shrink:0}.subtitle{font-size:.875rem;color:#6b7280;margin-bottom:1.5rem}#qrcode-wrapper{background:#fff;padding:1rem;border-radius:1rem;box-shadow:0 4px 12px #0000001a;display:inline-block;margin-bottom:1rem}#qrcode{display:block}#qrcode img{display:block;margin:0 auto}.tips{font-size:.75rem;color:#9ca3af;margin-top:1rem;line-height:1.5}.tips p{margin:.25rem 0}.loading{display:inline-block;width:200px;height:200px;border:3px solid #f3f4f6;border-top-color:#667eea;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.error{color:#ef4444;padding:2rem;text-align:center}.error h2{font-size:1.2rem;margin-bottom:.5rem;color:#ef4444}.error p{font-size:.875rem;color:#6b7280;margin-bottom:1rem}.error button{margin-top:1rem;padding:.5rem 1rem;background:#667eea;color:#fff;border:none;border-radius:.5rem;cursor:pointer;font-size:.875rem;transition:all .2s}.error button:hover{background:#5568d3;transform:translateY(-1px);box-shadow:0 4px 8px #667eea4d}.error button:active{transform:translateY(0)}</style>
 </head>
 <body>
   <div class="container">
@@ -192,68 +30,12 @@
 
   <script src="./qrcode.min.js?v=3.0.5"></script>
   
-  <script>
-    (function () {
-      // 等待脚本加载完成
-      window.addEventListener('DOMContentLoaded', function() {
-        try {
-          // console.log('📦 QRCode 库检测:', typeof QRCode !== 'undefined' ? '✅ 已加载' : '❌ 未加载');
-          
-          // 从 URL 参数提取要分享的链接（使用 URLSearchParams 安全解析）
-          const urlParams = new URLSearchParams(window.location.search);
-          const encodedUrl = urlParams.get('url');
-          
-          // 验证 URL 参数
-          if (!encodedUrl || encodedUrl === 'undefined' || encodedUrl === 'null' || encodedUrl.trim() === '') {
-            throw new Error('无效的分享链接');
-          }
-          
-          // URL 已经是编码后的，直接使用
-          const shareUrl = encodedUrl;
-          
-          // console.log('🔗 生成二维码:', shareUrl);
-          
-          // 检查 QRCode 库是否加载
-          if (typeof QRCode === 'undefined') {
-            throw new Error('QRCode 库未加载，请检查网络连接');
-          }
-        
-        // 先隐藏加载动画
-        const loadingEl = document.getElementById('loading');
-        const qrcodeEl = document.getElementById('qrcode');
-        
-        if (loadingEl) loadingEl.style.display = 'none';
-        if (qrcodeEl) qrcodeEl.style.display = 'block';
-        
-        // 生成二维码 - 使用 QRCode
-        const qrcode = new QRCode(qrcodeEl, {
-          text: shareUrl,
-          width: 200,
-          height: 200,
-          colorDark: '#000000',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H  // 高容错率（30%）
-        });
-        
-        // console.log('✅ 二维码生成成功');
-        
-        } catch (error) {
-          // console.error('❌ 二维码生成失败:', error);
-          
-          // 显示友好的错误信息
-          const wrapper = document.getElementById('qrcode-wrapper');
-          if (wrapper) {
-            wrapper.innerHTML = `
+  <script>(function(){window.addEventListener("DOMContentLoaded",function(){try{const e=new URLSearchParams(window.location.search).get("url");if(!e||e==="undefined"||e==="null"||e.trim()==="")throw new Error("\u65E0\u6548\u7684\u5206\u4EAB\u94FE\u63A5");const t=e;if(typeof QRCode>"u")throw new Error("QRCode \u5E93\u672A\u52A0\u8F7D\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5");const r=document.getElementById("loading"),o=document.getElementById("qrcode");r&&(r.style.display="none"),o&&(o.style.display="block");const d=new QRCode(o,{text:t,width:200,height:200,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(n){const e=document.getElementById("qrcode-wrapper");e&&(e.innerHTML=`
               <div class="error">
-                <h2>⚠️ 生成失败</h2>
-                <p>${error.message}</p>
-                <button onclick="window.close()">关闭窗口</button>
+                <h2>\u26A0\uFE0F \u751F\u6210\u5931\u8D25</h2>
+                <p>${n.message}</p>
+                <button onclick="window.close()">\u5173\u95ED\u7A97\u53E3</button>
               </div>
-            `;
-          }
-        }
-      });
-    })();
-  </script>
+            `)}})})();</script>
 </body>
 </html>

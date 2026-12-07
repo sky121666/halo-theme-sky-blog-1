@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { transformSync } from "esbuild";
 import { glob } from "glob";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
 import { join } from "path";
@@ -51,7 +52,32 @@ function copyStaticAssets() {
           if (!template.includes(assetVersionPlaceholder)) {
             throw new Error(`二维码模板缺少版本占位符：${assetVersionPlaceholder}`);
           }
-          writeFileSync(destPath, template.replaceAll(assetVersionPlaceholder, assetVersion), "utf-8");
+          const versioned = template.replaceAll(assetVersionPlaceholder, assetVersion);
+          const stripped = versioned.replace(
+            /<(style|script)(\b[^>]*)>([\s\S]*?)<\/\1>|<!--[\s\S]*?-->|<[a-zA-Z!/][^>"']*(?:"[^"]*"|'[^']*'|[^>"'])*>/gi,
+            (tok, tag, attrs, body) => {
+              if (tok.startsWith("<!--")) return "";
+              if (!tag) return tok;
+              if (tag.toLowerCase() === "script" && /\bsrc\s*=/i.test(attrs)) return tok;
+              const trimmed = body.trim();
+              if (!trimmed) return `<${tag}${attrs}></${tag}>`;
+              const min = transformSync(trimmed, {
+                loader: tag.toLowerCase() === "style" ? "css" : "js",
+                minify: true,
+                legalComments: "none",
+              }).code.trim();
+              return `<${tag}${attrs}>${min}</${tag}>`;
+            },
+          );
+          writeFileSync(destPath, stripped, "utf-8");
+          return;
+        }
+
+        if (relativePath.endsWith(".css") && !relativePath.endsWith(".min.css")) {
+          const css = readFileSync(srcPath, "utf-8");
+          // esbuild minifies comments/whitespace while preserving `-webkit-backdrop-filter` before `backdrop-filter`.
+          const minified = transformSync(css, { loader: "css", minify: true, legalComments: "none" }).code;
+          writeFileSync(destPath, minified, "utf-8");
           return;
         }
 
