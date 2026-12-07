@@ -119,9 +119,12 @@ if (
   fail("public plugin layout must include the Swup containers and footer injection");
 }
 const errorTemplate = read("templates/error/error.html");
+const layoutShell = read("templates/layout.html");
 if (
   !errorTemplate.includes("error.status == 404") ||
-  !errorTemplate.includes("~{layout :: html(") ||
+  !/~\{layout :: shell\(head = ~\{::error-head\}, content = ~\{::error-content\}, skyPageId = 'error', skyDockHost = null, skyDockActions = null, skyExtras = null\)\}/.test(errorTemplate) ||
+  !layoutShell.includes('th:fragment="html (head, content)"') ||
+  !layoutShell.includes('th:fragment="shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)"') ||
   !errorTemplate.includes("data-theme-swup")
 ) {
   fail("recoverable 404 must opt into the public Swup layout");

@@ -1,7 +1,9 @@
 <!doctype html>
-<html xmlns:th="https://www.thymeleaf.org" th:lang="${#locale.toLanguageTag}" th:fragment="html (head, content)"
+<th:block xmlns:th="https://www.thymeleaf.org"
+  th:fragment="shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)">
+<html th:lang="${#locale.toLanguageTag}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
-  <!-- Halo 2.26 public layout: callers provide only head/content, never post/singlePage. -->
+  <!-- Halo 2.26+ public layout: callers provide only head/content (or shell parameters), never post/singlePage. -->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,18 +15,27 @@
       <th:block th:replace="${head}" />
     </th:block>
   </head>
-  <body class="text-base-content flex min-h-screen flex-col"
+  <body class="text-base-content flex min-h-screen flex-col relative"
     th:with="bgConfig=${theme.config?.['visual']?.['global_background']}, surface=${bgConfig?.['surface'] ?: bgConfig?.['background_style']}"
     th:classappend="${bgConfig?.['enable_custom'] == true and (surface == 'grid' or surface == 'base-100') ? 'bg-base-100' : (bgConfig?.['enable_custom'] == true and surface == 'base-300' ? 'bg-base-300' : 'bg-base-200')}">
-    <th:block th:replace="~{modules/nav :: navbar}" />
-    <main id="swup" data-page="page" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8" data-plugin-page-layout>
-      <th:block th:replace="${content}" />
-    </main>
+    <div class="relative z-10 flex min-h-screen flex-1 flex-col">
+      <th:block th:replace="~{modules/nav :: navbar}" />
+      <main id="swup" data-page="page" th:attr="data-page=${skyPageId ?: 'page'}" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8" data-plugin-page-layout>
+        <th:block th:replace="${content}" />
+      </main>
+      <!-- The shared footer owns the single halo:footer injection. -->
+      <th:block th:replace="~{modules/footer :: footer}" />
+    </div>
     <div id="swup-page-extras">
       <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
+      <th:block th:replace="~{modules/floating-dock :: dockFor(${skyDockHost}, ${skyDockActions})}" />
+      <th:block th:if="${skyExtras != null}">
+        <th:block th:replace="${skyExtras}" />
+      </th:block>
     </div>
-    <!-- The shared footer owns the single halo:footer injection. -->
-    <th:block th:replace="~{modules/footer :: footer}" />
     <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
   </body>
 </html>
+</th:block>
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (head, content)"
+  th:replace="~{:: shell(head = ${head}, content = ${content}, skyPageId = null, skyDockHost = null, skyDockActions = null, skyExtras = null)}" />

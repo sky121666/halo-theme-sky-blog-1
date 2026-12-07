@@ -2,7 +2,7 @@
 <html
   xmlns:th="https://www.thymeleaf.org"
   th:lang="${#locale.toLanguageTag}"
-  th:replace="${error.status == 404} ? ~{layout :: html(head = ~{::error-head}, content = ~{::error-content})} : _"
+  th:replace="${error.status == 404} ? ~{layout :: shell(head = ~{::error-head}, content = ~{::error-content}, skyPageId = 'error', skyDockHost = null, skyDockActions = null, skyExtras = null)} : _"
 >
   <head>
     <meta charset="UTF-8" />
