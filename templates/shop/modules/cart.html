@@ -6,5 +6,5 @@
 
   <shop-page-cart th:csrfToken="${_csrf.token}"></shop-page-cart>
   <th:block th:replace="~{shop/modules/controls :: tradeWaiting('正在加载购物车')}" />
-  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version},rev='20261206p')}"></script>
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
 </div>

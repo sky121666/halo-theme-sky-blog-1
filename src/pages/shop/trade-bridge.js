@@ -115,13 +115,15 @@ function holdButtonWidth(button, signal) {
 
 function mountOrderReceive(root, signal) {
   const dialog = root.querySelector("[data-shop-receive-dialog]");
+  const opener = root.querySelector("[data-shop-receive-open]");
   const form = dialog?.querySelector("[data-shop-receive-form]");
   const submit = form?.querySelector("button[type=submit]");
   const dismiss = form?.querySelector("[data-shop-receive-dismiss]");
   const refresh = form?.querySelector("[data-shop-receive-refresh]");
   const status = form?.querySelector("[data-shop-receive-error]");
-  if (!dialog || !form || !submit || !dismiss || !refresh || !status) return;
+  if (!dialog || !opener || !form || !submit || !dismiss || !refresh || !status || typeof dialog.showModal !== "function") return;
   let mustRefresh = form.hasAttribute("data-shop-refresh-required");
+  opener.hidden = false;
   function requireRefresh(message) {
     mustRefresh = submit.disabled = true;
     form.setAttribute("data-shop-refresh-required", "");
@@ -130,7 +132,7 @@ function mountOrderReceive(root, signal) {
   }
   if (mustRefresh) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
 
-  root.querySelector("[data-shop-receive-open]")?.addEventListener("click", () => {
+  opener.addEventListener("click", () => {
     if (!mustRefresh) status.textContent = "";
     if (!dialog.open) dialog.showModal();
   }, { signal });
@@ -138,6 +140,9 @@ function mountOrderReceive(root, signal) {
   refresh.addEventListener("click", () => location.reload(), { signal });
   dialog.addEventListener("cancel", (event) => {
     if (form.hasAttribute("aria-busy")) event.preventDefault();
+  }, { signal });
+  dialog.addEventListener("click", (event) => {
+    if (!form.hasAttribute("aria-busy") && event.target === dialog) dialog.close();
   }, { signal });
 
   form.addEventListener("submit", async (event) => {
@@ -179,6 +184,7 @@ function mountOrderReceive(root, signal) {
 
   signal.addEventListener("abort", () => {
     if (form.hasAttribute("aria-busy")) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
-    dialog.close();
+    if (dialog.open) dialog.close();
+    opener.hidden = true;
   }, { once: true });
 }

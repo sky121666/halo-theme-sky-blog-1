@@ -13,5 +13,5 @@
     th:authenticated="${authenticated}"
   ></shop-page-checkout>
   <th:block th:replace="~{shop/modules/controls :: tradeWaiting('正在加载结算')}" />
-  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version},rev='20261206p')}"></script>
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
 </div>

@@ -11,10 +11,11 @@
            hasContent=${richContent or !#strings.isEmpty(plainContent)},
            hasSpecs=${pType != 'SUBSCRIPTION' and !#lists.isEmpty(product.specDefinition)},
            compactContent=${hasContent and !hasSpecs and !richContent and plainContent.length() < 180},
+           enableShare=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'},
            ringEnabled=${theme.config?.plugins?.shop?.display_settings?.enable_3d_ring_gallery != false}">
   <div class="sky-shop-detail__top">
     <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
-    <div class="sky-shop-detail__top-right">
+    <div class="sky-shop-detail__top-right" th:if="${enableShare}">
       <button
         type="button"
         class="sky-shop-icon-btn"
@@ -231,5 +232,5 @@
     <button type="button" class="shop-btn shop-btn-primary" data-shop-select>查看购买选项</button>
   </div>
 
-  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206p'"></script>
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
 </div>

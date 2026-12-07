@@ -49,6 +49,7 @@ if (customStyles !== null) {
   expect(file, links.length === 1, `应恰好有 1 个 <link>，实际 ${links.length} 个`);
   expect(file, links.some((tag) => tag.includes("/assets/css/shop.css")), "应链接 /assets/css/shop.css");
   expect(file, links.every((tag) => tag.includes("?v=")), "样式链接必须在同一行带 ?v= 缓存参数");
+  expect(file, !/\brev=/.test(customStyles), "样式链接不应保留临时硬编码 rev= 参数，统一由 theme.spec.version 管理");
   expect(file, !/<style\b/i.test(customStyles), "样式放在 shop.css，不要在这里内联 <style>");
 }
 
@@ -67,6 +68,7 @@ for (const file of modules) {
   expect(file, entry.length === 1, `应恰好有 1 个指向 /assets/js/shop.js 的脚本，实际 ${entry.length} 个`);
   expect(file, entry.every((tag) => tag.includes('type="module"')), "商城入口必须以 type=\"module\" 加载");
   expect(file, entry.every((tag) => tag.includes("?v=")), "脚本引用必须在同一行带 ?v= 缓存参数");
+  expect(file, entry.every((tag) => !/\brev=/.test(tag)), "脚本引用不应保留临时硬编码 rev= 参数");
 
   for (const tag of [...source.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])) {
     expect(file, /(?:^|\s)(?:alt|th:alt)=/.test(tag), `<img> 缺少 alt：${tag.slice(0, 80)}`);
@@ -94,6 +96,20 @@ if (settings !== null) {
   const values = [...field.matchAll(/^\s+value: (\w+)\s*$/gm)].map((match) => match[1]);
   expect("settings.yaml", settings.includes("catalog_filter_layout: sidebar") && values.join(",") === "sidebar,sidebar,toolbar",
     "商城默认使用左侧筛选栏，后台提供左侧栏与顶部筛选条两个选项");
+  expect("settings.yaml",
+    field.includes("/assets/previews/shop/filter-sidebar.svg") && field.includes("/assets/previews/shop/filter-toolbar.svg"),
+    "桌面筛选布局应提供左侧筛选栏与顶部筛选条预览图");
+  const shopSection = settings.split(/\n\s+- \$formkit: group\n\s+name: shop\n/)[1]?.split(/\n\s+- \$formkit: group\n\s+name: visible_modules\n/, 1)[0] ?? "";
+  expect("settings.yaml", shopSection.includes("name: enable_share") && shopSection.includes("id: sky_shop_enable_share"),
+    "商城展示设置应包含商品详情分享开关 enable_share");
+  expect("settings.yaml", shopSection.includes("name: home_showcase") && shopSection.includes("key: sky_shop_home_showcase_title") && shopSection.includes("key: sky_shop_home_showcase_count"),
+    "首页精选分组应提供栏目名称与展示商品数配置");
+  expect("settings.yaml", shopSection.includes('data-sky-settings-reveal: "sky_plugin_settings_section:editor sky_plugin_section:shop"') && settings.includes("id: sky-plugin-entry-shop"),
+    "商城分组应接入表单校验失败回跳定位");
+  const postListScopes = settings.split("id: sky_post_list_scopes\n")[1]?.split(/\n\s+- \$formkit:/, 1)[0] ?? "";
+  expect("settings.yaml", postListScopes.includes("value: shop"), "文章列表与导航规则应包含商城页（shop）宿主");
+  const homeLayoutOptions = settings.split("options: &sky_home_layout_options\n")[1]?.split(/\n\s+- \$cmp:/, 1)[0] ?? "";
+  expect("settings.yaml", homeLayoutOptions.includes("value: shop"), "首页自定义模块布局应包含商店精选（shop）模块");
 }
 
 const productCard = read("templates/shop/modules/product-card.html");
@@ -131,6 +147,15 @@ if (product !== null) {
   expect(file, source.includes("shop/modules/cover :: placeholder"), "详情复用无图占位片段");
   expect(file, !/product\.minPrice[^{}\n]*\?\s*'INQUIRY'/.test(source), "详情不能按价格为空推断商品为询价");
   expect(file, source.includes('data-shop-mobile-kind=${pType}'), "手机购买栏保留商品类型以确定订阅与购买文案");
+  expect(file, source.includes("enableShare=") && /sky-shop-detail__top-right"\s+th:if="\$\{enableShare\}"/.test(source),
+    "商品详情页头分享按钮必须受 enable_share 开关控制");
+}
+
+const dock = read("templates/shop/modules/dock.html");
+if (dock !== null) {
+  const source = maskComments(dock);
+  expect("templates/shop/modules/dock.html", source.includes("enable_share") && source.includes('th:if="${enableShare}"'),
+    "悬浮 Dock 分享商品入口必须受 enable_share 开关控制");
 }
 
 const order = read("templates/shop/modules/order.html");
@@ -148,6 +173,10 @@ if (order !== null) {
   expect(file, source.includes('th:action="|/shop/order/${order.orderCode}/cancel|"'), "必须保留取消订单表单");
   expect(file, !source.includes("confirm("), "取消订单确认必须使用主题 <dialog>，不得调用原生 confirm()");
   expect(file, source.includes("data-shop-cancel-dialog"), "缺少取消订单确认弹窗标记");
+  expect(file, /data-shop-receive-open[\s\S]{0,120}aria-haspopup="dialog"[\s\S]{0,60}\bhidden\b/.test(source),
+    "确认收货触发按钮应声明 dialog 语义并在无 JS 时保持隐藏");
+  expect(file, /th:switch="\$\{fulfillment\.type\?\.name\(\)\}"/.test(source) && source.includes('th:case="*"'),
+    "履约类型标题必须提供安全导航与未知类型兜底");
   expect(file, count(source, /<script\b[^>]*>/g) === 1 && /<script type="module"[^>]*\/assets\/js\/shop\.js[^>]*\?v=/.test(source), "应恰好有一个带 ?v= 的 shop.js 模块脚本");
   for (const tag of [...source.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])) {
     expect(file, /(?:^|\s)(?:alt|th:alt)=/.test(tag), `<img> 缺少 alt：${tag.slice(0, 80)}`);
@@ -233,6 +262,7 @@ if (navTemplate !== null) {
   const source = maskComments(navTemplate);
   expect(file, /data-shop-cart-link[\s\S]{0,160}\bhidden\b/.test(source), "导航购物车入口必须在 SSR 默认声明 hidden，防止商城禁用/非专业版首屏闪烁");
   expect(file, !/\bsite\.shop|\bglobalInfo\.shopDisabled|\bproductFinder\./.test(source), "导航禁止直连非专业版可能缺失的 Thymeleaf 属性，防止 SpEL 500 崩溃");
+  expect(file, !/shop-cart\.(?:css|js)[^"']*\brev=/.test(source), "导航购物车资源不应保留临时硬编码 rev= 参数");
 }
 
 // 购物车探测逻辑单元验证：覆盖全局禁用、非专业版与可用态（动态导入真实 TS 源模块）

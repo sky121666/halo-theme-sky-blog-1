@@ -451,6 +451,7 @@ public class TemplateDataChecks {
   }
 
   public static class DisabledPluginFinder {
+    public boolean available(String name) { return false; }
     public boolean available(String name, String version) { return false; }
   }
 
@@ -528,13 +529,24 @@ public class TemplateDataChecks {
     }
   }
 
-  private static void shopFilterLayouts(Path root) throws Exception {
-    var entry = Jsoup.parse(Files.readString(root.resolve("templates/shop/products.html")), "", Parser.xmlParser());
-    var scope = entry.getElementsByAttributeValueStarting("th:with", "filterLayout=").first();
-    var probe = new Element("th:block").attr("th:with", scope.attr("th:with"));
-    probe.appendChildren(entry.getElementsByTag("link").stream().map(Element::clone).toList());
-    probe.appendChild(entry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment"));
+  public record ShopEnum(String name) {}
 
+  public static class ShopProductFinder {
+    public Map<?, ?> lastQuery;
+    private final List<Map<String, Object>> items;
+
+    public ShopProductFinder(List<Map<String, Object>> items) {
+      this.items = items;
+    }
+
+    public Map<String, Object> list(Map<?, ?> query) {
+      lastQuery = query;
+      int size = query.get("size") instanceof Number n ? n.intValue() : items.size();
+      return map("items", items.subList(0, Math.min(size, items.size())));
+    }
+  }
+
+  private static SpringTemplateEngine shopFragmentEngine(Path root) {
     var fragmentEngine = engine();
     var files = new FileTemplateResolver();
     files.setPrefix(root.resolve("templates").toString() + "/");
@@ -545,6 +557,27 @@ public class TemplateDataChecks {
     inline.setOrder(2);
     fragmentEngine.addTemplateResolver(files);
     fragmentEngine.addTemplateResolver(inline);
+    return fragmentEngine;
+  }
+
+  private static Context jsonContext(Map<String, Object> vars) {
+    var context = new Context();
+    context.setVariables(vars);
+    var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
+    evaluation.addPropertyAccessor(new JsonPropertyAccessor());
+    context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
+    return context;
+  }
+
+  private static void shopFilterLayouts(Path root) throws Exception {
+    var entry = Jsoup.parse(Files.readString(root.resolve("templates/shop/products.html")), "", Parser.xmlParser());
+    var scope = entry.getElementsByAttributeValueStarting("th:with", "filterLayout=").first();
+    var probe = new Element("th:block").attr("th:with", scope.attr("th:with"));
+    probe.appendChildren(entry.getElementsByAttributeValue("th:fragment", "head").first()
+      .children().stream().filter(el -> !el.attr("th:replace").contains("shop/modules/")).map(Element::clone).toList());
+    probe.appendChild(entry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment"));
+
+    var fragmentEngine = shopFragmentEngine(root);
 
     var category = map("id", "themes", "name", "主题", "children",
       List.of(map("id", "blog", "name", "博客主题")));
@@ -552,23 +585,21 @@ public class TemplateDataChecks {
       "permalink", "/shop/products/sample", "coverImageUrl", null, "minPrice", 0, "maxPrice", 0, "minOriginalPrice", null);
     var query = map("categoryId", List.of("blog"), "keyword", List.of("示例"), "sort", List.of("minPrice,asc"),
       "minPrice", List.of("0"), "maxPrice", List.of("0"));
+    var site = map("title", "测试站点", "subtitle", "站点副标题", "logo", "/logo.png", "url", "https://example.test", "seo", null);
     for (String saved : new String[] {null, "sidebar", "toolbar", "unsupported"}) {
       var display = saved == null ? map() : map("catalog_filter_layout", saved);
-      var config = map("components", null, "plugins", map("shop",
+      var config = map("general", null, "components", null, "plugins", map("shop",
         map("basic_info", null, "display_settings", display, "home_showcase", null)));
       String expected = "toolbar".equals(saved) ? "toolbar" : "sidebar";
       for (boolean json : new boolean[] {false, true}) {
-        var context = new Context();
-        context.setVariables(map("theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+        var context = jsonContext(map("theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "site", site, "pluginFinder", new DisabledPluginFinder(),
           "productPage", map("items", List.of(product), "total", 1, "totalPages", 1, "page", 1),
           "categoryTree", List.of(category), "param", query));
-        var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
-        evaluation.addPropertyAccessor(new JsonPropertyAccessor());
-        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
         var result = Jsoup.parse(fragmentEngine.process(probe.outerHtml(), context));
         String label = "shop filter " + saved + " JSON=" + json;
         check(result.select("[data-shop-filter-layout=" + expected + "]").size() == 1, label + " emits the resolved layout");
-        check(result.select("link").eachAttr("href").equals(List.of("/assets/css/shop-filter-" + expected + ".css?v=fixture")),
+        check(result.select("link[rel=stylesheet]").eachAttr("href").equals(List.of("/assets/css/shop-filter-" + expected + ".css?v=fixture")),
           label + " loads only the selected layout style");
         check(result.select("[data-shop-desktop-filters]").size() == (expected.equals("sidebar") ? 1 : 0), label + " sidebar selection");
         check(result.select("[data-shop-top-categories], [data-shop-price-disclosure]").size() == (expected.equals("toolbar") ? 2 : 0),
@@ -583,6 +614,42 @@ public class TemplateDataChecks {
         check(result.select("#shop-filter-drawer [data-shop-cat-link][aria-current=page]").size() == 1
           && result.select("[data-shop-results] a[href='/shop/products/sample']").size() == 1,
           label + " shares the mobile filters and catalogue results");
+        check("精选商店 - 测试站点".equals(result.title()), label + " default SEO title");
+        var descMeta = result.selectFirst("meta[name=description]");
+        check(descMeta != null && "数字主题、插件工具、精选出版物与工作室好物".equals(descMeta.attr("content")), label + " default SEO desc");
+      }
+    }
+
+    // 自定义标题/副标题（含显式清空）与 postList('shop') 导航样式规则覆盖
+    for (var basicCase : List.of(
+      map("title", " 工作室小店 ", "subtitle", " 自研工具集合 ", "expectedTitle", "工作室小店", "expectedSub", "自研工具集合", "expectedDesc", "自研工具集合", "navStyle", "underline"),
+      map("title", "", "subtitle", "", "expectedTitle", "精选商店", "expectedSub", "", "expectedDesc", "站点副标题", "navStyle", "glass")
+    )) {
+      var navStyle = (String) basicCase.get("navStyle");
+      var postLists = "underline".equals(navStyle)
+        ? map("defaults", map("navigation_style", "chips"), "suites", List.of(), "overrides", List.of(map("host", "shop", "navigation_style", "underline")))
+        : map("defaults", map("navigation_style", "chips"), "suites", List.of(map("hosts", List.of("index", "shop"), "navigation_style", "glass")), "overrides", List.of());
+      var config = map("general", null, "components", map("post_lists", postLists), "plugins", map("shop",
+        map("basic_info", map("page_title", basicCase.get("title"), "page_subtitle", basicCase.get("subtitle"), "show_catalog_count", false),
+          "display_settings", map("catalog_filter_layout", "toolbar"), "home_showcase", null)));
+      for (boolean json : new boolean[] {false, true}) {
+        var context = jsonContext(map("theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "site", site, "pluginFinder", new DisabledPluginFinder(),
+          "productPage", map("items", List.of(product), "total", 1, "totalPages", 1, "page", 2),
+          "categoryTree", List.of(category),
+          "param", map("categoryId", null, "keyword", null, "sort", null, "minPrice", null, "maxPrice", null)));
+        var result = Jsoup.parse(fragmentEngine.process(probe.outerHtml(), context));
+        String label = "shop seo/nav " + navStyle + " JSON=" + json;
+        var expectedTitle = (String) basicCase.get("expectedTitle");
+        var expectedSub = (String) basicCase.get("expectedSub");
+        check((expectedTitle + " - 测试站点").equals(result.title()), label + " applies configured SEO title");
+        var descMeta = result.selectFirst("meta[name=description]");
+        check(descMeta != null && basicCase.get("expectedDesc").equals(descMeta.attr("content")), label + " applies configured SEO desc");
+        check(expectedTitle.equals(result.selectFirst(".sky-shop-hero__title").text()), label + " applies H1 title");
+        var subEl = result.selectFirst(".sky-shop-hero__subtitle");
+        check(expectedSub.isEmpty() ? subEl == null : (subEl != null && expectedSub.equals(subEl.text())), label + " handles subtitle empty vs set");
+        check(result.selectFirst("[data-shop-hero-count]") == null, label + " hides catalog count when false");
+        check(navStyle.equals(result.selectFirst("[data-shop-catalog]").attr("data-nav-style")), label + " resolves postList shop rule");
       }
     }
 
@@ -600,11 +667,7 @@ public class TemplateDataChecks {
     )) {
       var config = map("plugins", map("shop", map("cover_fallback", sample.get("settings"))));
       for (boolean json : new boolean[] {false, true}) {
-        var context = new Context();
-        context.setVariable("theme", map("config", json ? MAPPER.valueToTree(config) : config));
-        var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
-        evaluation.addPropertyAccessor(new JsonPropertyAccessor());
-        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
+        var context = jsonContext(map("theme", map("config", json ? MAPPER.valueToTree(config) : config)));
         var result = Jsoup.parse(fragmentEngine.process("shop/modules/cover", Set.of("placeholder"), context));
         var fallback = result.selectFirst(".sky-shop-cover-placeholder");
         var expected = (String) sample.get("expected");
@@ -613,6 +676,202 @@ public class TemplateDataChecks {
           "shop cover fallback " + sample.get("settings") + " JSON=" + json);
       }
     }
+  }
+
+  private static void shopProductAndShowcase(Path root) throws Exception {
+    var fragmentEngine = shopFragmentEngine(root);
+    var entry = Jsoup.parse(Files.readString(root.resolve("templates/shop/product.html")), "", Parser.xmlParser());
+    var scope = entry.getElementsByAttributeValueStarting("th:with", "enableShare=").first();
+    var probe = new Element("th:block").attr("th:with", scope.attr("th:with"));
+    probe.appendChildren(entry.getElementsByAttributeValue("th:fragment", "head").first()
+      .children().stream().filter(el -> !el.attr("th:replace").contains("shop/modules/")).map(Element::clone).toList());
+    probe.appendChild(entry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment"));
+    probe.appendChild(entry.getElementsByAttributeValue("th:fragment", "shopExtras").first().clone().removeAttr("th:fragment"));
+
+    var site = map("title", "测试站点", "subtitle", "副标题", "logo", "/logo.png", "url", "https://example.test", "seo", null);
+    var csrf = map("token", "csrf-fixture");
+    var relatedItems = List.of(
+      map("id", "p1", "title", "当前商品", "description", "", "productType", "PHYSICAL", "permalink", "/shop/products/p1",
+        "coverImageUrl", null, "minPrice", 99, "maxPrice", 99, "minOriginalPrice", null),
+      map("id", "p2", "title", "推荐甲", "description", "说明", "productType", "VIRTUAL", "permalink", "/shop/products/p2",
+        "coverImageUrl", "/img/p2.webp", "minPrice", 29, "maxPrice", 29, "minOriginalPrice", null),
+      map("id", "p3", "title", "推荐乙", "description", "", "productType", "SUBSCRIPTION", "permalink", "/shop/products/p3",
+        "coverImageUrl", null, "minPrice", 9, "maxPrice", 99, "minOriginalPrice", null)
+    );
+    var richProduct = map(
+      "id", "p1", "title", "多图实物", "description", "精装笔记本", "productType", "PHYSICAL",
+      "permalink", "/shop/products/p1", "categoryId", "cat-1",
+      "coverImageUrl", "   ",
+      "images", List.of(" /img/a.webp ", "/img/b.webp", "/img/c.webp"),
+      "content", "<p>带图介绍</p><img src=\"/img/detail.webp\" alt=\"细节\" />",
+      "specDefinition", List.of(map("name", "颜色", "values", List.of(map("value", "墨黑"), map("value", "米白"))))
+    );
+    var compactProduct = map(
+      "id", "p4", "title", "短说明无图", "description", "", "productType", "UNKNOWN_FUTURE",
+      "permalink", "/shop/products/p4", "categoryId", null,
+      "coverImageUrl", "", "images", null,
+      "content", "<p>这是一段简短的商品说明。</p>",
+      "specDefinition", List.of()
+    );
+
+    for (Boolean shareSetting : new Boolean[] {null, true, false}) {
+      var display = map("enable_related_products", true, "related_count", 2, "enable_3d_ring_gallery", true);
+      if (shareSetting != null) display.put("enable_share", shareSetting);
+      var config = map(
+        "general", null,
+        "components", map("nav", map("right_settings", map("show_shop_cart", false)),
+          "floating_dock", null, "share_overrides", null, "share_suites", null, "share_settings", null),
+        "plugins", map("shop", map("display_settings", display, "cover_fallback", null))
+      );
+      boolean expectedShare = !Boolean.FALSE.equals(shareSetting);
+      for (boolean json : new boolean[] {false, true}) {
+        var finder = new ShopProductFinder(relatedItems);
+        var vars = map(
+          "theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "site", site, "pluginFinder", new DisabledPluginFinder(), "_csrf", csrf, "product", richProduct, "productFinder", finder, "side", false
+        );
+        var result = Jsoup.parse(fragmentEngine.process(probe.outerHtml(), jsonContext(vars)));
+        String label = "shop product share=" + shareSetting + " JSON=" + json;
+        check((result.selectFirst("[data-shop-share]") != null) == expectedShare, label + " header share button");
+        check((result.selectFirst("[x-data=shareModal]") != null) == expectedShare, label + " share modal mount");
+        var ogImg = result.selectFirst("meta[property=og:image]");
+        check(ogImg != null && ogImg.attr("content").endsWith("/img/a.webp"), label + " empty cover falls back to first image");
+        check(result.select("[data-shop-tab]").size() == 2, label + " renders desc and specs tabs");
+        check(result.select(".sky-shop-shelf .sky-shop-card").size() == 2, label + " renders 2 related products excluding self");
+        check(result.selectFirst("shop-buy-box[id=p1][csrftoken=csrf-fixture]") != null, label + " keeps official buy box");
+
+        var dockResult = Jsoup.parse(fragmentEngine.process("shop/modules/dock", Set.of("productActions"), jsonContext(vars)));
+        check((dockResult.selectFirst("button[aria-label=分享商品]") != null) == expectedShare, label + " dock share button");
+
+        var compactVars = map(
+          "theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "site", site, "pluginFinder", new DisabledPluginFinder(), "_csrf", csrf, "product", compactProduct
+        );
+        var compactResult = Jsoup.parse(fragmentEngine.process(probe.outerHtml(), jsonContext(compactVars)));
+        var compactOg = compactResult.selectFirst("meta[property=og:image]");
+        check(compactOg != null && compactOg.attr("content").endsWith("/logo.png"), label + " no media falls back to site logo");
+        check("商品".equals(compactResult.selectFirst(".sky-shop-detail__meta span:last-child").text()), label + " unknown type label fallback");
+        check(compactResult.selectFirst("[data-shop-tabs]") == null && compactResult.select(".sky-rich-content").size() == 1,
+          label + " short text without specs uses compact description");
+      }
+    }
+
+    // 首页精选自定义标题与数量边界（含非法值回退）
+    for (var homeCase : List.of(
+      map("home", null, "title", "商店新上架", "size", 4),
+      map("home", map("enable", true, "title", " 近期上新 ", "count", 6), "title", "近期上新", "size", 6),
+      map("home", map("enable", true, "title", "", "count", 99), "title", "商店新上架", "size", 4),
+      map("home", map("enable", true, "title", "精选", "count", 1), "title", "精选", "size", 4)
+    )) {
+      var config = map("plugins", map("shop", map("home_showcase", homeCase.get("home"))));
+      for (boolean json : new boolean[] {false, true}) {
+        var finder = new ShopProductFinder(relatedItems);
+        var vars = map(
+          "theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "productFinder", finder
+        );
+        var raw = fragmentEngine.process("shop/modules/recommendations", Set.of("homeSource"), jsonContext(vars));
+        var parsed = Jsoup.parse(raw);
+        var tpl = parsed.selectFirst("template[data-shop-home-source]");
+        String label = "shop homeSource " + homeCase.get("home") + " JSON=" + json;
+        check(tpl != null && homeCase.get("title").equals(Jsoup.parse(tpl.html()).selectFirst("#sky-shop-home-title").text()),
+          label + " resolves heading");
+        check(Integer.valueOf((int) homeCase.get("size")).equals(finder.lastQuery.get("size")), label + " clamps size to 2..8");
+      }
+    }
+  }
+
+  private static void shopOrderAndSuccess(Path root) throws Exception {
+    var fragmentEngine = shopFragmentEngine(root);
+    var csrf = map("token", "csrf-order");
+    var spec = map("version", "fixture");
+    var now = LocalDateTime.of(2026, 12, 7, 15, 30);
+
+    // 1. 访客锁定态（含 sent 提示）
+    var lockedHtml = fragmentEngine.process("shop/modules/order", jsonContext(map(
+      "theme", map("spec", spec), "_csrf", csrf, "locked", true, "orderCode", "ORD2026120701",
+      "param", map("sent", List.of("1"))
+    )));
+    var lockedDoc = Jsoup.parse(lockedHtml);
+    check(lockedDoc.selectFirst("form[action='/shop/order/ORD2026120701/access-link'] input[name=_csrf][value=csrf-order]") != null,
+      "shop order locked renders access link form with CSRF");
+    check(lockedDoc.selectFirst(".shop-order-locked__sent") != null, "shop order locked shows sent status");
+
+    // 2. 已支付已履约（会员态 canReceive + 未知履约类型 + 虚拟资源 + CDK + 残缺地址无多余空格）
+    var paidOrder = map(
+      "orderCode", "ORD2026120702",
+      "paymentStatus", new ShopEnum("PAID"),
+      "status", new ShopEnum("OPEN"),
+      "refundStatus", new ShopEnum("NONE"),
+      "fulfillmentStatus", new ShopEnum("FULFILLED"),
+      "createdAt", now, "paidAt", now, "fulfilledAt", now, "updatedAt", now,
+      "customerNotes", "请尽快发货",
+      "items", List.of(map("itemTitle", "旗舰主题", "itemImageUrl", null, "permalink", "/shop/products/theme",
+        "subscriptionMetadata", null, "unitPrice", 99.0, "quantity", 1, "subtotal", 99.0)),
+      "totalAmount", 99.0, "discountAmount", 10.0, "couponDiscountAmount", 5.0, "payableAmount", 84.0, "paidAmount", 84.0,
+      "shippingAddress", map("province", "浙江省", "city", "", "district", null, "streetAddress", "西湖区 1 号",
+        "lastName", "林", "firstName", "青", "contactPhone", "")
+    );
+    var fulfillments = List.of(
+      map("type", new ShopEnum("DRONE_FUTURE"), "status", new ShopEnum("COMPLETED"), "labels", List.of(), "items", List.of()),
+      map("type", new ShopEnum("VIRTUAL"), "status", new ShopEnum("COMPLETED"), "labels", List.of(),
+        "items", List.of(map(
+          "orderItem", map("itemTitle", "旗舰主题"),
+          "instructions", "请妥善保存",
+          "digitalResources", List.of(
+            map("resourceType", new ShopEnum("STATIC_URL"), "resourceName", "文档", "resourceUrl", "https://docs.example.test"),
+            map("resourceType", new ShopEnum("ATTACHMENT"), "resourceName", "安装包", "publicId", "res-1"),
+            map("resourceType", null, "resourceName", "无效", "publicId", null)
+          ),
+          "cdks", List.of(map("code", "KEY-1234", "secret", "SEC-5678"))
+        )))
+    );
+    var paidDoc = Jsoup.parse(fragmentEngine.process("shop/modules/order", jsonContext(map(
+      "theme", map("spec", spec), "_csrf", csrf, "locked", false, "authenticated", true,
+      "canPay", false, "canCancel", false, "order", paidOrder, "fulfillments", fulfillments
+    ))));
+    var receiveBtn = paidDoc.selectFirst("[data-shop-receive-open]");
+    check(receiveBtn != null && receiveBtn.hasAttr("hidden") && "dialog".equals(receiveBtn.attr("aria-haspopup")),
+      "shop order paid+fulfilled renders hidden dialog trigger for receive");
+    check(paidDoc.select("h2.shop-card__title").eachText().contains("履约信息"),
+      "shop order unknown fulfillment type falls back cleanly");
+    check(paidDoc.select("a.shop-order-fulfillment__resource").size() == 2,
+      "shop order renders valid digital resources and skips null resourceType");
+    check("KEY-1234 SEC-5678".equals(paidDoc.selectFirst(".shop-order-fulfillment__cdk [data-shop-copy-value]").attr("data-shop-copy-value")),
+      "shop order CDK copy value combines code and secret");
+    check("浙江省 西湖区 1 号".equals(paidDoc.selectFirst(".shop-order-address__line").text()),
+      "shop order address omits empty segments");
+    check("林青".equals(paidDoc.selectFirst(".shop-order-address__contact").text()),
+      "shop order contact omits trailing full-width space when phone empty");
+
+    // 3. 部分退款 + 空状态/空时间字段安全
+    var partialRefund = map(
+      "orderCode", "ORD2026120703",
+      "paymentStatus", new ShopEnum("PAID"),
+      "status", null,
+      "refundStatus", new ShopEnum("PARTIAL"),
+      "fulfillmentStatus", null,
+      "createdAt", null, "paidAt", now, "fulfilledAt", null, "updatedAt", null,
+      "customerNotes", null, "items", List.of(),
+      "totalAmount", null, "discountAmount", null, "couponDiscountAmount", null, "payableAmount", null, "paidAmount", 50.0,
+      "shippingAddress", null
+    );
+    var refundDoc = Jsoup.parse(fragmentEngine.process("shop/modules/order", jsonContext(map(
+      "theme", map("spec", spec), "_csrf", csrf, "locked", false, "authenticated", false,
+      "canPay", false, "canCancel", true, "order", partialRefund, "fulfillments", List.of()
+    ))));
+    check("部分退款".equals(refundDoc.selectFirst("[data-shop-order-state]").text()), "shop order renders partial refund badge");
+    check(refundDoc.selectFirst("[data-shop-receive-open]") == null, "shop order guest cannot receive");
+    check(refundDoc.selectFirst("[data-shop-cancel-open][hidden]") != null, "shop order cancel opener stays hidden without JS");
+
+    // 4. checkout-success 会员态与访客态
+    var successEntry = Jsoup.parse(Files.readString(root.resolve("templates/shop/checkout-success.html")), "", Parser.xmlParser());
+    var successContent = successEntry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment").outerHtml();
+    var memberSuccess = Jsoup.parse(fragmentEngine.process(successContent, jsonContext(map("authenticated", true))));
+    check(memberSuccess.selectFirst("a[href='/uc/shop/orders']") != null, "checkout-success links member to orders");
+    var guestSuccess = Jsoup.parse(fragmentEngine.process(successContent, jsonContext(map("authenticated", false))));
+    check(guestSuccess.selectFirst("a[href='/uc/shop/orders']") == null && guestSuccess.selectFirst("a[href='/shop/products']") != null,
+      "checkout-success hides member link for guest");
   }
 
   public static class AuthorPageFinder {
@@ -1393,6 +1652,8 @@ public class TemplateDataChecks {
     categorySidebarWidth(root);
     categorySwitch(root);
     shopFilterLayouts(root);
+    shopProductAndShowcase(root);
+    shopOrderAndSuccess(root);
     footerDockSpacing(root);
     postListRules(root);
     sidebarVisibility(root);

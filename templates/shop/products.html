@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <th:block xmlns:th="https://www.thymeleaf.org"
-  th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'}">
+  th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'},
+           shopHeader=${theme.config?.['plugins']?.['shop']?.['basic_info']},
+           rawShopTitle=${shopHeader?.['page_title'] != null ? #strings.trim(#strings.toString(shopHeader['page_title'])) : ''},
+           shopSeoTitle=${!#strings.isEmpty(rawShopTitle) ? rawShopTitle : '精选商店'},
+           shopRawSubtitle=${shopHeader?.['page_subtitle']},
+           shopSeoSubtitle=${shopRawSubtitle != null ? #strings.trim(#strings.toString(shopRawSubtitle)) : '数字主题、插件工具、精选出版物与工作室好物'},
+           shopSeoDesc=${!#strings.isEmpty(shopSeoSubtitle) ? shopSeoSubtitle : (site?.subtitle ?: '')}">
   <html th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: catalogActions}, skyExtras = null)}">
     <th:block th:fragment="head">
       <th:block
-        th:replace="~{modules/seo-head :: meta('商城 - ' + ${site.title}, '数字主题、插件、出版物与精选器物', ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
+        th:replace="~{modules/seo-head :: meta(${shopSeoTitle} + ' - ' + ${site.title}, ${shopSeoDesc}, ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
       />
       <th:block th:replace="~{shop/modules/style}" />
       <th:block th:replace="~{shop/modules/script}" />

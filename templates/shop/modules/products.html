@@ -31,13 +31,16 @@
         <header class="sky-shop-head">
           <div class="sky-shop-hero__titles">
             <div class="sky-shop-hero__line">
-              <h1 class="sky-shop-hero__title" th:text="${!#strings.isEmpty(headerSettings?.page_title) ? headerSettings.page_title : '精选商店'}">精选商店</h1>
+              <h1 class="sky-shop-hero__title" th:text="${headerSettings?.['page_title'] != null and !#strings.isEmpty(#strings.trim(#strings.toString(headerSettings['page_title']))) ? #strings.trim(#strings.toString(headerSettings['page_title'])) : '精选商店'}">精选商店</h1>
               <span class="sky-shop-hero__count" data-shop-hero-count th:if="${headerSettings?.show_catalog_count != false}" th:hidden="${hasFilter}">
                 <strong th:text="${productPage.total}">0</strong> 件商品
               </span>
             </div>
-            <p class="sky-shop-hero__subtitle" th:unless="${headerSettings?.page_subtitle == ''}"
-              th:text="${headerSettings?.page_subtitle ?: '数字主题、插件工具、精选出版物与工作室好物'}">数字主题、插件工具、精选出版物与工作室好物</p>
+            <th:block th:with="rawSub=${headerSettings?.['page_subtitle']}, resolvedSub=${rawSub != null ? #strings.trim(#strings.toString(rawSub)) : '数字主题、插件工具、精选出版物与工作室好物'}">
+              <p class="sky-shop-hero__subtitle"
+                th:if="${!#strings.isEmpty(resolvedSub)}"
+                th:text="${resolvedSub}">数字主题、插件工具、精选出版物与工作室好物</p>
+            </th:block>
           </div>
 
           <div class="sky-shop-toolbar">
@@ -226,7 +229,7 @@
       <th:block th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and param.skyShopShowcase != null}">
         <th:block th:replace="~{shop/modules/recommendations :: homeSource}" />
       </th:block>
-      <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206p'"></script>
+      <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
     </div>
   </th:block>
 </th:block>

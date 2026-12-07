@@ -812,11 +812,11 @@
     <th:block th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}">
       <link
         rel="stylesheet"
-        th:href="@{/assets/css/shop-cart.css?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206l'"
+        th:href="@{/assets/css/shop-cart.css?v={version}(version=${theme.spec.version})}"
       />
       <script
         type="module"
-        th:src="@{/assets/js/shop-cart.js?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206l'"
+        th:src="@{/assets/js/shop-cart.js?v={version}(version=${theme.spec.version})}"
       ></script>
     </th:block>
   </div>
