@@ -5,6 +5,7 @@ import path from "node:path";
 import { normalizeDoubanItem } from "../src/apps/douban/model.js";
 import { themeCodeIdentity } from "./theme-code-identity.mjs";
 import { previewPageUrl, renderedThemeIdentity } from "./plugin-preview.mjs";
+import { loadEnvFile } from "./lib/test-helpers.mjs";
 
 const startedAt = new Date().toISOString();
 const codeAtStart = themeCodeIdentity();
@@ -152,28 +153,6 @@ function envPath(name, fallback) {
   return process.env[name] || fallback;
 }
 
-function loadEnvFile(file) {
-  const resolved = path.resolve(process.cwd(), file);
-  if (!fs.existsSync(resolved)) return;
-
-  const content = fs.readFileSync(resolved, "utf8");
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const index = line.indexOf("=");
-    if (index === -1) continue;
-
-    const key = line.slice(0, index).trim();
-    let value = line.slice(index + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-    if (key && process.env[key] == null) {
-      process.env[key] = value;
-    }
-  }
-}
-
 const optionalChecks = [
   {
     env: "PHOTO_DETAIL_URL",
@@ -185,7 +164,7 @@ const optionalChecks = [
     env: "MOMENT_DETAIL_URL",
     plugin: "PluginMoments",
     name: "Moment Detail",
-    markers: ["moment", "halo:comment", "handleMomentUpvote"],
+    markers: ["moment", "halo:comment", 'data-moment-action="upvote"'],
   },
   {
     env: "DOC_DETAIL_URL",
@@ -314,7 +293,7 @@ const deepChecks = [
     name: "Search Widget",
     plugin: "PluginSearchWidget",
     path: envPath("SEARCH_PAGE_URL", "/"),
-    markers: ["PluginSearchWidget", "SearchWidget.open()"],
+    markers: ["PluginSearchWidget", 'data-sky-action="open-search"'],
     match: "all",
   },
   {

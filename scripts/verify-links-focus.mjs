@@ -1,15 +1,10 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
+import { readText, sliceBetween } from "./lib/test-helpers.mjs";
 
-const runtime = fs.readFileSync(new URL("../src/apps/links/runtime.js", import.meta.url), "utf8");
-function part(start, end) {
-  const first = runtime.indexOf(start);
-  const last = runtime.indexOf(end, first + start.length);
-  assert(first >= 0 && last > first, `Missing production boundary: ${start}`);
-  return runtime.slice(first, last);
-}
+const runtime = readText("src/apps/links/runtime.js");
+const part = (start, end) => sliceBetween(runtime, start, end);
 
 function boardFocusFixture(hasDraft) {
   const frames = [];

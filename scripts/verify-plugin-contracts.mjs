@@ -352,7 +352,7 @@ for (const marker of [
   "linksSettings['links_count']",
   "group.links.subList(0, end)",
   "data-index-links-empty",
-  "this.nextElementSibling.hidden = false",
+  'data-sky-img-fallback="next"',
 ]) {
   if (!linksWidget.includes(marker)) fail(`Home Links template contract is missing: ${marker}`);
 }
@@ -427,11 +427,11 @@ for (const marker of [
   'data-widget="bangumiCarousel"',
   "data-bangumi-card-result",
   "cover=${record.spec.cover ?: ''}",
-  "this.nextElementSibling.hidden = false;",
+  'data-sky-img-fallback="next"',
 ]) {
   if (!bangumiCard.includes(marker)) fail(`Bangumi sidebar integration marker is missing: ${marker}`);
 }
-for (const marker of ["cover=${bangumi.spec.cover ?: ''}", "this.nextElementSibling.hidden = false;"]) {
+for (const marker of ["cover=${bangumi.spec.cover ?: ''}", 'data-sky-img-fallback="next"']) {
   if (!bangumiContent.includes(marker)) fail(`Bangumi list cover fallback marker is missing: ${marker}`);
 }
 

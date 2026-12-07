@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 
-import fs from "node:fs";
-import path from "node:path";
 import { pluginContracts as contracts } from "./plugin-contracts.mjs";
 import { compareVersions } from "./version-utils.mjs";
+import { loadEnvFile } from "./lib/test-helpers.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
@@ -113,28 +112,6 @@ if (jsonMode) {
 
 if (failures.length > 0) {
   process.exit(1);
-}
-
-function loadEnvFile(file) {
-  const resolved = path.resolve(process.cwd(), file);
-  if (!fs.existsSync(resolved)) return;
-
-  const content = fs.readFileSync(resolved, "utf8");
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const index = line.indexOf("=");
-    if (index === -1) continue;
-
-    const key = line.slice(0, index).trim();
-    let value = line.slice(index + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-    if (key && process.env[key] == null) {
-      process.env[key] = value;
-    }
-  }
 }
 
 async function fetchPluginEndpoint() {

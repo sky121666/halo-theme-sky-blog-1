@@ -278,3 +278,16 @@ test("SITE-PBT 11. 仓库 Markdown 相对路径链接零断链", () => {
     }
   }
 });
+
+test("SITE-PBT 12. 全站模板与静态二维码页零内联 DOM 事件属性 (CSP 友好)", () => {
+  const inlineEventRe = /\bon(?:error|click|load|change|submit|input|keydown|keyup|mouseover|focus|blur)\s*=/i;
+  for (const file of [...htmlTemplates(), join(ROOT, "src/static/qrcode/qrcode-share.html")]) {
+    const html = readFileSync(file, "utf8");
+    const stripped = html
+      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "");
+    const hit = stripped.match(inlineEventRe);
+    assert.equal(hit, null, `${rel(file)}: unexpected inline DOM event attribute (${hit?.[0]})`);
+  }
+  assert.equal(inlineEventRe.test(readText("src/static/qrcode/qrcode-share.html")), false, "qrcode-share.html has inline event handler");
+});

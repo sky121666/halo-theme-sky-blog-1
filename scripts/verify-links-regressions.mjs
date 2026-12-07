@@ -1,20 +1,15 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import { normalizeLinkCapabilities, normalizeLinksState } from "../src/apps/links/runtime.js";
+import { readText, sliceBetween } from "./lib/test-helpers.mjs";
 import "./verify-links-history.mjs";
 import "./verify-links-focus.mjs";
 import "./verify-links-navigation.mjs";
 
-const runtime = fs.readFileSync(new URL("../src/apps/links/runtime.js", import.meta.url), "utf8");
-function part(start, end) {
-  const first = runtime.indexOf(start);
-  const last = runtime.indexOf(end, first + start.length);
-  assert(first >= 0 && last > first, `Missing production function boundary: ${start}`);
-  return runtime.slice(first, last);
-}
+const runtime = readText("src/apps/links/runtime.js");
+const part = (start, end) => sliceBetween(runtime, start, end);
 
 test("the application is a routable view alongside the directory and RSS", () => {
   const root = { dataset: {} };

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { deferred } from './lib/test-helpers.mjs';
 
 const root = new URL('../', import.meta.url);
 const modalSource = fs.readFileSync(new URL('src/common/js/modal-focus.js', root), 'utf8').replaceAll('export function', 'function');
@@ -67,16 +68,6 @@ test('leaving an article cancels heading-copy feedback and timers', async () => 
   assert.equal(f.timers.size, 0, 'late results cannot schedule detached feedback');
   assert.equal(anchor.isConnected, false);
 });
-
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-}
 
 function classes() {
   const state = new Set();

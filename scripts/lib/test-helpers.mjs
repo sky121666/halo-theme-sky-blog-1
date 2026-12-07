@@ -62,3 +62,39 @@ export function isSafeWebUrl(url, { rejectParens = false } = {}) {
     return code > 0x20 && code !== 0x7f && !blocked.includes(ch);
   });
 }
+
+export function loadEnvFile(file) {
+  const resolved = resolve(process.cwd(), file);
+  if (!existsSync(resolved)) return;
+  for (const rawLine of readFileSync(resolved, "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const index = line.indexOf("=");
+    if (index === -1) continue;
+    const key = line.slice(0, index).trim();
+    let value = line.slice(index + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    if (key && process.env[key] == null) process.env[key] = value;
+  }
+}
+
+export function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+export function sliceBetween(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  if (first < 0 || last <= first) {
+    throw new Error(`Missing production function boundary: ${start}`);
+  }
+  return source.slice(first, last);
+}
