@@ -17,14 +17,15 @@
   </th:block>
 
   <th:block th:fragment="content">
-    <div class="shop-entry">
+    <div class="shop-entry"
+      th:with="isSignedIn=${authenticated != null ? (authenticated == true or 'true'.equals(#strings.toString(authenticated))) : (#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser'))}">
       <div class="shop-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover">
         <h1 class="shop-card__title">订单已提交</h1>
-        <p class="shop-product-info__desc" th:if="${authenticated == true}">可在我的订单中查看支付状态和处理进度。</p>
-        <p class="shop-product-info__desc" th:unless="${authenticated == true}">如已取得订单访问链接，请用该链接查看状态。</p>
+        <p class="shop-product-info__desc" th:if="${isSignedIn}">可在我的订单中查看支付状态和处理进度。</p>
+        <p class="shop-product-info__desc" th:unless="${isSignedIn}">如已取得订单访问链接，请用该链接查看状态。</p>
         <div class="shop-empty__actions">
-          <a class="shop-btn shop-btn-primary" th:if="${authenticated == true}" th:href="@{/uc/shop/orders}">查看订单</a>
-          <a class="shop-btn" th:classappend="${authenticated == true ? 'shop-btn-secondary' : 'shop-btn-primary'}" th:href="@{/shop/products}">返回商店</a>
+          <a class="shop-btn shop-btn-primary" th:if="${isSignedIn}" th:href="@{/uc/shop/orders}">查看订单</a>
+          <a class="shop-btn" th:classappend="${isSignedIn ? 'shop-btn-secondary' : 'shop-btn-primary'}" th:href="@{/shop/products}">返回商店</a>
         </div>
       </div>
     </div>

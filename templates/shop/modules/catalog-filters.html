@@ -31,7 +31,7 @@
     <th:block th:replace="~{:: prices('desktop', ${minPrice}, ${maxPrice})}" />
     <div class="sky-shop-price-panel__actions">
       <button type="button" class="shop-btn shop-btn-ghost shop-btn-sm" data-shop-price-reset>重置</button>
-      <button type="submit" class="shop-btn shop-btn-secondary shop-btn-sm">应用价格</button>
+      <button type="submit" class="shop-btn shop-btn-secondary shop-btn-sm sky-shop-price-apply">应用价格</button>
     </div>
   </form>
 
@@ -42,8 +42,8 @@
     </div>
     <div class="sky-shop-range">
       <div class="sky-shop-range__track" aria-hidden="true"><div class="sky-shop-range__fill" data-shop-range-fill></div></div>
-      <input type="range" min="0" max="1000" step="0.01" aria-label="最低价格滑块" data-shop-range="min" />
-      <input type="range" min="0" max="1000" step="0.01" aria-label="最高价格滑块" data-shop-range="max" />
+      <input type="range" min="0" max="1000" step="1" aria-label="最低价格滑块" data-shop-range="min" />
+      <input type="range" min="0" max="1000" step="1" aria-label="最高价格滑块" data-shop-range="max" />
     </div>
     <div class="sky-shop-price-inputs">
       <label class="sky-shop-price-input"><span aria-hidden="true">¥</span>

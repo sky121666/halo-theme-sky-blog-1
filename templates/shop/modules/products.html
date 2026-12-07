@@ -6,7 +6,7 @@
       th:fragment="resolvedProducts"
       class="shop-entry sky-shop-catalogue"
       data-shop-catalog
-      th:with="headerSettings=${theme.config?.plugins?.shop?.basic_info},
+      th:with="headerSettings=${theme.config?.['plugins']?.['shop']?.['basic_info']},
                keyword=${param.keyword != null and !#lists.isEmpty(param.keyword) ? param.keyword[0] : ''},
                categoryId=${param.categoryId != null and !#lists.isEmpty(param.categoryId) ? param.categoryId[0] : ''},
                sortOptions=${({'minPrice,asc': '价格从低到高', 'minPrice,desc': '价格从高到低', 'title,asc': '按名称排序'})},
@@ -49,10 +49,7 @@
               <input type="hidden" name="minPrice" th:value="${minPrice}" data-shop-price-hidden="min" />
               <input type="hidden" name="maxPrice" th:value="${maxPrice}" data-shop-price-hidden="max" />
               <input type="hidden" name="sort" th:value="${sort}" data-shop-sort-value />
-              <svg class="sky-shop-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.3-4.3"></path>
-              </svg>
+              <span class="icon-[heroicons--magnifying-glass] sky-shop-search-icon" aria-hidden="true"></span>
               <label class="sky-shop-visually-hidden" for="shop-search-input">搜索商品</label>
               <input
                 id="shop-search-input"
@@ -72,9 +69,7 @@
                 aria-label="清空搜索"
                 th:hidden="${#strings.isEmpty(keyword)}"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12"></path>
-                </svg>
+                <span class="icon-[heroicons--x-mark]" aria-hidden="true"></span>
               </button>
             </form>
 
@@ -83,18 +78,14 @@
               <summary class="sky-shop-price-trigger">
                 <span>价格</span>
                 <span data-shop-active-price hidden></span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6"></path>
-                </svg>
+                <span class="icon-[heroicons--chevron-down]" aria-hidden="true"></span>
               </summary>
               <th:block th:replace="~{shop/modules/catalog-filters :: desktopPrice(${keyword}, ${categoryId}, ${sort}, ${minPrice}, ${maxPrice})}" />
             </details>
 
             <button type="button" class="shop-btn shop-btn-secondary sky-shop-filter-open"
               data-drawer-open="shop-filter-drawer" aria-controls="shop-filter-drawer" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M4 6h16M7 12h10M10 18h4"></path>
-              </svg>
+              <span class="icon-[heroicons--adjustments-horizontal]" aria-hidden="true"></span>
               <span>筛选</span>
             </button>
 
@@ -108,9 +99,7 @@
               >
                 <span class="icon-[heroicons--arrows-up-down] sky-shop-sort__icon" aria-hidden="true"></span>
                 <span data-shop-sort-label th:text="${sortLabel}">默认排序</span>
-                <svg class="sky-shop-sort__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6"></path>
-                </svg>
+                <span class="icon-[heroicons--chevron-down] sky-shop-sort__chevron" aria-hidden="true"></span>
               </button>
               <div class="sky-shop-sort__menu" data-shop-sort-menu role="listbox" aria-label="排序方式" hidden>
                 <div class="sky-shop-sort__pill" aria-hidden="true" data-shop-sort-pill></div>
@@ -122,17 +111,10 @@
 
             <div class="sky-shop-seg" data-motion-tabs data-motion-stretch data-shop-seg role="group" aria-label="切换浏览视图">
               <button type="button" class="sky-shop-seg__btn" data-shop-view="grid" aria-pressed="true" aria-label="网格视图" title="网格视图">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
+                <span class="icon-[heroicons--squares-2x2]" aria-hidden="true"></span>
               </button>
               <button type="button" class="sky-shop-seg__btn" data-shop-view="list" aria-pressed="false" aria-label="列表视图" title="列表视图">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"></path>
-                </svg>
+                <span class="icon-[heroicons--list-bullet]" aria-hidden="true"></span>
               </button>
             </div>
           </div>
@@ -163,10 +145,7 @@
 
           <div class="shop-empty sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover" data-shop-empty th:if="${productPage.items.isEmpty()}">
             <div class="shop-empty__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.3-4.3"></path>
-              </svg>
+              <span class="icon-[heroicons--magnifying-glass]"></span>
             </div>
             <p class="shop-empty__title" th:text="${hasFilter ? '没有找到匹配的商品' : '商店暂未上架商品'}">没有找到相关商品</p>
             <p class="shop-empty__desc" th:text="${hasFilter ? '换个关键词或调整价格范围试试' : '好物准备中，请稍后再来看看'}">调整筛选条件试试</p>
@@ -226,9 +205,6 @@
         </div>
       </aside>
 
-      <th:block th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and param.skyShopShowcase != null}">
-        <th:block th:replace="~{shop/modules/recommendations :: homeSource}" />
-      </th:block>
       <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
     </div>
   </th:block>

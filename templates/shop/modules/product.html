@@ -6,41 +6,38 @@
            hasMedia=${!#lists.isEmpty(images)},
            hasAlternateCover=${hasMedia and !#strings.isEmpty(product.coverImageUrl) and !#lists.contains(images, product.coverImageUrl)},
            rawContent=${product.content ?: ''},
-           plainContent=${rawContent.replaceAll('<[^>]*>', '').replaceAll('(?i)&(nbsp|#160);|[\s\u00a0\u3000]', '')},
-           richContent=${rawContent.matches('(?is).*<(img|picture|video|table|pre|iframe|ul|ol|blockquote)\b.*')},
+           strippedContent=${rawContent.replaceAll('(?s)<!--.*?-->', '')},
+           plainContent=${strippedContent.replaceAll('<[^>]*>', '').replaceAll('(?i)&(nbsp|#160);|[\s\u00a0\u3000]', '')},
+           richContent=${strippedContent.matches('(?is).*<(img|picture|video|audio|table|pre|iframe|ul|ol|blockquote|h[1-6]|hr|figure|details)\b.*')},
            hasContent=${richContent or !#strings.isEmpty(plainContent)},
            hasSpecs=${pType != 'SUBSCRIPTION' and !#lists.isEmpty(product.specDefinition)},
            compactContent=${hasContent and !hasSpecs and !richContent and plainContent.length() < 180},
            enableShare=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'},
-           ringEnabled=${theme.config?.plugins?.shop?.display_settings?.enable_3d_ring_gallery != false}">
+           ringEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_3d_ring_gallery']?.toString() != 'false'}">
   <div class="sky-shop-detail__top">
     <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
-    <div class="sky-shop-detail__top-right" th:if="${enableShare}">
-      <button
-        type="button"
-        class="sky-shop-icon-btn"
-        data-shop-share
-        aria-label="分享商品"
-        title="分享商品"
-        x-data
-        @click="$dispatch('open-share-modal')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <circle cx="18" cy="5" r="3"></circle>
-          <circle cx="6" cy="12" r="3"></circle>
-          <circle cx="18" cy="19" r="3"></circle>
-          <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path>
-        </svg>
-      </button>
-    </div>
   </div>
 
   <div class="shop-product-detail sky-shop-detail">
     <header class="sky-shop-product-heading">
-      <span class="sky-shop-detail__meta">
-        <th:block th:replace="~{shop/modules/controls :: typeIcon(${pType})}" />
-        <span th:text="${typeLabel}"></span>
-      </span>
+      <div class="sky-shop-product-heading__bar flex items-center justify-between gap-3">
+        <span class="sky-shop-detail__meta inline-flex items-center gap-1.5">
+          <th:block th:replace="~{shop/modules/controls :: typeIcon(${pType})}" />
+          <span th:text="${typeLabel}"></span>
+        </span>
+        <button
+          th:if="${enableShare}"
+          type="button"
+          class="sky-shop-share-btn inline-flex items-center gap-1.5"
+          data-shop-share
+          aria-label="分享商品"
+          x-data
+          @click="$dispatch('open-share-modal')"
+        >
+          <span class="icon-[heroicons--share]" aria-hidden="true"></span>
+          <span>分享</span>
+        </button>
+      </div>
       <h1 class="shop-product-info__title" th:text="${product.title}"></h1>
       <p
         class="shop-product-info__desc"
@@ -74,7 +71,7 @@
               th:if="${images.size() > 1}"
               hidden
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+              <span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span>
             </button>
             <button
               class="sky-shop-cf__arrow sky-shop-cf__next"
@@ -84,15 +81,12 @@
               th:if="${images.size() > 1}"
               hidden
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              <span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span>
             </button>
             <div class="sky-shop-gallery-overlay">
               <span class="sky-shop-gallery-pill sky-shop-gallery-caption" data-shop-gallery-caption hidden></span>
               <button type="button" class="sky-shop-gallery-pill sky-shop-zoom" data-shop-gallery-open aria-label="放大查看商品图片" title="放大查看商品图片" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <path d="m21 21-4.3-4.3M11 8v6M8 11h6"></path>
-                </svg>
+                <span class="icon-[heroicons--magnifying-glass-plus]" aria-hidden="true"></span>
               </button>
             </div>
           </th:block>
@@ -121,7 +115,7 @@
             aria-label="上一张"
             hidden
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            <span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span>
           </button>
           <button
             type="button"
@@ -130,7 +124,7 @@
             aria-label="下一张"
             hidden
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            <span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span>
           </button>
           <span class="sky-shop-lightbox__count" data-shop-gallery-count hidden></span>
           <button type="button" class="sky-shop-lightbox-close" data-shop-gallery-close aria-label="关闭预览" title="关闭预览" autofocus>
@@ -138,11 +132,6 @@
           </button>
         </div>
       </dialog>
-      <section class="sky-shop-compact-detail sky-glow-card" data-glow-owner="integration"
-        data-glow-interaction="hover" th:if="${compactContent}">
-        <h2 class="shop-product-content__heading">商品说明</h2>
-        <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
-      </section>
     </div>
 
     <div class="shop-product-info">
@@ -154,6 +143,11 @@
         th:id="${product.id}"
         th:csrfToken="${_csrf.token}"
       ></shop-buy-box>
+      <section class="sky-shop-compact-detail sky-glow-card" data-glow-owner="integration"
+        data-glow-interaction="hover" th:if="${compactContent}">
+        <h2 class="shop-product-content__heading">商品说明</h2>
+        <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
+      </section>
     </div>
   </div>
 
@@ -222,7 +216,7 @@
     </section>
   </div>
 
-  <th:block th:if="${theme.config?.plugins?.shop?.display_settings?.enable_related_products != false}">
+  <th:block th:if="${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_related_products']?.toString() != 'false'}">
     <th:block th:replace="~{shop/modules/recommendations :: related(${product})}" />
   </th:block>
 

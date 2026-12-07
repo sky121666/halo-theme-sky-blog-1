@@ -1,3 +1,5 @@
+import { readSharedGlobalInfo } from "../../pages/shop/cover-state.js";
+
 const SHOP_CONFIG = "/apis/uc.api.ecommerce.halo.run/v1alpha1/ecommerceconfigs/shop";
 
 export function startShopCartIndicator(): void {
@@ -62,15 +64,17 @@ export function startShopCartIndicator(): void {
 
   async function probe(): Promise<boolean> {
     try {
-      const response = await fetch(new URL("/actuator/globalinfo", cartUrl.origin).href, jsonRequest);
-      if (response.ok) {
-        const info = await response.json() as {
-          shopDisabled?: unknown;
-          activations?: Record<string, { state?: string } | undefined>;
-        } | null;
-        if (info?.shopDisabled === true) return false;
-        if (info?.activations && info.activations["product-halo-commercial"]?.state !== "active") return false;
-        if (info?.shopDisabled === false) return true;
+      const info = (await readSharedGlobalInfo(
+        new URL("/actuator/globalinfo", cartUrl.origin).href,
+        jsonRequest,
+      )) as {
+        shopDisabled?: unknown;
+        activations?: Record<string, { state?: string } | undefined>;
+      } | null;
+      if (info) {
+        if (info.shopDisabled === true) return false;
+        if (info.activations && info.activations["product-halo-commercial"]?.state !== "active") return false;
+        if (info.shopDisabled === false) return true;
       }
     } catch {
       // 早期版本或代理环境允许通过商城目录路由确认能力。

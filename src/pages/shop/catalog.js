@@ -409,18 +409,11 @@ function mountSort(root, signal, submit) {
     for (const candidate of options) {
       const selected = candidate === matched;
       candidate.setAttribute("aria-selected", String(selected));
-      candidate.querySelector("svg")?.remove();
+      candidate.querySelector(".sky-shop-sort__check")?.remove();
       if (selected) {
-        const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        check.setAttribute("class", "sky-shop-sort__check");
-        check.setAttribute("viewBox", "0 0 24 24");
-        check.setAttribute("fill", "none");
-        check.setAttribute("stroke", "currentColor");
-        check.setAttribute("stroke-width", "2");
+        const check = document.createElement("span");
+        check.className = "icon-[heroicons--check] sky-shop-sort__check";
         check.setAttribute("aria-hidden", "true");
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M20 6 9 17l-5-5");
-        check.append(path);
         candidate.append(check);
       }
     }
@@ -573,8 +566,8 @@ function mountPriceEditor(panel, root, signal) {
     slider.addEventListener("input", () => {
       const value = Number(slider.value);
       const other = Number(partner.value);
-      const clamped = isMin ? Math.min(value, other) : Math.max(value, other);
-      input.value = isMin && clamped === 0 || !isMin && clamped === ceiling ? "" : String(clamped);
+      const clamped = Math.round(isMin ? Math.min(value, other) : Math.max(value, other));
+      input.value = (isMin && clamped === 0) || (!isMin && clamped === ceiling) ? "" : String(clamped);
       setError(null);
       render();
     }, { signal });

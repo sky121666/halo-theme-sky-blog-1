@@ -24,8 +24,10 @@
     <h2 class="sky-shop-card__title" th:unless="${compact}" th:text="${product.title}"></h2>
     <p class="sky-shop-card__desc" th:text="${!compact and !#strings.isEmpty(product.description) ? product.description : typeLabel}"></p>
     <div class="sky-shop-card__bottom">
-      <span class="sky-shop-card__status" th:if="${pType == 'INQUIRY' or pType == 'EXTERNAL' or product.minPrice == null}"
-        th:text="${pType == 'INQUIRY' ? '询价' : (pType == 'EXTERNAL' ? '外部购买' : '查看购买方式')}"></span>
+      <span class="sky-shop-card__status" th:if="${pType == 'INQUIRY' or pType == 'EXTERNAL' or product.minPrice == null}">
+        <span th:text="${pType == 'INQUIRY' ? '询价' : (pType == 'EXTERNAL' ? (compact ? '前往查看' : '外部购买') : '查看购买方式')}"></span>
+        <span class="icon-[heroicons--arrow-top-right-on-square]" th:if="${pType == 'EXTERNAL'}" aria-hidden="true"></span>
+      </span>
       <th:block th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL' and product.minPrice != null}">
         <span class="sky-shop-price sky-shop-price--md" th:classappend="${free ? 'sky-shop-price--free' : null}">
           <th:block th:if="${free}">免费</th:block>

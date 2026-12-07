@@ -113,6 +113,17 @@ function holdButtonWidth(button, signal) {
   signal.addEventListener("abort", release, { once: true });
 }
 
+const RECEIVE_TIMEOUT_MS = 15_000;
+
+function readCurrentOrder() {
+  const target = (location.pathname || "/") + (location.search || "");
+  if (typeof location.replace === "function") {
+    location.replace(target);
+  } else {
+    location.reload();
+  }
+}
+
 function mountOrderReceive(root, signal) {
   const dialog = root.querySelector("[data-shop-receive-dialog]");
   const opener = root.querySelector("[data-shop-receive-open]");
@@ -123,12 +134,30 @@ function mountOrderReceive(root, signal) {
   const status = form?.querySelector("[data-shop-receive-error]");
   if (!dialog || !opener || !form || !submit || !dismiss || !refresh || !status || typeof dialog.showModal !== "function") return;
   let mustRefresh = form.hasAttribute("data-shop-refresh-required");
+  let activeAttempt = 0;
+  let activeController = null;
+  let activeTimer = 0;
   opener.hidden = false;
+
   function requireRefresh(message) {
     mustRefresh = submit.disabled = true;
     form.setAttribute("data-shop-refresh-required", "");
     refresh.hidden = false;
     status.textContent = message;
+  }
+  function endBusy() {
+    clearTimeout(activeTimer);
+    activeTimer = 0;
+    dismiss.disabled = false;
+    form.removeAttribute("aria-busy");
+  }
+  function failUnknown(focusRefresh = false) {
+    activeAttempt += 1;
+    activeController?.abort();
+    activeController = null;
+    endBusy();
+    requireRefresh("暂未确认操作结果，请先刷新订单状态。");
+    if (focusRefresh) refresh.focus?.({ preventScroll: true });
   }
   if (mustRefresh) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
 
@@ -137,7 +166,7 @@ function mountOrderReceive(root, signal) {
     if (!dialog.open) dialog.showModal();
   }, { signal });
   dismiss.addEventListener("click", () => dialog.close(), { signal });
-  refresh.addEventListener("click", () => location.reload(), { signal });
+  refresh.addEventListener("click", () => readCurrentOrder(), { signal });
   dialog.addEventListener("cancel", (event) => {
     if (form.hasAttribute("aria-busy")) event.preventDefault();
   }, { signal });
@@ -147,43 +176,55 @@ function mountOrderReceive(root, signal) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (submit.disabled || mustRefresh) return;
+    if (submit.disabled || mustRefresh || form.hasAttribute("aria-busy")) return;
     const token = new FormData(form).get("_csrf");
     if (typeof token !== "string" || !token) {
       requireRefresh("请刷新页面后再确认收货。");
       return;
     }
 
+    const attempt = ++activeAttempt;
+    const requestController = new AbortController();
+    activeController = requestController;
     holdButtonWidth(submit, signal);
     submit.disabled = true;
     dismiss.disabled = true;
     form.setAttribute("aria-busy", "true");
     status.textContent = "正在确认收货…";
+    activeTimer = window.setTimeout(() => {
+      if (attempt === activeAttempt && !signal.aborted) failUnknown(true);
+    }, RECEIVE_TIMEOUT_MS);
+
     try {
       const response = await fetch(form.action, {
         method: "POST",
         credentials: "same-origin",
         redirect: "error",
         headers: { Accept: "application/json", "X-XSRF-TOKEN": token },
-        signal,
+        signal: requestController.signal,
       });
-      if (!response.ok) throw new Error("order-receive");
-      requireRefresh("正在刷新订单状态…");
-      location.reload();
-    } catch {
-      if (!signal.aborted) {
+      if (attempt !== activeAttempt || signal.aborted) return;
+      activeController = null;
+      endBusy();
+      if (!response.ok) {
         requireRefresh("暂未确认操作结果，请先刷新订单状态。");
-        refresh.focus({ preventScroll: true });
+        refresh.focus?.({ preventScroll: true });
+        return;
       }
-    } finally {
-      if (!signal.aborted) submit.disabled = mustRefresh;
-      dismiss.disabled = false;
-      form.removeAttribute("aria-busy");
+      requireRefresh("正在刷新订单状态…");
+      readCurrentOrder();
+    } catch {
+      if (attempt === activeAttempt && !signal.aborted) failUnknown(true);
     }
   }, { signal });
 
   signal.addEventListener("abort", () => {
-    if (form.hasAttribute("aria-busy")) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
+    const wasBusy = form.hasAttribute("aria-busy");
+    activeAttempt += 1;
+    activeController?.abort();
+    activeController = null;
+    endBusy();
+    if (wasBusy) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
     if (dialog.open) dialog.close();
     opener.hidden = true;
   }, { once: true });

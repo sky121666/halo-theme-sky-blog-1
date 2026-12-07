@@ -1,27 +1,46 @@
 <!DOCTYPE html>
 <th:block xmlns:th="https://www.thymeleaf.org"
-  th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'},
-           shopHeader=${theme.config?.['plugins']?.['shop']?.['basic_info']},
-           rawShopTitle=${shopHeader?.['page_title'] != null ? #strings.trim(#strings.toString(shopHeader['page_title'])) : ''},
-           shopSeoTitle=${!#strings.isEmpty(rawShopTitle) ? rawShopTitle : '精选商店'},
-           shopRawSubtitle=${shopHeader?.['page_subtitle']},
-           shopSeoSubtitle=${shopRawSubtitle != null ? #strings.trim(#strings.toString(shopRawSubtitle)) : '数字主题、插件工具、精选出版物与工作室好物'},
-           shopSeoDesc=${!#strings.isEmpty(shopSeoSubtitle) ? shopSeoSubtitle : (site?.subtitle ?: '')}">
-  <html th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: catalogActions}, skyExtras = null)}">
-    <th:block th:fragment="head">
-      <th:block
-        th:replace="~{modules/seo-head :: meta(${shopSeoTitle} + ' - ' + ${site.title}, ${shopSeoDesc}, ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
-      />
-      <th:block th:replace="~{shop/modules/style}" />
-      <th:block th:replace="~{shop/modules/script}" />
-      <th:block th:replace="~{shop/modules/custom-styles}" />
-      <link rel="stylesheet" th:if="${filterLayout == 'sidebar'}"
-        th:href="@{/assets/css/shop-filter-sidebar.css?v={version}(version=${theme.spec.version})}" />
-      <link rel="stylesheet" th:if="${filterLayout == 'toolbar'}"
-        th:href="@{/assets/css/shop-filter-toolbar.css?v={version}(version=${theme.spec.version})}" />
+  th:with="showcaseValues=${param != null ? param['skyShopShowcase'] : null},
+           singleShowcase=${showcaseValues != null and #lists.size(showcaseValues) == 1 ? #strings.toString(showcaseValues[0]) : null},
+           isShowcaseRequest=${'1'.equals(singleShowcase)},
+           isSidebarCardRequest=${'card'.equals(singleShowcase)},
+           isFragmentRequest=${isShowcaseRequest or isSidebarCardRequest},
+           indexShop=${theme.config?.['pages']?.['index']?.['shop_settings']},
+           legacyHome=${theme.config?.['plugins']?.['shop']?.['home_showcase']},
+           hasNewEnable=${indexShop?.['enable_shop'] != null and indexShop['enable_shop'].toString() != 'null'},
+           showcaseEnabled=${hasNewEnable ? indexShop['enable_shop'].toString() == 'true' : legacyHome?.['enable']?.toString() == 'true'}">
+  <th:block th:if="${isShowcaseRequest}">
+    <th:block th:if="${showcaseEnabled}">
+      <th:block th:replace="~{shop/modules/recommendations :: homeSource}" />
     </th:block>
-    <th:block th:fragment="content">
-      <th:block th:replace="~{shop/modules/products :: catalog(${filterLayout})}" />
-    </th:block>
-  </html>
+  </th:block>
+  <th:block th:if="${isSidebarCardRequest}">
+    <th:block th:replace="~{modules/widgets/shop-card :: response}" />
+  </th:block>
+  <th:block th:unless="${isFragmentRequest}"
+    th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'},
+             shopHeader=${theme.config?.['plugins']?.['shop']?.['basic_info']},
+             rawShopTitle=${shopHeader?.['page_title'] != null ? #strings.trim(#strings.toString(shopHeader['page_title'])) : ''},
+             shopSeoTitle=${!#strings.isEmpty(rawShopTitle) ? rawShopTitle : '精选商店'},
+             shopRawSubtitle=${shopHeader?.['page_subtitle']},
+             shopSeoSubtitle=${shopRawSubtitle != null ? #strings.trim(#strings.toString(shopRawSubtitle)) : '数字主题、插件工具、精选出版物与工作室好物'},
+             shopSeoDesc=${!#strings.isEmpty(shopSeoSubtitle) ? shopSeoSubtitle : (site?.subtitle ?: '')}">
+    <html th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: catalogActions}, skyExtras = null)}">
+      <th:block th:fragment="head">
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${shopSeoTitle} + ' - ' + ${site.title}, ${shopSeoDesc}, ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
+        />
+        <th:block th:replace="~{shop/modules/style}" />
+        <th:block th:replace="~{shop/modules/script}" />
+        <th:block th:replace="~{shop/modules/custom-styles}" />
+        <link rel="stylesheet" th:if="${filterLayout == 'sidebar'}"
+          th:href="@{/assets/css/shop-filter-sidebar.css?v={version}(version=${theme.spec.version})}" />
+        <link rel="stylesheet" th:if="${filterLayout == 'toolbar'}"
+          th:href="@{/assets/css/shop-filter-toolbar.css?v={version}(version=${theme.spec.version})}" />
+      </th:block>
+      <th:block th:fragment="content">
+        <th:block th:replace="~{shop/modules/products :: catalog(${filterLayout})}" />
+      </th:block>
+    </html>
+  </th:block>
 </th:block>

@@ -1,5 +1,11 @@
 import { restoreTriggerFocus } from "../../common/js/modal-focus.js";
-import { resolveCoverState } from "./cover-state.js";
+import {
+  computeIntrinsicScale,
+  computeSingleGalleryFit,
+  computeSingleGalleryRatio,
+  isIntrinsicCover,
+  resolveCoverState,
+} from "./cover-state.js";
 
 /** 商品详情图库：相同的媒体框承载商品图片、读取状态与回退。 */
 export function mountGallery({ content, signal }) {
@@ -72,6 +78,21 @@ export function mountGallery({ content, signal }) {
     }
   }
 
+  function syncSingleFit() {
+    if (available.length !== 1 || active?.state !== "ready" || active.slide.dataset.imageFit === "intrinsic") {
+      delete frame.dataset.singleFit;
+      return;
+    }
+    const fit = computeSingleGalleryFit(
+      active.image.naturalWidth,
+      active.image.naturalHeight,
+      frame.clientWidth,
+      frame.clientHeight,
+    );
+    if (fit) frame.dataset.singleFit = fit;
+    else delete frame.dataset.singleFit;
+  }
+
   function render() {
     const focused = document.activeElement;
     const state = active?.state ?? "failure";
@@ -96,10 +117,20 @@ export function mountGallery({ content, signal }) {
     if (active?.image.loading === "lazy") active.image.loading = "eager";
 
     for (const photo of photos) {
-      const { slide, thumb } = photo;
+      const { slide, image, thumb } = photo;
       const selected = photo === active;
       slide.hidden = !available.includes(photo);
       slide.dataset.imageState = photo.state;
+      if (photo.state === "ready" && isIntrinsicCover(image.naturalWidth, image.naturalHeight)) {
+        slide.dataset.imageFit = "intrinsic";
+        const scale = computeIntrinsicScale(image.naturalWidth, image.naturalHeight);
+        slide.style.setProperty("--sky-shop-intrinsic-w", `${Math.round(image.naturalWidth * scale)}px`);
+        slide.style.setProperty("--sky-shop-intrinsic-h", `${Math.round(image.naturalHeight * scale)}px`);
+      } else if (slide.dataset.imageFit) {
+        delete slide.dataset.imageFit;
+        slide.style.removeProperty("--sky-shop-intrinsic-w");
+        slide.style.removeProperty("--sky-shop-intrinsic-h");
+      }
       slide.dataset.side = String(!selected);
       slide.toggleAttribute("data-shop-gallery-active", selected);
       slide.setAttribute("aria-hidden", String(!selected || !isReady));
@@ -111,6 +142,15 @@ export function mountGallery({ content, signal }) {
         if (!thumb.hidden) thumb.setAttribute("aria-label", `查看第 ${available.indexOf(photo) + 1} 张图片`);
       }
     }
+    const singleRatio = !multiple && isReady && active.slide.dataset.imageFit !== "intrinsic"
+      ? computeSingleGalleryRatio(active.image.naturalWidth, active.image.naturalHeight)
+      : null;
+    if (singleRatio !== null) {
+      frame.style.setProperty("--sky-shop-cf-ratio", singleRatio.toFixed(4));
+    } else {
+      frame.style.removeProperty("--sky-shop-cf-ratio");
+    }
+    syncSingleFit();
     positionSlides();
     if (dialog?.open) {
       if (isReady) {
@@ -322,6 +362,11 @@ export function mountGallery({ content, signal }) {
     transition?.cancel();
     if (dialog?.open) dialog.close();
   }, { once: true });
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(syncSingleFit);
+    observer.observe(frame);
+    signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+  }
   reduced.addEventListener("change", render, { signal });
   wide.addEventListener("change", render, { signal });
   frame.dataset.galleryReady = "true";
