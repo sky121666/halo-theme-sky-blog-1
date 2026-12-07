@@ -19,7 +19,7 @@ const selectorsTemplate = fs.readFileSync(new URL("../templates/modules/doc/sele
 test("文档正文页与目录页各自按设置渲染文档菜单抽屉", () => {
   for (const [file, settings] of [["doc.html", "doc_settings"], ["doc-catalog.html", "doc_catalog_settings"]]) {
     const template = fs.readFileSync(new URL(`../templates/${file}`, import.meta.url), "utf8");
-    const fragment = 'doc-sidebar-drawer(config=${theme.config.plugins.docsme?.' + settings + '})';
+    const fragment = `doc-sidebar-drawer(config=\${theme.config?.['plugins']?.['docsme']?.['${settings}']})`;
     assert(template.includes(fragment), `${file} 必须渲染对应的文档菜单抽屉`);
   }
 });

@@ -457,7 +457,7 @@ function verifySharedSeoHead(context) {
     ) {
       fail(`${seoHeadFile}：canonical 必须只在插件不可用或主题显式接管时输出`);
     }
-    if (!/themeCanonicalOverride\s*=\s*\$\{theme\.config\.general\?\.seo_settings\?\.theme_canonical\s*==\s*true\}/.test(masked)) {
+    if (!/themeCanonicalOverride\s*=\s*\$\{theme\.config\?\.\['general'\]\?\.\['seo_settings'\]\?\.\['theme_canonical'\]\s*==\s*true\}/.test(masked)) {
       fail(`${seoHeadFile}：主题接管 canonical 必须由独立设置显式开启`);
     }
     const settingsSource = context.read("settings.yaml");
@@ -731,7 +731,7 @@ function verifyHeadings(context) {
       (entry) =>
         /\bsr-only\b/.test(entry.tag) &&
         /!indexHeaderEnabled/.test(entry.tag) &&
-        /title_settings\?\.show_title\s*!=\s*true/.test(entry.tag),
+        /\['title_settings'\]\?\.\['show_title'\]\s*!=\s*true/.test(entry.tag),
     );
     if (!fallbackHeading) fail("templates/modules/index/layout.html：首页缺少互补条件的 sr-only H1");
   }
