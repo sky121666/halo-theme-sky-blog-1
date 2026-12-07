@@ -16,7 +16,7 @@
 | `pnpm verify:plugin-contracts` | 校验契约清单、文档矩阵和关键模板断言          |
 | `pnpm verify:theme-settings`    | 校验主题配置迁移与 Swup 设置同步              |
 
-构建会执行配置回归。Thymeleaf 和 Halo Java 测试夹具由 `THYMELEAF_TEST_CLASSPATH` 与 `SKY_UI_JAVA_FIXTURE_CLASSPATH` 启用。认证显隐回归还可通过 `HALO_AUTH_CORE_SCRIPT` 读取目标 Halo 的核心认证脚本。记录验收结果时注明夹具及 Halo 版本。
+构建默认执行全套纯 Node 配置、契约、属性与产物回归（含 `verify:shop` 与 `verify:site`）。原离线 Java 模板夹具已迁出 Git 跟踪以保持主题仓库纯前端；真实页面路由验收使用 `pnpm verify:plugins` 与本地 Halo 实例。认证显隐回归还可通过 `HALO_AUTH_CORE_SCRIPT` 读取目标 Halo 的核心认证脚本。记录验收结果时注明 Halo 版本。
 
 项目声明 Node.js `>=24.18.0 <25`，固定使用 pnpm `12.25.1`；CI 使用 Node.js `24.23.0`。依赖安装策略位于 `pnpm-workspace.yaml`，默认要求新发布的依赖经过 pnpm 12 的 24 小时观察期。`typescript-compiler` 为 `tsc` 提供稳定版 TypeScript 7，`typescript` 别名为 `typescript-eslint` 提供兼容的 TypeScript 6。准备发版时用与 CI 相同的 Node 和 pnpm 版本。
 

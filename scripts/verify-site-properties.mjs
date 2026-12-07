@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
 import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, walk } from "./lib/test-helpers.mjs";
@@ -210,5 +210,71 @@ test("SITE-PBT 9. 构建产物 templates/assets/ 零开发注释残留（源码�
   if (existsSync(join(ROOT, builtQr))) {
     const html = readText(builtQr);
     assert.equal(/<!--[\s\S]*?-->/.test(html), false, `${builtQr}: built HTML still contains comment(s)`);
+  }
+});
+
+test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资源释放与零重复 CSS 声明", () => {
+  for (const file of htmlTemplates()) {
+    const html = readFileSync(file, "utf8");
+    for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+      const ok = /\b(?:th:)?alt\s*=/i.test(m[0]) || /th:attr\s*=[^"']*["'][^"']*\balt=/i.test(m[0]);
+      assert.ok(ok, `${rel(file)}: <img> missing alt attribute: ${m[0].slice(0, 80)}`);
+    }
+    for (const m of html.matchAll(/<button\b[^>]*>/gi)) {
+      assert.match(m[0], /\b(?:th:)?type\s*=/i, `${rel(file)}: <button> missing explicit type=: ${m[0].slice(0, 80)}`);
+    }
+  }
+
+  for (const file of walk("src", (p) => /\.(js|ts)$/.test(p) && !p.endsWith(".min.js"))) {
+    const text = readFileSync(file, "utf8");
+    const lines = text.split("\n");
+    lines.forEach((line, idx) => {
+      if (/\bJSON\.parse\s*\(/.test(line)) {
+        const ctx = lines.slice(Math.max(0, idx - 8), idx + 1).join("\n");
+        assert.match(ctx, /\btry\s*\{/, `${rel(file)}:${idx + 1}: JSON.parse must be wrapped in try/catch`);
+      }
+    });
+    if (/\bsetInterval\s*\(/.test(text)) {
+      assert.match(text, /\bclearInterval\s*\(/, `${rel(file)}: setInterval without clearInterval`);
+    }
+    for (const obs of ["MutationObserver", "ResizeObserver", "IntersectionObserver"]) {
+      if (new RegExp(`new\\s+${obs}\\b`).test(text)) {
+        assert.match(text, /\.disconnect\s*\(/, `${rel(file)}: ${obs} without disconnect()`);
+      }
+    }
+    for (const m of text.matchAll(/^(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\(/gm)) {
+      const hits = (text.match(new RegExp(`\\b${m[1]}\\b`, "g")) ?? []).length;
+      assert.ok(hits > 1, `${rel(file)}: dead top-level function ${m[1]}()`);
+    }
+  }
+
+  for (const file of walk("src", (p) => p.endsWith(".css") && !p.endsWith(".min.css"))) {
+    const css = readFileSync(file, "utf8");
+    for (const m of css.matchAll(/\{([^{}]+)\}/g)) {
+      const seen = new Set();
+      for (const raw of m[1].split(";")) {
+        const decl = raw.trim();
+        if (!decl || decl.startsWith("/*")) continue;
+        assert.equal(seen.has(decl), false, `${rel(file)}: duplicate CSS declaration "${decl}"`);
+        seen.add(decl);
+      }
+    }
+  }
+});
+
+test("SITE-PBT 11. 仓库 Markdown 相对路径链接零断链", () => {
+  const mdFiles = [
+    ...walk("docs", (p) => p.endsWith(".md")),
+    ...walk(".agents", (p) => p.endsWith(".md")),
+    join(ROOT, "README.md"),
+    join(ROOT, "scripts/README.md"),
+  ].filter(existsSync);
+  for (const file of mdFiles) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/\[[^\]]+\]\(([^)#\s]+)(?:#[^)\s]*)?\)/g)) {
+      const target = m[1];
+      if (/^(?:https?:|mailto:|file:|data:|\/)/i.test(target)) continue;
+      assert.ok(existsSync(resolve(dirname(file), target)), `${rel(file)}: broken relative link -> ${target}`);
+    }
   }
 });
