@@ -18,8 +18,14 @@
 - **侧边栏小工具与适用边界 (`sidebar`)**内容、分类与个人展示页（首页、文章、分类、标签、归档、作者、友链、瞬间、装备等）通过组件解析 `sidebar` 按宿主覆盖规则、组件顺序和插件条件渲染侧栏小工具。**独立性强的专用功能模块（例如商城 `/shop/*`、文档中心 `/docs/*`）禁止适配或挂载博客侧边栏小工具**（不挂博主信息、文章统计、热标签等），应采用各自领域内导航或筛选栏。 [侧栏组件分发](../../../../templates/modules/widgets/sidebar.html) · [文档布局](../../../../templates/modules/doc-layout.html)
 - **快捷工具与分享 (`dock` / `share`)**使用组件解析的 `dock` 与 `share`，核对各片段实际消费的菜单、返回顶部、分享渠道与复制动作。凡具有分享需求的页面（文章、瞬间详情、文档、商品详情等）均须复用 `share-modal :: shareFor` 统一分享体验与后台渠道控制，避免自造独立分享框或“链接已复制”零散提示。 [浮动 Dock](../../../../templates/modules/floating-dock.html) · [分享弹窗](../../../../templates/modules/share-modal.html)
 - **全站列表与导航样式 (`postList`)**呈现内容列表或分栏导航的页面，从组件解析的 `postList` 读取 `list_style`、`navigation_style`（`pills` / `chips` / `underline` / `glass`）、`cover_mode` / `cover_image` 并配合 `data-motion-tabs`；非文章模型的领域目录（如商城、插件集合页）在保留业务数据结构的同时，须复用同体系的切换风格语义、`data-motion-tabs` 指示线与列表卡片视觉基线。 [首页](../../../../templates/modules/index/content.html) · [分类](../../../../templates/modules/categories/content.html) · [标签](../../../../templates/modules/tags/content.html)
+- **后台设置五分组归属（强制）**新增或调整配置时，按生效范围归入唯一分组，禁止跨组拆散：
+  - `基础 (general)`：站点/作者资料、GitHub 账号、维护页等全局基础信息。
+  - `视觉系统 (visual)`：配色、全局背景/壁纸、字体与统一光晕目录（`visual_glow_catalog`）。
+  - `公共组件 (components)`：导航栏、页脚、悬浮 Dock、分享方式、全站列表/导航样式，以及 **侧边栏小工具与顺序**（小工具参数统一放 `公共组件 → 侧边栏 → 小工具参数`，如 `bangumi_card_config`、`shop_card_config`）。
+  - `页面 (pages)`：首页、文章、归档、作者、关于、登录等主题页配置。**所有可在首页展示的插件模块**（开关、标题、副标题、数量）一律放在 **`页面 → 首页 → 内容模块 → 插件模块`**（`pages.index.<module>_settings`，复用 `<details class="sky-settings-details sky-home-content-card">` 折叠卡与 `sky_home_content_status` 实时状态），与 `页面 → 首页 → 模块布局` 同表单联动，**禁止**放进 `插件 → <插件名>`。
+  - `插件 (plugins)`：**仅放该插件独立页面自身的配置**（如目录页头、详情交互、封面回退）及 `visible_modules` 入口开关。
 - **首页模块与栏目**按放置位置确认数据来源与入口。「文章与瞬间」是一个模块，内部可切换文章与瞬间两个栏目。独立插件页走相应插件契约。 [首页栏目](../../../../templates/modules/widgets/tabs_group.html) · [首页模块布局](../../../../src/console/home-module-order.js) · [插件能力与切页](plugins-and-navigation.md)
-- **后台设置表单**从设置声明和 Console 扩展复用开关、分组、带预览的选项和已有规则编辑组件。条件挂载的同类 FormKit 字段使用稳定的 `key`。调整保存结构时对照迁移逻辑核对旧配置、缺省值及显式覆盖。 [Console 扩展](../../../../src/console/settings.js) · [配置迁移](../../../../scripts/migrate-theme-settings.mjs)
+- **后台设置表单、文案与 YAML 上限**从设置声明和 Console 扩展复用开关、分组、带预览的选项、紧凑数字行（`*sky_settings_number_*`）和已有规则编辑组件。条件挂载的同类 FormKit 字段使用稳定的 `key`。**文字去噪**：自明字段（标签或 `placeholder` 已说明用途/默认值）不写 `help`；仅在存在非显性条件、副作用或跨分组路径时写单行短句 `help`（约 ≤ 20 字），不写实现细节、营销词或 Halo 通用控件操作说明；引用其他分组路径须与 `settings.yaml` 实际 `label` 一致。调整保存结构时在迁移脚本与模板保留旧键读取兼容。`settings.yaml` 的**非标量 YAML 别名展开总数必须 ≤ 50**（Halo 2.27 / SnakeYAML 2.6 默认 `maxAliasesForCollections=50`），短映射直接内联。 [Console 扩展](../../../../src/console/settings.js) · [配置迁移](../../../../scripts/migrate-theme-settings.mjs) · [设置校验](../../../../scripts/verify-theme-settings.mjs)
 - **认证与错误页**沿用项目的认证提交入口与错误页恢复操作。 [认证布局](../../../../templates/gateway_fragments/layout.html) · [错误模板](../../../../templates/error/error.html)
 
 ## 适配实例与验收

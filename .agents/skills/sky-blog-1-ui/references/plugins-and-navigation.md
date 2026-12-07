@@ -15,7 +15,7 @@
 ## 商城适配
 
 - 先查共享技能 `halo-theme-commerce-contract` 的官方说明与固定源码，再按目标构建核对目录、商品链接、Finder 和交易组件。HTTP 目录和 `productFinder.list` 各用其参数类型及页大小上限，商品链接沿用 `product.permalink`。 [商城主题开发](https://docs.halo.run/developer-guide/shop/theme/) · [版本差异](https://docs.halo.run/developer-guide/shop/theme/api-changelog)
-- `plugins.shop.display_settings.catalog_filter_layout` 决定桌面左侧筛选栏或顶部筛选条。服务端同时决定所选结构和样式。两种布局共用目录查询、价格编辑与手机筛选抽屉。 [目录入口](../../../../templates/shop/products.html) · [目录运行时](../../../../src/pages/shop/catalog.js) · [多布局架构](layout-architecture.md)
+- `plugins.shop.display_settings.catalog_filter_layout` 决定桌面左侧筛选栏或顶部筛选条。服务端同时决定所选结构和样式。两种布局共用目录查询、价格编辑与手机筛选抽屉。首页精选模块配置归属 `页面 → 首页 → 内容模块 → 插件模块`（`pages.index.shop_settings`，模板与迁移脚本兼容旧键 `plugins.shop.home_showcase`）；可选博客侧边栏「商店卡片」归属 `公共组件 → 侧边栏`（`shop_card` / `shop_card_config`），均通过 `/shop/products` 轻量片段（`skyShopShowcase=1` / `card`）按需加载且在商城停用或无商品时自动隐藏。 [目录入口](../../../../templates/shop/products.html) · [目录运行时](../../../../src/pages/shop/catalog.js) · [多布局架构](layout-architecture.md)
 - 当前文档复核日期、商城构建和实际验收范围以项目适配记录为准。核对目录模板、交易组件属性及访客访问时运行 `pnpm run verify:shop`，真实交易按对应授权和样本独立验收。 [商城适配记录](../../../../docs/system/adaptation/plugin-adaptation.md) · [商城检查](../../../../scripts/verify-shop-templates.mjs)
 
 ## 常用接入实例

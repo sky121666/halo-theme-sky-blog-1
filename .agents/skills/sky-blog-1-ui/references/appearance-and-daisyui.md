@@ -4,7 +4,8 @@
 
 所有前台界面（含公共页、多布局专题与插件自定义页）都必须接入并完整尊重 Sky Blog 1 四项视觉基线：
 
-- **组件与交互选型**在 Thymeleaf、Tailwind CSS、daisyUI 5 与项目图标体系中选用语义匹配的组件，沿用页面 Alpine.js 或模块化原生交互，保留表单、导航、焦点环与操作反馈。
+- **组件与交互选型**在 Thymeleaf、Tailwind CSS、daisyUI 5 与项目图标体系中选用语义匹配的组件，沿用页面 Alpine.js 或模块化原生交互，保留表单、导航、焦点环与操作反馈。凡 Iconify Heroicons 已覆盖的图标统一使用 `icon-[heroicons--*]`，禁止手写裸 `<svg>` 图标。
+- **详情页返回与分享控件**详情页顶部「返回」入口沿用无边框轻量 ghost 链接（对照 `photos/detail.html`、`moments/detail.html` 的 `btn-ghost` 语义），禁止另造重描边/强阴影胶囊悬空压在全局网格或壁纸上。正文/页头分享按钮应带 `icon-[heroicons--share]` 与明确文字标签并锚定在标题或元信息行旁（对照 `doc-content.html`），避免在角落空白处放孤立小圆圈（纯图标快捷入口已由悬浮 Dock 承担）。
 - **主题配色 (`theme_settings`)**全量适配 `data-theme` 与 `data-color-scheme` 下的所有内置明暗主题（包含暖调浅色 `retro`/`cupcake`/`silk`、低彩度 `lofi`/`wireframe` 与各类暗色主题）。一律使用 `base-100`、`base-200`、`base-300`、`base-content`、`primary` 等语义 Token 及其前景色。**禁止**硬编码固定十六进制色或将表面与纯白直接混色（如 `color-mix(in oklch, var(--color-base-100) 58%, white)` 会漂白暖调主题）；派生态表面或边框优先使用 `color-mix(in oklab, var(--color-base-100) ..., var(--color-base-content) ...)`，避免在中性混色时触发无彩度色相偏移，并禁止用固定 `oklch(from ... L c h)` 强改明度破坏低彩度或高对比主题。保留边框对比度、`:focus-visible` 与 `forced-colors` 可用性。 [外观初始化](../../../../templates/modules/theme-script.html) · [Tailwind 入口](../../../../src/common/css/tailwind.css)
 - **全局背景 (`global_background`)**全面遵循全站背景系统（实色、`grid` 网格、`image` 壁纸、`surface` 表面层级）。内容宿主区保持在 `.relative.z-10` 之上，背景层挂载于 `#swup-page-extras`。**禁止**用 `body:has(...) { background-color: ... }` 或 `.sky-global-grid { display: none }` 抹除用户配置的壁纸或网格；存在壁纸时，卡片与面板表面需保留适度通透度以融入全局背景。 [壁纸与背景解析](../../../../templates/modules/global-background.html)
 - **字体系统 (`font_settings`)**沿用 `theme-script.html`、`font-loader.html` 与 `html.font-*` 注入的全站 `body_font`。**禁止**在业务页根容器重新声明 `font-family: var(--font-sans)` 覆盖主题字体；金额、数量与计数等数字对比项开启 `font-variant-numeric: tabular-nums`，等宽字体仅用于代码与明确标牌。 [字体加载](../../../../templates/modules/font-loader.html) · [基础样式](../../../../src/common/css/base.css)
@@ -36,7 +37,7 @@
 - **局部更新与状态保持**：筛选、排序、分页、视图切换、优惠券与收货地址选择不得以高频整页重载（`location.assign`）或整块 `root.innerHTML` 暴力重建响应每次微操（尤其禁止在键盘导航选项或输入防抖中销毁重写菜单节点），否则会导致闪烁、输入法（IME）中断、焦点丢失与滚动跳变。改用局部 `fetch` 更新列表容器、原地 DOM patch 或无刷新状态同步。
 - **合成器动效与平滑布局切换**：交互动效统一驱动合成器属性（`transform`、`opacity`）与短促自然曲线；共享转场与元素位移动画禁止直接动画化 `left`/`top`/`width`/`height` 等触发布局重排的属性。卡片多视图切换（如 Grid ↔ List）避免对图片强行做比例畸变，应将封面裁切/淡换与文字区错峰渐显分离。
 - **顶层弹层、抽屉与灯箱 (`<dialog>` / `[popover]`)**：使用 `@starting-style` 与 `transition-behavior: allow-discrete`（含 `overlay allow-discrete`）实现平滑且可打断的打开与关闭过渡，禁止关闭瞬间直接清空内容导致硬切；遮罩统一带背景模糊与可点击退场；接入焦点环与原触发元素焦点归还；图集/灯箱支持 `pointerdown`/`pointermove` 指针拖拽与触控滑动双通道，并补齐前后切换、键盘方向键与张数指示。 [弹层焦点管理](../../../../src/common/js/modal-focus.js)
-- **滑块、移动端能力对齐与触控人体工学**：双端范围滑块（如价格区间）禁止硬编码 `0~1000` 上限而不考虑实际商品极值，且必须处理两滑块交汇时的层级提升（当前操作端或靠左挤压时自动提高 `z-index`）与实时气泡读数；移动端抽屉必须完整保留桌面核心筛选能力（不可悄然丢失价格区间等条件）；`@media (pointer: coarse)` 下保持至少 `44×44px` 触控目标。
+- **滑块、移动端能力对齐与触控人体工学**：双端范围滑块（如价格区间）禁止硬编码 `0~1000` 上限而不考虑实际商品极值，且滑块拖动使用**整数步进**（如 `step="1"`，避免拖出 `291.99` 这类零散小数；手动输入框仍保留两位小数支持），并处理两滑块交汇时的层级提升（当前操作端或靠左挤压时自动提高 `z-index`）与实时读数；滑块、输入框、快捷预设与操作按钮之间保持清晰且不互相挤压的纵向间距；移动端抽屉必须完整保留桌面核心筛选能力（不可悄然丢失价格区间等条件）；`@media (pointer: coarse)` 下保持至少 `44×44px` 触控目标。
 - **分段导航与悬浮避让**：点击视野内标签页时平滑更新内容与指示线，禁止无缘由调用 `scrollIntoView` 导致页面突然跳跃；页面底部浮动栏（如移动端购买条）须同时避让 `[data-sky-dock]` 与 `.ncm-capsule` 的安全距离与 `env(safe-area-inset-bottom)`。
 - **减弱动态效果 (`prefers-reduced-motion`)**：使用 `@media (prefers-reduced-motion: no-preference)` 作为动效增强门控，或仅对位移/缩放类变换降级为温和透明度切换；**禁止**使用 `* { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }` 全局清零（会掩盖必要的过渡完成事件与功能状态反馈）。
 
