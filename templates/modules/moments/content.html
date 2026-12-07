@@ -69,7 +69,7 @@
             </div>
 
             <!--/* 登录后由 Halo 当前用户 UI 权限确认发布资格 */-->
-            <button th:if="${showPublish}"
+            <button type="button" th:if="${showPublish}"
               data-moment-publish-trigger disabled
               onclick="openMomentModal()" class="btn btn-ghost btn-sm gap-1 shrink-0 hidden">
               <span class="icon-[heroicons--pencil-square] w-4 h-4"></span>

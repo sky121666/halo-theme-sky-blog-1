@@ -22,7 +22,7 @@
     <div x-show="error" x-cloak class="heatmap-error">
       <span class="icon-[heroicons--exclamation-triangle] heatmap-error-icon"></span>
       <p class="heatmap-error-text">GitHub 热力图加载失败</p>
-      <button @click="retry()" class="heatmap-retry-btn">
+      <button type="button" @click="retry()" class="heatmap-retry-btn">
         <span class="icon-[heroicons--arrow-path] w-3 h-3 mr-1 inline-block"></span>
         重试
       </button>

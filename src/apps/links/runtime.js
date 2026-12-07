@@ -613,7 +613,16 @@ function readLinkCatalog(root) {
     const { catalogGroup: groupKey, catalogLabel: rawLabel } = group.dataset;
     const groupLabel = sanitizePlainText(rawLabel) || (groupKey === "ungrouped" ? "未分组" : groupKey);
     for (const batch of group.children) {
-      for (const [key, name, url, logo, description, accessState, accessCheckedAt, backlinkState] of JSON.parse(batch.textContent)) {
+      let rows;
+      try {
+        rows = JSON.parse(batch.textContent || "[]");
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(rows)) continue;
+      for (const entry of rows) {
+        if (!Array.isArray(entry)) continue;
+        const [key, name, url, logo, description, accessState, accessCheckedAt, backlinkState] = entry;
         catalog.set(key, {
           key,
           groupKey,
