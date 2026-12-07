@@ -259,7 +259,7 @@
     <div class="flex justify-center mt-8">
         <div class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-base-200/50 text-sm">
             <span class="icon-[heroicons--language] w-4 h-4 text-base-content/50"></span>
-            <select id="language-select" onchange="changeLanguage()"
+            <select id="language-select"
                 class="select select-ghost select-xs bg-transparent border-none focus:outline-none text-base-content/70">
                 <option value="en" th:selected="${#locale.toLanguageTag} == 'en'">English</option>
                 <option value="es" th:selected="${#locale.toLanguageTag} == 'es'">Español</option>
@@ -269,13 +269,12 @@
         </div>
     </div>
     <script type="text/javascript">
-        function changeLanguage() {
-            const selectedLanguage = document.getElementById("language-select").value;
+        document.getElementById("language-select")?.addEventListener("change", (event) => {
             const currentURL = new URL(window.location.href);
-            currentURL.searchParams.set("language", selectedLanguage);
+            currentURL.searchParams.set("language", event.target.value);
             history.replaceState(null, "", currentURL.toString());
             window.location.reload();
-        }
+        });
     </script>
 </div>
 

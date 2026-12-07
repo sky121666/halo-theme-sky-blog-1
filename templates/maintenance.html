@@ -236,11 +236,14 @@
           我们正在进行短暂维护，请稍后再来。
         </div>
         <div class="maintenance-actions">
-          <button type="button" class="maintenance-retry" onclick="location.reload()">重新检查</button>
+          <button id="maintenance-retry-btn" type="button" class="maintenance-retry">重新检查</button>
           <a class="maintenance-home" th:href="@{/}">返回首页</a>
         </div>
         <div class="maintenance-site" th:text="${site.title}">Site</div>
       </section>
     </main>
+    <script>
+      document.getElementById("maintenance-retry-btn")?.addEventListener("click", () => location.reload());
+    </script>
   </body>
 </html>

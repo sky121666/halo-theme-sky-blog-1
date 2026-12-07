@@ -64,26 +64,7 @@
       th:style="|--wallpaper-light:${pageLight != null and pageLight.matches(percent) ? pageLight : globalLight}%;--wallpaper-dark:${pageDark != null and pageDark.matches(percent) ? pageDark : globalDark}%;|">
       <img class="sky-wallpaper-image" alt="" decoding="async" th:src="${chosenPicture}"
         th:data-swup-persist="${'sky-wallpaper:' + chosenPicture}"
-        onerror="
-          const layer = this.parentElement;
-          if (!layer) return;
-          delete this.dataset.swupPersist;
-          if (layer.dataset.fallback) {
-            const fallback = layer.dataset.fallback;
-            delete layer.dataset.fallback;
-            layer.dataset.wallpaperFocus = layer.dataset.fallbackFocus;
-            layer.dataset.wallpaperMobileFocus = layer.dataset.fallbackMobileFocus;
-            layer.style.setProperty('--wallpaper-light', layer.dataset.fallbackLight);
-            layer.style.setProperty('--wallpaper-dark', layer.dataset.fallbackDark);
-            layer.toggleAttribute('data-shared-banner', layer.hasAttribute('data-fallback-shared'));
-            this.removeAttribute('srcset');
-            this.removeAttribute('sizes');
-            this.src = fallback;
-          } else {
-            this.hidden = true;
-            layer.dataset.failed = '';
-            if (layer.hasAttribute('data-fallback-grid')) layer.classList.add('bg-grid-pattern');
-          }" />
+        data-sky-img-fallback="wallpaper" />
     </div>
   </th:block>
 </html>

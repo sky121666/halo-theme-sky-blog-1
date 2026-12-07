@@ -157,7 +157,7 @@
                 aria-label="打开搜索"
                 title="搜索"
                 class="flex h-10 w-10 items-center justify-center rounded-full transition-transform hover:scale-110"
-                onclick="SearchWidget.open()"
+                data-sky-action="open-search"
               >
                 <th:block
                   th:if="${theme.config.components.nav.right_settings.search_icon != null and !#strings.isEmpty(theme.config.components.nav.right_settings.search_icon)}"

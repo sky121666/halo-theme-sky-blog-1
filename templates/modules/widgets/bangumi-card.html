@@ -134,7 +134,7 @@
   <th:block th:fragment="cover(record)" th:with="cover=${record.spec.cover ?: ''}">
     <img th:if="${!cover.isEmpty()}" th:src="${#strings.contains(cover, '@') ? #strings.substringBefore(cover, '@') : cover}"
       alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover"
-      onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+      data-sky-img-fallback="next" />
     <span th:hidden="${!cover.isEmpty()}" aria-hidden="true" class="absolute inset-0 grid place-items-center bg-base-200 text-base-content/35">
       <span class="icon-[heroicons--film] size-6"></span>
     </span>

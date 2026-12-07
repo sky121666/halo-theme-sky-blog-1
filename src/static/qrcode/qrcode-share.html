@@ -243,13 +243,18 @@
           // 显示友好的错误信息
           const wrapper = document.getElementById('qrcode-wrapper');
           if (wrapper) {
-            wrapper.innerHTML = `
-              <div class="error">
-                <h2>⚠️ 生成失败</h2>
-                <p>${error.message}</p>
-                <button onclick="window.close()">关闭窗口</button>
-              </div>
-            `;
+            const box = document.createElement('div');
+            box.className = 'error';
+            const heading = document.createElement('h2');
+            heading.textContent = '⚠️ 生成失败';
+            const msg = document.createElement('p');
+            msg.textContent = String(error?.message || '未知错误');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '关闭窗口';
+            btn.addEventListener('click', () => window.close());
+            box.append(heading, msg, btn);
+            wrapper.replaceChildren(box);
           }
         }
       });

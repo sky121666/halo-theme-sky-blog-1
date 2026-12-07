@@ -31,8 +31,7 @@
       hasLogo=${candidate != null and candidate.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*')}">
     <span data-link-card-fallback class="fallback is-letter" th:text="${initial}"></span>
     <img th:if="${hasLogo}" th:src="${candidate}" width="40" height="40" alt="" loading="lazy" decoding="async" class="opacity-0"
-      onload="if (this.naturalWidth > 1 && this.naturalHeight > 1) { this.classList.remove('opacity-0'); this.previousElementSibling.hidden = true } else { this.hidden = true }"
-      onerror="this.hidden = true" />
+      data-sky-img-fallback="logo-card" />
   </span>
 
   <template data-link-catalog th:fragment="catalog">

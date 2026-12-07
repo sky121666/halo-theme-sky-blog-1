@@ -149,7 +149,7 @@
             <!--/* 点赞按钮 */-->
             <button type="button" aria-label="点赞瞬间" th:if="${enableUpvote}" class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
               th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
-              onclick="handleMomentUpvote(this)">
+              data-moment-action="upvote">
               <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
               <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
             </button>

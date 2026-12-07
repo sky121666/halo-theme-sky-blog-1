@@ -173,8 +173,7 @@
           <span data-link-index-initial th:text="${name.substring(0, name.offsetByCodePoints(0, 1))}"></span>
           <img th:src="${safeLogo ? logo : null}" th:hidden="${!safeLogo}" alt="" width="42" height="42"
             loading="lazy" decoding="async" class="object-contain" data-link-index-logo
-            onload="const ready = this.naturalWidth > 1 &amp;&amp; this.naturalHeight > 1; this.hidden = !ready; this.toggleAttribute('data-loaded', ready); this.previousElementSibling.hidden = ready;"
-            onerror="this.hidden = true; this.removeAttribute('data-loaded'); this.previousElementSibling.hidden = false;" />
+            data-sky-img-fallback="logo-index" />
         </span>
         <span class="status links-index-status-dot" data-link-index-status th:hidden="${!showStatus or #strings.isEmpty(statusClass)}"
           th:classappend="${statusClass}" th:title="${statusLabel}"><span class="sr-only" th:text="${statusLabel}"></span></span>

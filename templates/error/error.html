@@ -59,12 +59,18 @@
               <span aria-hidden="true" class="icon-[heroicons--home] size-5"></span>
               返回首页
             </a>
-            <button type="button" onclick="history.length > 1 ? history.back() : document.getElementById('error-home-link').click()" class="btn btn-outline btn-lg">
+            <button id="error-back-btn" type="button" class="btn btn-outline btn-lg">
               返回上一页
             </button>
           </div>
         </div>
       </section>
     </main>
+    <script>
+      document.getElementById("error-back-btn")?.addEventListener("click", () => {
+        if (history.length > 1) history.back();
+        else document.getElementById("error-home-link")?.click();
+      });
+    </script>
   </body>
 </html>

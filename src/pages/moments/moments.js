@@ -162,10 +162,52 @@ page.onMount(function() {
     const list = document.getElementById('moments-list');
     if (list) restoreMomentUpvotes(list);
   };
+  const onClick = (event) => {
+    const modal = document.getElementById('moment-publish-modal');
+    if (modal && event.target === modal) {
+      window.closeMomentModal?.();
+      return;
+    }
+    const trigger = event.target instanceof Element ? event.target.closest('[data-moment-action]') : null;
+    if (!trigger) return;
+    const action = trigger.getAttribute('data-moment-action');
+    if (action === 'upvote') void handleMomentUpvote(trigger);
+    else if (action === 'open-modal') window.openMomentModal?.(trigger);
+    else if (action === 'close-modal') window.closeMomentModal?.();
+    else if (action === 'select-images') window.selectImages?.();
+    else if (action === 'select-video') window.selectVideo?.();
+    else if (action === 'select-audio') window.selectAudio?.();
+    else if (action === 'emoji') window.showEmojiSelector?.(document.getElementById('moment-content'), trigger);
+    else if (action === 'toggle-tag') window.toggleTagInput?.();
+  };
+  const onInput = (event) => {
+    if (event.target instanceof HTMLTextAreaElement && event.target.id === 'moment-content') {
+      window.updateCharCount?.(event.target);
+    }
+  };
+  const onChange = (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.id === 'moment-file-input') {
+      window.handleFileSelect?.(event);
+    }
+  };
+  const onKeydown = (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.id === 'moment-tags' && event.key === 'Enter') {
+      event.preventDefault();
+      window.addMomentTag?.();
+    }
+  };
   document.addEventListener('sky:moments-list-refreshed', onListRefresh);
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onChange);
+  document.addEventListener('keydown', onKeydown);
 
   return function() {
     document.removeEventListener('sky:moments-list-refreshed', onListRefresh);
+    document.removeEventListener('click', onClick);
+    document.removeEventListener('input', onInput);
+    document.removeEventListener('change', onChange);
+    document.removeEventListener('keydown', onKeydown);
     momentUpvoteStates.forEach((state) => state.controller.abort());
     momentUpvoteStates.clear();
     if (window.handleMomentUpvote === handleMomentUpvote) {

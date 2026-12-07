@@ -10,7 +10,7 @@
           decoding="async"
           th:loading="${#strings.isEmpty(chosenPicture) ? 'eager' : 'lazy'}"
           th:fetchpriority="${#strings.isEmpty(chosenPicture) ? 'high' : null}"
-          onerror="this.remove()"
+          data-sky-img-fallback="remove"
         />
       </div>
       <div class="douban-intro">

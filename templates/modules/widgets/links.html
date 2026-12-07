@@ -105,10 +105,7 @@
                       th:alt="${link.spec.displayName}"
                       class="bg-base-200 h-full w-full object-cover"
                       loading="lazy"
-                      onerror="
-                        this.hidden = true;
-                        this.nextElementSibling.hidden = false;
-                      "
+                      data-sky-img-fallback="next"
                     />
                     <div
                       th:hidden="${link.spec.logo != null and !link.spec.logo.isEmpty()}"
