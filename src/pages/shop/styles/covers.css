@@ -15,14 +15,26 @@
   visibility: hidden;
 }
 
+/* 极小素材图居中克制展示，避免被强行拉伸发糊 */
+.sky-shop-card__cover[data-cover-fit="intrinsic"] > img {
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 62%;
+  max-block-size: 68%;
+  margin: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
 .sky-shop-cover-placeholder {
   position: relative;
   inline-size: 100%;
   block-size: 100%;
-  background: color-mix(in oklab, var(--shop-color-base-100) 36%, var(--shop-color-base-200));
+  background: color-mix(in oklab, var(--shop-color-base-100) 40%, var(--shop-color-base-200));
 }
 
-.sky-shop-cover-placeholder::before {
+.sky-shop-cover-placeholder:not(.sky-shop-cover-placeholder--custom)::before {
   content: "";
   position: absolute;
   inset-inline-end: 10%;
@@ -33,7 +45,7 @@
   border-inline-end: 1px solid;
   border-block-end: 1px solid;
   border-end-end-radius: 6px;
-  color: color-mix(in oklab, var(--shop-color-base-content) 15%, transparent);
+  color: color-mix(in oklab, var(--shop-color-base-content) 14%, transparent);
 }
 
 .sky-shop-cover-placeholder--custom::after {
@@ -42,10 +54,6 @@
   inset: 0;
   background: var(--sky-shop-cover-fallback, none) center / cover no-repeat;
   pointer-events: none;
-}
-
-.sky-shop-gallery-fallback .sky-shop-cover-placeholder--custom::after {
-  background-size: contain;
 }
 
 .sky-shop-cover-placeholder__notice {

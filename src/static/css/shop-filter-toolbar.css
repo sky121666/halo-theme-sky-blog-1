@@ -47,13 +47,16 @@
     min-block-size: 38px;
     padding-inline: 12px;
     border: 1px solid var(--sky-shop-border-strong);
-    border-radius: 999px;
+    border-radius: var(--sky-shop-r-ctrl);
     background: var(--sky-shop-control-bg);
     color: var(--shop-color-base-content);
     font-size: 13px;
     line-height: 1.4;
     list-style: none;
     cursor: pointer;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
   .sky-shop-price-trigger::-webkit-details-marker {
@@ -65,12 +68,16 @@
     outline-offset: 2px;
   }
 
-  .sky-shop-price-trigger svg {
-    inline-size: 13px;
-    block-size: 13px;
+  .sky-shop-price-trigger :is(svg, [class*="icon-"]) {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    inline-size: 14px;
+    block-size: 14px;
+    color: var(--shop-gray-500);
+    transition: transform 150ms ease;
   }
 
-  .sky-shop-price-disclosure[open] .sky-shop-price-trigger svg {
+  .sky-shop-price-disclosure[open] .sky-shop-price-trigger :is(svg, [class*="icon-"]) {
     transform: rotate(180deg);
   }
 
@@ -98,9 +105,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--sky-shop-border-strong);
-    border-radius: var(--sky-shop-r-inner);
-    background: var(--sky-shop-surface-solid);
+    border-radius: var(--sky-shop-r-card);
+    background: color-mix(in oklab, var(--sky-shop-surface-solid) 94%, transparent);
     box-shadow: var(--shop-shadow-lg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
   }
 }
 

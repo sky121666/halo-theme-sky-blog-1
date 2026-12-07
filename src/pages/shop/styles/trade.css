@@ -110,9 +110,9 @@
   color: var(--shop-gray-400);
 }
 
-.sky-shop-order .shop-order-item__image--placeholder svg {
-  width: 24px;
-  height: 24px;
+.sky-shop-order .shop-order-item__image--placeholder :is(svg, [class*="icon-"]) {
+  width: 22px;
+  height: 22px;
 }
 
 .sky-shop-order .shop-order-item__info {
@@ -163,13 +163,16 @@
 
 .sky-shop-order__total-line {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   color: var(--shop-gray-600);
 }
 
 .sky-shop-order__total-line strong {
+  flex-shrink: 0;
   text-align: end;
+  white-space: nowrap;
   color: var(--shop-color-base-content);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -348,6 +351,8 @@
   display: grid;
   justify-items: start;
   gap: 14px;
+  max-inline-size: 70rem;
+  margin-inline: auto;
   margin-block-end: clamp(18px, 3vw, 32px);
 }
 
@@ -449,7 +454,7 @@
   border: 1px solid var(--sky-shop-hair);
   border-radius: var(--sky-shop-r-outer);
   background: var(--sky-shop-surface);
-  backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(20px);
 }
 
 .sky-shop-trade :is(.shop-cart-item, .shop-cart-summary, .shop-empty, .shop-order-locked):not(.sky-glow-card) {
@@ -495,12 +500,22 @@
 
 .sky-shop-trade .shop-cart-summary a.shop-btn-secondary {
   justify-self: center;
+  min-height: 34px;
   border-color: transparent;
   background: transparent;
+  color: var(--shop-gray-500);
   box-shadow: none;
   backdrop-filter: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .sky-shop-trade .shop-cart-summary a.shop-btn-secondary:hover {
+    background: transparent;
+    color: var(--sky-shop-accent-text);
+  }
 }
 
 .sky-shop-trade .shop-cart-item__remove {

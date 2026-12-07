@@ -42,40 +42,41 @@
   --shop-gray-100: color-mix(in oklab, var(--color-base-content) 6%, transparent);
   --shop-gray-200: color-mix(in oklab, var(--color-base-content) 12%, transparent);
   --shop-gray-300: color-mix(in oklab, var(--color-base-content) 20%, transparent);
-  --shop-gray-400: color-mix(in oklab, var(--color-base-content) 38%, var(--color-base-100));
-  --shop-gray-500: color-mix(in oklab, var(--color-base-content) 58%, var(--color-base-100));
-  --shop-gray-600: color-mix(in oklab, var(--color-base-content) 74%, var(--color-base-100));
-  --shop-gray-700: color-mix(in oklab, var(--color-base-content) 84%, var(--color-base-100));
-  --shop-gray-800: color-mix(in oklab, var(--color-base-content) 92%, var(--color-base-100));
+  --shop-gray-400: color-mix(in oklab, var(--color-base-content) 46%, var(--color-base-100));
+  --shop-gray-500: color-mix(in oklab, var(--color-base-content) 76%, var(--color-base-100));
+  --shop-gray-600: color-mix(in oklab, var(--color-base-content) 80%, var(--color-base-100));
+  --shop-gray-700: color-mix(in oklab, var(--color-base-content) 88%, var(--color-base-100));
+  --shop-gray-800: color-mix(in oklab, var(--color-base-content) 94%, var(--color-base-100));
   --shop-gray-900: var(--color-base-content);
 
-  /* 圆角规范 */
-  --shop-border-radius: 12px;
-  --shop-border-radius-sm: 9px;
-  --shop-border-radius-lg: 18px;
-  --sky-shop-r-outer: 18px;
-  --sky-shop-r-inner: 13px;
-  --sky-shop-r-ctrl: 11px;
+  /* 圆角规范：对齐全站 1.5rem 玻璃模块 / 1.25rem 展廊卡片 / 0.75rem 控件 */
+  --shop-border-radius: 0.75rem;
+  --shop-border-radius-sm: 0.625rem;
+  --shop-border-radius-lg: 1.5rem;
+  --sky-shop-r-outer: 1.5rem;
+  --sky-shop-r-card: 1.25rem;
+  --sky-shop-r-inner: 0.875rem;
+  --sky-shop-r-ctrl: 0.75rem;
 
   /* 字体继承全站 body_font */
   --shop-font-family: inherit;
   --sky-shop-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
 
-  /* 通透玻璃层次（对齐 Sky Blog 主站卡片通透质感） */
-  --sky-shop-hair: color-mix(in oklab, var(--color-base-content) 7%, transparent);
-  --sky-shop-border-strong: color-mix(in oklab, var(--color-base-content) 13%, transparent);
-  --sky-shop-surface: color-mix(in oklab, var(--color-base-100) 78%, transparent);
-  --sky-shop-surface-elevated: color-mix(in oklab, var(--color-base-100) 93%, transparent);
+  /* 通透玻璃层次：与主站 bg-base-100/80 + border-base-content/5 + backdrop-blur-xl 对齐 */
+  --sky-shop-hair: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  --sky-shop-border-strong: color-mix(in oklab, var(--color-base-content) 11%, transparent);
+  --sky-shop-surface: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+  --sky-shop-surface-elevated: color-mix(in oklab, var(--color-base-100) 94%, transparent);
   --sky-shop-surface-solid: var(--color-base-100);
-  --sky-shop-control-bg: color-mix(in oklab, var(--color-base-100) 84%, transparent);
-  --sky-shop-control-well: color-mix(in oklab, var(--color-base-content) 5%, transparent);
-  --shop-top-highlight: color-mix(in oklab, var(--color-base-100) 68%, transparent);
+  --sky-shop-control-bg: color-mix(in oklab, var(--color-base-100) 76%, transparent);
+  --sky-shop-control-well: color-mix(in oklab, var(--color-base-content) 4.5%, transparent);
+  --shop-top-highlight: color-mix(in oklab, var(--color-base-100) 45%, transparent);
 
   /* 语义文本混合色 */
   --sky-shop-success-text: color-mix(in oklab, var(--color-success) 76%, var(--color-base-content));
   --sky-shop-danger-text: color-mix(in oklab, var(--color-error) 76%, var(--color-base-content));
   --sky-shop-warning-text: color-mix(in oklab, var(--color-warning) 74%, var(--color-base-content));
-  --sky-shop-accent-text: color-mix(in oklab, var(--color-primary) 82%, var(--color-base-content));
+  --sky-shop-accent-text: color-mix(in oklab, var(--color-primary) 28%, var(--color-base-content));
 
   /* 官方组件间距与字号契约 */
   --shop-spacing-xs: 4px;
@@ -92,21 +93,19 @@
   /* 轻柔弥散阴影 */
   --shop-shadow-sm:
     0 1px 2px color-mix(in oklab, var(--color-base-content) 4%, transparent),
-    0 8px 24px -10px color-mix(in oklab, var(--color-base-content) 8%, transparent);
+    0 10px 26px -12px color-mix(in oklab, var(--color-base-content) 9%, transparent);
   --shop-shadow: var(--shop-shadow-sm);
   --shop-shadow-md:
-    0 4px 12px color-mix(in oklab, var(--color-base-content) 6%, transparent),
-    0 18px 36px -14px color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    0 4px 12px color-mix(in oklab, var(--color-base-content) 5%, transparent),
+    0 18px 38px -14px color-mix(in oklab, var(--color-base-content) 12%, transparent);
   --shop-shadow-lg:
     0 8px 24px color-mix(in oklab, var(--color-base-content) 7%, transparent),
     0 24px 54px -14px color-mix(in oklab, var(--color-base-content) 16%, transparent);
   --sky-shop-shadow-btn-p:
-    0 4px 14px -4px color-mix(in oklab, var(--color-primary) 42%, transparent),
-    inset 0 1px 0 oklch(1 0 0 / 0.22);
+    0 6px 18px -6px color-mix(in oklab, var(--color-primary) 38%, transparent);
   --sky-shop-shadow-btn-s:
-    0 1px 2px color-mix(in oklab, var(--color-base-content) 5%, transparent),
-    inset 0 1px 0 var(--shop-top-highlight);
-  --sky-shop-shadow-press: inset 0 1px 3px color-mix(in oklab, var(--color-base-content) 18%, transparent);
+    0 1px 2px color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --sky-shop-shadow-press: inset 0 1px 3px color-mix(in oklab, var(--color-base-content) 14%, transparent);
 
   /* 动效曲线与偏移 */
   --sky-shop-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -123,24 +122,24 @@
 }
 
 [data-color-scheme="dark"] {
-  --sky-shop-surface: color-mix(in oklab, var(--color-base-200) 56%, var(--color-base-100) 22%);
-  --sky-shop-surface-elevated: color-mix(in oklab, var(--color-base-200) 82%, var(--color-base-100) 14%);
-  --sky-shop-surface-solid: color-mix(in oklab, var(--color-base-200) 76%, var(--color-base-100));
-  --sky-shop-control-bg: color-mix(in oklab, var(--color-base-200) 68%, var(--color-base-content) 4%);
-  --sky-shop-control-well: color-mix(in oklab, var(--color-base-content) 7%, transparent);
-  --sky-shop-hair: color-mix(in oklab, var(--color-base-content) 8%, transparent);
-  --sky-shop-border-strong: color-mix(in oklab, var(--color-base-content) 15%, transparent);
-  --shop-top-highlight: color-mix(in oklab, var(--color-base-content) 9%, transparent);
+  --sky-shop-surface: color-mix(in oklab, var(--color-base-100) 80%, transparent);
+  --sky-shop-surface-elevated: color-mix(in oklab, var(--color-base-100) 92%, var(--color-base-content) 3%);
+  --sky-shop-surface-solid: color-mix(in oklab, var(--color-base-100) 94%, var(--color-base-content) 6%);
+  --sky-shop-control-bg: color-mix(in oklab, var(--color-base-content) 4.5%, var(--color-base-100) 78%);
+  --sky-shop-control-well: color-mix(in oklab, var(--color-base-content) 5%, transparent);
+  --sky-shop-hair: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  --sky-shop-border-strong: color-mix(in oklab, var(--color-base-content) 11%, transparent);
+  --shop-top-highlight: transparent;
+  --sky-shop-accent-text: color-mix(in oklab, var(--color-primary) 46%, var(--color-base-content));
 
-  --shop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.32), 0 12px 28px -10px rgb(0 0 0 / 0.42);
+  --shop-shadow-sm: 0 10px 24px -10px rgb(0 0 0 / 0.36), 0 4px 10px -6px rgb(0 0 0 / 0.24);
   --shop-shadow: var(--shop-shadow-sm);
-  --shop-shadow-md: 0 6px 16px rgb(0 0 0 / 0.44), 0 22px 42px -12px rgb(0 0 0 / 0.58);
-  --shop-shadow-lg: 0 10px 28px rgb(0 0 0 / 0.5), 0 28px 56px -12px rgb(0 0 0 / 0.68);
+  --shop-shadow-md: 0 14px 32px -10px rgb(0 0 0 / 0.46), 0 6px 14px -6px rgb(0 0 0 / 0.3);
+  --shop-shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.56), 0 8px 20px -8px rgb(0 0 0 / 0.36);
   --sky-shop-shadow-btn-p:
-    0 4px 16px -4px color-mix(in oklab, var(--color-primary) 44%, transparent),
-    inset 0 1px 0 oklch(1 0 0 / 0.24);
-  --sky-shop-shadow-btn-s: 0 1px 2px rgb(0 0 0 / 0.28), inset 0 1px 0 var(--shop-top-highlight);
-  --sky-shop-shadow-press: inset 0 1px 3px rgb(0 0 0 / 0.45);
+    0 6px 20px -6px color-mix(in oklab, var(--color-primary) 42%, transparent);
+  --sky-shop-shadow-btn-s: none;
+  --sky-shop-shadow-press: inset 0 1px 3px rgb(0 0 0 / 0.36);
 }
 
 /* ========================================== */
@@ -205,8 +204,7 @@
   border-color: var(--sky-shop-hair);
   border-radius: var(--sky-shop-r-outer);
   background: var(--sky-shop-surface);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(20px);
 }
 
 .shop-entry .shop-card:not(.sky-glow-card) {
@@ -252,39 +250,27 @@
   font-size: 14px;
 }
 
-.shop-entry .shop-btn > svg {
+.shop-entry .shop-btn > :is(svg, [class*="icon-"]) {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
-.shop-entry .shop-btn-sm > svg {
+.shop-entry .shop-btn-sm > :is(svg, [class*="icon-"]) {
   width: 14px;
   height: 14px;
 }
 
 .shop-entry .shop-btn-primary {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--shop-color-primary) 94%, var(--shop-color-base-100)),
-    var(--shop-color-primary)
-  );
+  background: var(--shop-color-primary);
   color: var(--shop-color-primary-content);
   border-color: var(--shop-color-primary);
   box-shadow: var(--sky-shop-shadow-btn-p);
 }
 
-[data-color-scheme="dark"] .shop-entry .shop-btn-primary {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--shop-color-primary) 94%, var(--shop-color-primary-content) 6%),
-    var(--shop-color-primary)
-  );
-}
-
 @media (hover: hover) {
   .shop-entry .shop-btn-primary:hover:not(:disabled) {
-    filter: brightness(1.04);
+    filter: brightness(1.06);
     transform: translateY(-1px);
   }
 }
@@ -384,19 +370,6 @@
   letter-spacing: -0.02em;
 }
 
-.sky-shop-price__sym {
-  margin-right: 1px;
-  color: var(--shop-gray-500);
-  font-size: 0.78em;
-  font-weight: 500;
-}
-
-.sky-shop-price__dec {
-  color: var(--shop-gray-500);
-  font-size: 0.76em;
-  font-weight: 500;
-}
-
 .sky-shop-price__unit {
   margin-left: 3px;
   color: var(--shop-gray-500);
@@ -404,16 +377,8 @@
   font-weight: 500;
 }
 
-.sky-shop-price--sm {
-  font-size: 15px;
-}
-
 .sky-shop-price--md {
   font-size: 17px;
-}
-
-.sky-shop-price--lg {
-  font-size: 28px;
 }
 
 .sky-shop-price--free {
@@ -439,72 +404,6 @@
   color: var(--sky-shop-danger-text);
 }
 
-/* 异步骨架屏 */
-.sky-shop-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--sky-shop-hair);
-  border-radius: var(--sky-shop-r-outer);
-  background: var(--sky-shop-surface);
-  box-shadow: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
-  backdrop-filter: blur(14px) saturate(135%);
-}
-
-.sky-shop-skeleton--payment {
-  max-width: 560px;
-  margin: 0 auto;
-}
-
-.sky-shop-skeleton__row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.sky-shop-skeleton__thumb {
-  position: relative;
-  display: block;
-  width: 76px;
-  height: 76px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: var(--sky-shop-r-inner);
-  background: var(--shop-gray-100);
-}
-
-.sky-shop-skeleton__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-
-.sky-shop-skeleton__line {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  width: 46%;
-  height: 11px;
-  border-radius: 6px;
-  background: var(--shop-gray-100);
-}
-
-.sky-shop-skeleton__line.is-title {
-  width: 62%;
-  height: 13px;
-}
-
-.sky-shop-skeleton__line.is-mid {
-  width: 82%;
-}
-
-.sky-shop-skeleton__line.is-short {
-  width: 34%;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .shop-entry .shop-btn {
     transition:
@@ -525,27 +424,6 @@
       border-color 150ms ease,
       box-shadow 150ms ease,
       background-color 150ms ease;
-  }
-
-  .sky-shop-skeleton__thumb::after,
-  .sky-shop-skeleton__line::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      color-mix(in oklab, var(--shop-color-base-100) 70%, transparent) 50%,
-      transparent 100%
-    );
-    content: "";
-    animation: sky-shop-skeleton-sweep 1.2s ease-in-out infinite;
-    transform: translateX(-100%);
-  }
-
-  @keyframes sky-shop-skeleton-sweep {
-    to {
-      transform: translateX(100%);
-    }
   }
 }
 
@@ -579,46 +457,55 @@
   outline-offset: 3px;
 }
 
-.sky-shop-crumb,
+.sky-shop-crumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-block-size: 32px;
+  padding-inline: 0 6px;
+  border-radius: 8px;
+  color: var(--shop-gray-500);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
 .sky-shop-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  gap: 7px;
+  inline-size: 34px;
   min-block-size: 34px;
-  padding-inline: 12px;
+  padding: 0;
   border: 1px solid var(--sky-shop-border-strong);
   border-radius: 999px;
   background: var(--sky-shop-control-bg);
   color: var(--shop-color-base-content);
   box-shadow: var(--sky-shop-shadow-btn-s);
-  font-size: 0.8rem;
-  font-weight: 550;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.sky-shop-icon-btn {
-  inline-size: 34px;
-  padding: 0;
   cursor: pointer;
 }
 
 .sky-shop-icon-btn svg,
 .sky-shop-icon-btn [class*="icon-"],
 .sky-shop-crumb [class*="icon-"] {
-  inline-size: 15px;
-  block-size: 15px;
+  inline-size: 16px;
+  block-size: 16px;
 }
 
-.sky-shop-crumb:active,
 .sky-shop-icon-btn:active {
   transform: scale(0.97);
 }
 
 @media (hover: hover) {
-  .sky-shop-crumb:hover,
+  .sky-shop-crumb:hover {
+    color: var(--shop-color-base-content);
+  }
+
   .sky-shop-icon-btn:hover {
     background: var(--sky-shop-surface-elevated);
     border-color: color-mix(in oklab, var(--shop-color-primary) 38%, var(--sky-shop-border-strong));
