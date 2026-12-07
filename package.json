@@ -38,7 +38,7 @@
     "verify:heatmap": "TZ=Asia/Shanghai node scripts/verify-article-heatmap.mjs && TZ=America/Los_Angeles node scripts/verify-article-heatmap.mjs",
     "verify:seo:package": "node scripts/verify-seo-contracts.mjs --archive",
     "verify:shiki-normalization": "node scripts/verify-shiki-normalization.mjs",
-    "verify:shop": "node scripts/verify-shop-templates.mjs && node --test scripts/verify-shop-ui-state.mjs",
+    "verify:shop": "node scripts/verify-shop-templates.mjs && node --test scripts/verify-shop-ui-state.mjs && node --test scripts/verify-shop-properties.mjs",
     "verify:ui-actions": "node scripts/verify-ui-navigation.mjs && node scripts/verify-links-navigation.mjs && node scripts/verify-auth-forms.mjs && node scripts/verify-moments-post-actions.mjs && node scripts/verify-modal-focus.mjs && node scripts/verify-ui-async-state.mjs",
     "verify:plugin-script-lifecycle": "node scripts/verify-plugin-script-lifecycle.mjs",
     "verify:steam-heatmap": "node scripts/verify-steam-heatmap-pagination.mjs && node scripts/verify-steam-pagination.mjs",

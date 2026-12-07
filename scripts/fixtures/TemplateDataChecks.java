@@ -14,6 +14,9 @@ import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.integration.json.JsonPropertyAccessor;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.context.IExpressionContext;
+import org.thymeleaf.dialect.AbstractDialect;
+import org.thymeleaf.dialect.IExpressionObjectDialect;
+import org.thymeleaf.expression.IExpressionObjectFactory;
 import org.thymeleaf.linkbuilder.StandardLinkBuilder;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
@@ -551,13 +554,34 @@ public class TemplateDataChecks {
     var files = new FileTemplateResolver();
     files.setPrefix(root.resolve("templates").toString() + "/");
     files.setSuffix(".html");
-    files.setResolvablePatterns(Set.of("shop/*", "modules/*"));
+    files.setResolvablePatterns(Set.of("shop/*", "modules/*", "layout"));
     files.setOrder(1);
     var inline = new StringTemplateResolver();
     inline.setOrder(2);
     fragmentEngine.addTemplateResolver(files);
     fragmentEngine.addTemplateResolver(inline);
+    fragmentEngine.addDialect(new SecurityProbeDialect());
     return fragmentEngine;
+  }
+
+  private static final class SecurityProbeDialect extends AbstractDialect implements IExpressionObjectDialect {
+    SecurityProbeDialect() { super("security-probe"); }
+
+    @Override
+    public IExpressionObjectFactory getExpressionObjectFactory() {
+      return new IExpressionObjectFactory() {
+        @Override
+        public Set<String> getAllExpressionObjectNames() { return Set.of("authentication"); }
+
+        @Override
+        public Object buildObject(IExpressionContext context, String expressionObjectName) {
+          return "authentication".equals(expressionObjectName) ? context.getVariable("authentication") : null;
+        }
+
+        @Override
+        public boolean isCacheable(String expressionObjectName) { return false; }
+      };
+    }
   }
 
   private static Context jsonContext(Map<String, Object> vars) {
@@ -756,14 +780,61 @@ public class TemplateDataChecks {
       }
     }
 
-    // 首页精选自定义标题与数量边界（含非法值回退）
-    for (var homeCase : List.of(
-      map("home", null, "title", "商店新上架", "size", 4),
-      map("home", map("enable", true, "title", " 近期上新 ", "count", 6), "title", "近期上新", "size", 6),
-      map("home", map("enable", true, "title", "", "count", 99), "title", "商店新上架", "size", 4),
-      map("home", map("enable", true, "title", "精选", "count", 1), "title", "精选", "size", 4)
+    // compactContent 注释与结构化标题边界：注释中的伪标签/大于号不污染判定，h1-h6/hr 走全宽详情区
+    var commentConfig = map("plugins", map("shop", map("display_settings", map("enable_related_products", false), "cover_fallback", null)));
+    for (var contentCase : List.of(
+      map("name", "comment-with-table", "html", "<!-- <table><tr><td>draft</td></tr></table> --><p>简短说明</p>", "expectTabs", false, "expectRich", 1),
+      map("name", "comment-only-gt", "html", "<!-- a > b 仅注释 -->  &nbsp; ", "expectTabs", false, "expectRich", 0),
+      map("name", "short-heading", "html", "<h2>亮点</h2><p>一句</p>", "expectTabs", true, "expectRich", 1)
     )) {
-      var config = map("plugins", map("shop", map("home_showcase", homeCase.get("home"))));
+      var prod = map("id", "pc", "title", "样例", "description", "", "productType", "VIRTUAL",
+        "permalink", "/shop/products/pc", "categoryId", null, "coverImageUrl", "", "images", null,
+        "content", contentCase.get("html"), "specDefinition", List.of());
+      var rendered = Jsoup.parse(fragmentEngine.process("shop/modules/product", jsonContext(map(
+        "theme", map("config", commentConfig, "spec", map("version", "fixture")),
+        "site", site, "pluginFinder", new DisabledPluginFinder(), "_csrf", csrf, "product", prod
+      ))));
+      String cLabel = "shop compactContent " + contentCase.get("name");
+      check((rendered.selectFirst("[data-shop-tabs]") != null) == (boolean) contentCase.get("expectTabs"), cLabel + " tabs placement");
+      check(rendered.select(".sky-rich-content").size() == (int) contentCase.get("expectRich"), cLabel + " content visibility");
+    }
+
+    // cover_fallback.image 危险协议与非法字符必须在首页精选与侧栏小卡同时拦截，合法路径正常透传为 src / data-fallback-src
+    for (String badUrl : List.of("javascript:alert(1)", "data:image/svg+xml,<svg/>", "//evil.test/x.png", "https://a.test/x\"y.png")) {
+      var badCfg = map("plugins", map("shop", map("cover_fallback", map("mode", "image", "image", badUrl))));
+      var badHome = Jsoup.parse(fragmentEngine.process("shop/modules/recommendations", Set.of("homeSource"), jsonContext(map(
+        "theme", map("config", badCfg, "spec", map("version", "fixture")), "productFinder", new ShopProductFinder(relatedItems)
+      )))).selectFirst("template[data-shop-home-source]");
+      var badHomeDoc = Jsoup.parse(badHome.html());
+      check(badHomeDoc.select("img[src*=" + (badUrl.startsWith("//") ? "evil.test" : badUrl.substring(0, 5)) + "], img[data-fallback-src]").isEmpty(),
+        "homeSource rejects unsafe cover_fallback: " + badUrl);
+      var badCard = Jsoup.parse(fragmentEngine.process("modules/widgets/shop-card", Set.of("response"), jsonContext(map(
+        "theme", map("config", badCfg, "spec", map("version", "fixture")), "productFinder", new ShopProductFinder(relatedItems)
+      )))).selectFirst("template[data-shop-sidebar-source]");
+      var badCardDoc = Jsoup.parse(badCard.html());
+      check(badCardDoc.select("img[src*=" + (badUrl.startsWith("//") ? "evil.test" : badUrl.substring(0, 5)) + "], img[data-fallback-src]").isEmpty(),
+        "shop-card rejects unsafe cover_fallback: " + badUrl);
+      check(badCardDoc.select("[onerror]").isEmpty(), "shop-card avoids inline onerror handlers");
+    }
+    var okFallbackCfg = map("plugins", map("shop", map("cover_fallback", map("mode", "image", "image", "/upload/my fallback.png"))));
+    var okCardDoc = Jsoup.parse(Jsoup.parse(fragmentEngine.process("modules/widgets/shop-card", Set.of("response"), jsonContext(map(
+      "theme", map("config", okFallbackCfg, "spec", map("version", "fixture")), "productFinder", new ShopProductFinder(relatedItems)
+    )))).selectFirst("template[data-shop-sidebar-source]").html());
+    check(okCardDoc.select("img[src='/upload/my%20fallback.png']").size() == 2, "shop-card uses encoded fallback when cover missing");
+    check(okCardDoc.select("img[src='/img/p2.webp'][data-fallback-src='/upload/my%20fallback.png']").size() == 1,
+      "shop-card attaches one-shot data-fallback-src for existing cover");
+
+    // 首页精选自定义标题、副标题与数量边界（新 pages.index.shop_settings 优先，兼容旧 plugins.shop.home_showcase）
+    for (var homeCase : List.of(
+      map("cfg", map("plugins", map("shop", map("home_showcase", null))), "title", "商店新上架", "subtitle", "Featured Shop", "size", 4),
+      map("cfg", map("plugins", map("shop", map("home_showcase", map("enable", true, "title", " 近期上新 ", "count", 6)))), "title", "近期上新", "subtitle", "Featured Shop", "size", 6),
+      map("cfg", map("pages", map("index", map("shop_settings", map("enable_shop", true, "shop_title", " 首页好物 ", "shop_subtitle", " Curated Goods ", "shop_count", 5))),
+        "plugins", map("shop", map("home_showcase", map("enable", true, "title", "旧标题", "count", 8)))), "title", "首页好物", "subtitle", "Curated Goods", "size", 5),
+      map("cfg", map("pages", map("index", map("shop_settings", map("enable_shop", true, "shop_title", "", "shop_subtitle", "  ", "shop_count", 99)))), "title", "商店新上架", "subtitle", "Featured Shop", "size", 4),
+      map("cfg", map("pages", map("index", map("shop_settings", map("enable_shop", true, "shop_title", "精选", "shop_count", 1)))), "title", "精选", "subtitle", "Featured Shop", "size", 4)
+    )) {
+      @SuppressWarnings("unchecked")
+      var config = (Map<String, Object>) homeCase.get("cfg");
       for (boolean json : new boolean[] {false, true}) {
         var finder = new ShopProductFinder(relatedItems);
         var vars = map(
@@ -773,10 +844,107 @@ public class TemplateDataChecks {
         var raw = fragmentEngine.process("shop/modules/recommendations", Set.of("homeSource"), jsonContext(vars));
         var parsed = Jsoup.parse(raw);
         var tpl = parsed.selectFirst("template[data-shop-home-source]");
-        String label = "shop homeSource " + homeCase.get("home") + " JSON=" + json;
-        check(tpl != null && homeCase.get("title").equals(Jsoup.parse(tpl.html()).selectFirst("#sky-shop-home-title").text()),
+        String label = "shop homeSource " + homeCase.get("title") + "/" + homeCase.get("size") + " JSON=" + json;
+        var tplDoc = tpl != null ? Jsoup.parse(tpl.html()) : null;
+        check(tplDoc != null && homeCase.get("title").equals(tplDoc.selectFirst("#sky-shop-home-title").text()),
           label + " resolves heading");
+        check(tplDoc != null && homeCase.get("subtitle").equals(tplDoc.selectFirst("#sky-shop-home-subtitle").text()),
+          label + " resolves subtitle");
+        check(tplDoc != null && tplDoc.select("link[href*=shop.css]").isEmpty(),
+          label + " avoids injecting shop.css on homepage");
         check(Integer.valueOf((int) homeCase.get("size")).equals(finder.lastQuery.get("size")), label + " clamps size to 2..8");
+      }
+    }
+
+    // 侧边栏商店卡片响应片段（标题回退、数量限制 1..6、免费/区间/询价格式）
+    for (var cardCase : List.of(
+      map("cfg", null, "title", "精选好物", "size", 3),
+      map("cfg", map("title", " 工作室推荐 ", "count", 5), "title", "工作室推荐", "size", 5),
+      map("cfg", map("title", "", "count", 9), "title", "精选好物", "size", 3)
+    )) {
+      var config = map("components", map("sidebar_settings", map("shop_card_config", cardCase.get("cfg"))));
+      for (boolean json : new boolean[] {false, true}) {
+        var finder = new ShopProductFinder(relatedItems);
+        var vars = map(
+          "theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "productFinder", finder
+        );
+        var tpl = Jsoup.parse(fragmentEngine.process("modules/widgets/shop-card", Set.of("response"), jsonContext(vars)))
+          .selectFirst("template[data-shop-sidebar-source]");
+        String label = "shop sidebar card " + cardCase.get("title") + " JSON=" + json;
+        check(tpl != null && cardCase.get("title").equals(Jsoup.parse(tpl.html()).selectFirst("h3").text()),
+          label + " resolves card heading");
+        check(Integer.valueOf((int) cardCase.get("size")).equals(finder.lastQuery.get("size")),
+          label + " clamps size to 1..6");
+      }
+    }
+
+    // 入口分发：仅单值 skyShopShowcase=1 且开启精选时只返回精选 <template>，其他情况走完整目录且不调用精选查询
+    var entryDoc = Jsoup.parse(Files.readString(root.resolve("templates/shop/products.html")), "", Parser.xmlParser());
+    var outerBlock = entryDoc.selectFirst("th\\:block");
+    var dispatchProbe = new Element("th:block").attr("th:with", outerBlock.attr("th:with"));
+    for (var child : outerBlock.children()) {
+      if (child.hasAttr("th:if")) {
+        dispatchProbe.appendChild(child.clone());
+      } else if (child.hasAttr("th:unless")) {
+        var catalogBranch = new Element("th:block").attr("th:unless", child.attr("th:unless")).attr("th:with", child.attr("th:with"));
+        catalogBranch.appendChild(child.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment"));
+        dispatchProbe.appendChild(catalogBranch);
+      }
+    }
+    var sampleProduct = map("id", "p1", "title", "精选样例", "description", "描述", "productType", "VIRTUAL",
+      "permalink", "/shop/products/p1", "coverImageUrl", null, "minPrice", 19, "maxPrice", 19, "minOriginalPrice", null);
+    for (var reqCase : List.of(
+      map("name", "missing", "showcase", null, "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "empty", "showcase", List.of(""), "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "blank", "showcase", List.of(" 1 "), "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "zero", "showcase", List.of("0"), "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "duplicate", "showcase", List.of("1", "1"), "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "duplicate-card", "showcase", List.of("card", "card"), "enable", true, "newEnable", null, "mode", "catalog"),
+      map("name", "single-legacy-enabled", "showcase", List.of("1"), "enable", true, "newEnable", null, "mode", "home"),
+      map("name", "single-new-enabled", "showcase", List.of("1"), "enable", false, "newEnable", true, "mode", "home"),
+      map("name", "single-new-override-off", "showcase", List.of("1"), "enable", true, "newEnable", false, "mode", "empty"),
+      map("name", "single-disabled", "showcase", List.of("1"), "enable", false, "newEnable", null, "mode", "empty"),
+      map("name", "sidebar-card", "showcase", List.of("card"), "enable", false, "newEnable", false, "mode", "card")
+    )) {
+      var pagesCfg = reqCase.get("newEnable") == null ? map()
+        : map("index", map("shop_settings", map("enable_shop", reqCase.get("newEnable"), "shop_title", "新精选", "shop_count", 2)));
+      var config = map("general", null, "components", map("post_lists", null, "sidebar_settings", map("shop_card_config", map("title", "商店卡片", "count", 2))),
+        "pages", pagesCfg, "plugins", map("shop",
+          map("basic_info", null, "display_settings", map("catalog_filter_layout", "sidebar"),
+            "home_showcase", map("enable", reqCase.get("enable"), "title", "精选好物", "count", 2))));
+      var query = map("categoryId", null, "keyword", null, "sort", null, "minPrice", null, "maxPrice", null,
+        "skyShopShowcase", reqCase.get("showcase"));
+      for (boolean json : new boolean[] {false, true}) {
+        var finder = new ShopProductFinder(List.of(sampleProduct));
+        var context = jsonContext(map(
+          "theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "site", site, "pluginFinder", new DisabledPluginFinder(), "productFinder", finder,
+          "productPage", map("items", List.of(sampleProduct), "total", 1, "totalPages", 1, "page", 1),
+          "categoryTree", List.of(), "param", query
+        ));
+        var html = fragmentEngine.process(dispatchProbe.outerHtml(), context);
+        var doc = Jsoup.parse(html);
+        String mode = (String) reqCase.get("mode");
+        String label = "shop showcase dispatch " + reqCase.get("name") + " JSON=" + json;
+        if ("catalog".equals(mode)) {
+          check(doc.select("[data-shop-catalog]").size() == 1, label + " renders full catalog");
+          check(doc.select("template[data-shop-home-source], template[data-shop-sidebar-source]").isEmpty(),
+            label + " omits hidden fragment templates");
+          check(finder.lastQuery == null, label + " skips showcase productFinder query");
+        } else if ("home".equals(mode)) {
+          check(doc.select("[data-shop-catalog]").isEmpty() && doc.select("script").isEmpty(), label + " skips catalog and scripts");
+          check(doc.select("template[data-shop-home-source]").size() == 1, label + " emits single showcase template");
+          check(finder.lastQuery != null, label + " queries productFinder once");
+        } else if ("card".equals(mode)) {
+          check(doc.select("[data-shop-catalog]").isEmpty() && doc.select("script").isEmpty(), label + " skips catalog and scripts");
+          check(doc.select("template[data-shop-sidebar-source]").size() == 1, label + " emits single sidebar card template");
+          check(finder.lastQuery != null, label + " queries productFinder once");
+        } else {
+          check(doc.select("[data-shop-catalog]").isEmpty() && doc.select("template[data-shop-home-source]").isEmpty(),
+            label + " emits empty response when showcase disabled");
+          check(finder.lastQuery == null, label + " skips productFinder when showcase disabled");
+        }
       }
     }
   }
@@ -797,7 +965,7 @@ public class TemplateDataChecks {
       "shop order locked renders access link form with CSRF");
     check(lockedDoc.selectFirst(".shop-order-locked__sent") != null, "shop order locked shows sent status");
 
-    // 2. 已支付已履约（会员态 canReceive + 未知履约类型 + 虚拟资源 + CDK + 残缺地址无多余空格）
+    // 2. 已支付已履约（会员态 canReceive + 商品小计/运费 + 未知履约类型 + 虚拟资源 + CDK + 残缺地址无多余空格）
     var paidOrder = map(
       "orderCode", "ORD2026120702",
       "paymentStatus", new ShopEnum("PAID"),
@@ -807,8 +975,9 @@ public class TemplateDataChecks {
       "createdAt", now, "paidAt", now, "fulfilledAt", now, "updatedAt", now,
       "customerNotes", "请尽快发货",
       "items", List.of(map("itemTitle", "旗舰主题", "itemImageUrl", null, "permalink", "/shop/products/theme",
-        "subscriptionMetadata", null, "unitPrice", 99.0, "quantity", 1, "subtotal", 99.0)),
-      "totalAmount", 99.0, "discountAmount", 10.0, "couponDiscountAmount", 5.0, "payableAmount", 84.0, "paidAmount", 84.0,
+        "subscriptionMetadata", null, "unitPrice", 100.0, "quantity", 1, "subtotal", 100.0)),
+      "subtotalAmount", 100.0, "shippingAmount", 12.0, "totalAmount", 112.0,
+      "discountAmount", null, "couponDiscountAmount", null, "payableAmount", 112.0, "paidAmount", null,
       "shippingAddress", map("province", "浙江省", "city", "", "district", null, "streetAddress", "西湖区 1 号",
         "lastName", "林", "firstName", "青", "contactPhone", "")
     );
@@ -833,6 +1002,8 @@ public class TemplateDataChecks {
     var receiveBtn = paidDoc.selectFirst("[data-shop-receive-open]");
     check(receiveBtn != null && receiveBtn.hasAttr("hidden") && "dialog".equals(receiveBtn.attr("aria-haspopup")),
       "shop order paid+fulfilled renders hidden dialog trigger for receive");
+    check(paidDoc.select(".sky-shop-order__total-line").eachText().equals(List.of("商品小计 ¥100.00", "运费 ¥12.00", "应付 ¥112.00")),
+      "shop order separates subtotal 100, shipping 12, and payable 112");
     check(paidDoc.select("h2.shop-card__title").eachText().contains("履约信息"),
       "shop order unknown fulfillment type falls back cleanly");
     check(paidDoc.select("a.shop-order-fulfillment__resource").size() == 2,
@@ -844,34 +1015,88 @@ public class TemplateDataChecks {
     check("林青".equals(paidDoc.selectFirst(".shop-order-address__contact").text()),
       "shop order contact omits trailing full-width space when phone empty");
 
-    // 3. 部分退款 + 空状态/空时间字段安全
-    var partialRefund = map(
-      "orderCode", "ORD2026120703",
-      "paymentStatus", new ShopEnum("PAID"),
-      "status", null,
-      "refundStatus", new ShopEnum("PARTIAL"),
-      "fulfillmentStatus", null,
-      "createdAt", null, "paidAt", now, "fulfilledAt", null, "updatedAt", null,
-      "customerNotes", null, "items", List.of(),
-      "totalAmount", null, "discountAmount", null, "couponDiscountAmount", null, "payableAmount", null, "paidAmount", 50.0,
-      "shippingAddress", null
-    );
-    var refundDoc = Jsoup.parse(fragmentEngine.process("shop/modules/order", jsonContext(map(
-      "theme", map("spec", spec), "_csrf", csrf, "locked", false, "authenticated", false,
-      "canPay", false, "canCancel", true, "order", partialRefund, "fulfillments", List.of()
+    // 2b. 已支付但整单未履约完成（即使单条物流已发货）：收货按钮必须隐藏
+    var unfulfilledPaid = new LinkedHashMap<>(paidOrder);
+    unfulfilledPaid.put("fulfillmentStatus", new ShopEnum("PARTIALLY_FULFILLED"));
+    var unfulfilledDoc = Jsoup.parse(fragmentEngine.process("shop/modules/order", jsonContext(map(
+      "theme", map("spec", spec), "_csrf", csrf, "locked", false, "authenticated", true,
+      "canPay", false, "canCancel", false, "order", unfulfilledPaid,
+      "fulfillments", List.of(map("type", new ShopEnum("SHIPPING"), "status", new ShopEnum("SHIPPED"), "labels", List.of(), "items", List.of()))
     ))));
-    check("部分退款".equals(refundDoc.selectFirst("[data-shop-order-state]").text()), "shop order renders partial refund badge");
-    check(refundDoc.selectFirst("[data-shop-receive-open]") == null, "shop order guest cannot receive");
-    check(refundDoc.selectFirst("[data-shop-cancel-open][hidden]") != null, "shop order cancel opener stays hidden without JS");
+    check(unfulfilledDoc.selectFirst("[data-shop-receive-open]") == null && unfulfilledDoc.selectFirst("[data-shop-receive-dialog]") == null,
+      "shop order hides receive controls when order fulfillmentStatus is not FULFILLED");
 
-    // 4. checkout-success 会员态与访客态
+    // 3. 费用明细矩阵：双优惠 ¥97、免邮 ¥0.00、未知运费+零元实付、旧订单无 subtotalAmount、部分与全额退款保留原实付且不臆算退款额
+    for (var feeCase : List.of(
+      map("name", "discounts-97",
+        "order", map("orderCode", "ORD-FEE-1", "paymentStatus", new ShopEnum("PENDING"), "status", new ShopEnum("OPEN"),
+          "refundStatus", new ShopEnum("NONE"), "fulfillmentStatus", null,
+          "createdAt", now, "paidAt", null, "fulfilledAt", null, "updatedAt", null, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", 100.0, "shippingAmount", 12.0, "totalAmount", 112.0,
+          "discountAmount", 5.0, "couponDiscountAmount", 10.0, "payableAmount", 97.0, "paidAmount", 0.0, "shippingAddress", null),
+        "lines", List.of("商品小计 ¥100.00", "运费 ¥12.00", "活动优惠 −¥5.00", "优惠券减免 −¥10.00", "应付 ¥97.00")),
+      map("name", "free-shipping",
+        "order", map("orderCode", "ORD-FEE-2", "paymentStatus", new ShopEnum("PENDING"), "status", new ShopEnum("OPEN"),
+          "refundStatus", new ShopEnum("NONE"), "fulfillmentStatus", null,
+          "createdAt", now, "paidAt", null, "fulfilledAt", null, "updatedAt", null, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", 49.0, "shippingAmount", 0.0, "totalAmount", 49.0,
+          "discountAmount", 0.0, "couponDiscountAmount", 0.0, "payableAmount", 49.0, "paidAmount", null, "shippingAddress", null),
+        "lines", List.of("商品小计 ¥49.00", "运费 ¥0.00", "应付 ¥49.00")),
+      map("name", "unknown-shipping-paid-zero",
+        "order", map("orderCode", "ORD-FEE-3", "paymentStatus", new ShopEnum("PAID"), "status", new ShopEnum("OPEN"),
+          "refundStatus", new ShopEnum("NONE"), "fulfillmentStatus", null,
+          "createdAt", now, "paidAt", now, "fulfilledAt", null, "updatedAt", null, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", 0.0, "shippingAmount", null, "totalAmount", 0.0,
+          "discountAmount", null, "couponDiscountAmount", null, "payableAmount", 0.0, "paidAmount", 0.0, "shippingAddress", null),
+        "lines", List.of("商品小计 ¥0.00", "应付 ¥0.00", "实付 ¥0.00")),
+      map("name", "legacy-total-only",
+        "order", map("orderCode", "ORD-FEE-4", "paymentStatus", new ShopEnum("PENDING"), "status", null,
+          "refundStatus", null, "fulfillmentStatus", null,
+          "createdAt", null, "paidAt", null, "fulfilledAt", null, "updatedAt", null, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", null, "shippingAmount", null, "totalAmount", 88.0,
+          "discountAmount", null, "couponDiscountAmount", null, "payableAmount", 88.0, "paidAmount", null, "shippingAddress", null),
+        "lines", List.of("订单总额 ¥88.00", "应付 ¥88.00")),
+      map("name", "partial-refund",
+        "order", map("orderCode", "ORD-FEE-5", "paymentStatus", new ShopEnum("PAID"), "status", null,
+          "refundStatus", new ShopEnum("PARTIAL"), "fulfillmentStatus", null,
+          "createdAt", null, "paidAt", now, "fulfilledAt", null, "updatedAt", null, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", 100.0, "shippingAmount", 12.0, "totalAmount", 112.0,
+          "discountAmount", null, "couponDiscountAmount", null, "payableAmount", 112.0, "paidAmount", 112.0, "shippingAddress", null),
+        "lines", List.of("商品小计 ¥100.00", "运费 ¥12.00", "应付 ¥112.00", "实付 ¥112.00", "退款状态 部分退款")),
+      map("name", "full-refund",
+        "order", map("orderCode", "ORD-FEE-6", "paymentStatus", new ShopEnum("REFUNDED"), "status", new ShopEnum("ARCHIVED"),
+          "refundStatus", new ShopEnum("FULL"), "fulfillmentStatus", new ShopEnum("FULFILLED"),
+          "createdAt", now, "paidAt", now, "fulfilledAt", now, "updatedAt", now, "customerNotes", null, "items", List.of(),
+          "subtotalAmount", 100.0, "shippingAmount", 0.0, "totalAmount", 100.0,
+          "discountAmount", null, "couponDiscountAmount", null, "payableAmount", 100.0, "paidAmount", 100.0, "shippingAddress", null),
+        "lines", List.of("商品小计 ¥100.00", "运费 ¥0.00", "应付 ¥100.00", "实付 ¥100.00", "退款状态 全额退款"))
+    )) {
+      var doc = Jsoup.parse(fragmentEngine.process("shop/modules/order", jsonContext(map(
+        "theme", map("spec", spec), "_csrf", csrf, "locked", false, "authenticated", false,
+        "canPay", false, "canCancel", true, "order", feeCase.get("order"), "fulfillments", List.of()
+      ))));
+      check(doc.select(".sky-shop-order__total-line").eachText().equals(feeCase.get("lines")),
+        "shop order fee breakdown " + feeCase.get("name") + " -> " + doc.select(".sky-shop-order__total-line").eachText());
+    }
+
+    // 4. checkout-success 覆盖显式 authenticated 与路由未传 authenticated（回退 #authentication / 空上下文）
     var successEntry = Jsoup.parse(Files.readString(root.resolve("templates/shop/checkout-success.html")), "", Parser.xmlParser());
     var successContent = successEntry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment").outerHtml();
-    var memberSuccess = Jsoup.parse(fragmentEngine.process(successContent, jsonContext(map("authenticated", true))));
-    check(memberSuccess.selectFirst("a[href='/uc/shop/orders']") != null, "checkout-success links member to orders");
-    var guestSuccess = Jsoup.parse(fragmentEngine.process(successContent, jsonContext(map("authenticated", false))));
-    check(guestSuccess.selectFirst("a[href='/uc/shop/orders']") == null && guestSuccess.selectFirst("a[href='/shop/products']") != null,
-      "checkout-success hides member link for guest");
+    for (var authCase : List.of(
+      map("name", "explicit-true", "vars", map("authenticated", true), "expectOrders", true),
+      map("name", "explicit-false", "vars", map("authenticated", false, "authentication", map("name", "member1")), "expectOrders", false),
+      map("name", "omitted-signed-in", "vars", map("authentication", map("name", "member1")), "expectOrders", true),
+      map("name", "omitted-anonymous", "vars", map("authentication", map("name", "anonymousUser")), "expectOrders", false),
+      map("name", "omitted-no-security", "vars", map(), "expectOrders", false)
+    )) {
+      @SuppressWarnings("unchecked")
+      var caseVars = (Map<String, Object>) authCase.get("vars");
+      var doc = Jsoup.parse(fragmentEngine.process(successContent, jsonContext(caseVars)));
+      boolean expectOrders = (boolean) authCase.get("expectOrders");
+      check((doc.selectFirst("a[href='/uc/shop/orders']") != null) == expectOrders
+        && doc.selectFirst("a[href='/shop/products']") != null,
+        "checkout-success " + authCase.get("name"));
+    }
   }
 
   public static class AuthorPageFinder {

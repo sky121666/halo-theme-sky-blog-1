@@ -88,6 +88,15 @@ if (catalog !== null) {
   expect(file, source.includes("data-shop-top-categories") && /<details\b[^>]*\bdata-shop-price-disclosure/.test(source), "顶部筛选包含分类和原生价格展开控件");
   expect(file, count(source, /shop\/modules\/catalog-filters :: desktopPrice\(/g) === 2, "两套桌面布局复用同一个价格表单");
   expect(file, source.includes("data-shop-results"), "目录保留可局部更新的结果区");
+  expect(file, !source.includes("homeSource"), "普通目录模块不得夹带首页精选模板查询");
+}
+
+const productsEntry = read("templates/shop/products.html");
+if (productsEntry !== null) {
+  const source = maskComments(productsEntry);
+  expect("templates/shop/products.html",
+    source.includes("skyShopShowcase") && source.includes("~{shop/modules/recommendations :: homeSource}"),
+    "目录入口模板需在外层按单值 skyShopShowcase=1 分发首页精选片段");
 }
 
 const settings = read("settings.yaml");
@@ -102,14 +111,29 @@ if (settings !== null) {
   const shopSection = settings.split(/\n\s+- \$formkit: group\n\s+name: shop\n/)[1]?.split(/\n\s+- \$formkit: group\n\s+name: visible_modules\n/, 1)[0] ?? "";
   expect("settings.yaml", shopSection.includes("name: enable_share") && shopSection.includes("id: sky_shop_enable_share"),
     "商城展示设置应包含商品详情分享开关 enable_share");
-  expect("settings.yaml", shopSection.includes("name: home_showcase") && shopSection.includes("key: sky_shop_home_showcase_title") && shopSection.includes("key: sky_shop_home_showcase_count"),
-    "首页精选分组应提供栏目名称与展示商品数配置");
+  expect("settings.yaml", !shopSection.includes("name: home_showcase"),
+    "首页精选配置应归入「页面 → 首页 → 内容模块 → 插件模块」，不得留在「插件 → 商城」");
+  const indexPlugins = settings.split("data-sky-home-plugins:")[1]?.split(/\n\s+- \$formkit: group\n\s+name: article\n/, 1)[0] ?? "";
+  expect("settings.yaml", indexPlugins.includes("name: shop_settings") && indexPlugins.includes("id: enable_shop")
+    && indexPlugins.includes("key: index_shop_settings_shop_title_field")
+    && indexPlugins.includes("key: index_shop_settings_shop_subtitle_field")
+    && indexPlugins.includes("key: index_shop_settings_shop_count_field"),
+    "首页插件模块应提供商店精选折叠卡（enable_shop、shop_title、shop_subtitle、shop_count）");
+  const recs = read("templates/shop/modules/recommendations.html");
+  if (recs !== null) {
+    const homeFragment = maskComments(recs).split('th:fragment="homeSource"')[1] ?? "";
+    expect("templates/shop/modules/recommendations.html", !homeFragment.includes("custom-styles"),
+      "首页精选片段应纯复用 main.css，不再向首页注入整份 shop.css");
+  }
+  expect("settings.yaml", settings.includes("value: shop_card") && settings.includes("name: shop_card_config"),
+    "侧边栏设置应包含可选商店卡片小工具及其参数");
   expect("settings.yaml", shopSection.includes('data-sky-settings-reveal: "sky_plugin_settings_section:editor sky_plugin_section:shop"') && settings.includes("id: sky-plugin-entry-shop"),
     "商城分组应接入表单校验失败回跳定位");
   const postListScopes = settings.split("id: sky_post_list_scopes\n")[1]?.split(/\n\s+- \$formkit:/, 1)[0] ?? "";
   expect("settings.yaml", postListScopes.includes("value: shop"), "文章列表与导航规则应包含商城页（shop）宿主");
   const homeLayoutOptions = settings.split("options: &sky_home_layout_options\n")[1]?.split(/\n\s+- \$cmp:/, 1)[0] ?? "";
-  expect("settings.yaml", homeLayoutOptions.includes("value: shop"), "首页自定义模块布局应包含商店精选（shop）模块");
+  expect("settings.yaml", homeLayoutOptions.includes("value: shop") && !homeLayoutOptions.includes("source: 插件 → 商城"),
+    "首页自定义模块布局应包含同表单联动的商店精选（shop）模块");
 }
 
 const productCard = read("templates/shop/modules/product-card.html");
@@ -147,8 +171,15 @@ if (product !== null) {
   expect(file, source.includes("shop/modules/cover :: placeholder"), "详情复用无图占位片段");
   expect(file, !/product\.minPrice[^{}\n]*\?\s*'INQUIRY'/.test(source), "详情不能按价格为空推断商品为询价");
   expect(file, source.includes('data-shop-mobile-kind=${pType}'), "手机购买栏保留商品类型以确定订阅与购买文案");
-  expect(file, source.includes("enableShare=") && /sky-shop-detail__top-right"\s+th:if="\$\{enableShare\}"/.test(source),
-    "商品详情页头分享按钮必须受 enable_share 开关控制");
+  expect(file, source.includes("enableShare=") && /<button\b[^>]*th:if="\$\{enableShare\}"[^>]*data-shop-share/.test(source)
+    && source.includes("icon-[heroicons--share]"),
+    "商品详情分享按钮必须受 enable_share 开关控制并使用 Heroicons 图标");
+}
+
+const catalogFilters = read("templates/shop/modules/catalog-filters.html");
+if (catalogFilters !== null) {
+  expect("templates/shop/modules/catalog-filters.html", !catalogFilters.includes('step="0.01"') && catalogFilters.includes('step="1"'),
+    "价格区间双滑块应使用整数步进 step=1（手动输入保持两位小数支持）");
 }
 
 const dock = read("templates/shop/modules/dock.html");
@@ -252,7 +283,8 @@ if (success !== null) {
   expect(file, /<title\b[^>]*th:text=/.test(source), "head 必须提供最终 <title>");
   expect(file, /<meta name="robots" content="noindex, nofollow"/.test(source), "订单提交结果不应被索引");
   expect(file, /<h1\b[^>]*>\s*订单已提交\s*<\/h1>/.test(source), "通用完成页只确认订单已提交");
-  expect(file, /th:if="\$\{authenticated == true\}"[^>]*th:href="@\{\/uc\/shop\/orders\}"/.test(source), "会员查看订单应直接到订单列表");
+  expect(file, /th:if="\$\{isSignedIn\}"[^>]*th:href="@\{\/uc\/shop\/orders\}"/.test(source) && source.includes("#authentication"),
+    "通用完成页需兼容缺失 authenticated 变量时的已登录会员入口");
   expect(file, !/202511080001|505\.00|2025-11-08/.test(source), "不得保留内置模板里写死的示例订单数据");
 }
 
@@ -263,6 +295,34 @@ if (navTemplate !== null) {
   expect(file, /data-shop-cart-link[\s\S]{0,160}\bhidden\b/.test(source), "导航购物车入口必须在 SSR 默认声明 hidden，防止商城禁用/非专业版首屏闪烁");
   expect(file, !/\bsite\.shop|\bglobalInfo\.shopDisabled|\bproductFinder\./.test(source), "导航禁止直连非专业版可能缺失的 Thymeleaf 属性，防止 SpEL 500 崩溃");
   expect(file, !/shop-cart\.(?:css|js)[^"']*\brev=/.test(source), "导航购物车资源不应保留临时硬编码 rev= 参数");
+}
+
+// 防止 Vite 8 / LightningCSS 因尾随 -webkit-backdrop-filter 吞掉标准 backdrop-filter，并禁止新增手写 <svg> 图标。
+for (const cssFile of [
+  "src/pages/shop/styles/tokens.css",
+  "src/pages/shop/styles/catalog.css",
+  "src/pages/shop/styles/covers.css",
+  "src/pages/shop/styles/detail.css",
+  "src/pages/shop/styles/trade.css",
+  "src/static/css/shop-filter-sidebar.css",
+  "src/static/css/shop-filter-toolbar.css",
+]) {
+  const css = read(cssFile);
+  if (css === null) continue;
+  expect(cssFile, !/\bbackdrop-filter\s*:[^;]+;\s*-webkit-backdrop-filter\s*:/m.test(css),
+    "-webkit-backdrop-filter 不得写在标准 backdrop-filter 之后（LightningCSS 会丢弃标准属性）");
+}
+for (const tplFile of [
+  ...modules,
+  "templates/shop/modules/product-card.html",
+  "templates/shop/modules/recommendations.html",
+  "templates/shop/modules/catalog-filters.html",
+  "templates/shop/modules/controls.html",
+  "templates/shop/modules/dock.html",
+]) {
+  const tpl = read(tplFile);
+  if (tpl === null) continue;
+  expect(tplFile, !/<svg\b/i.test(maskComments(tpl)), "商城模板图标应统一使用 Heroicons（icon-[heroicons--*]），禁止内联 <svg>");
 }
 
 // 购物车探测逻辑单元验证：覆盖全局禁用、非专业版与可用态（动态导入真实 TS 源模块）

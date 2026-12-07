@@ -7,6 +7,7 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import { migrateThemeSettings } from "./migrate-theme-settings.mjs";
+import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
 import { withLegacyAboutActions } from "../src/common/js/about-actions.js";
 
 test("旧版配置迁移保留排序、封面、浅色配色和显式关闭项", () => {
@@ -230,8 +231,8 @@ test("友链配置迁移将停用布局改为开放远景，并保留其他展�
   }
 });
 
-test("配置迁移完整保留商城设置、显式关闭项与首页商店精选排序", () => {
-  const shop = {
+test("配置迁移保留商城页面设置并将旧 home_showcase 迁入首页 shop_settings", () => {
+  const pageShop = {
     basic_info: { page_title: "工作室商店", page_subtitle: "", show_catalog_count: false },
     display_settings: {
       catalog_filter_layout: "toolbar",
@@ -242,10 +243,12 @@ test("配置迁移完整保留商城设置、显式关闭项与首页商店精�
       enable_3d_ring_gallery: false,
     },
     cover_fallback: { mode: "image", image: "/upload/shop-fallback.webp" },
-    home_showcase: { enable: true, title: "精选好物", count: 6 },
   };
   const input = {
-    plugins: { shop, visible_modules: { shop: false } },
+    plugins: {
+      shop: { ...pageShop, home_showcase: { enable: true, title: "精选好物", count: 6 } },
+      visible_modules: { shop: false },
+    },
     pages: { index: { index_layout: { enabled: true, modules: ["tabs_group", "shop", "links"] } } },
     components: {
       post_lists: {
@@ -255,11 +258,25 @@ test("配置迁移完整保留商城设置、显式关闭项与首页商店精�
     },
   };
   const migrated = migrateThemeSettings(input);
-  assert.deepEqual(migrated.plugins.shop, shop);
+  assert.deepEqual(migrated.plugins.shop, pageShop);
+  assert.deepEqual(migrated.pages.index.shop_settings, { enable_shop: true, shop_title: "精选好物", shop_count: 6 });
   assert.equal(migrated.plugins.visible_modules.shop, false);
   assert.deepEqual(migrated.pages.index.index_layout.modules, ["tabs_group", "shop", "links"]);
   assert.deepEqual(migrated.components.post_lists.overrides, input.components.post_lists.overrides);
   assert.deepEqual(migrateThemeSettings(migrated), migrated);
+
+  // 新旧并存时默认保留当前显式关闭值并报告冲突
+  const conflicts = [];
+  const mixed = migrateThemeSettings(
+    {
+      plugins: { shop: { home_showcase: { enable: true, title: "旧标题", count: 8 } } },
+      pages: { index: { shop_settings: { enable_shop: false, shop_title: "新标题" } } },
+    },
+    { onConflict: (field) => conflicts.push(field) },
+  );
+  assert.deepEqual(mixed.pages.index.shop_settings, { enable_shop: false, shop_title: "新标题", shop_count: 8 });
+  assert.equal(Object.hasOwn(mixed.plugins.shop, "home_showcase"), false);
+  assert.deepEqual(conflicts, ["pages.index.shop_settings.enable_shop", "pages.index.shop_settings.shop_title"]);
 });
 
 test("Swup 只替换设置变化的共享区，运行对应的挂载和页脚刷新", () => {
@@ -297,4 +314,13 @@ test("Swup 只替换设置变化的共享区，运行对应的挂载和页脚刷
     ["appearance", "font-siyuan-songti"], ["destroy", "footer"], ["replace", "footer", "updated-footer"],
     ["init", "updated-footer"], ["event", "sky:footer-updated"],
   ]);
+});
+
+test("settings.yaml 非标量 YAML 别名引用不超过 Halo SnakeYAML 上限 50", () => {
+  const raw = readFileSync(new URL("../settings.yaml", import.meta.url), "utf8");
+  const { nonScalarAliases } = countNonScalarYamlAliases(raw);
+  assert.ok(
+    nonScalarAliases <= 50,
+    `settings.yaml contains ${nonScalarAliases} non-scalar YAML aliases (SnakeYAML maxAliasesForCollections is 50)`,
+  );
 });
