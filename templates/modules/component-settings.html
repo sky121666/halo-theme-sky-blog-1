@@ -18,7 +18,8 @@
              (#this == 'ncm_card' and #vars.pluginFinder.available('plugin-ncm')) or
              (#this == 'steam_card' and #vars.pluginFinder.available('steam', '>=1.0.0')) or
              (#this == 'bangumi_card' and #vars.pluginFinder.available('plugin-bilibili-bangumi', '>=1.4.0')) or
-             (#this == 'online_stats' and #vars.pluginFinder.available('online', '>=1.0.5'))
+             (#this == 'online_stats' and #vars.pluginFinder.available('online', '>=1.0.5')) or
+             (#this == 'shop_card' and #ctx.getVariable('productFinder') != null)
            ]},
            showSidebar=${local?.display != 'off' and local?.display != false and !#lists.isEmpty(sidebarWidgets)},
            sidebarHasToc=${showSidebar and #lists.contains(sidebarWidgets, 'toc')}">

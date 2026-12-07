@@ -1380,6 +1380,14 @@ spec:
                 owner: widgets,
               }
             - {
+                label: 侧边栏 · 商店卡片,
+                value: widget-shop,
+                category: 组件,
+                keywords: "侧栏、商城、商品、好物",
+                scope: 各页面侧边栏的最新商品紧凑卡片。,
+                owner: widgets,
+              }
+            - {
                 label: 首页 · 内容组,
                 value: home,
                 category: 首页,
@@ -1428,6 +1436,15 @@ spec:
                 category: 首页,
                 keywords: "链接、友情链接",
                 scope: 首页友链预览模块的外框。,
+                owner: home,
+                page: home-page,
+              }
+            - {
+                label: 首页 · 商店精选,
+                value: home-shop,
+                category: 首页,
+                keywords: "商城、商店、商品、好物、Shop",
+                scope: 首页商店精选模块的外框。,
                 owner: home,
                 page: home-page,
               }
@@ -1526,7 +1543,7 @@ spec:
                 category: 插件,
                 plugin: 商城,
                 keywords: "商城、商品、购物车、结算、收银台、订单",
-                scope: 商城目录卡片、商品画廊、购买盒与购物车、结算、收银台和订单卡片。,
+                scope: 目录、商品、购物车、结算、收银台与订单卡片。,
                 owner: integration,
               }
             - {
@@ -1745,11 +1762,7 @@ spec:
                           id: visual_glow_pending
                           key: visual_glow_pending
                           ignore: true
-                          __raw__sectionsSchema: &sky_hidden_option_list
-                            outer:
-                              $el: div
-                              attrs: { hidden: true }
-                              children: $slots.default
+                          __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                           children:
                             - $formkit: hidden
                               for: [target, index, "$get(visual_glow_catalog).value"]
@@ -1996,7 +2009,7 @@ spec:
           id: '$: $overrideArray + "_assigned_hosts"'
           key: $overrideArray
           ignore: true
-          __raw__sectionsSchema: *sky_hidden_option_list
+          __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
           children:
             - $formkit: hidden
               for: [entry, index, "$get($overrideArray).value"]
@@ -2066,6 +2079,9 @@ spec:
               type_num: 1
               status: 2
               size: 6
+            shop_card_config:
+              title: 精选好物
+              count: 3
           children:
             - $formkit: radio
               __raw__outer-class: *sky_settings_choice_outer_class
@@ -2106,6 +2122,7 @@ spec:
                 - { label: &widget_ncm_card 网抑云播放器, value: ncm_card }
                 - { label: &widget_bangumi_card 追番卡片, value: bangumi_card }
                 - { label: &widget_online_stats 在线统计, value: online_stats }
+                - { label: &widget_shop_card 商店卡片, value: shop_card }
             - $el: details
               attrs:
                 class: sky-settings-details
@@ -2129,6 +2146,7 @@ spec:
                         - { label: 归档导航, value: archives }
                         - { label: 追番卡片, value: bangumi }
                         - { label: 网抑云播放器, value: ncm }
+                        - { label: 商店卡片, value: shop }
                     - $formkit: number
                       name: popular_posts_count
                       label: 热门文章数量
@@ -2294,6 +2312,35 @@ spec:
                         outer:
                           attrs:
                             hidden: $get(sky_sidebar_widget_options).value !== 'bangumi'
+                    - $formkit: group
+                      name: shop_card_config
+                      label: 商店卡片
+                      value:
+                        title: 精选好物
+                        count: 3
+                      children:
+                        - $formkit: text
+                          name: title
+                          label: 卡片标题
+                          value: 精选好物
+                          placeholder: 精选好物
+                          validation: length:0,40
+                        - $formkit: number
+                          name: count
+                          label: 展示数量
+                          __raw__outer-class: *sky_settings_number_outer_class
+                          wrapper-class: *sky_settings_number_wrapper_class
+                          __raw__inner-class: *sky_settings_number_inner_class
+                          __raw__input-class: *sky_settings_number_input_class
+                          value: 3
+                          min: 1
+                          max: 6
+                          step: 1
+                          validation: number|between:1,6
+                      __raw__sectionsSchema:
+                        outer:
+                          attrs:
+                            hidden: $get(sky_sidebar_widget_options).value !== 'shop'
 
           __raw__sectionsSchema:
             outer:
@@ -2425,6 +2472,7 @@ spec:
                         - { label: *widget_ncm_card, value: ncm_card }
                         - { label: *widget_bangumi_card, value: bangumi_card }
                         - { label: *widget_online_stats, value: online_stats }
+                        - { label: *widget_shop_card, value: shop_card }
                         - { label: 文章目录（文章详情页）, value: toc }
                         - { label: 归档导航（归档页）, value: archive_sidebar }
                       if: $value && $get(sidebar_suites_use_widgets).value
@@ -2507,7 +2555,7 @@ spec:
                       key: sidebar_available_override_pages
                       if: $value
                       ignore: true
-                      __raw__sectionsSchema: *sky_hidden_option_list
+                      __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                       children:
                         - $formkit: hidden
                           for: [page, index, *sidebar_hosts]
@@ -2841,7 +2889,7 @@ spec:
                       key: dock_available_override_pages
                       if: $value
                       ignore: true
-                      __raw__sectionsSchema: *sky_hidden_option_list
+                      __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                       children:
                         - $formkit: hidden
                           for: [page, index, *dock_hosts]
@@ -3133,7 +3181,7 @@ spec:
                       key: share_available_override_pages
                       if: $value
                       ignore: true
-                      __raw__sectionsSchema: *sky_hidden_option_list
+                      __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                       children:
                         - $formkit: hidden
                           for: [page, index, *share_hosts]
@@ -3501,7 +3549,7 @@ spec:
                           key: post_list_available_override_pages
                           if: $value
                           ignore: true
-                          __raw__sectionsSchema: *sky_hidden_option_list
+                          __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                           children:
                             - $formkit: hidden
                               for: [page, index, "$get(sky_post_list_scopes).value"]
@@ -3731,7 +3779,7 @@ spec:
                   id: nav_show_shop_cart
                   name: show_shop_cart
                   label: 购物车入口
-                  help: 需要 Halo 商城版；商城路由不存在时自动隐藏。
+                  help: 商城未启用时自动隐藏。
                   value: true
                 - $formkit: iconify
                   preserve: true
@@ -4448,6 +4496,11 @@ spec:
               docs_title: 文档中心
               docs_subtitle: Documentation
               docs_count: 6
+            shop_settings:
+              enable_shop: false
+              shop_title: 商店新上架
+              shop_subtitle: Featured Shop
+              shop_count: 4
           children:
             - $formkit: radio
               id: sky_home_section
@@ -4495,7 +4548,7 @@ spec:
                       - { label: 文章与瞬间, value: tabs_group }
                       - { label: 图库, value: gallery }
                       - { label: 友链, value: links }
-                      - { label: 商店精选, value: shop, source: 插件 → 商城 }
+                      - { label: 商店精选, value: shop }
                 - $cmp: SkyBlogHomeLayoutNotice
                   if: $get(index_enable_custom_layout).value === true
                   key: sky_home_layout_excluded_summary
@@ -4514,7 +4567,7 @@ spec:
                           else: "$: undefined"
                       gallery: $get(enable_gallery).value
                       links: $get(enable_links).value
-                      shop: "$get(sky_home_content_status).value.shopShowcaseEnabled"
+                      shop: $get(enable_shop).value
               __raw__sectionsSchema:
                 outer:
                   attrs:
@@ -4999,13 +5052,12 @@ spec:
                 - $formkit: hidden
                   id: sky_home_content_status
                   ignore: true
-                  value: { pluginsLoaded: false, githubConfigured: null, shopShowcaseEnabled: null, moments: "", photos: "", links: "", docs: "" }
+                  value: { pluginsLoaded: false, githubConfigured: null, moments: "", photos: "", links: "", docs: "", shop: "" }
                 - $cmp: SkyBlogHomeContentStatus
                   props:
                     stateId: sky_home_content_status
                     active: '$get(sky_page_section).value === "index" && $get(sky_home_section).value === "modules"'
                     checkGithub: '$get(index_show_heatmap).value === true && $get(sky_home_heatmap_type).value === "github"'
-                    checkShop: '$get(sky_page_section).value === "index" && $get(sky_home_section).value === "layout" && $get(index_enable_custom_layout).value === true'
                 - $el: details
                   attrs:
                     class: sky-settings-details sky-home-content-card
@@ -5032,10 +5084,7 @@ spec:
                           value:
                             show_posts: true
                             post_count: 8
-                          __raw__sectionsSchema: &sky_home_content_group
-                            outer:
-                              $el: div
-                              children: $slots.default
+                          __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                           children:
                             - $el: div
                               attrs: { class: sky-settings-switch-number-row }
@@ -5067,7 +5116,7 @@ spec:
                             show_moments_tab: true
                             moments_count: 6
                             list_style: two_columns
-                          __raw__sectionsSchema: *sky_home_content_group
+                          __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                           children:
                             - $el: div
                               attrs: { class: sky-settings-switch-number-row }
@@ -5122,7 +5171,7 @@ spec:
                   value:
                     show_heatmap: true
                     heatmap_type: github
-                  __raw__sectionsSchema: *sky_home_content_group
+                  __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                   children:
                     - $cmp: SkyBlogHomeTabOptions
                       children:
@@ -5225,14 +5274,15 @@ spec:
                           children: >-
                             $: " · " + (($get(enable_gallery).value === true && $get(sky_home_content_status).value.photos === "" && 1 || 0) +
                             ($get(enable_links).value === true && $get(sky_home_content_status).value.links === "" && 1 || 0) +
-                            ($get(enable_docs).value === true && $get(sky_home_content_status).value.docs === "" && 1 || 0)) + " 个已开启"
+                            ($get(enable_docs).value === true && $get(sky_home_content_status).value.docs === "" && 1 || 0) +
+                            ($get(enable_shop).value === true && $get(sky_home_content_status).value.shop === "" && 1 || 0)) + " 个已开启"
                     - $formkit: group
                       name: gallery_settings
                       value:
                         enable_gallery: true
                         gallery_title: "图库"
                         gallery_subtitle: "Focus Moments"
-                      __raw__sectionsSchema: *sky_home_content_group
+                      __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
                         - $el: details
                           attrs:
@@ -5278,7 +5328,7 @@ spec:
                         links_subtitle: "Friends & Partners"
                         links_groups: []
                         links_count: 0
-                      __raw__sectionsSchema: *sky_home_content_group
+                      __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
                         - $el: details
                           attrs:
@@ -5355,7 +5405,7 @@ spec:
                         docs_title: "文档中心"
                         docs_subtitle: "Documentation"
                         docs_count: 6
-                      __raw__sectionsSchema: *sky_home_content_group
+                      __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
                         - $el: details
                           attrs:
@@ -5410,6 +5460,75 @@ spec:
                                   if: $get(enable_docs).value && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.docs === ""
                                   label: 模块副标题
                                   value: "Documentation"
+                    - $formkit: group
+                      name: shop_settings
+                      value:
+                        enable_shop: false
+                        shop_title: "商店新上架"
+                        shop_subtitle: "Featured Shop"
+                        shop_count: 4
+                      __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+                      children:
+                        - $el: details
+                          attrs:
+                            class: sky-settings-details sky-home-content-card
+                            data-sky-home-card: shop
+                            data-sky-settings-reveal: "sky_home_section:modules"
+                            data-sky-settings-section: 首页 · 商店精选
+                          children:
+                            - $el: summary
+                              children:
+                                - $el: span
+                                  children: 商店精选 · Shop
+                                - $el: span
+                                  attrs: { class: sky-home-content-state }
+                                  children: '$: $get(sky_home_content_status).value.shop || ($get(enable_shop).value === true && "已开启" || "已关闭")'
+                            - $el: div
+                              attrs: { class: sky-home-content-panel }
+                              children:
+                                - $el: div
+                                  attrs: { class: sky-settings-switch-number-row }
+                                  children:
+                                    - $formkit: switch
+                                      id: enable_shop
+                                      name: enable_shop
+                                      label: 显示模块
+                                      __raw__outer-class: *sky_settings_inline_switch_outer_class
+                                      wrapper-class: *sky_settings_inline_switch_wrapper_class
+                                      value: false
+                                    - $formkit: number
+                                      preserve: true
+                                      name: shop_count
+                                      key: index_shop_settings_shop_count_field
+                                      if: $get(enable_shop).value === true && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.shop === ""
+                                      label: 显示数量
+                                      __raw__outer-class: *sky_settings_number_outer_class
+                                      wrapper-class: *sky_settings_number_wrapper_class
+                                      __raw__inner-class: *sky_settings_number_inner_class
+                                      __raw__input-class: *sky_settings_number_input_class
+                                      value: 4
+                                      min: 2
+                                      max: 8
+                                      step: 1
+                                      validation: number|between:2,8
+                                - $formkit: text
+                                  preserve: true
+                                  name: shop_title
+                                  key: index_shop_settings_shop_title_field
+                                  if: $get(enable_shop).value === true && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.shop === ""
+                                  label: 模块标题
+                                  value: "商店新上架"
+                                  placeholder: "商店新上架"
+                                  validation: length:0,40
+                                - $formkit: text
+                                  preserve: true
+                                  name: shop_subtitle
+                                  key: index_shop_settings_shop_subtitle_field
+                                  if: $get(enable_shop).value === true && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.shop === ""
+                                  label: 模块副标题
+                                  value: "Featured Shop"
+                                  placeholder: "Featured Shop"
+                                  validation: length:0,60
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -7293,15 +7412,11 @@ spec:
             cover_fallback:
               mode: placeholder
               image: ""
-            home_showcase:
-              enable: false
-              title: 商店新上架
-              count: 4
           children:
             - $el: p
               attrs:
-                class: mb-3 max-w-lg text-sm text-gray-600
-              children: 适用于 Halo 商业版商城；商城总开关与支付/游客结算在 Halo「系统设置」管理。导航购物车、悬浮栏、分享渠道和分类导航样式在「公共组件」设置，卡片光晕在「视觉系统」设置。
+                class: sky-settings-note
+              children: 启用与支付在 Halo「系统设置」管理。
             - $formkit: group
               name: basic_info
               label: 商店页头
@@ -7311,19 +7426,16 @@ spec:
                   label: 主标题
                   value: 精选商店
                   placeholder: 精选商店
-                  help: 同时用作商品目录页的页面标题与 SEO 标题。留空时回退为「精选商店」。
                   validation: length:0,40
                 - $formkit: text
                   name: page_subtitle
                   label: 副标题
                   value: 数字主题、插件工具、精选出版物与工作室好物
-                  placeholder: 数字主题、插件工具、精选出版物与工作室好物
-                  help: 显示在目录主标题下方并用于目录页描述。清空后隐藏副标题。
+                  placeholder: 留空则隐藏
                   validation: length:0,120
                 - $formkit: switch
                   name: show_catalog_count
                   label: 显示商品数量
-                  help: 未启用筛选条件时，在标题旁显示当前商品总数。
                   value: true
             - $formkit: group
               name: display_settings
@@ -7341,7 +7453,7 @@ spec:
                   wrapper-class: *sky_settings_preview_wrapper_class
                   __raw__sectionsSchema: *sky_settings_preview_label
                   value: sidebar
-                  help: 左侧常驻分类和价格，或在顶部显示分类并按需展开价格。手机统一使用筛选抽屉。
+                  help: 移动端统一为筛选抽屉。
                   options:
                     - label: 左侧筛选栏
                       value: sidebar
@@ -7353,19 +7465,21 @@ spec:
                   name: enable_share
                   id: sky_shop_enable_share
                   label: 显示分享按钮
-                  help: 同时控制商品详情页头与悬浮栏的分享入口；分享渠道在「公共组件 → 分享规则」按商品详情页配置。
+                  help: 渠道见「公共组件 → 分享方式」。
                   value: true
                 - $formkit: switch
                   name: enable_related_products
                   id: sky_shop_enable_related_products
                   label: 商品详情推荐
-                  help: 在商品详情底部优先展示同分类商品，不足时回退为「更多商品」。
                   value: true
                 - $formkit: number
                   name: related_count
                   key: sky_shop_related_count
                   label: 推荐商品数
-                  help: 建议为 2–8 个；桌面端每行展示 4 张紧凑卡片。
+                  __raw__outer-class: *sky_settings_number_outer_class
+                  wrapper-class: *sky_settings_number_wrapper_class
+                  __raw__inner-class: *sky_settings_number_inner_class
+                  __raw__input-class: *sky_settings_number_input_class
                   value: 4
                   min: 2
                   max: 8
@@ -7376,12 +7490,12 @@ spec:
                 - $formkit: switch
                   name: enable_guest_cart_badge
                   label: 游客购物车角标
-                  help: Halo 开启游客结算后，显示游客当前会话的购物车数量。关闭时不主动探测游客结算配置。
+                  help: 需开启 Halo 游客结算。
                   value: true
                 - $formkit: switch
                   name: enable_3d_ring_gallery
                   label: 多图环视画廊
-                  help: 桌面端且商品拥有 3 张及以上可用图片时启用轻景深环视；手机和减弱动态效果模式保持平面浏览。
+                  help: 桌面端 ≥3 张图片生效。
                   value: true
             - $formkit: group
               name: cover_fallback
@@ -7393,7 +7507,6 @@ spec:
                   key: sky_shop_cover_fallback_mode
                   outer-class: sky-setting-segments
                   label: 商品缺图时
-                  help: 商品未设置封面或原图加载失败时使用。
                   value: placeholder
                   options:
                     - label: 简洁占位
@@ -7406,42 +7519,11 @@ spec:
                   preserve: true
                   if: $get(sky_shop_cover_fallback_mode).value === 'image'
                   label: 回退图片
-                  help: 从附件选择、上传图片，或用「自定义链接」填写图片地址。建议使用方形图片。
+                  help: 建议方形图片。
                   width: 10rem
                   aspectRatio: 1/1
                   accepts: ["image/*"]
                   value: ""
-            - $formkit: group
-              name: home_showcase
-              label: 首页精选
-              children:
-                - $formkit: switch
-                  name: enable
-                  id: sky_shop_home_showcase_enable
-                  label: 在首页展示精选商品
-                  help: 商城启用时异步展示近期上架商品。如首页开启了「自定义模块布局」，请在「页面 → 首页 → 模块布局」加入「商店精选」并调整顺序。
-                  value: false
-                - $formkit: text
-                  name: title
-                  key: sky_shop_home_showcase_title
-                  label: 栏目名称
-                  value: 商店新上架
-                  placeholder: 商店新上架
-                  validation: length:0,40
-                  if: $get(sky_shop_home_showcase_enable).value === true
-                  preserve: true
-                - $formkit: number
-                  name: count
-                  key: sky_shop_home_showcase_count
-                  label: 展示商品数
-                  help: 可填 2–8 个，默认 4 个。
-                  value: 4
-                  min: 2
-                  max: 8
-                  step: 1
-                  validation: number|between:2,8
-                  if: $get(sky_shop_home_showcase_enable).value === true
-                  preserve: true
           __raw__sectionsSchema:
             outer:
               attrs:
@@ -7453,7 +7535,7 @@ spec:
         - $formkit: group
           name: visible_modules
           label: 设置入口管理
-          help: 选择在主题设置中显示的插件入口。商城的启用和停用在 Halo「系统设置」中管理。
+          help: 选择在此显示的插件入口；商城启停见 Halo「系统设置」。
           inner-class: "$reset sky-settings-switch-grid"
           value:
             links: true

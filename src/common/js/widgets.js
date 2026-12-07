@@ -30,11 +30,14 @@ export async function prepareWidgets(doc, alpine) {
     }
   }
   if (!requested.size) return;
-  const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard } = await import("./widget-components.js");
+  const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard, registerShopCard } = await import(
+    "./widget-components.js"
+  );
   const widgets = {
     githubHeatmap: registerGithubHeatmap,
     articleHeatmap: registerArticleHeatmap,
     steamCard: registerSteamCard,
+    shopCard: registerShopCard,
   };
   for (const name of requested) {
     if (!Object.hasOwn(widgets, name) || widgetRegistrations.has(name)) continue;

@@ -1,5 +1,5 @@
 import { getNode } from "@formkit/core";
-import { defineComponent, h, onBeforeUnmount, Teleport, watch } from "vue";
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, Teleport, watch } from "vue";
 
 // These minimum versions match the homepage widget templates.
 const homePlugins = {
@@ -31,12 +31,21 @@ async function fetchJson(url, signal) {
   return response.json();
 }
 
+function shopMessage(globalInfo) {
+  if (!globalInfo) return "";
+  if (globalInfo.shopDisabled === false) return "";
+  return globalInfo.shopDisabled === true ? "商城已停用" : "未启用商城";
+}
+
 export const SkyBlogHomeContentStatus = defineComponent({
-  props: { active: Boolean, checkGithub: Boolean, checkShop: Boolean, stateId: String },
+  props: { active: Boolean, checkGithub: Boolean, stateId: String },
   setup(props) {
+    const anchor = ref(null);
     const controller = new AbortController();
     let requestedPlugins = false;
     let requestedThemeConfig = false;
+    let themeConfigInFlight = false;
+    let resizeObserver = null;
 
     function update(patch) {
       if (controller.signal.aborted) return;
@@ -44,41 +53,79 @@ export const SkyBlogHomeContentStatus = defineComponent({
       if (state) void state.input({ ...state.value, ...patch }, false);
     }
 
+    function shouldCheckThemeConfig() {
+      return props.active && props.checkGithub;
+    }
+
+    function refreshThemeConfig() {
+      if (themeConfigInFlight || controller.signal.aborted) return;
+      requestedThemeConfig = true;
+      themeConfigInFlight = true;
+      void fetchJson("/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config", controller.signal)
+        .then(({ general }) =>
+          update({
+            githubConfigured: Boolean(general?.github?.username?.trim()),
+          }),
+        )
+        .catch(() => {})
+        .finally(() => {
+          themeConfigInFlight = false;
+        });
+    }
+
     watch(
-      () => [props.active, props.checkGithub, props.checkShop],
-      ([active, checkGithub, checkShop]) => {
+      () => [props.active, props.checkGithub],
+      ([active, checkGithub]) => {
         if (active && !requestedPlugins) {
           requestedPlugins = true;
-          void fetchJson("/apis/api.console.halo.run/v1alpha1/plugins?size=0", controller.signal)
-            .then(({ items, last }) => {
-              if (!Array.isArray(items) || last !== true) return {};
-              const plugins = new Map(items.map((plugin) => [plugin.metadata.name, plugin]));
-              const messages = Object.entries(homePlugins).map(([key, [name, minimumVersion]]) => [
-                key,
-                pluginMessage(plugins.get(name), minimumVersion),
-              ]);
-              return Object.fromEntries(messages);
-            })
-            .catch(() => ({}))
-            .then((messages) => update({ ...messages, pluginsLoaded: true }));
+          void Promise.all([
+            fetchJson("/apis/api.console.halo.run/v1alpha1/plugins?size=0", controller.signal)
+              .then(({ items, last }) => {
+                if (!Array.isArray(items) || last !== true) return {};
+                const plugins = new Map(items.map((plugin) => [plugin.metadata.name, plugin]));
+                const messages = Object.entries(homePlugins).map(([key, [name, minimumVersion]]) => [
+                  key,
+                  pluginMessage(plugins.get(name), minimumVersion),
+                ]);
+                return Object.fromEntries(messages);
+              })
+              .catch(() => ({})),
+            fetchJson("/actuator/globalinfo", controller.signal)
+              .then((info) => ({ shop: shopMessage(info) }))
+              .catch(() => ({})),
+          ]).then(([pluginMessages, shopStatus]) =>
+            update({ ...pluginMessages, ...shopStatus, pluginsLoaded: true }),
+          );
         }
-        if (((active && checkGithub) || checkShop) && !requestedThemeConfig) {
-          requestedThemeConfig = true;
-          void fetchJson("/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config", controller.signal)
-            .then(({ general, plugins }) =>
-              update({
-                githubConfigured: Boolean(general?.github?.username?.trim()),
-                shopShowcaseEnabled: plugins?.shop?.home_showcase?.enable === true,
-              }),
-            )
-            .catch(() => {});
+        if (active && checkGithub && !requestedThemeConfig) {
+          refreshThemeConfig();
         }
       },
       { immediate: true, flush: "post" },
     );
 
-    onBeforeUnmount(() => controller.abort());
-    return () => null;
+    onMounted(() => {
+      const form = anchor.value?.closest("form");
+      if (!form || typeof ResizeObserver !== "function") return;
+      let wasHidden = form.getClientRects().length === 0;
+      resizeObserver = new ResizeObserver(() => {
+        const isHidden = form.getClientRects().length === 0;
+        if (isHidden) {
+          wasHidden = true;
+          requestedThemeConfig = false;
+        } else if (wasHidden) {
+          wasHidden = false;
+          if (shouldCheckThemeConfig()) refreshThemeConfig();
+        }
+      });
+      resizeObserver.observe(form);
+    });
+
+    onBeforeUnmount(() => {
+      resizeObserver?.disconnect();
+      controller.abort();
+    });
+    return () => h("span", { ref: anchor, hidden: true });
   },
 });
 

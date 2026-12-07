@@ -17,8 +17,8 @@
         <th:block th:replace="~{modules/card-glow :: target(${visual.components}, |${plugin.key}-page|, |:where(#swup[data-page='${plugin.key}']) .sky-glow-card[data-glow-owner='${plugin.value}']|)}" />
       </th:block>
       <th:block th:each="targetId : ${ {'nav-bar', 'nav-dropdown', 'nav-account', 'nav-drawer',
-        'widget-author', 'widget-welcome', 'widget-steam', 'widget-bangumi', 'widget-ncm',
-        'home-heatmap', 'home-docs', 'home-gallery', 'home-links', 'post-toc'} }">
+        'widget-author', 'widget-welcome', 'widget-steam', 'widget-bangumi', 'widget-ncm', 'widget-shop',
+        'home-heatmap', 'home-docs', 'home-gallery', 'home-links', 'home-shop', 'post-toc'} }">
         <th:block th:replace="~{modules/card-glow :: target(${visual.components}, ${targetId}, |.sky-glow-card[data-glow-owner][data-glow-component='${targetId}']|)}" />
       </th:block>
     </th:block>

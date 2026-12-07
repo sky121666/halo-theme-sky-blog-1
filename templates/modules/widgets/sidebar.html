@@ -55,5 +55,9 @@
       <th:block th:replace="~{modules/widgets/online-stats :: online}" />
     </th:block>
 
+    <th:block th:if="${widgetType eq 'shop_card'}">
+      <th:block th:replace="~{modules/widgets/shop-card :: card}" />
+    </th:block>
+
   </th:block>
 </th:block>

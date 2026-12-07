@@ -1,4 +1,5 @@
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
+import { mountShopCovers, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
 
 export function registerGithubHeatmap(Alpine) {
   Alpine.data('githubHeatmap', () => ({
@@ -585,4 +586,65 @@ export function registerSteamCard(Alpine) {
               this._abortController = null;
             },
           }));
+}
+
+export function registerShopCard(Alpine) {
+  Alpine.data("shopCard", () => ({
+    _abortController: null,
+    _coverController: null,
+    _loaded: false,
+    _destroyed: false,
+
+    init() {
+      void this.load();
+    },
+
+    async load() {
+      const root = this.$root;
+      if (this._loaded || this._abortController || this._destroyed || !root?.isConnected) return;
+      const controller = new AbortController();
+      this._abortController = controller;
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]);
+      try {
+        const source = new URL(root.dataset.shopSource || "", window.location.href);
+        if (source.origin !== window.location.origin || source.searchParams.get("skyShopShowcase") !== "card") return;
+        const info = await readSharedGlobalInfo("/actuator/globalinfo");
+        if (controller.signal.aborted || info?.shopDisabled !== false) return;
+        const response = await fetch(source, {
+          headers: { Accept: "text/html" },
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "error",
+          signal,
+        });
+        if (!response.ok) return;
+        const html = await response.text();
+        if (controller.signal.aborted || this._destroyed || !root.isConnected || this._loaded) return;
+        const template = new DOMParser()
+          .parseFromString(html, "text/html")
+          .querySelector("template[data-shop-sidebar-source]");
+        if (!template?.content.childElementCount) return;
+        const host = this.$refs.card;
+        if (!host) return;
+        this._coverController?.abort();
+        this._coverController = new AbortController();
+        host.replaceChildren(root.ownerDocument.importNode(template.content, true));
+        mountShopCovers({ content: host, signal: this._coverController.signal });
+        this._loaded = true;
+        root.hidden = false;
+      } catch {
+        // 商城可选：不可用或离页取消时保持静默隐藏。
+      } finally {
+        if (this._abortController === controller) this._abortController = null;
+      }
+    },
+
+    destroy() {
+      this._destroyed = true;
+      this._abortController?.abort();
+      this._abortController = null;
+      this._coverController?.abort();
+      this._coverController = null;
+    },
+  }));
 }

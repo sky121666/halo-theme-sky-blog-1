@@ -19,7 +19,11 @@
                    tabsOrder = ${contentSettings.tabs_order ?: {'posts', 'moments'}},
                    postCount = ${postSettings.post_count ?: 8},
                    momentsCount = ${momentsSettings.moments_count ?: 6},
-                   momentsListStyle = ${momentsSettings.list_style ?: 'two_columns'}"
+                   momentsListStyle = ${momentsSettings.list_style ?: 'two_columns'},
+                   indexShopCfg = ${indexCfg?.['shop_settings']},
+                   legacyShopHome = ${theme.config?.['plugins']?.['shop']?.['home_showcase']},
+                   hasNewShopEnable = ${indexShopCfg?.['enable_shop'] != null and indexShopCfg['enable_shop'].toString() != 'null'},
+                   showHomeShop = ${(hasNewShopEnable ? indexShopCfg['enable_shop'].toString() == 'true' : legacyShopHome?.['enable']?.toString() == 'true') and #ctx.getVariable('productFinder') != null}"
 >
   <!-- prettier-ignore -->
   <div data-index-content th:class="${indexHasScene} ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 lg:pt-24 lg:pb-12' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 lg:pt-8 lg:pb-12'">
@@ -48,7 +52,7 @@
               <th:block th:case="'links'" th:insert="~{modules/widgets/links :: links(context='main')}" />
               <th:block th:case="'shop'">
                 <div hidden data-shop-home-showcase="main"
-                  th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
+                  th:if="${showHomeShop}"
                   th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
               </th:block>
             </th:block>
@@ -69,7 +73,7 @@
     <th:block th:unless="${theme.config.pages.index.index_layout?.enabled}">
       <!-- 商店精选模块 -->
       <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase="wide"
-        th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
+        th:if="${showHomeShop}"
         th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
 
       <!-- 图库模块 -->

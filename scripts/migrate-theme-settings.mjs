@@ -149,6 +149,19 @@ function normalizeCurrentSettings(config, policy) {
   if (["modern", "celestial", "folio", "classic", "terrain", "fold"].includes(directory?.layout_mode)) {
     directory.layout_mode = "land";
   }
+  const legacyShopHome = isRecord(config.plugins?.shop) ? take(config.plugins.shop, "home_showcase") : undefined;
+  if (isRecord(legacyShopHome)) {
+    const mapped = {};
+    if (Object.hasOwn(legacyShopHome, "enable")) mapped.enable_shop = legacyShopHome.enable;
+    if (Object.hasOwn(legacyShopHome, "title")) mapped.shop_title = legacyShopHome.title;
+    if (Object.hasOwn(legacyShopHome, "count")) mapped.shop_count = legacyShopHome.count;
+    if (Object.keys(mapped).length) {
+      pages.index ??= {};
+      pages.index.shop_settings = pages.index.shop_settings == null
+        ? mapped
+        : mergeSettings(pages.index.shop_settings, mapped, policy, "pages.index.shop_settings");
+    }
+  }
   return config;
 }
 
