@@ -36,7 +36,7 @@
       >
         <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-2 sm:gap-4 sm:px-6 lg:px-8">
           <!-- Logo 区域 -->
-          <div class="flex-shrink-0">
+          <div class="flex-shrink-0" data-sky-nav-brand>
             <a th:href="@{/}" class="flex items-center gap-2.5 text-lg font-bold sm:text-xl">
               <th:block th:replace="~{modules/logo :: icon('w-8 h-8')}" />
               <th:block th:replace="~{modules/logo :: title}" />
@@ -140,7 +140,7 @@
           </div>
 
           <!-- 功能区域（右侧操作区） -->
-          <div class="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+          <div class="flex flex-shrink-0 items-center gap-1.5 sm:gap-2" data-sky-nav-tools>
             <!-- 搜索功能：兼容 PluginSearchWidget v1.7.1，入口只调用全局 SearchWidget.open()。 -->
             <div
               th:if="${theme.config.components.nav.right_settings.show_search and pluginFinder.available('PluginSearchWidget', '>=1.7.1')}"
@@ -169,6 +169,47 @@
                 </th:block>
               </button>
             </div>
+
+            <!-- 购物车入口：默认 hidden，由 shop-cart-indicator 按 /actuator/globalinfo 安全判定（兼容非专业版与禁用开关） -->
+            <a
+              th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}"
+              th:href="@{/shop/cart}"
+              data-shop-cart-link
+              hidden
+              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+              class="shop-cart-entry relative flex h-10 w-10 items-center justify-center rounded-full transition-transform"
+              aria-label="购物车"
+              title="购物车"
+            >
+              <th:block
+                th:if="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
+              >
+                <span
+                  th:utext="${theme.config.components.nav.right_settings.shop_cart_icon}"
+                  class="shop-cart-icon text-base-content/60 block h-5 w-5 transition-colors [&>svg]:h-full [&>svg]:w-full"
+                  aria-hidden="true"
+                ></span>
+              </th:block>
+              <th:block
+                th:unless="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
+              >
+                <svg
+                  class="shop-cart-icon text-base-content/60 h-5 w-5 transition-colors"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12A1.125 1.125 0 0 1 19.75 21.75H4.25a1.125 1.125 0 0 1-1.119-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"
+                  />
+                </svg>
+              </th:block>
+              <span class="shop-cart-badge" data-shop-cart-count aria-live="polite" hidden></span>
+            </a>
 
             <!-- 主题切换功能 -->
             <div
@@ -716,6 +757,47 @@
                 </th:block>
               </div>
             </th:block>
+            <!-- 移动端抽屉购物车入口 -->
+            <a
+              th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}"
+              th:href="@{/shop/cart}"
+              data-shop-cart-link
+              hidden
+              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+              class="shop-cart-entry shop-cart-entry--drawer group text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
+            >
+              <span class="text-base-content/75 group-hover:text-base-content h-5 w-5 flex-shrink-0 transition-colors duration-200">
+                <th:block
+                  th:if="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
+                >
+                  <span
+                    th:utext="${theme.config.components.nav.right_settings.shop_cart_icon}"
+                    class="shop-cart-icon block h-full w-full"
+                    aria-hidden="true"
+                  ></span>
+                </th:block>
+                <th:block
+                  th:unless="${theme.config?.components?.nav?.right_settings?.shop_cart_icon != null and !#strings.isEmpty(theme.config?.components?.nav?.right_settings?.shop_cart_icon)}"
+                >
+                  <svg
+                    class="shop-cart-icon h-full w-full"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12A1.125 1.125 0 0 1 19.75 21.75H4.25a1.125 1.125 0 0 1-1.119-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"
+                    />
+                  </svg>
+                </th:block>
+              </span>
+              <span class="flex-1 text-sm font-medium transition-transform duration-300 group-hover:translate-x-1">购物车</span>
+              <span class="shop-cart-badge shop-cart-badge--inline" data-shop-cart-count aria-hidden="true" hidden></span>
+            </a>
           </nav>
         </div>
 
@@ -725,5 +807,17 @@
         ></div>
       </aside>
     </div>
+
+    <!-- 商城购物车入口：独立小入口，避免全局 main.js 的长缓存 -->
+    <th:block th:if="${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}">
+      <link
+        rel="stylesheet"
+        th:href="@{/assets/css/shop-cart.css?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206l'"
+      />
+      <script
+        type="module"
+        th:src="@{/assets/js/shop-cart.js?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206l'"
+      ></script>
+    </th:block>
   </div>
 </html>

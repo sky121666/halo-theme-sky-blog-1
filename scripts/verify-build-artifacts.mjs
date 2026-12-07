@@ -24,6 +24,8 @@ const logicalEntries = [
   "photos",
   "post",
   "steam",
+  "shop",
+  "shop-cart",
   "auth-default",
   "auth-split",
   "auth-centered",
@@ -33,11 +35,13 @@ const logicalChunks = [
   "Swup.modern",
   "article-heatmap-data",
   "auth-common",
+  "cover-state",
   "debug",
   "gallery",
   "modal-focus",
   "navigation-policy",
   "page",
+  "tab-indicator",
   "toc-utils",
   "widget-components",
   "bangumi-sidebar",
@@ -47,6 +51,8 @@ const logicalChunks = [
 ];
 
 const copiedTopLevelCss = [
+  "shop-filter-sidebar.css",
+  "shop-filter-toolbar.css",
   "index-effects.css",
   "index-subtitle-effects.css",
   "index-title-effects.css",

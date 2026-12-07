@@ -1,5 +1,6 @@
+// /shop 由主题布局整页渲染：官方组件脚本没有 PJAX 生命周期，Swup 不拦截商城地址。
 const documentRoutes = ["/login", "/signup", "/logout", "/password-reset", "/uc", "/console",
-  "/dishes", "/schedule-calendar", "/maintenance"];
+  "/dishes", "/schedule-calendar", "/maintenance", "/shop"];
 
 const localQueryKeys = {
   "/links": ["view", "scope", "groupName", "linkName", "itemId", "group", "link"],

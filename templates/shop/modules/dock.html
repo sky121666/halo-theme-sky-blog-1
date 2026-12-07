@@ -1,0 +1,79 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <!--
+    商城页悬浮 Dock 扩展动作：
+    - 保留全站 Dock 样式（bottom / side）与后台规则控制；
+    - 提供返回商城、购物车实时角标入口，及详情页分享弹窗触发器。
+  -->
+  <th:block th:fragment="catalogActions">
+    <th:block th:replace="~{:: commonActions(true, false)}" />
+  </th:block>
+
+  <th:block th:fragment="productActions">
+    <th:block th:replace="~{:: commonActions(false, true)}" />
+  </th:block>
+
+  <th:block th:fragment="tradeActions">
+    <th:block th:replace="~{:: commonActions(false, false)}" />
+  </th:block>
+
+  <th:block th:fragment="commonActions(isCatalog, hasShare)"
+    th:with="showCart=${theme.config?.components?.nav?.right_settings?.show_shop_cart != false}">
+    <!-- 全部商品入口 -->
+    <div th:if="${side}">
+      <span class="text-sm whitespace-nowrap hidden sm:block">全部商品</span>
+      <a th:href="@{/shop/products}"
+        class="btn btn-circle dock-btn"
+        th:attr="aria-current=${isCatalog ? 'page' : null}"
+        data-dock-label="全部商品" aria-label="全部商品" title="全部商品">
+        <span class="icon-[heroicons--shopping-bag] dock-icon" aria-hidden="true"></span>
+      </a>
+    </div>
+    <a th:unless="${side}" th:href="@{/shop/products}"
+      class="btn btn-ghost dock-btn"
+      th:attr="aria-current=${isCatalog ? 'page' : null}"
+      data-dock-label="全部商品" aria-label="全部商品">
+      <span class="icon-[heroicons--shopping-bag] dock-icon" aria-hidden="true"></span>
+    </a>
+
+    <!-- 详情页分享按钮 -->
+    <th:block th:if="${hasShare}">
+      <div th:if="${side}">
+        <span class="text-sm whitespace-nowrap hidden sm:block">分享商品</span>
+        <button type="button" class="btn btn-circle dock-btn"
+          data-dock-label="分享商品" aria-label="分享商品" title="分享商品"
+          @click="$dispatch('open-share-modal')">
+          <span class="icon-[heroicons--share] dock-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button th:unless="${side}" type="button" class="btn btn-ghost dock-btn"
+        data-dock-label="分享商品" aria-label="分享商品"
+        @click="$dispatch('open-share-modal')">
+        <span class="icon-[heroicons--share] dock-icon" aria-hidden="true"></span>
+      </button>
+    </th:block>
+
+    <!-- 购物车入口 -->
+    <th:block th:if="${showCart}">
+      <div th:if="${side}">
+        <span class="text-sm whitespace-nowrap hidden sm:block">购物车</span>
+        <a th:href="@{/shop/cart}"
+          class="btn btn-circle dock-btn relative"
+          data-shop-cart-link hidden
+          th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+          data-dock-label="购物车" aria-label="购物车" title="购物车">
+          <span class="icon-[heroicons--shopping-cart] dock-icon" aria-hidden="true"></span>
+          <span class="shop-cart-badge" data-shop-cart-count aria-hidden="true" hidden></span>
+        </a>
+      </div>
+      <a th:unless="${side}" th:href="@{/shop/cart}"
+        class="btn btn-ghost dock-btn relative"
+        data-shop-cart-link hidden
+        th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${theme.config?.plugins?.shop?.display_settings?.enable_guest_cart_badge != false}"
+        data-dock-label="购物车" aria-label="购物车">
+        <span class="icon-[heroicons--shopping-cart] dock-icon" aria-hidden="true"></span>
+        <span class="shop-cart-badge" data-shop-cart-count aria-hidden="true" hidden></span>
+      </a>
+    </th:block>
+  </th:block>
+</html>

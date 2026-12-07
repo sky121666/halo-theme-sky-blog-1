@@ -18,6 +18,7 @@ import org.thymeleaf.linkbuilder.StandardLinkBuilder;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
 import org.thymeleaf.templateresolver.FileTemplateResolver;
+import org.thymeleaf.templateresolver.StringTemplateResolver;
 
 /** Render production data-dependent elements offline, without a Halo service or business writes. */
 public class TemplateDataChecks {
@@ -523,6 +524,93 @@ public class TemplateDataChecks {
         check(result.select("a[aria-current='page']").size() == (selected ? 1 : 0), style + " identifies current descendant");
         check(!selected || result.selectFirst("a[aria-current='page']").attr("href").endsWith("/child-19"),
           style + " selects the last child");
+      }
+    }
+  }
+
+  private static void shopFilterLayouts(Path root) throws Exception {
+    var entry = Jsoup.parse(Files.readString(root.resolve("templates/shop/products.html")), "", Parser.xmlParser());
+    var scope = entry.getElementsByAttributeValueStarting("th:with", "filterLayout=").first();
+    var probe = new Element("th:block").attr("th:with", scope.attr("th:with"));
+    probe.appendChildren(entry.getElementsByTag("link").stream().map(Element::clone).toList());
+    probe.appendChild(entry.getElementsByAttributeValue("th:fragment", "content").first().clone().removeAttr("th:fragment"));
+
+    var fragmentEngine = engine();
+    var files = new FileTemplateResolver();
+    files.setPrefix(root.resolve("templates").toString() + "/");
+    files.setSuffix(".html");
+    files.setResolvablePatterns(Set.of("shop/*", "modules/*"));
+    files.setOrder(1);
+    var inline = new StringTemplateResolver();
+    inline.setOrder(2);
+    fragmentEngine.addTemplateResolver(files);
+    fragmentEngine.addTemplateResolver(inline);
+
+    var category = map("id", "themes", "name", "主题", "children",
+      List.of(map("id", "blog", "name", "博客主题")));
+    var product = map("title", "商品样例", "description", "示例商品描述", "productType", "VIRTUAL",
+      "permalink", "/shop/products/sample", "coverImageUrl", null, "minPrice", 0, "maxPrice", 0, "minOriginalPrice", null);
+    var query = map("categoryId", List.of("blog"), "keyword", List.of("示例"), "sort", List.of("minPrice,asc"),
+      "minPrice", List.of("0"), "maxPrice", List.of("0"));
+    for (String saved : new String[] {null, "sidebar", "toolbar", "unsupported"}) {
+      var display = saved == null ? map() : map("catalog_filter_layout", saved);
+      var config = map("components", null, "plugins", map("shop",
+        map("basic_info", null, "display_settings", display, "home_showcase", null)));
+      String expected = "toolbar".equals(saved) ? "toolbar" : "sidebar";
+      for (boolean json : new boolean[] {false, true}) {
+        var context = new Context();
+        context.setVariables(map("theme", map("config", json ? MAPPER.valueToTree(config) : config, "spec", map("version", "fixture")),
+          "productPage", map("items", List.of(product), "total", 1, "totalPages", 1, "page", 1),
+          "categoryTree", List.of(category), "param", query));
+        var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
+        evaluation.addPropertyAccessor(new JsonPropertyAccessor());
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
+        var result = Jsoup.parse(fragmentEngine.process(probe.outerHtml(), context));
+        String label = "shop filter " + saved + " JSON=" + json;
+        check(result.select("[data-shop-filter-layout=" + expected + "]").size() == 1, label + " emits the resolved layout");
+        check(result.select("link").eachAttr("href").equals(List.of("/assets/css/shop-filter-" + expected + ".css?v=fixture")),
+          label + " loads only the selected layout style");
+        check(result.select("[data-shop-desktop-filters]").size() == (expected.equals("sidebar") ? 1 : 0), label + " sidebar selection");
+        check(result.select("[data-shop-top-categories], [data-shop-price-disclosure]").size() == (expected.equals("toolbar") ? 2 : 0),
+          label + " toolbar selection");
+        check(result.select("form[data-shop-desktop-price]").size() == 1 && result.select("form form").isEmpty(),
+          label + " keeps one independent desktop price form");
+        var price = result.selectFirst("[data-shop-desktop-price]");
+        check(price != null && price.select("input[name=minPrice], input[name=maxPrice]").eachAttr("value").equals(List.of("0", "0")),
+          label + " retains free price boundaries");
+        check(result.select("[data-shop-subbar]:not([hidden]) a[aria-current=page]").eachText().equals(List.of("博客主题")),
+          label + " shows the active category branch");
+        check(result.select("#shop-filter-drawer [data-shop-cat-link][aria-current=page]").size() == 1
+          && result.select("[data-shop-results] a[href='/shop/products/sample']").size() == 1,
+          label + " shares the mobile filters and catalogue results");
+      }
+    }
+
+    for (var sample : List.of(
+      map("settings", null, "expected", ""),
+      map("settings", map("mode", "placeholder", "image", "/upload/saved.webp"), "expected", ""),
+      map("settings", map("mode", "image", "image", "  /upload/fallback.webp  "), "expected", "/upload/fallback.webp"),
+      map("settings", map("mode", "image", "image", "https://images.example.test/cover.webp?fit=square&v=1"),
+        "expected", "https://images.example.test/cover.webp?fit=square&v=1"),
+      map("settings", map("mode", "image", "image", "https://images.example.test/a b's.png"),
+        "expected", "https://images.example.test/a%20b%27s.png"),
+      map("settings", map("mode", "image", "image", ""), "expected", ""),
+      map("settings", map("mode", "image", "image", "javascript:alert(1)"), "expected", ""),
+      map("settings", map("mode", "image", "image", "//images.example.test/cover.webp"), "expected", "")
+    )) {
+      var config = map("plugins", map("shop", map("cover_fallback", sample.get("settings"))));
+      for (boolean json : new boolean[] {false, true}) {
+        var context = new Context();
+        context.setVariable("theme", map("config", json ? MAPPER.valueToTree(config) : config));
+        var evaluation = new ThymeleafEvaluationContext(new StaticApplicationContext(), null);
+        evaluation.addPropertyAccessor(new JsonPropertyAccessor());
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, evaluation);
+        var result = Jsoup.parse(fragmentEngine.process("shop/modules/cover", Set.of("placeholder"), context));
+        var fallback = result.selectFirst(".sky-shop-cover-placeholder");
+        var expected = (String) sample.get("expected");
+        check(fallback != null && fallback.hasClass("sky-shop-cover-placeholder--custom") == !expected.isEmpty()
+          && fallback.attr("style").equals(expected.isEmpty() ? "" : "--sky-shop-cover-fallback: url('" + expected + "')"),
+          "shop cover fallback " + sample.get("settings") + " JSON=" + json);
       }
     }
   }
@@ -1304,6 +1392,7 @@ public class TemplateDataChecks {
     aboutGithubColorScope(root);
     categorySidebarWidth(root);
     categorySwitch(root);
+    shopFilterLayouts(root);
     footerDockSpacing(root);
     postListRules(root);
     sidebarVisibility(root);

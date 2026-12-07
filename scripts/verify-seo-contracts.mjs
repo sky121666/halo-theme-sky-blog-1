@@ -60,6 +60,12 @@ const contentFragmentsWithoutMain = [
   "templates/modules/post/content.html",
   "templates/modules/steam/content.html",
   "templates/modules/tags/content.html",
+  "templates/shop/modules/products.html",
+  "templates/shop/modules/product.html",
+  "templates/shop/modules/cart.html",
+  "templates/shop/modules/checkout.html",
+  "templates/shop/modules/payments.html",
+  "templates/shop/modules/order.html",
 ];
 
 const headingMinimums = new Map([
@@ -83,6 +89,12 @@ const headingMinimums = new Map([
   ["templates/modules/photos/detail.html", 1],
   ["templates/modules/post/header.html", 1],
   ["templates/modules/steam/content.html", 1],
+  ["templates/shop/modules/products.html", 1],
+  ["templates/shop/modules/product.html", 1],
+  ["templates/shop/modules/cart.html", 1],
+  ["templates/shop/modules/checkout.html", 1],
+  ["templates/shop/modules/payments.html", 1],
+  ["templates/shop/modules/order.html", 1],
   ["templates/login.html", 1],
   ["templates/logout.html", 1],
   ["templates/signup.html", 1],

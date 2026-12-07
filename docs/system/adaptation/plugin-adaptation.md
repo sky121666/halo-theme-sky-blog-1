@@ -60,8 +60,19 @@
 | `dishes` | 独立 /dishes SPA 使用整页导航 | `1.0.3` | - | `confirmed` | `src/common/js/navigation-policy.js`、`scripts/verify-plugin-pages.mjs` |
 | `schedule-calendar` | 独立 /schedule-calendar 使用整页导航 | `3.3.0` | - | `confirmed` | `src/common/js/navigation-policy.js`、`scripts/verify-plugin-pages.mjs` |
 | `maintenance` | 独立维护页的主题模板、标题、富文本说明和返回入口 | `1.1.0` | - | `confirmed` | `templates/maintenance.html` |
+| `Halo Commerce Edition storefront` | 商品列表、商品详情、购物车、结算、支付、订单六个内容模块与页面外壳覆盖；主题 SEO/noindex、导航购物车入口与实时角标、结算优惠券、订单进度；交易写操作沿用官方路由与 CSRF 契约 | `2.27.3` | - | `confirmed` | `templates/shop/modules/custom-styles.html`、`templates/shop/modules/products.html`、`templates/shop/modules/product.html`、`templates/shop/modules/cart.html`、`templates/shop/modules/checkout.html`、`templates/shop/modules/payments.html`、`templates/shop/modules/order.html`、`templates/shop/checkout-success.html`、`templates/shop/products.html`、`templates/shop/product.html`、`templates/shop/cart.html`、`templates/shop/checkout.html`、`templates/shop/payments.html`、`templates/shop/order.html`、`settings.yaml`、`src/pages/shop/shop.js`、`src/pages/shop/shop.css`、`src/pages/shop/catalog.js`、`src/pages/shop/gallery.js`、`src/pages/shop/detail.js`、`src/pages/shop/catalog-query.js`、`src/pages/shop/mobile-purchase.js`、`src/pages/shop/trade-bridge.js`、`src/common/js/navigation-policy.js`、`src/common/js/shop-cart-indicator.ts`、`src/pages/shop-cart/shop-cart.js`、`src/pages/shop-cart/shop-cart.css`、`templates/modules/nav.html`、`scripts/verify-shop-templates.mjs` |
 
 状态含义：`confirmed` 表示仓库实现契约已核对；`compatible-tested` 表示 `testedVersion` 已有真实站点测试记录，它可以等于或高于 `contractVersion`；`inferred` 表示源码已经采用新契约，但仍需在真实 Halo 站点补充运行态证据后才能填写 `testedVersion`。三种状态都不能替代当前目标站点的安装版本检查；只有非空 `testedVersion` 才代表该版本存在运行态测试记录。
+
+商城本地只读验收（2026-12-06，商城资源 `2.27.3`）：目录历史与筛选、详情购买定位、图库及购物车展示已复验；`320px` 下目录、详情、购物车无横向溢出。完成页、收银台和订单状态已核对主题模板契约；真实结算、支付回调、退款与数字交付未计入通过范围，因此商城项仍保留 `confirmed`，`testedVersion` 留空。
+
+商城官方文档复核于 `2026-12-06` 完成。官网标注最近更新 `2026-10-16`，文档基线为商城版 `2.27`。`GET /shop/products` 使用 `page`、`size`、`sort`、`keyword`、`categoryId`、`minPrice`、`maxPrice`，`size` 上限为 `100`，默认按 `id` 降序。主题目录提供 `minPrice,asc`、`minPrice,desc`、`title,asc`。`productFinder.list` 的 `size` 范围为 `1–999`，`sort` 接收字符串列表。交易主题沿用预设组件、同源会话和官方 CSRF 契约。项目 `contractVersion` 采用已核对的商城资源 `2.27.3`。 [目录与路由](https://docs.halo.run/developer-guide/shop/theme/pages-and-variables) · [Finder](https://docs.halo.run/developer-guide/shop/theme/finder-apis) · [预设组件](https://docs.halo.run/developer-guide/shop/theme/components) · [商城前台 API](https://docs.halo.run/developer-guide/shop/theme/storefront-api)
+
+同日补验使用本地 Halo `2.27.3` 与主题 `3.0.3` 工作区构建。真实目录确认默认排序与 `id,desc` 一致，价格双向排序和后台筛选布局选项通过核对；顶部模式的浮层交互由渲染夹具与浏览器验证。商城检查覆盖 9 项状态测试，Thymeleaf 数据检查 1062 项通过。完整交易验收范围沿用上文记录。 [目录查询实现](../../../src/pages/shop/catalog-query.js) · [商城状态检查](../../../scripts/verify-shop-ui-state.mjs) · [模板数据检查](../../../scripts/fixtures/TemplateDataChecks.java)
+
+`2026-12-07` 补核官方 `release/2.27` 固定提交，确认商品永久链接、预设组件属性、访客订单分支和金额字段。项目的 `shop/checkout-success.html` 按订单提交确认处理，本次在 `main` 开发快照中核实了同名上游模板。目标构建的实际渲染入口和完整支付结果仍待验。既有实现版本与运行证据见上文。 [2.27 固定模板](https://github.com/lxware-dev/shop-templates/tree/2e03340ca650595b3f3d98a12c6b6be3cc764607/templates/shop) · [开发快照的提交成功模板](https://github.com/lxware-dev/shop-templates/blob/836fb81441b2b5d796392b0357a1c91e6b78aed6/templates/shop/checkout-success.html) · [页面与变量](https://docs.halo.run/developer-guide/shop/theme/pages-and-variables)
+
+`2026-12-07` 本地 `8090` 升级到 Halo Pro `2.27.4`，沿用主题 `3.0.3` 工作区、原有挂载和 MySQL 数据库。就绪接口返回 `UP`，首页、登录、商城目录和商品详情完成只读烟测。Chromium 在 `127.0.0.1` 上加载 `2.27.4` 的验证码脚本，ALTCHA 组件完成初始化。目录「仅免费」筛选实际提交 `minPrice=0`、`maxPrice=0` 后更新结果。该轮验收覆盖读取和上述浏览器交互，商城完整交易链仍待验。 [Halo Pro 2.27.4 发布说明](https://releases.halo.run/releases/halo-pro/v2.27.4)
 
 `halo:footer`、`halo:captcha` 和通用 `pluginFinder.available(...)` 是 Halo 平台扩展点，不对应单一插件版本，因此不单列版本契约；实际提供这些扩展点的插件仍需独立回归。
 

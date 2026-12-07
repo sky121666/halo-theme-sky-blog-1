@@ -1,0 +1,69 @@
+/* 默认占位与配置图片共用固定封面尺寸。 */
+.sky-shop-card__cover > :is(img, .sky-shop-cover-placeholder) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* 隐藏真实图片下方的回退层，避免提前请求配置的图片。 */
+.sky-shop-card__cover:has(> [data-shop-cover-image]):not([data-cover-state="failure"]) > .sky-shop-cover-placeholder {
+  display: none;
+}
+
+.sky-shop-card__cover:is([data-cover-state="loading"], [data-cover-state="failure"]) > [data-shop-cover-image] {
+  visibility: hidden;
+}
+
+.sky-shop-cover-placeholder {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  background: color-mix(in oklab, var(--shop-color-base-100) 36%, var(--shop-color-base-200));
+}
+
+.sky-shop-cover-placeholder::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 10%;
+  inset-block-end: 10%;
+  inline-size: 15%;
+  max-inline-size: 54px;
+  aspect-ratio: 1;
+  border-inline-end: 1px solid;
+  border-block-end: 1px solid;
+  border-end-end-radius: 6px;
+  color: color-mix(in oklab, var(--shop-color-base-content) 15%, transparent);
+}
+
+.sky-shop-cover-placeholder--custom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sky-shop-cover-fallback, none) center / cover no-repeat;
+  pointer-events: none;
+}
+
+.sky-shop-gallery-fallback .sky-shop-cover-placeholder--custom::after {
+  background-size: contain;
+}
+
+.sky-shop-cover-placeholder__notice {
+  position: absolute;
+  inset-inline-start: 10%;
+  inset-block-end: 10%;
+  display: none;
+  color: var(--shop-gray-600);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-cover-state="failure"] .sky-shop-cover-placeholder:not(.sky-shop-cover-placeholder--custom) .sky-shop-cover-placeholder__notice {
+  display: block;
+}
+
+[data-shop-view-mode="list"] .sky-shop-cover-placeholder__notice {
+  inset-inline-end: 10%;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,55 @@
+/* 商城桌面左侧筛选栏。 */
+.sky-shop-catalogue__sidebar {
+  display: none;
+}
+
+@media (width >= 1024px) {
+  .sky-shop-catalogue[data-shop-filter-layout="sidebar"] {
+    display: grid;
+    grid-template-columns: minmax(0, 222px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(18px, 2.4vw, 30px);
+  }
+
+  .sky-shop-catalogue__sidebar {
+    position: sticky;
+    top: var(--shop-sticky-offset);
+    display: block;
+    max-block-size: calc(100dvh - var(--shop-sticky-offset) - 16px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 3px 4px 8px;
+  }
+
+  .sky-shop-catalogue__sidebar .sky-shop-side-section + .sky-shop-side-section {
+    margin-block-start: 20px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--sky-shop-hair);
+  }
+
+  .sky-shop-catalogue__sidebar .sky-shop-quick-cats {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .sky-shop-catalogue__sidebar .sky-shop-subcats:not([hidden]) {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 4px 10px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--sky-shop-hair);
+  }
+}
+
+@media (width >= 1280px) {
+  #swup[data-page="shop"]:has(> .sky-shop-catalogue[data-shop-filter-layout="sidebar"]) {
+    max-inline-size: 1320px;
+  }
+
+  .sky-shop-catalogue[data-shop-filter-layout="sidebar"] {
+    max-inline-size: none;
+    padding-inline: 8px;
+  }
+}

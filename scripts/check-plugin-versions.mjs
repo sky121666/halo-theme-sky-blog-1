@@ -63,10 +63,13 @@ for (const plugin of endpoint.plugins) {
   }
 }
 
-const rows = contracts.map((contract) => {
-  const plugin = findInstalledPlugin(contract.aliases, aliasIndex);
-  return buildResultRow(contract, plugin);
-});
+// aliases 为空的是平台能力（如商城版），没有可对照的已安装插件，不参与版本比较。
+const rows = contracts
+  .filter((contract) => contract.aliases.length > 0)
+  .map((contract) => {
+    const plugin = findInstalledPlugin(contract.aliases, aliasIndex);
+    return buildResultRow(contract, plugin);
+  });
 const contractedNames = new Set(rows.map((row) => row.installedName).filter(Boolean));
 const untracked = endpoint.plugins
   .filter((plugin) => !contractedNames.has(plugin.name))

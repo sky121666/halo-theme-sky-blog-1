@@ -1,0 +1,12 @@
+/**
+ * 商城页面样式入口
+ *
+ * 加载顺序：main.css → /shop-dist/style.css（官方）→ shop.css（本文件）。
+ * 按视觉令牌、共用封面、目录、详情、交易拆分。
+ */
+@import "./styles/tokens.css";
+@import "./styles/covers.css";
+@import "./styles/catalog.css";
+@import "../../common/css/rich-content.css";
+@import "./styles/detail.css";
+@import "./styles/trade.css";

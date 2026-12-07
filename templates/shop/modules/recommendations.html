@@ -1,0 +1,54 @@
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <th:block th:fragment="related(current)">
+    <th:block th:if="${#ctx.getVariable('productFinder') != null}"
+      th:with="countSetting=${#strings.toString(theme.config?.plugins?.shop?.display_settings?.related_count)},
+               count=${countSetting != null and countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4},
+               similarPage=${current.categoryId != null ? productFinder.list({page: 1, size: count + 1, categoryId: current.categoryId, sort: {'id,desc'}}) : null},
+               similar=${similarPage != null ? similarPage.items.?[id != #ctx.getVariable('current').id] : {}},
+               latestPage=${similar.isEmpty() ? productFinder.list({page: 1, size: count + 1, sort: {'id,desc'}}) : null},
+               latest=${latestPage != null ? latestPage.items.?[id != #ctx.getVariable('current').id] : {}}">
+      <section class="sky-shop-shelf" th:if="${!similar.isEmpty() or !latest.isEmpty()}" aria-labelledby="shop-related-title">
+        <div class="sky-shop-shelf__head">
+          <h2 id="shop-related-title" th:text="${similar.isEmpty() ? '更多商品' : '同类商品'}"></h2>
+          <a class="sky-shop-shelf__link" th:href="@{/shop/products}">
+            全部商品 <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
+          </a>
+        </div>
+        <div class="sky-shop-shelf__grid">
+          <th:block th:each="item, stat : ${similar}">
+            <th:block th:if="${stat.index < count}">
+              <th:block th:replace="~{shop/modules/product-card :: card(${item}, true)}" />
+            </th:block>
+          </th:block>
+          <th:block th:each="item, stat : ${latest}">
+            <th:block th:if="${stat.index < count - similar.size()}">
+              <th:block th:replace="~{shop/modules/product-card :: card(${item}, true)}" />
+            </th:block>
+          </th:block>
+        </div>
+      </section>
+    </th:block>
+  </th:block>
+
+  <th:block th:fragment="homeSource">
+    <th:block th:if="${#ctx.getVariable('productFinder') != null}"
+      th:with="featured=${productFinder.list({page: 1, size: 4, sort: {'id,desc'}})}">
+      <template data-shop-home-source th:if="${!featured.items.isEmpty()}">
+        <th:block th:replace="~{shop/modules/custom-styles}" />
+        <section class="shop-entry sky-shop-shelf" aria-labelledby="sky-shop-home-title">
+          <div class="sky-shop-shelf__head">
+            <h2 id="sky-shop-home-title">商店新上架</h2>
+            <a class="sky-shop-shelf__link" th:href="@{/shop/products}">
+              全部商品 <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="sky-shop-shelf__grid">
+            <th:block th:each="item : ${featured.items}">
+              <th:block th:replace="~{shop/modules/product-card :: card(${item}, true)}" />
+            </th:block>
+          </div>
+        </section>
+      </template>
+    </th:block>
+  </th:block>
+</th:block>

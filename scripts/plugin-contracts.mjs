@@ -242,4 +242,15 @@ export const pluginContracts = [
     surface: "独立维护页的主题模板、标题、富文本说明和返回入口",
     evidence: "templates/maintenance.html",
   },
+  {
+    // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。
+    plugin: "Halo Commerce Edition storefront",
+    aliases: [],
+    contractVersion: "2.27.3",
+    status: "confirmed",
+    surface:
+      "商品列表、商品详情、购物车、结算、支付、订单六个内容模块与页面外壳覆盖；主题 SEO/noindex、导航购物车入口与实时角标、商城设置、商品推荐、订单进度；购买、购物车、结算及支付由 Halo 内置组件处理",
+    evidence:
+      "templates/shop/modules/custom-styles.html; templates/shop/modules/products.html; templates/shop/modules/product.html; templates/shop/modules/cart.html; templates/shop/modules/checkout.html; templates/shop/modules/payments.html; templates/shop/modules/order.html; templates/shop/checkout-success.html; templates/shop/products.html; templates/shop/product.html; templates/shop/cart.html; templates/shop/checkout.html; templates/shop/payments.html; templates/shop/order.html; settings.yaml; src/pages/shop/shop.js; src/pages/shop/shop.css; src/pages/shop/catalog.js; src/pages/shop/gallery.js; src/pages/shop/detail.js; src/pages/shop/trade-bridge.js; templates/shop/modules/recommendations.html; templates/shop/modules/product-card.html; src/common/js/navigation-policy.js; src/common/js/shop-cart-indicator.ts; src/pages/shop-cart/shop-cart.js; src/pages/shop-cart/shop-cart.css; templates/modules/nav.html; scripts/verify-shop-templates.mjs",
+  },
 ];

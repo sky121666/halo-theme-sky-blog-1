@@ -1,0 +1,184 @@
+const officialTags = "shop-buy-box, shop-page-cart, shop-page-checkout, shop-page-payments";
+const panels = ".shop-card, .shop-cart-item, .shop-empty, .shop-order-locked";
+const thumbnails = "img.shop-cart-item__image, img.shop-order-item__image";
+
+export function mountTradeBridge({ content, signal }) {
+  const components = [...content.querySelectorAll(officialTags)];
+  if (components.some((element) => element.matches("shop-buy-box, shop-page-cart"))) {
+    observeCartWrites(signal);
+  }
+
+  for (const component of components) {
+    const sync = () => {
+      for (const panel of component.querySelectorAll(panels)) {
+        if (panel.classList.contains("sky-glow-card")) continue;
+        panel.classList.add("sky-glow-card");
+        panel.dataset.glowOwner = "integration";
+        panel.dataset.glowInteraction = "hover focus";
+      }
+      for (const spec of component.querySelectorAll(".buy-box__spec")) {
+        const label = spec.querySelector(".buy-box__spec-label");
+        if (!label) continue;
+        let current = label.querySelector(".sky-shop-buy-current");
+        if (!current) {
+          current = document.createElement("span");
+          current.className = "sky-shop-buy-current";
+          current.setAttribute("aria-live", "polite");
+          label.append(current);
+        }
+        const selected = spec.querySelector(".buy-box__spec-option--selected .buy-box__spec-option-text");
+        const text = selected?.textContent?.trim();
+        const value = text ? "已选 " + text : "";
+        if (current.textContent !== value) current.textContent = value;
+      }
+      for (const image of component.querySelectorAll(thumbnails)) updateThumbnail(image);
+    };
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(component, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+    component.addEventListener("click", (event) => {
+      const button = event.target.closest?.("button.shop-btn");
+      if (button && !button.disabled) holdButtonWidth(button, signal);
+    }, { capture: true, signal });
+  }
+
+  const order = content.matches("[data-shop-order]") ? content : content.querySelector("[data-shop-order]");
+  if (order) mountOrderReceive(order, signal);
+  for (const type of ["error", "load"]) {
+    content.addEventListener(type, (event) => {
+      if (event.target.matches?.(thumbnails)) updateThumbnail(event.target);
+    }, { capture: true, signal });
+  }
+  for (const image of content.querySelectorAll(thumbnails)) updateThumbnail(image);
+}
+
+function updateThumbnail(image) {
+  image.toggleAttribute("data-shop-missing-thumbnail", image.complete && !image.naturalWidth);
+}
+
+/* Halo 2.27 没有购物车变更事件。只观察当前商城页面的同源写入结果。 */
+function observeCartWrites(signal) {
+  const original = window.fetch;
+  function observe(input, options) {
+    const response = original.call(window, input, options);
+    const method = String(options?.method ?? input?.method ?? "GET").toUpperCase();
+    if (!["POST", "PUT", "PATCH", "DELETE"].includes(method)) return response;
+
+    let url;
+    try {
+      url = new URL(input?.url ?? input, location.href);
+    } catch {
+      return response;
+    }
+    if (url.origin !== location.origin || !/^\/shop\/cart(?:\/items(?:\/[^/]+)?)?\/?$/.test(url.pathname)) {
+      return response;
+    }
+
+    void response.then((result) => {
+      if (!signal.aborted && result.ok && !result.redirected) {
+        window.dispatchEvent(new Event("sky:shop-cart-changed"));
+      }
+    }, () => {});
+    return response;
+  }
+
+  window.fetch = observe;
+  signal.addEventListener("abort", () => {
+    if (window.fetch === observe) window.fetch = original;
+  }, { once: true });
+}
+
+function holdButtonWidth(button, signal) {
+  if (button.style.getPropertyValue("--sky-shop-locked-size") || !button.offsetWidth) return;
+  button.style.setProperty("--sky-shop-locked-size", button.offsetWidth + "px");
+  button.dataset.shopWidthLocked = "";
+
+  let timer = window.setTimeout(() => {
+    if (!button.disabled && button.getAttribute("aria-busy") !== "true") release();
+  }, 360);
+  const observer = new MutationObserver(() => {
+    if (!button.disabled && button.getAttribute("aria-busy") !== "true") release();
+  });
+  const release = () => {
+    button.style.removeProperty("--sky-shop-locked-size");
+    delete button.dataset.shopWidthLocked;
+    observer.disconnect();
+    clearTimeout(timer);
+    timer = 0;
+    signal.removeEventListener("abort", release);
+  };
+  observer.observe(button, { attributes: true, attributeFilter: ["disabled", "aria-busy"] });
+  signal.addEventListener("abort", release, { once: true });
+}
+
+function mountOrderReceive(root, signal) {
+  const dialog = root.querySelector("[data-shop-receive-dialog]");
+  const form = dialog?.querySelector("[data-shop-receive-form]");
+  const submit = form?.querySelector("button[type=submit]");
+  const dismiss = form?.querySelector("[data-shop-receive-dismiss]");
+  const refresh = form?.querySelector("[data-shop-receive-refresh]");
+  const status = form?.querySelector("[data-shop-receive-error]");
+  if (!dialog || !form || !submit || !dismiss || !refresh || !status) return;
+  let mustRefresh = form.hasAttribute("data-shop-refresh-required");
+  function requireRefresh(message) {
+    mustRefresh = submit.disabled = true;
+    form.setAttribute("data-shop-refresh-required", "");
+    refresh.hidden = false;
+    status.textContent = message;
+  }
+  if (mustRefresh) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
+
+  root.querySelector("[data-shop-receive-open]")?.addEventListener("click", () => {
+    if (!mustRefresh) status.textContent = "";
+    if (!dialog.open) dialog.showModal();
+  }, { signal });
+  dismiss.addEventListener("click", () => dialog.close(), { signal });
+  refresh.addEventListener("click", () => location.reload(), { signal });
+  dialog.addEventListener("cancel", (event) => {
+    if (form.hasAttribute("aria-busy")) event.preventDefault();
+  }, { signal });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submit.disabled || mustRefresh) return;
+    const token = new FormData(form).get("_csrf");
+    if (typeof token !== "string" || !token) {
+      requireRefresh("请刷新页面后再确认收货。");
+      return;
+    }
+
+    holdButtonWidth(submit, signal);
+    submit.disabled = true;
+    dismiss.disabled = true;
+    form.setAttribute("aria-busy", "true");
+    status.textContent = "正在确认收货…";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        credentials: "same-origin",
+        redirect: "error",
+        headers: { Accept: "application/json", "X-XSRF-TOKEN": token },
+        signal,
+      });
+      if (!response.ok) throw new Error("order-receive");
+      requireRefresh("正在刷新订单状态…");
+      location.reload();
+    } catch {
+      if (!signal.aborted) {
+        requireRefresh("暂未确认操作结果，请先刷新订单状态。");
+        refresh.focus({ preventScroll: true });
+      }
+    } finally {
+      if (!signal.aborted) submit.disabled = mustRefresh;
+      dismiss.disabled = false;
+      form.removeAttribute("aria-busy");
+    }
+  }, { signal });
+
+  signal.addEventListener("abort", () => {
+    if (form.hasAttribute("aria-busy")) requireRefresh("暂未确认操作结果，请先刷新订单状态。");
+    dialog.close();
+  }, { once: true });
+}

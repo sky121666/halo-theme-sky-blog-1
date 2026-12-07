@@ -1,0 +1,235 @@
+<div xmlns:th="https://www.thymeleaf.org" class="shop-entry" data-shop-product
+  th:with="pType=${product.productType?.toString() ?: ''},
+           typeLabel=${pType == 'PHYSICAL' ? '实物商品' : (pType == 'SUBSCRIPTION' ? '会员订阅' : (pType == 'EXTERNAL' ? '外部购买' : (pType == 'INQUIRY' ? '商家询价' : (pType == 'VIRTUAL' ? '数字资源' : '商品'))))},
+           usableImages=${product.images?.?[#this != null and !#strings.isEmpty(#this)]},
+           images=${!#lists.isEmpty(usableImages) ? usableImages : (!#strings.isEmpty(product.coverImageUrl) ? {product.coverImageUrl} : {})},
+           hasMedia=${!#lists.isEmpty(images)},
+           hasAlternateCover=${hasMedia and !#strings.isEmpty(product.coverImageUrl) and !#lists.contains(images, product.coverImageUrl)},
+           rawContent=${product.content ?: ''},
+           plainContent=${rawContent.replaceAll('<[^>]*>', '').replaceAll('(?i)&(nbsp|#160);|[\s\u00a0\u3000]', '')},
+           richContent=${rawContent.matches('(?is).*<(img|picture|video|table|pre|iframe|ul|ol|blockquote)\b.*')},
+           hasContent=${richContent or !#strings.isEmpty(plainContent)},
+           hasSpecs=${pType != 'SUBSCRIPTION' and !#lists.isEmpty(product.specDefinition)},
+           compactContent=${hasContent and !hasSpecs and !richContent and plainContent.length() < 180},
+           ringEnabled=${theme.config?.plugins?.shop?.display_settings?.enable_3d_ring_gallery != false}">
+  <div class="sky-shop-detail__top">
+    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
+    <div class="sky-shop-detail__top-right">
+      <button
+        type="button"
+        class="sky-shop-icon-btn"
+        data-shop-share
+        aria-label="分享商品"
+        title="分享商品"
+        x-data
+        @click="$dispatch('open-share-modal')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="shop-product-detail sky-shop-detail">
+    <header class="sky-shop-product-heading">
+      <span class="sky-shop-detail__meta">
+        <th:block th:replace="~{shop/modules/controls :: typeIcon(${pType})}" />
+        <span th:text="${typeLabel}"></span>
+      </span>
+      <h1 class="shop-product-info__title" th:text="${product.title}"></h1>
+      <p
+        class="shop-product-info__desc"
+        th:if="${!#strings.isEmpty(product.description)}"
+        th:text="${product.description}"
+      ></p>
+    </header>
+    <div class="shop-product-gallery" data-shop-gallery>
+      <div class="sky-shop-gallery-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover">
+        <div class="sky-shop-cf" data-shop-cf role="group" aria-label="商品图片" tabindex="-1"
+          th:attr="data-ring=${ringEnabled},data-cover-state=${hasMedia ? null : 'missing'}">
+          <div class="sky-shop-gallery-fallback" data-shop-gallery-fallback th:hidden="${hasMedia}">
+            <th:block th:replace="~{shop/modules/cover :: placeholder}" />
+          </div>
+          <th:block th:if="${hasMedia}">
+            <div class="sky-shop-cf__track">
+              <figure class="sky-shop-cf__slide" data-shop-gallery-slide th:each="image, stat : ${images}"
+                th:attr="data-shop-gallery-active=${stat.first ? 'true' : null}">
+                <img th:src="${image}" th:alt="|${product.title} · ${stat.count}|" th:loading="${stat.first ? 'eager' : 'lazy'}" decoding="async" />
+              </figure>
+              <figure class="sky-shop-cf__slide" th:if="${hasAlternateCover}" data-shop-gallery-slide data-shop-gallery-cover hidden>
+                <img th:attr="data-src=${product.coverImageUrl}" th:alt="${product.title}" decoding="async" />
+              </figure>
+            </div>
+            <span class="sr-only" data-shop-gallery-status role="status"></span>
+            <button
+              class="sky-shop-cf__arrow sky-shop-cf__prev"
+              type="button"
+              data-shop-cf-prev
+              aria-label="上一张"
+              th:if="${images.size() > 1}"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <button
+              class="sky-shop-cf__arrow sky-shop-cf__next"
+              type="button"
+              data-shop-cf-next
+              aria-label="下一张"
+              th:if="${images.size() > 1}"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+            <div class="sky-shop-gallery-overlay">
+              <span class="sky-shop-gallery-pill sky-shop-gallery-caption" data-shop-gallery-caption hidden></span>
+              <button type="button" class="sky-shop-gallery-pill sky-shop-zoom" data-shop-gallery-open aria-label="放大查看商品图片" title="放大查看商品图片" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3M11 8v6M8 11h6"></path>
+                </svg>
+              </button>
+            </div>
+          </th:block>
+        </div>
+      </div>
+
+      <div class="sky-shop-thumbs" th:if="${images.size() > 1}" role="group" aria-label="商品图片缩略图">
+        <button
+          type="button"
+          class="sky-shop-thumb"
+          data-shop-gallery-thumb
+          th:each="image : ${images}"
+          hidden
+        >
+          <img th:src="${image}" alt="" loading="lazy" decoding="async" />
+        </button>
+      </div>
+
+      <dialog class="sky-shop-lightbox" th:if="${hasMedia}" data-shop-gallery-dialog aria-label="商品图片预览">
+        <div class="sky-shop-lightbox__stage">
+          <img data-shop-gallery-preview alt="" />
+          <button
+            type="button"
+            class="sky-shop-lightbox__nav sky-shop-lightbox__nav--prev"
+            data-shop-gallery-prev
+            aria-label="上一张"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <button
+            type="button"
+            class="sky-shop-lightbox__nav sky-shop-lightbox__nav--next"
+            data-shop-gallery-next
+            aria-label="下一张"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+          <span class="sky-shop-lightbox__count" data-shop-gallery-count hidden></span>
+          <button type="button" class="sky-shop-lightbox-close" data-shop-gallery-close aria-label="关闭预览" title="关闭预览" autofocus>
+            <span class="icon-[heroicons--x-mark]" aria-hidden="true"></span>
+          </button>
+        </div>
+      </dialog>
+      <section class="sky-shop-compact-detail sky-glow-card" data-glow-owner="integration"
+        data-glow-interaction="hover" th:if="${compactContent}">
+        <h2 class="shop-product-content__heading">商品说明</h2>
+        <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
+      </section>
+    </div>
+
+    <div class="shop-product-info">
+      <!-- 购买区：官方组件，属性与结构不改 -->
+      <shop-buy-box
+        class="sky-glow-card"
+        data-glow-owner="integration"
+        data-glow-interaction="hover"
+        th:id="${product.id}"
+        th:csrfToken="${_csrf.token}"
+      ></shop-buy-box>
+    </div>
+  </div>
+
+  <div
+    class="shop-product-content sky-glow-card"
+    data-glow-owner="integration"
+    data-glow-interaction="hover"
+    data-shop-tabs
+    th:if="${hasSpecs or (hasContent and !compactContent)}"
+  >
+    <div class="sky-shop-tabs" role="tablist" aria-label="商品信息" data-motion-tabs data-motion-stretch data-shop-tablist hidden>
+      <button
+        type="button"
+        class="sky-shop-tab"
+        role="tab"
+        id="shop-tab-desc"
+        aria-controls="shop-panel-desc"
+        aria-selected="true"
+        data-shop-tab="desc"
+        th:if="${hasContent}"
+      >介绍</button>
+      <button
+        type="button"
+        class="sky-shop-tab"
+        role="tab"
+        id="shop-tab-specs"
+        aria-controls="shop-panel-specs"
+        aria-selected="false"
+        tabindex="-1"
+        data-shop-tab="specs"
+        th:if="${hasSpecs}"
+      >规格参数</button>
+    </div>
+
+    <section
+      class="shop-product-content__section"
+      id="shop-panel-desc"
+      th:attr="role=${hasSpecs ? 'tabpanel' : null},aria-labelledby=${hasSpecs ? 'shop-tab-desc' : null}"
+      data-shop-panel="desc"
+      th:if="${hasContent}"
+    >
+      <h2 class="shop-product-content__heading">商品详情</h2>
+      <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
+    </section>
+
+    <section
+      class="shop-product-content__section"
+      id="shop-panel-specs"
+      th:attr="role=${hasContent ? 'tabpanel' : null},aria-labelledby=${hasContent ? 'shop-tab-specs' : null}"
+      data-shop-panel="specs"
+      th:if="${hasSpecs}"
+    >
+      <h2 id="shop-panel-specs-heading" class="shop-product-content__heading">规格参数</h2>
+      <div class="sky-rich-content">
+        <table class="shop-product-content__specs" aria-labelledby="shop-panel-specs-heading">
+          <tbody>
+            <tr th:each="spec : ${product.specDefinition}">
+              <th scope="row" th:text="${spec.name}"></th>
+              <td>
+                <span th:each="specValue, stat : ${spec.values}" th:text="${specValue.value} + ${stat.last ? '' : '、'}"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <th:block th:if="${theme.config?.plugins?.shop?.display_settings?.enable_related_products != false}">
+    <th:block th:replace="~{shop/modules/recommendations :: related(${product})}" />
+  </th:block>
+
+  <!-- 移动端购买栏：避让音乐胶囊与主题 Dock -->
+  <div class="sky-shop-mobile-bar" data-shop-mobile-bar th:attr="data-shop-mobile-kind=${pType}" hidden>
+    <span class="sky-shop-mobile-bar__price" data-shop-current-price hidden></span>
+    <button type="button" class="shop-btn shop-btn-primary" data-shop-select>查看购买选项</button>
+  </div>
+
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})} + '&amp;rev=20261206p'"></script>
+</div>

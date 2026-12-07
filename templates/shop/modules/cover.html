@@ -1,0 +1,9 @@
+<div xmlns:th="https://www.thymeleaf.org" th:fragment="placeholder" class="sky-shop-cover-placeholder" aria-hidden="true"
+  th:with="fallback=${theme.config?.['plugins']?.['shop']?.['cover_fallback']},
+           image=${#strings.trim(fallback?.['image'])},
+           url=${image == null ? '' : #strings.replace(#strings.replace(image, &quot;'&quot;, '%27'), ' ', '%20')},
+           useImage=${fallback?.['mode'] == 'image' and url.matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')}"
+  th:classappend="${useImage ? 'sky-shop-cover-placeholder--custom' : null}"
+  th:style="${useImage} ? |--sky-shop-cover-fallback: url('${url}')| : null">
+  <span class="sky-shop-cover-placeholder__notice">图片暂不可用</span>
+</div>

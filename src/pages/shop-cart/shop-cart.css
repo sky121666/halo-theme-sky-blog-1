@@ -1,0 +1,112 @@
+/* 商城购物车入口：探测到商城路由后才显示 */
+.shop-cart-entry[hidden],
+[data-sky-dock] div:has(> [data-shop-cart-link][hidden]) {
+  display: none !important;
+}
+
+.shop-cart-entry .shop-cart-icon {
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.shop-cart-entry:focus-visible .shop-cart-icon,
+.shop-cart-entry.is-active .shop-cart-icon {
+  color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .shop-cart-entry:hover .shop-cart-icon {
+    color: var(--color-primary);
+  }
+}
+
+.shop-cart-entry:active .shop-cart-icon {
+  transform: scale(0.92);
+}
+
+.shop-cart-badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--color-base-100);
+  pointer-events: none;
+}
+
+.shop-cart-badge[hidden] {
+  display: none;
+}
+
+[data-sky-dock] .dock-btn[data-shop-cart-link] .shop-cart-badge {
+  top: -1px;
+  right: -1px;
+}
+
+/* Only compact the shared navbar when the extra cart action is visible. */
+@media (width <= 360px) {
+  .navbar:has([data-sky-nav-tools] > [data-shop-cart-link]:not([hidden])) [data-sky-nav-tools] {
+    column-gap: 3px;
+  }
+
+  .navbar:has([data-sky-nav-tools] > [data-shop-cart-link]:not([hidden])) [data-sky-nav-brand] {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+
+  .navbar:has([data-sky-nav-tools] > [data-shop-cart-link]:not([hidden])) [data-sky-nav-brand] > a > span:first-child {
+    flex: none;
+  }
+
+  .navbar:has([data-sky-nav-tools] > [data-shop-cart-link]:not([hidden])) [data-sky-nav-brand] > a > span:last-child:not(:only-child) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.shop-cart-entry--drawer {
+  margin-top: 0.25rem;
+}
+
+.shop-cart-entry--drawer .shop-cart-badge {
+  position: static;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  line-height: 20px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-cart-badge.is-bump {
+    animation: shop-cart-bump 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes shop-cart-bump {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.28);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shop-cart-entry:not(.shop-cart-entry--drawer):hover {
+    transform: scale(1.1);
+  }
+}

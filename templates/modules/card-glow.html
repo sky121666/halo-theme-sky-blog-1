@@ -13,7 +13,7 @@
       <th:block th:replace="~{modules/card-glow :: target(${visual.components}, 'home-page', ':where(#swup[data-page=index]) .sky-glow-card[data-glow-owner=home]')}" />
       <th:block th:replace="~{modules/card-glow :: target(${visual.components}, 'post-page', ':where(#swup[data-page=post]) .sky-glow-card[data-glow-owner=reading]')}" />
       <th:block th:each="plugin : ${ {'equipment': 'integration', 'douban': 'integration', 'bangumi': 'integration',
-        'steam': 'integration', 'doc': 'reading', 'links': 'personal', 'moments': 'personal', 'photos': 'personal'} }">
+        'steam': 'integration', 'shop': 'integration', 'doc': 'reading', 'links': 'personal', 'moments': 'personal', 'photos': 'personal'} }">
         <th:block th:replace="~{modules/card-glow :: target(${visual.components}, |${plugin.key}-page|, |:where(#swup[data-page='${plugin.key}']) .sky-glow-card[data-glow-owner='${plugin.value}']|)}" />
       </th:block>
       <th:block th:each="targetId : ${ {'nav-bar', 'nav-dropdown', 'nav-account', 'nav-drawer',

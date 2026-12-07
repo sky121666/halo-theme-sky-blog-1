@@ -58,6 +58,10 @@
       </aside>
     </div>
 
+    <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase
+      th:if="${theme.config?.plugins?.shop?.home_showcase?.enable == true and #ctx.getVariable('productFinder') != null}"
+      th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
+
     <!-- ========== 首页扩展模块区域 ========== -->
 
     <!-- 默认底宽模块 (兼容老配置) -->

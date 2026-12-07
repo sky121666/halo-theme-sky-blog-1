@@ -1,0 +1,32 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: tradeActions}, skyExtras = null)}"
+>
+  <!--
+    订单提交成功页（覆盖内置 shop/checkout-success）。
+    内置版引用 modules/layout :: html(title, content)，该片段在主题和 Halo 程序里都不存在，
+    并且把订单号、下单时间、支付金额写死成示例值。这里改用主题布局，只输出可确认的文案与入口。
+  -->
+  <th:block th:fragment="head">
+    <title th:text="|订单已提交 - ${site.title}|"></title>
+    <meta name="robots" content="noindex, nofollow" />
+    <th:block th:replace="~{shop/modules/style}" />
+    <th:block th:replace="~{shop/modules/script}" />
+    <th:block th:replace="~{shop/modules/custom-styles}" />
+  </th:block>
+
+  <th:block th:fragment="content">
+    <div class="shop-entry">
+      <div class="shop-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover">
+        <h1 class="shop-card__title">订单已提交</h1>
+        <p class="shop-product-info__desc" th:if="${authenticated == true}">可在我的订单中查看支付状态和处理进度。</p>
+        <p class="shop-product-info__desc" th:unless="${authenticated == true}">如已取得订单访问链接，请用该链接查看状态。</p>
+        <div class="shop-empty__actions">
+          <a class="shop-btn shop-btn-primary" th:if="${authenticated == true}" th:href="@{/uc/shop/orders}">查看订单</a>
+          <a class="shop-btn" th:classappend="${authenticated == true ? 'shop-btn-secondary' : 'shop-btn-primary'}" th:href="@{/shop/products}">返回商店</a>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</html>

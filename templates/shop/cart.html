@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: tradeActions}, skyExtras = null)}"
+>
+  <th:block th:fragment="head">
+    <title th:text="|购物车 - ${site.title}|"></title>
+    <meta name="robots" content="noindex, nofollow" />
+    <th:block th:replace="~{shop/modules/style}" />
+    <th:block th:replace="~{shop/modules/script}" />
+    <th:block th:replace="~{shop/modules/custom-styles}" />
+  </th:block>
+  <th:block th:fragment="content">
+    <th:block th:replace="~{shop/modules/cart}" />
+  </th:block>
+</html>

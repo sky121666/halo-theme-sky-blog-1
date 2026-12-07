@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<th:block xmlns:th="https://www.thymeleaf.org"
+  th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'}">
+  <html th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: catalogActions}, skyExtras = null)}">
+    <th:block th:fragment="head">
+      <th:block
+        th:replace="~{modules/seo-head :: meta('商城 - ' + ${site.title}, '数字主题、插件、出版物与精选器物', ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
+      />
+      <th:block th:replace="~{shop/modules/style}" />
+      <th:block th:replace="~{shop/modules/script}" />
+      <th:block th:replace="~{shop/modules/custom-styles}" />
+      <link rel="stylesheet" th:if="${filterLayout == 'sidebar'}"
+        th:href="@{/assets/css/shop-filter-sidebar.css?v={version}(version=${theme.spec.version})}" />
+      <link rel="stylesheet" th:if="${filterLayout == 'toolbar'}"
+        th:href="@{/assets/css/shop-filter-toolbar.css?v={version}(version=${theme.spec.version})}" />
+    </th:block>
+    <th:block th:fragment="content">
+      <th:block th:replace="~{shop/modules/products :: catalog(${filterLayout})}" />
+    </th:block>
+  </html>
+</th:block>

@@ -1,0 +1,117 @@
+/* 商城桌面顶部分类与价格浮层。 */
+.sky-shop-price-disclosure,
+.sky-shop-catalogue__top-filters {
+  display: none;
+}
+
+@media (width >= 1024px) {
+  .sky-shop-catalogue__top-filters {
+    display: block;
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--sky-shop-hair);
+  }
+
+  .sky-shop-catalogue__top-filters .sky-shop-quick-cats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-block-start: 0;
+  }
+
+  .sky-shop-catalogue__top-filters .sky-shop-quick-cat {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .sky-shop-catalogue__top-filters .sky-shop-subcats:not([hidden]) {
+    display: flex;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    order: 1;
+    gap: 4px;
+    padding-block-start: 4px;
+    border-block-start: 1px solid var(--sky-shop-hair);
+  }
+
+  .sky-shop-price-disclosure {
+    position: relative;
+    display: block;
+  }
+
+  .sky-shop-price-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 38px;
+    padding-inline: 12px;
+    border: 1px solid var(--sky-shop-border-strong);
+    border-radius: 999px;
+    background: var(--sky-shop-control-bg);
+    color: var(--shop-color-base-content);
+    font-size: 13px;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .sky-shop-price-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .sky-shop-price-trigger:focus-visible {
+    outline: 2px solid var(--shop-color-primary);
+    outline-offset: 2px;
+  }
+
+  .sky-shop-price-trigger svg {
+    inline-size: 13px;
+    block-size: 13px;
+  }
+
+  .sky-shop-price-disclosure[open] .sky-shop-price-trigger svg {
+    transform: rotate(180deg);
+  }
+
+  .sky-shop-price-disclosure[data-price-filtered] .sky-shop-price-trigger {
+    border-color: var(--shop-color-primary);
+  }
+
+  .sky-shop-price-trigger [data-shop-active-price] {
+    max-inline-size: 11em;
+    overflow: hidden;
+    color: var(--sky-shop-accent-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sky-shop-price-disclosure > [data-shop-desktop-price] {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: 0;
+    z-index: 31;
+    inline-size: 292px;
+    max-block-size: min(390px, 60dvh);
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--sky-shop-border-strong);
+    border-radius: var(--sky-shop-r-inner);
+    background: var(--sky-shop-surface-solid);
+    box-shadow: var(--shop-shadow-lg);
+  }
+}
+
+@media (width >= 1024px) and (hover: hover) {
+  .sky-shop-price-trigger:hover {
+    background: var(--sky-shop-surface-elevated);
+  }
+}
+
+@media (width >= 1024px) and (pointer: coarse) {
+  .sky-shop-price-trigger {
+    min-block-size: 44px;
+  }
+}

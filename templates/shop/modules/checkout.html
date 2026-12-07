@@ -1,0 +1,17 @@
+<div xmlns:th="https://www.thymeleaf.org" class="shop-entry sky-shop-trade" data-shop-checkout>
+  <header class="sky-shop-trade__head">
+    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/cart}, '购物车')}" />
+    <div class="sky-shop-trade__heading">
+      <h1 class="sky-shop-trade__title">确认订单</h1>
+      <th:block th:replace="~{shop/modules/controls :: tradeSteps('confirm')}" />
+    </div>
+  </header>
+
+  <shop-page-checkout
+    th:contextId="${context.id}"
+    th:csrfToken="${_csrf.token}"
+    th:authenticated="${authenticated}"
+  ></shop-page-checkout>
+  <th:block th:replace="~{shop/modules/controls :: tradeWaiting('正在加载结算')}" />
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version},rev='20261206p')}"></script>
+</div>

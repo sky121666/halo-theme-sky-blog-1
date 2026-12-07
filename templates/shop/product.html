@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: productActions}, skyExtras = ~{::shopExtras})}"
+>
+  <th:block th:fragment="head">
+    <th:block
+      th:replace="~{modules/seo-head :: meta(${product.title} + ' - ' + ${site.title}, ${product.description}, ${product.permalink}, ${product.coverImageUrl != null ? product.coverImageUrl : site.logo}, 'product')}"
+    />
+    <th:block th:replace="~{shop/modules/style}" />
+    <th:block th:replace="~{shop/modules/script}" />
+    <th:block th:replace="~{shop/modules/custom-styles}" />
+  </th:block>
+  <th:block th:fragment="content">
+    <th:block th:replace="~{shop/modules/product}" />
+  </th:block>
+  <th:block th:fragment="shopExtras">
+    <th:block
+      th:replace="~{modules/share-modal :: shareFor('shopProduct', '分享商品', ${product.permalink}, ${product.title})}"
+    />
+  </th:block>
+</html>

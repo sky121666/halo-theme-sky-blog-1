@@ -1,6 +1,6 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
-  th:with="indexAssetRevision = 10,
+  th:with="indexAssetRevision = 11,
            indexCover = ${theme.config?.['pages']?.['index']?.['background_settings']},
            indexHeaderEnabled = ${indexCover?.['enable_header'] != false},
            indexMedia = ${#strings.trim(indexCover?.['background_image'])},

@@ -1521,6 +1521,15 @@ spec:
                 owner: personal,
               }
             - {
+                label: 商城 · 商品与交易,
+                value: shop-page,
+                category: 插件,
+                plugin: 商城,
+                keywords: "商城、商品、购物车、结算、收银台、订单",
+                scope: 商城目录卡片、商品画廊、购买盒与购物车、结算、收银台和订单卡片。,
+                owner: integration,
+              }
+            - {
                 label: 分组 · 阅读内容,
                 value: reading,
                 category: 分组,
@@ -2674,6 +2683,7 @@ spec:
                     - { type: text, label: "$value.hosts.12" }
                     - { type: text, label: "$value.hosts.13" }
                     - { type: text, label: "$value.hosts.14" }
+                    - { type: text, label: "$value.hosts.15" }
                     - { type: text, label: "$value.style" }
                     - { type: text, label: "$value.back_to_top" }
                   emptyText: ""
@@ -2705,6 +2715,7 @@ spec:
                         - { label: 文档列表, value: docsList }
                         - { label: 文档目录, value: docsCatalog }
                         - { label: 文档正文, value: docsBody }
+                        - { label: 商城页, value: shop }
                       multiple: true
                       clearable: true
                       value: []
@@ -2715,7 +2726,7 @@ spec:
                       key: dock_suite_host_labels
                       children:
                         - $formkit: nativeSelect
-                          for: [index, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]]
+                          for: [index, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]]
                           name: '$: "" + $index'
                           key: $index
                           options: *dock_hosts
@@ -2970,7 +2981,7 @@ spec:
             - $cmp: SkyBlogSettingsRules
               props:
                 sectionId: sky-share-rules
-                description: 按文章详情、瞬间详情和文档正文设置分享方式及顺序。
+                description: 按文章详情、瞬间详情、文档正文和商品详情设置分享方式及顺序。
                 count: $get(sky_rule_count_share).value
                 priority: *sky_scene_priority
               children:
@@ -2987,6 +2998,7 @@ spec:
                     - { type: text, label: "$value.hosts.0" }
                     - { type: text, label: "$value.hosts.1" }
                     - { type: text, label: "$value.hosts.2" }
+                    - { type: text, label: "$value.hosts.3" }
                     - { type: text, label: "$value.share_item_ids.0" }
                     - { type: text, label: "$value.share_item_ids.1" }
                     - { type: text, label: "$value.share_item_ids.2" }
@@ -3014,6 +3026,7 @@ spec:
                         - { label: 文章详情页, value: article }
                         - { label: 瞬间详情, value: momentsDetail }
                         - { label: 文档正文, value: docsBody }
+                        - { label: 商品详情页, value: shopProduct }
                       multiple: true
                       clearable: true
                       value: []
@@ -3025,13 +3038,10 @@ spec:
                       key: share_suite_host_labels
                       children:
                         - $formkit: nativeSelect
-                          for: [index, [0, 1, 2]]
+                          for: [index, [0, 1, 2, 3]]
                           name: '$: "" + $index'
                           key: $index
-                          options:
-                            - { label: 文章详情页, value: article }
-                            - { label: 瞬间详情, value: momentsDetail }
-                            - { label: 文档正文, value: docsBody }
+                          options: *share_hosts
                     - &share_rule_platform_labels
                       $formkit: nativeGroup
                       name: share_item_ids
@@ -3110,6 +3120,7 @@ spec:
                         - { label: 文章详情页, value: article }
                         - { label: 瞬间详情, value: momentsDetail }
                         - { label: 文档正文, value: docsBody }
+                        - { label: 商品详情页, value: shopProduct }
                     - $formkit: hidden
                       id: share_override_original_host
                       key: share_override_original_host
@@ -3614,6 +3625,8 @@ spec:
               dark_icon:
             right_settings:
               show_search: true
+              show_shop_cart: true
+              shop_cart_icon:
               show_user_actions: true
               search_icon:
               login_icon:
@@ -3692,7 +3705,7 @@ spec:
                     hidden: $get(sky_nav_section).value !== 'actions'
             - $formkit: group
               name: right_settings
-              label: 搜索与账号
+              label: 搜索、购物车与账号
               value:
                 show_search: true
                 search_icon:
@@ -3711,6 +3724,20 @@ spec:
                   key: search_icon_field
                   if: $get(nav_show_search).value
                   label: 搜索按钮图标
+                  format: svg
+                  value-only: true
+                - $formkit: switch
+                  id: nav_show_shop_cart
+                  name: show_shop_cart
+                  label: 购物车入口
+                  help: 需要 Halo 商城版；商城路由不存在时自动隐藏。
+                  value: true
+                - $formkit: iconify
+                  preserve: true
+                  name: shop_cart_icon
+                  key: shop_cart_icon_field
+                  if: $get(nav_show_shop_cart).value
+                  label: 购物车图标
                   format: svg
                   value-only: true
                 - $formkit: switch
@@ -6431,7 +6458,11 @@ spec:
         - $formkit: list
           id: sky_plugin_available_options
           ignore: true
-          __raw__sectionsSchema: *sky_hidden_option_list
+          __raw__sectionsSchema:
+            outer:
+              $el: div
+              attrs: { hidden: true }
+              children: $slots.default
           children:
             - $formkit: hidden
               for:
@@ -6445,6 +6476,7 @@ spec:
                   - { label: 追番, value: bangumi }
                   - { label: 装备, value: equipment }
                   - { label: 网抑云, value: ncm }
+                  - { label: 商城, value: shop }
               index: $index
               key: $plugin.value
               modelValue:
@@ -7240,9 +7272,125 @@ spec:
               attrs:
                 hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'ncm' || $get(sky_show_ncm).value === false
         - $formkit: group
+          name: shop
+          label: 商城
+          value:
+            basic_info:
+              page_title: 精选商店
+              page_subtitle: 数字主题、插件工具、精选出版物与工作室好物
+              show_catalog_count: true
+            display_settings:
+              catalog_filter_layout: sidebar
+              enable_related_products: true
+              related_count: 4
+              enable_guest_cart_badge: true
+              enable_3d_ring_gallery: true
+            cover_fallback:
+              mode: placeholder
+              image: ""
+            home_showcase:
+              enable: false
+          children:
+            - $formkit: group
+              name: basic_info
+              label: 商店页头
+              children:
+                - $formkit: text
+                  name: page_title
+                  label: 主标题
+                  value: 精选商店
+                - $formkit: text
+                  name: page_subtitle
+                  label: 副标题
+                  value: 数字主题、插件工具、精选出版物与工作室好物
+                - $formkit: switch
+                  name: show_catalog_count
+                  label: 显示商品数量
+                  value: true
+            - $formkit: group
+              name: display_settings
+              label: 展示与交互
+              children:
+                - $formkit: select
+                  name: catalog_filter_layout
+                  label: 桌面筛选布局
+                  value: sidebar
+                  help: 左侧常驻分类和价格，或在顶部显示分类并按需展开价格。手机使用筛选抽屉。
+                  options:
+                    - label: 左侧筛选栏
+                      value: sidebar
+                    - label: 顶部筛选条
+                      value: toolbar
+                - $formkit: switch
+                  name: enable_related_products
+                  id: sky_shop_enable_related_products
+                  label: 商品详情推荐
+                  value: true
+                - $formkit: number
+                  name: related_count
+                  key: sky_shop_related_count
+                  label: 推荐商品数
+                  value: 4
+                  min: 2
+                  max: 8
+                  step: 1
+                  validation: number|between:2,8
+                  if: $get(sky_shop_enable_related_products).value !== false
+                  preserve: true
+                - $formkit: switch
+                  name: enable_guest_cart_badge
+                  label: 游客购物车角标
+                  help: Halo 开启游客结算后，显示游客当前会话的购物车数量。
+                  value: true
+                - $formkit: switch
+                  name: enable_3d_ring_gallery
+                  label: 多图环视画廊
+                  value: true
+            - $formkit: group
+              name: cover_fallback
+              label: 封面回退
+              children:
+                - $formkit: radio
+                  name: mode
+                  id: sky_shop_cover_fallback_mode
+                  key: sky_shop_cover_fallback_mode
+                  outer-class: sky-setting-segments
+                  label: 商品缺图时
+                  help: 商品未设置封面或原图加载失败时使用。
+                  value: placeholder
+                  options:
+                    - label: 简洁占位
+                      value: placeholder
+                    - label: 自定义图片
+                      value: image
+                - $formkit: attachment
+                  name: image
+                  key: sky_shop_cover_fallback_image
+                  preserve: true
+                  if: $get(sky_shop_cover_fallback_mode).value === 'image'
+                  label: 回退图片
+                  help: 从附件选择、上传图片，或用「自定义链接」填写图片地址。建议使用方形图片。
+                  width: 10rem
+                  aspectRatio: 1/1
+                  accepts: ["image/*"]
+                  value: ""
+            - $formkit: group
+              name: home_showcase
+              label: 首页精选
+              children:
+                - $formkit: switch
+                  name: enable
+                  label: 在首页展示精选商品
+                  help: 商城启用时展示近期上架商品。
+                  value: false
+          __raw__sectionsSchema:
+            outer:
+              attrs:
+                hidden: $get(sky_plugin_settings_section).value !== 'editor' || $get(sky_plugin_section).value !== 'shop' || $get(sky_show_shop).value === false
+        - $formkit: group
           name: visible_modules
           label: 设置入口管理
-          help: 选择在主题设置中显示的插件入口。插件的启用和停用在 Halo「插件」中管理。
+          help: 选择在主题设置中显示的插件入口。商城的启用和停用在 Halo「系统设置」中管理。
           inner-class: "$reset sky-settings-switch-grid"
           value:
             links: true
@@ -7253,6 +7401,7 @@ spec:
             bangumi: true
             equipment: true
             ncm: true
+            shop: true
           children:
             - $formkit: switch
               name: links
@@ -7313,6 +7462,13 @@ spec:
               __raw__outer-class: *sky_settings_inline_switch_outer_class
               wrapper-class: *sky_settings_inline_switch_wrapper_class
               label: 网抑云
+              value: true
+            - $formkit: switch
+              name: shop
+              id: sky_show_shop
+              __raw__outer-class: *sky_settings_inline_switch_outer_class
+              wrapper-class: *sky_settings_inline_switch_wrapper_class
+              label: 商城
               value: true
           __raw__sectionsSchema:
             outer:

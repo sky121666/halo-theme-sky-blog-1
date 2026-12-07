@@ -6,9 +6,37 @@ import './index.css';
 import { skyDebug } from '../../common/js/debug.js';
 import { createPage } from "../../common/js/page.js";
 import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
+import { mountShopCovers } from "../shop/cover-state.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
+
+page.onMount(({ content, signal }) => {
+  const showcase = content.querySelector("[data-shop-home-showcase]");
+  if (!showcase) return;
+  mountShopCovers({ content: showcase, signal });
+  if (showcase.childElementCount) return;
+
+  async function loadShowcase() {
+    try {
+      const request = { credentials: "same-origin", cache: "no-store", redirect: "error", signal };
+      const capability = await fetch("/actuator/globalinfo", request);
+      if (!capability.ok || (await capability.json()).shopDisabled !== false) return;
+      const response = await fetch(showcase.dataset.shopSource, request);
+      if (!response.ok) return;
+      const html = await response.text();
+      if (signal.aborted) return;
+      const fragment = new DOMParser().parseFromString(html, "text/html").querySelector("[data-shop-home-source]");
+      if (!fragment?.content.childElementCount) return;
+      showcase.append(document.importNode(fragment.content, true));
+      showcase.hidden = false;
+    } catch {
+      // Shop is optional and its status can change between the two requests.
+    }
+  }
+
+  void loadShowcase();
+});
 
 page.useAlpine((Alpine) => {
   Alpine.data('homeContentTabs', (defaultTab) => ({

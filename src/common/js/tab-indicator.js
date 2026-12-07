@@ -3,6 +3,10 @@ const activeTab = ':scope > :is([aria-current="page"], [aria-pressed="true"], [a
 export function mountTabIndicator(group, signal) {
   let frame = 0;
   let observed;
+  let geometry;
+  let stretch;
+  const elastic = group.hasAttribute("data-motion-stretch");
+  const motion = elastic ? matchMedia("(prefers-reduced-motion: no-preference)") : null;
   const resize = new ResizeObserver(schedule);
 
   const scrollFade = group.hasAttribute("data-motion-scroll-fade");
@@ -25,11 +29,22 @@ export function mountTabIndicator(group, signal) {
       return;
     }
     // The group is the offset parent, including inside a scrolling or sticky rail.
-    group.style.setProperty("--tab-x", tab.offsetLeft + "px");
-    group.style.setProperty("--tab-y", tab.offsetTop + "px");
-    group.style.setProperty("--tab-w", tab.offsetWidth + "px");
+    const next = { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth };
+    group.style.setProperty("--tab-x", next.x + "px");
+    group.style.setProperty("--tab-y", next.y + "px");
+    group.style.setProperty("--tab-w", next.width + "px");
     group.style.setProperty("--tab-h", tab.offsetHeight + "px");
     group.setAttribute("data-motion-ready", "");
+    if (motion?.matches && geometry && geometry.x !== next.x && group.animate) {
+      stretch?.cancel();
+      const direction = Math.sign(next.x - geometry.x);
+      stretch = group.animate([
+        { transform: `translate(${geometry.x}px, ${geometry.y}px) scaleX(${geometry.width / next.width})` },
+        { transform: `translate(${next.x - direction * 3}px, ${next.y}px) scaleX(1.08)`, offset: 0.72 },
+        { transform: `translate(${next.x}px, ${next.y}px) scaleX(1)` },
+      ], { duration: 240, easing: "cubic-bezier(.2,.7,.25,1)", pseudoElement: "::after" });
+    }
+    geometry = next;
   }
   function schedule() {
     if (frame || signal.aborted) return;
@@ -49,6 +64,7 @@ export function mountTabIndicator(group, signal) {
   }
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(frame);
+    stretch?.cancel();
     mutations.disconnect();
     resize.disconnect();
     group.removeAttribute("data-more-start");

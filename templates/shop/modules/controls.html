@@ -1,0 +1,31 @@
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <a th:fragment="crumb(url, label)" class="sky-shop-crumb" th:href="${url}">
+    <span class="icon-[heroicons--arrow-left]" aria-hidden="true"></span>
+    <span th:text="${label}"></span>
+  </a>
+
+  <button th:fragment="copy(value, label)" type="button" class="sky-shop-icon-btn sky-shop-copy"
+    data-shop-copy th:attr="data-shop-copy-value=${value},aria-label=${label},title=${label}">
+    <span class="icon-[heroicons--clipboard] sky-shop-copy__idle" aria-hidden="true"></span>
+    <span class="icon-[heroicons--check] sky-shop-copy__done" aria-hidden="true"></span>
+    <span class="icon-[heroicons--exclamation-circle] sky-shop-copy__error" aria-hidden="true"></span>
+  </button>
+
+  <ol th:fragment="tradeSteps(current)" class="sky-shop-trade__steps" aria-label="下单进度">
+    <li th:attr="aria-current=${current == 'confirm' ? 'step' : null}">确认订单</li>
+    <li th:attr="aria-current=${current == 'pay' ? 'step' : null}">支付</li>
+  </ol>
+
+  <p th:fragment="tradeWaiting(label)" class="sky-shop-trade__waiting" role="status">
+    <strong th:text="${label}"></strong>
+    <span>若长时间没有显示，请刷新页面。</span>
+  </p>
+
+  <th:block th:fragment="typeIcon(type)" th:switch="${type}">
+    <span th:case="'PHYSICAL'" class="icon-[heroicons--cube]" aria-hidden="true"></span>
+    <span th:case="'SUBSCRIPTION'" class="icon-[heroicons--sparkles]" aria-hidden="true"></span>
+    <span th:case="'EXTERNAL'" class="icon-[heroicons--link]" aria-hidden="true"></span>
+    <span th:case="'INQUIRY'" class="icon-[heroicons--chat-bubble-left-ellipsis]" aria-hidden="true"></span>
+    <span th:case="*" class="icon-[heroicons--bolt]" aria-hidden="true"></span>
+  </th:block>
+</th:block>

@@ -1,0 +1,65 @@
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <nav th:fragment="categories(tree, categoryId, keyword, sort, minPrice, maxPrice, mobile)"
+    aria-label="商品分类"
+    th:class="${mobile ? 'sky-shop-drawer-categories' : 'sky-shop-quick-cats'}"
+    th:attr="data-motion-tabs=${mobile ? null : 'true'},data-shop-quick-cats=${mobile ? null : 'true'}">
+    <a th:class="${mobile ? 'sky-shop-cat' : 'sky-shop-quick-cat'}"
+      th:href="@{/shop/products(keyword=${!#strings.isEmpty(keyword) ? keyword : null},sort=${!#strings.isEmpty(sort) ? sort : null},minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null},maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+      th:attr="aria-current=${categoryId == '' ? 'page' : null}"
+      data-category-id="" data-shop-cat-link>全部商品</a>
+    <th:block th:each="category : ${tree}">
+      <a th:class="${mobile ? 'sky-shop-cat' : 'sky-shop-quick-cat'}"
+        th:href="@{/shop/products(categoryId=${category.id},keyword=${!#strings.isEmpty(keyword) ? keyword : null},sort=${!#strings.isEmpty(sort) ? sort : null},minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null},maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+        th:attr="aria-current=${categoryId == category.id.toString() ? 'page' : null},data-category-id=${category.id}"
+        th:text="${category.name}" data-shop-cat-link></a>
+      <div th:if="${!#lists.isEmpty(category.children)}" class="sky-shop-subcats"
+        th:attr="data-shop-subbar=${mobile ? null : 'true'},data-parent-id=${category.id}"
+        th:hidden="${!mobile and !(categoryId == category.id.toString() or #lists.contains(category.children.![id.toString()], categoryId))}">
+        <a th:each="child : ${category.children}" class="sky-shop-cat sky-shop-cat--sub"
+          th:href="@{/shop/products(categoryId=${child.id},keyword=${!#strings.isEmpty(keyword) ? keyword : null},sort=${!#strings.isEmpty(sort) ? sort : null},minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null},maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+          th:attr="aria-current=${categoryId == child.id.toString() ? 'page' : null},data-category-id=${child.id}"
+          th:text="${child.name}" data-shop-cat-link></a>
+      </div>
+    </th:block>
+  </nav>
+
+  <form th:fragment="desktopPrice(keyword, categoryId, sort, minPrice, maxPrice)"
+    class="sky-shop-side-section" method="get" th:action="@{/shop/products}" data-shop-desktop-price>
+    <input type="hidden" name="keyword" th:value="${keyword}" />
+    <input type="hidden" name="categoryId" th:value="${categoryId}" />
+    <input type="hidden" name="sort" th:value="${sort}" />
+    <th:block th:replace="~{:: prices('desktop', ${minPrice}, ${maxPrice})}" />
+    <div class="sky-shop-price-panel__actions">
+      <button type="button" class="shop-btn shop-btn-ghost shop-btn-sm" data-shop-price-reset>重置</button>
+      <button type="submit" class="shop-btn shop-btn-secondary shop-btn-sm">应用价格</button>
+    </div>
+  </form>
+
+  <th:block th:fragment="prices(scope, minPrice, maxPrice)">
+    <div class="sky-shop-side-head">
+      <h2 class="sky-shop-side-label">价格区间</h2>
+      <span class="sky-shop-side-readout" data-shop-price-readout>不限</span>
+    </div>
+    <div class="sky-shop-range">
+      <div class="sky-shop-range__track" aria-hidden="true"><div class="sky-shop-range__fill" data-shop-range-fill></div></div>
+      <input type="range" min="0" max="1000" step="0.01" aria-label="最低价格滑块" data-shop-range="min" />
+      <input type="range" min="0" max="1000" step="0.01" aria-label="最高价格滑块" data-shop-range="max" />
+    </div>
+    <div class="sky-shop-price-inputs">
+      <label class="sky-shop-price-input"><span aria-hidden="true">¥</span>
+        <input class="shop-input" type="text" inputmode="decimal" name="minPrice" autocomplete="off" placeholder="最低" aria-label="最低价格"
+          th:attr="aria-describedby=|shop-${scope}-price-error|" th:value="${minPrice}" data-shop-price-input="min" />
+      </label>
+      <span class="sky-shop-price-dash" aria-hidden="true">–</span>
+      <label class="sky-shop-price-input"><span aria-hidden="true">¥</span>
+        <input class="shop-input" type="text" inputmode="decimal" name="maxPrice" autocomplete="off" placeholder="不限" aria-label="最高价格"
+          th:attr="aria-describedby=|shop-${scope}-price-error|" th:value="${maxPrice}" data-shop-price-input="max" />
+      </label>
+    </div>
+    <p th:id="|shop-${scope}-price-error|" class="sky-shop-price-error" data-shop-price-error role="alert" hidden></p>
+    <div class="sky-shop-price-presets sky-shop-price-quick" role="group" aria-label="快捷价格段">
+      <button type="button" class="sky-shop-preset" data-shop-price-preset="all">不限</button>
+      <button type="button" class="sky-shop-preset" data-shop-price-preset="0,0">仅免费</button>
+    </div>
+  </th:block>
+</th:block>

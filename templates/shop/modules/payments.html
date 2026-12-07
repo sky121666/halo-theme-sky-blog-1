@@ -1,0 +1,23 @@
+<div xmlns:th="https://www.thymeleaf.org" class="shop-entry sky-shop-trade" data-shop-payments>
+  <header class="sky-shop-trade__head">
+    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/order/{code}(code=${orderCode})}, '返回订单')}" />
+    <div class="sky-shop-trade__heading">
+      <h1 class="sky-shop-trade__title">收银台</h1>
+      <th:block th:replace="~{shop/modules/controls :: tradeSteps('pay')}" />
+      <div class="sky-shop-order-ref-group">
+        <span class="sky-shop-order-ref" th:text="${orderCode.length() > 12 ? orderCode.substring(0, 6) + '…' + orderCode.substring(orderCode.length() - 4) : orderCode}"
+          th:title="${orderCode}"></span>
+        <th:block th:replace="~{shop/modules/controls :: copy(${orderCode}, '复制订单号')}" />
+      </div>
+    </div>
+  </header>
+
+  <shop-page-payments
+    th:orderCode="${orderCode}"
+    th:csrfToken="${_csrf.token}"
+    th:authenticated="${authenticated}"
+  ></shop-page-payments>
+  <th:block th:replace="~{shop/modules/controls :: tradeWaiting('正在加载支付方式')}" />
+  <span class="sky-shop-visually-hidden" data-shop-copy-status role="status"></span>
+  <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version},rev='20261206p')}"></script>
+</div>
