@@ -253,8 +253,8 @@ const pageEffects = {
   initLoadingImageObserver() {
     const markImage = (img) => {
       if (img.dataset.skyImg) return;
-      // 商城图库与封面由各自状态机控制，不叠加全局懒加载缩放/淡入
-      if (img.hasAttribute("data-shop-cover-image") || img.closest("[data-shop-gallery]")) return;
+      // 商城图库、悬停画廊与封面由各自状态机控制，不叠加全局懒加载缩放/淡入
+      if (img.hasAttribute("data-shop-cover-image") || img.closest("[data-shop-gallery], .hover-gallery")) return;
       if (img.complete) {
         img.dataset.skyImg = "ready";
         img.classList.add("loaded");

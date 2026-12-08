@@ -1,7 +1,13 @@
 <a
   xmlns:th="https://www.thymeleaf.org"
   th:fragment="card(product, compact)"
-  th:with="hasCover=${!#strings.isEmpty(product.coverImageUrl)},
+  th:with="pDetail=${#ctx.getVariable('productFinder') != null and !#strings.isEmpty(product.handle) ? productFinder.getByHandle(product.handle) : null},
+           rawGallery=${pDetail != null ? pDetail.images : null},
+           safeGallery=${rawGallery != null ? rawGallery.?[#this != null and #strings.trim(#this).matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')] : {}},
+           galleryImgs=${#lists.size(safeGallery) > 9 ? safeGallery.subList(0, 9) : safeGallery},
+           hasGallery=${#lists.size(galleryImgs) > 1},
+           primaryCover=${!#strings.isEmpty(product.coverImageUrl) ? #strings.trim(product.coverImageUrl) : (!#lists.isEmpty(galleryImgs) ? galleryImgs[0] : '')},
+           hasCover=${!#strings.isEmpty(primaryCover)},
            pType=${product.productType?.toString() ?: ''},
            priceRange=${product.minPrice != null and product.maxPrice != null and product.maxPrice > product.minPrice},
            free=${product.minPrice != null and product.minPrice == 0 and !priceRange}"
@@ -10,12 +16,22 @@
   data-glow-owner="integration"
   data-glow-interaction="hover press focus"
   th:href="@{${product.permalink}}"
-  th:attr="data-min-price=${product.minPrice},data-max-price=${product.maxPrice},data-shop-card-type=${pType}"
+  th:attr="data-min-price=${product.minPrice},data-max-price=${product.maxPrice},data-shop-card-type=${pType},data-shop-card-gallery=${hasGallery ? #lists.size(galleryImgs) : null}"
 >
   <div class="sky-shop-card__cover" data-shop-cover th:attr="data-cover-state=${hasCover ? null : 'missing'}">
     <th:block th:replace="~{shop/modules/cover :: placeholder}" />
-    <img th:if="${hasCover}" th:src="${product.coverImageUrl}" alt=""
+    <!--/* 多图商品使用 daisyUI 5 .hover-gallery：首图为静息封面，其余 2..9 张按横向等分列随光标切换。 */-->
+    <figure class="hover-gallery sky-shop-hg" th:if="${hasGallery}">
+      <img th:src="${primaryCover}" alt=""
+        loading="lazy" decoding="async" data-shop-cover-image data-shop-transition-cover />
+      <img th:each="gImg : ${galleryImgs}" th:src="${gImg}" alt=""
+        loading="lazy" decoding="async" />
+    </figure>
+    <img th:if="${hasCover and !hasGallery}" th:src="${primaryCover}" alt=""
       loading="lazy" decoding="async" data-shop-cover-image data-shop-transition-cover />
+    <span class="sky-shop-hg-bars" th:if="${hasGallery}" aria-hidden="true">
+      <span class="sky-shop-hg-bar" th:each="gImg : ${galleryImgs}"></span>
+    </span>
   </div>
 
   <div class="sky-shop-card__info">
