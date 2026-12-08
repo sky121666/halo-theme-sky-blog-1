@@ -45,6 +45,7 @@ const logicalChunks = [
   "steam-api",
   "tab-indicator",
   "toc-utils",
+  "ttl-cache",
   "widget-components",
   "bangumi-sidebar",
   "ncm-sidebar-player",

@@ -27,7 +27,7 @@ export function removeCacheKey(storageKey, storage = localStorage) {
  * @param {string} storageKey
  * @param {{
  *   maxAgeMs?: number,
- *   valueKey?: string,
+ *   valueKey?: string | null,
  *   storage?: Storage,
  *   now?: number,
  * }} [options]
@@ -75,7 +75,7 @@ export function readTtlCache(storageKey, options = {}) {
     return null;
   }
 
-  return /** @type {T} */ (parsed[valueKey] ?? null);
+  return /** @type {T} */ (valueKey === null ? parsed : (parsed[valueKey] ?? null));
 }
 
 /**
@@ -85,6 +85,7 @@ export function readTtlCache(storageKey, options = {}) {
  * @param {number} ttlMs
  * @param {{
  *   timestamp?: boolean,
+ *   spread?: boolean,
  *   valueKey?: string,
  *   storage?: Storage,
  *   now?: number,
@@ -92,10 +93,21 @@ export function readTtlCache(storageKey, options = {}) {
  * @returns {boolean}
  */
 export function writeTtlCache(storageKey, value, ttlMs, options = {}) {
-  const { timestamp = false, valueKey = "value", storage = localStorage, now = Date.now() } = options;
-  const payload = timestamp
-    ? { [valueKey]: value, timestamp: now }
-    : { [valueKey]: value, expiry: now + ttlMs };
+  const {
+    timestamp = false,
+    spread = false,
+    valueKey = "value",
+    storage = localStorage,
+    now = Date.now(),
+  } = options;
+  const payload =
+    spread && value && typeof value === "object" && !Array.isArray(value)
+      ? timestamp
+        ? { .../** @type {Record<string, unknown>} */ (value), timestamp: now }
+        : { .../** @type {Record<string, unknown>} */ (value), expiry: now + ttlMs }
+      : timestamp
+        ? { [valueKey]: value, timestamp: now }
+        : { [valueKey]: value, expiry: now + ttlMs };
   try {
     storage.setItem(storageKey, JSON.stringify(payload));
     return true;

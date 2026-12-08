@@ -201,16 +201,21 @@ function initSidebarFooterCollision() {
     });
   }
 
-  // 使用 passive 事件和 requestAnimationFrame 优化性能
-  let ticking = false;
-  on(window, 'scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        updateSidebarPositions();
-        ticking = false;
-      });
-      ticking = true;
+  // 使用 passive 事件和 requestAnimationFrame 优化性能，离页时取消挂起帧
+  let scrollFrame = null;
+  const pageSignal = getPageSignal();
+  pageSignal?.addEventListener('abort', () => {
+    if (scrollFrame !== null) {
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = null;
     }
+  }, { once: true });
+  on(window, 'scroll', () => {
+    if (scrollFrame !== null) return;
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = null;
+      if (!pageSignal?.aborted) updateSidebarPositions();
+    });
   }, { passive: true });
 
   // 初始化及窗口大小改变时更新

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
-import vm from "node:vm";
 import daisyuiPalettes from "daisyui/theme/object";
 import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
 import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
+import { degToDir } from "../src/common/js/alpine/weather-card.js";
 import { collectionCanonical } from "../src/common/js/collection-canonical.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
@@ -624,8 +624,8 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.equal(validateMomentUrl("   ", origin), false);
   assert.equal(validateMomentUrl(null, origin), false);
 
-  const alpine = readText("src/common/js/alpine-modules.js");
-  const applyBody = sliceBetween(alpine, "applyWeatherData(d) {", "},");
+  const weatherCard = readText("src/common/js/alpine/weather-card.js");
+  const applyBody = sliceBetween(weatherCard, "applyWeatherData(d) {", "},");
   assert.equal(applyBody.includes("d.weatherIconSvg"), false, "applyWeatherData must not trust cached HTML SVG");
   assert.ok(applyBody.includes("this.getInlineWeatherIcon("), "applyWeatherData must rebuild SVG from whitelist");
   const qrHtml = readText("src/static/qrcode/qrcode-share.html");
@@ -753,9 +753,6 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
 
 test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性 (240 cases)", async () => {
   const rng = createRng(SEED ^ 0x717);
-  const alpine = readText("src/common/js/alpine-modules.js");
-  const degMethod = sliceBetween(alpine, "degToDir(deg) {", "\n    // WMO 标准天气代码映射").replace(/,\s*$/, "");
-  const { degToDir } = vm.runInNewContext(`({ ${degMethod} })`);
 
   for (let i = 0; i < 240; i += 1) {
     const angle = (rng.next() - 0.5) * 2880;
