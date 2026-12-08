@@ -213,7 +213,7 @@ function verifyChunks(packageVersion) {
 }
 
 function stripHtmlComments(html) {
-  return html.replace(/<!--[\s\S]*?-->/g, " ");
+  return html.replace(/<!--[\s\S]*?-->/g, (block) => block.replace(/[^\r\n]/g, " "));
 }
 
 function isPrecededByExternalOrigin(source, index) {
@@ -525,8 +525,9 @@ function verifyBundledAssetDirectory(packageVersion) {
     const dir = path.posix.dirname(jsFile);
     for (const rawLiteral of extractJsStringLiterals(jsFile, read(jsFile))) {
       const trimmed = rawLiteral.trim();
-      if (!trimmed || /\s/.test(trimmed) || isExternalAssetUrl(trimmed)) continue;
+      if (!trimmed || isExternalAssetUrl(trimmed)) continue;
       const rawRef = trimmed.replace(/[?#][\s\S]*$/, "");
+      if (!rawRef || /\s/.test(rawRef)) continue;
       if (!rawRef.includes("/assets/") && !rawRef.startsWith("../assets/") && !rawRef.startsWith("./assets/")) continue;
       const resolved = resolveLocalAssetPath(rawRef, dir);
       if (resolved && resolved.startsWith(`${bundledDir}/`)) recordRef(resolved, jsFile);
@@ -598,7 +599,7 @@ function verifyCacheContracts(packageVersion) {
 
   const assetLinkExprRe = /[@][{](?:'\/assets\/[^']*'(?:[^{}]|\$\{[^}]*\})*|\/assets\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+(?:[^{}]|\{[^}]*\})*)[}]/g;
   for (const templateFile of templateFiles) {
-    const lines = read(templateFile).split(/\r?\n/);
+    const lines = stripHtmlComments(read(templateFile)).split(/\r?\n/);
     lines.forEach((line, index) => {
       for (const match of line.matchAll(assetLinkExprRe)) {
         const expr = match[0];

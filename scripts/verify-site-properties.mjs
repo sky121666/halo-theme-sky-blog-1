@@ -143,7 +143,13 @@ function analyzeLexicalAliases(sf) {
   const declSym = new WeakMap();
   const refSym = new WeakMap();
   const paramToBodyEdges = [];
-  const makeScope = (parent, isFn, isFnBody = false) => ({ parent, isFn, isFnBody, bindings: new Map() });
+  const makeScope = (parent, isFn, isFnBody = false) => ({
+    parent,
+    isFn,
+    isFnBody,
+    bindings: new Map(),
+    fnDecls: new Set(),
+  });
   const nearestFn = (scope) => {
     let cur = scope;
     while (cur && !cur.isFn) cur = cur.parent;
@@ -154,9 +160,9 @@ function analyzeLexicalAliases(sf) {
     if (target.bindings.has(name)) return target.bindings.get(name);
     const id = nextSym++;
     target.bindings.set(name, id);
-    // ES §10.2.11: 函数体 var 与同名形参共享初值，但函数体 var 不得反向遮蔽参数默认值表达式。
+    // ES §10.2.11: 函数体 var 继承同名形参初值，但若同级函数体有提升的 function 声明则会被覆盖（与书写顺序无关）。
     if (isVar && target.isFnBody && target.parent?.bindings.has(name)) {
-      paramToBodyEdges.push([target.parent.bindings.get(name), id]);
+      paramToBodyEdges.push({ target, name, paramSym: target.parent.bindings.get(name), bodySym: id });
     }
     return id;
   };
@@ -177,6 +183,7 @@ function analyzeLexicalAliases(sf) {
     let inner = scope;
     if (ts.isFunctionLike(node)) {
       if (ts.isFunctionDeclaration(node) && node.name) {
+        if (scope.isFnBody) scope.fnDecls.add(node.name.text);
         declSym.set(node.name, declare(scope, node.name.text, false));
       }
       inner = makeScope(scope, true);
@@ -251,9 +258,26 @@ function analyzeLexicalAliases(sf) {
     json: new Set(),
     jsonParse: new Set(),
   };
+  const objPropTaint = new Map();
   const addTaint = (sym, kind) => {
     if (sym == null || tainted[kind].has(sym)) return false;
     tainted[kind].add(sym);
+    return true;
+  };
+  const addPropTaint = (sym, key, kind) => {
+    if (sym == null || !key) return false;
+    let map = objPropTaint.get(sym);
+    if (!map) {
+      map = new Map();
+      objPropTaint.set(sym, map);
+    }
+    let set = map.get(key);
+    if (!set) {
+      set = new Set();
+      map.set(key, set);
+    }
+    if (set.has(kind)) return false;
+    set.add(kind);
     return true;
   };
   const classifyProp = (baseKinds, prop) => {
@@ -266,6 +290,104 @@ function analyzeLexicalAliases(sf) {
     }
     if (baseKinds.has("json") && prop === "parse") out.add("jsonParse");
     return out;
+  };
+  const collectObjectPropSources = (expr, key, outKinds, outExprs) => {
+    const node = unwrapExpr(expr);
+    if (!node || !key) return;
+    if (ts.isObjectLiteralExpression(node)) {
+      for (const prop of node.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          if (propertyKeyText(prop.name) === key) outExprs.push(prop.initializer);
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          if (prop.name.text === key) outExprs.push(prop.name);
+        } else if (ts.isSpreadAssignment(prop)) {
+          for (const k of classifyProp(classifyExpr(prop.expression), key)) outKinds.add(k);
+          collectObjectPropSources(prop.expression, key, outKinds, outExprs);
+        }
+      }
+      return;
+    }
+    if (ts.isIdentifier(node)) {
+      const sym = refSym.get(node) ?? null;
+      const stored = sym != null ? objPropTaint.get(sym)?.get(key) : null;
+      if (stored) {
+        for (const k of stored) outKinds.add(k);
+      }
+      return;
+    }
+    if (ts.isConditionalExpression(node)) {
+      collectObjectPropSources(node.whenTrue, key, outKinds, outExprs);
+      collectObjectPropSources(node.whenFalse, key, outKinds, outExprs);
+      return;
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken) {
+        collectObjectPropSources(node.left, key, outKinds, outExprs);
+        collectObjectPropSources(node.right, key, outKinds, outExprs);
+      } else if (
+        op === ts.SyntaxKind.AmpersandAmpersandToken ||
+        op === ts.SyntaxKind.CommaToken ||
+        op === ts.SyntaxKind.EqualsToken
+      ) {
+        collectObjectPropSources(node.right, key, outKinds, outExprs);
+      }
+    }
+  };
+  const recordObjectLiteralProps = (sym, expr) => {
+    if (sym == null || !expr) return false;
+    const node = unwrapExpr(expr);
+    if (!node) return false;
+    let changed = false;
+    if (ts.isObjectLiteralExpression(node)) {
+      for (const prop of node.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          const key = propertyKeyText(prop.name);
+          if (!key) continue;
+          for (const k of classifyExpr(prop.initializer)) {
+            if (addPropTaint(sym, key, k)) changed = true;
+          }
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          for (const k of classifyExpr(prop.name)) {
+            if (addPropTaint(sym, prop.name.text, k)) changed = true;
+          }
+        } else if (ts.isSpreadAssignment(prop)) {
+          if (recordObjectLiteralProps(sym, prop.expression)) changed = true;
+        }
+      }
+      return changed;
+    }
+    if (ts.isIdentifier(node)) {
+      const srcSym = refSym.get(node) ?? null;
+      const srcMap = srcSym != null ? objPropTaint.get(srcSym) : null;
+      if (srcMap) {
+        for (const [key, set] of srcMap) {
+          for (const k of set) {
+            if (addPropTaint(sym, key, k)) changed = true;
+          }
+        }
+      }
+      return changed;
+    }
+    if (ts.isConditionalExpression(node)) {
+      if (recordObjectLiteralProps(sym, node.whenTrue)) changed = true;
+      if (recordObjectLiteralProps(sym, node.whenFalse)) changed = true;
+      return changed;
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken) {
+        if (recordObjectLiteralProps(sym, node.left)) changed = true;
+        if (recordObjectLiteralProps(sym, node.right)) changed = true;
+      } else if (
+        op === ts.SyntaxKind.AmpersandAmpersandToken ||
+        op === ts.SyntaxKind.CommaToken ||
+        op === ts.SyntaxKind.EqualsToken
+      ) {
+        if (recordObjectLiteralProps(sym, node.right)) changed = true;
+      }
+    }
+    return changed;
   };
   const classifyExpr = (expr) => {
     const out = new Set();
@@ -285,7 +407,16 @@ function analyzeLexicalAliases(sf) {
       return out;
     }
     if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      return classifyProp(classifyExpr(node.expression), staticPropName(node));
+      const prop = staticPropName(node);
+      for (const k of classifyProp(classifyExpr(node.expression), prop)) out.add(k);
+      if (prop) {
+        const subExprs = [];
+        collectObjectPropSources(node.expression, prop, out, subExprs);
+        for (const se of subExprs) {
+          for (const k of classifyExpr(se)) out.add(k);
+        }
+      }
+      return out;
     }
     if (ts.isConditionalExpression(node)) {
       for (const k of classifyExpr(node.whenTrue)) out.add(k);
@@ -327,11 +458,11 @@ function analyzeLexicalAliases(sf) {
     const node = isDecl ? target : unwrapExpr(target);
     if (!node) return false;
     if (ts.isIdentifier(node)) {
-      if (kinds.size === 0) return false;
       const sym = isDecl ? (declSym.get(node) ?? null) : (refSym.get(node) ?? null);
       for (const k of kinds) {
         if (addTaint(sym, k)) changed = true;
       }
+      if (sourceExpr && recordObjectLiteralProps(sym, sourceExpr)) changed = true;
       return changed;
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && !isDecl) {
@@ -343,7 +474,12 @@ function analyzeLexicalAliases(sf) {
       for (const el of node.elements) {
         const key = el.propertyName ? propertyKeyText(el.propertyName) : ts.isIdentifier(el.name) ? el.name.text : null;
         const propKinds = classifyProp(kinds, key);
+        const propExprs = [];
+        if (sourceExpr && key) collectObjectPropSources(sourceExpr, key, propKinds, propExprs);
         if (propagatePattern(el.name, propKinds, true)) changed = true;
+        for (const pe of propExprs) {
+          if (propagatePattern(el.name, classifyExpr(pe), true, pe)) changed = true;
+        }
         if (el.initializer && propagatePattern(el.name, classifyExpr(el.initializer), true, el.initializer)) {
           changed = true;
         }
@@ -369,10 +505,22 @@ function analyzeLexicalAliases(sf) {
       for (const prop of node.properties) {
         if (ts.isPropertyAssignment(prop)) {
           const key = propertyKeyText(prop.name);
-          if (propagatePattern(prop.initializer, classifyProp(kinds, key), false)) changed = true;
+          const propKinds = classifyProp(kinds, key);
+          const propExprs = [];
+          if (sourceExpr && key) collectObjectPropSources(sourceExpr, key, propKinds, propExprs);
+          if (propagatePattern(prop.initializer, propKinds, false)) changed = true;
+          for (const pe of propExprs) {
+            if (propagatePattern(prop.initializer, classifyExpr(pe), false, pe)) changed = true;
+          }
         } else if (ts.isShorthandPropertyAssignment(prop)) {
           const key = prop.name.text;
-          if (propagatePattern(prop.name, classifyProp(kinds, key), false)) changed = true;
+          const propKinds = classifyProp(kinds, key);
+          const propExprs = [];
+          if (sourceExpr) collectObjectPropSources(sourceExpr, key, propKinds, propExprs);
+          if (propagatePattern(prop.name, propKinds, false)) changed = true;
+          for (const pe of propExprs) {
+            if (propagatePattern(prop.name, classifyExpr(pe), false, pe)) changed = true;
+          }
           if (
             prop.objectAssignmentInitializer &&
             propagatePattern(
@@ -408,9 +556,18 @@ function analyzeLexicalAliases(sf) {
     for (const { target, source, isDecl } of assignments) {
       if (propagatePattern(target, source ? classifyExpr(source) : emptyKinds, isDecl, source)) changed = true;
     }
-    for (const [paramSym, bodySym] of paramToBodyEdges) {
+    for (const { target, name, paramSym, bodySym } of paramToBodyEdges) {
+      if (target.fnDecls.has(name)) continue;
       for (const kind of Object.keys(tainted)) {
         if (tainted[kind].has(paramSym) && addTaint(bodySym, kind)) changed = true;
+      }
+      const srcProps = objPropTaint.get(paramSym);
+      if (srcProps) {
+        for (const [key, set] of srcProps) {
+          for (const kind of set) {
+            if (addPropTaint(bodySym, key, kind)) changed = true;
+          }
+        }
       }
     }
   }
@@ -877,6 +1034,38 @@ test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资�
     [2],
   );
   assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function read({ parse } = { parse: JSON.parse }) {\nreturn parse('{');\n}"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse(
+      "selftest.js",
+      "function read({ a: { parse } } = { a: { parse: JSON.parse } }) {\nreturn parse('{');\n}",
+    ),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "let parse; ({ parse } = { parse: JSON.parse });\nparse('{');"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "const box = { parse: JSON.parse }; const { parse } = box;\nparse('{');"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function read(box = { parse: JSON.parse }) {\nreturn box.parse('{');\n}"),
+    [2],
+  );
+  // 同级函数体 function 提升覆盖形参初值，无论 var 写在前后均保持一致
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function f(p = JSON.parse) { var p; function p() {} return p('{'); }"),
+    [],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function f(p = JSON.parse) { function p() {} var p; return p('{'); }"),
+    [],
+  );
+  assert.deepEqual(
     findUnguardedJsonParse("selftest.js", "const [p] = [JSON.parse];\np(x);"),
     [2],
   );
@@ -1278,6 +1467,13 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "https://example.com:99999/a.jpg",
     "https://999.999.999.999/a.jpg",
     "https://a.123/a.jpg",
+    "https://a.𝟙/a.jpg",
+    "https://a.١/a.jpg",
+    "\u00a0",
+    "\u2003",
+    "\u200b",
+    "\ufeff",
+    "\u00a0https://example.com/a.jpg",
     "https://[1:2]/a.jpg",
     "https://[:::]/a.jpg",
     "https://[1::2::3]/a.jpg",

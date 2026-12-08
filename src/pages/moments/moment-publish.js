@@ -33,32 +33,46 @@ function hasControlChar(value) {
 }
 
 const AUTHORITY_RE =
-  /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|(?:[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.)*(?![0-9]+\.?(?:[:/?#]|$))[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.?|\[(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:)?[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3})|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?$/iu;
+  /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|(?:[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.)*(?![\p{Nd}]+\.?(?:[:/?#]|$))[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.?|\[(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:)?[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3})|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?$/iu;
 
-export function validateUrl(url, baseOrigin = window.location.origin) {
-  if (typeof url !== 'string' || hasControlChar(url)) return false;
+function normalizeMomentMediaUrl(url, baseOrigin = window.location.origin) {
+  if (typeof url !== 'string' || hasControlChar(url)) return null;
   const trimmed = url.replace(/^ +| +$/g, '');
-  if (!trimmed || trimmed.includes('\\') || trimmed.startsWith('///')) return false;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return false;
-  if (/^[:?#]/.test(trimmed)) return false;
+  if (
+    !trimmed ||
+    /^[\s\p{Z}\u200b\ufeff]/u.test(trimmed) ||
+    trimmed.includes('\\') ||
+    trimmed.startsWith('///')
+  ) {
+    return null;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return null;
+  if (/^[:?#]/.test(trimmed)) return null;
   if (/^(?:https?:)?\/\//i.test(trimmed)) {
     const afterSlashes = trimmed.replace(/^(?:https?:)?\/\//i, '');
     const authority = afterSlashes.split(/[/?#]/, 1)[0];
     if (!authority || authority.includes('@') || !AUTHORITY_RE.test(authority)) {
-      return false;
+      return null;
     }
   }
   try {
     const parsed = new URL(trimmed, baseOrigin);
-    return (
+    if (
       (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
       Boolean(parsed.hostname) &&
       !parsed.username &&
       !parsed.password
-    );
+    ) {
+      return trimmed;
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function validateUrl(url, baseOrigin = window.location.origin) {
+  return normalizeMomentMediaUrl(url, baseOrigin) !== null;
 }
 
 function sanitizeTag(tag) {
@@ -407,7 +421,8 @@ export function initMomentPublishModal() {
       throw new Error('未获取到文件地址');
     }
 
-    if (!validateUrl(url)) {
+    const normalizedUrl = normalizeMomentMediaUrl(url);
+    if (!normalizedUrl) {
       throw new Error('文件地址不安全');
     }
 
@@ -417,7 +432,7 @@ export function initMomentPublishModal() {
 
     return {
       type,
-      url,
+      url: normalizedUrl,
       originType: file.type,
       fileName: file.name
     };
@@ -450,17 +465,18 @@ export function initMomentPublishModal() {
       .filter(Boolean)
       .slice(0, 10);
 
-    const safeMedia = (media || []).filter((item) => {
-      return item &&
-        typeof item.url === 'string' &&
-        validateUrl(item.url) &&
-        ['PHOTO', 'VIDEO', 'AUDIO', 'POST'].includes(item.type);
-    });
-    const normalizedMedia = safeMedia.map((item) => ({
-      type: item.type,
-      url: item.url.trim(),
-      originType: item.originType,
-    }));
+    // 校验与最终提交共用同一归一化函数，避免校验和裁剪规则分叉导致提交空地址。
+    const normalizedMedia = (media || []).reduce((acc, item) => {
+      if (!item || !['PHOTO', 'VIDEO', 'AUDIO', 'POST'].includes(item.type)) return acc;
+      const normalizedUrl = normalizeMomentMediaUrl(item.url);
+      if (!normalizedUrl) return acc;
+      acc.push({
+        type: item.type,
+        url: normalizedUrl,
+        originType: item.originType,
+      });
+      return acc;
+    }, []);
     // 幂等键基于实际提交的归一化载荷；原始 snapshotDraft() 单独保留用于成功后保护并发编辑。
     const idempotencyKey = JSON.stringify({
       raw: trimmedContent,
