@@ -1,6 +1,7 @@
 const activeTab = ':scope > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"])';
 
 export function mountTabIndicator(group, signal) {
+  if (!group || signal?.aborted) return;
   let frame = 0;
   let observed;
   let geometry;

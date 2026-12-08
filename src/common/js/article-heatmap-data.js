@@ -18,9 +18,11 @@ export async function fetchAnnualPublicPosts({ signal, fetchImpl = fetch, now = 
   const { start, end } = annualWindow(now);
   const posts = [];
   const seenNames = new Set();
+  const seenRawNames = new Set();
+  const MAX_PAGES = 100;
   let page = 1;
 
-  while (true) {
+  while (page <= MAX_PAGES) {
     const query = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE), sort: "spec.publishTime,desc" });
     const response = await fetchImpl(`${POSTS_API}?${query}`, {
       signal,
@@ -35,7 +37,10 @@ export async function fetchAnnualPublicPosts({ signal, fetchImpl = fetch, now = 
     }
 
     let reachedEarlierPosts = false;
+    const beforeRawCount = seenRawNames.size;
     for (const item of result.items) {
+      const rawName = item?.metadata?.name;
+      if (rawName) seenRawNames.add(rawName);
       const publishedAt = new Date(item?.spec?.publishTime);
       if (Number.isNaN(publishedAt.getTime())) continue;
       if (publishedAt < start) {
@@ -43,16 +48,21 @@ export async function fetchAnnualPublicPosts({ signal, fetchImpl = fetch, now = 
         break;
       }
       if (publishedAt >= end || item.spec.visible !== "PUBLIC" || item.spec.publish !== true || item.spec.deleted === true || item.status?.hideFromList === true) continue;
-      const name = item.metadata?.name;
-      if (!name || seenNames.has(name)) continue;
-      seenNames.add(name);
-      posts.push({ name, title: String(item.spec.title || ""), slug: String(item.spec.slug || ""), date: item.spec.publishTime });
+      if (!rawName || seenNames.has(rawName)) continue;
+      seenNames.add(rawName);
+      posts.push({ name: rawName, title: String(item.spec.title || ""), slug: String(item.spec.slug || ""), date: item.spec.publishTime });
     }
 
     if (reachedEarlierPosts || !result.hasNext) return posts;
-    if (result.items.length === 0 || (Number.isInteger(result.totalPages) && page >= result.totalPages)) {
+    if (
+      result.items.length === 0 ||
+      (seenRawNames.size === beforeRawCount && page > 1) ||
+      (Number.isInteger(result.totalPages) && page >= result.totalPages) ||
+      page >= MAX_PAGES
+    ) {
       throw new Error("文章列表分页状态不一致");
     }
     page += 1;
   }
+  return posts;
 }

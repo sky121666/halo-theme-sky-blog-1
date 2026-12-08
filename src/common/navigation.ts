@@ -163,10 +163,14 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     let disposePlugins: void | (() => void);
     const stop = () => {
       controller.abort();
-      disposePage?.();
-      disposePlugins?.();
-      disposeArticle?.();
-      disposeEffects?.();
+      for (const dispose of [disposePage, disposePlugins, disposeArticle, disposeEffects]) {
+        if (!dispose) continue;
+        try {
+          dispose();
+        } catch (error) {
+          skyDebug.error("navigation", "页面清理失败", error);
+        }
+      }
     };
     try {
       disposeEffects = mountPageEffects();
@@ -227,7 +231,8 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
           element.hasAttribute("data-progressbar-styles") ||
           isNcmPlayerStylesheet(element) ||
           (element instanceof HTMLLinkElement &&
-            /\/assets\/css\/gallery-[^/]+\.css$/.test(new URL(element.href).pathname)),
+            Boolean(element.href) &&
+            /\/assets\/css\/gallery-[^/]+\.css$/.test(new URL(element.href, window.location.origin).pathname)),
       }),
       new SwupA11yPlugin({
         announcements: { visit: "已进入 {title}", url: "已打开 {url}" },

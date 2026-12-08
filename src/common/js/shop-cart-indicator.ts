@@ -1,13 +1,16 @@
 import { readSharedGlobalInfo } from "../../pages/shop/cover-state.js";
 
 const SHOP_CONFIG = "/apis/uc.api.ecommerce.halo.run/v1alpha1/ecommerceconfigs/shop";
+let indicatorStarted = false;
 
 export function startShopCartIndicator(): void {
+  if (indicatorStarted) return;
   const getLinks = (): HTMLAnchorElement[] =>
     Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-shop-cart-link]"));
 
   const firstLink = getLinks()[0];
   if (!firstLink) return;
+  indicatorStarted = true;
 
   const cartUrl = new URL(firstLink.getAttribute("href") ?? "/shop/cart", window.location.href);
   const itemsUrl = new URL(cartUrl.pathname.replace(/\/$/, "") + "/items", cartUrl.origin);

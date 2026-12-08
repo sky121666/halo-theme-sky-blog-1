@@ -46,6 +46,7 @@
                   <span class="icon-[heroicons--calendar] w-5 h-5"></span>
                   <span class="text-xl font-bold" th:text="${archive.year}"></span>
                   <span class="text-sm opacity-90 font-medium"
+                    th:if="${!#lists.isEmpty(archive.months)}"
                     th:attr="data-year=${archive.year}, data-default-month=${archive.months[0].month}"
                     x-text="currentMonth[$el.dataset.year] ? currentMonth[$el.dataset.year] + '月' : $el.dataset.defaultMonth + '月'">
                   </span>

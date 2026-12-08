@@ -1,7 +1,12 @@
 name: Quality Gate
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -37,7 +42,7 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Verify release tag
-        if: github.event_name == 'push'
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: test "$RELEASE_TAG" = "v$(node -p 'require("./package.json").version')"

@@ -35,11 +35,34 @@ document.addEventListener('DOMContentLoaded', () => {
         mouseY = e.clientY;
     });
 
-    // 渲染循环 (实现丝滑跟手)
+    // 渲染循环 (实现丝滑跟手；页面隐藏或开启减少动态效果时自动暂停)
+    const reduceMotion = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let rafId = 0;
+
+    function stopLoop() {
+        if (rafId) {
+            if (typeof cancelAnimationFrame === 'function') {
+                cancelAnimationFrame(rafId);
+            }
+            rafId = 0;
+        }
+    }
+
+    function startLoop() {
+        if (rafId || document.hidden || reduceMotion?.matches) return;
+        rafId = requestAnimationFrame(renderLoop);
+    }
+
     function renderLoop() {
+        rafId = 0;
+        if (document.hidden || reduceMotion?.matches) return;
         eyesData.forEach(data => {
             if (currentState === 'idle' || currentState === 'typing') {
-                const rect = data.el.parentElement.getBoundingClientRect();
+                const parent = data.el.parentElement;
+                if (!parent) return;
+                const rect = parent.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
 
@@ -59,9 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
             data.el.style.transform = `translate(${data.currentX}px, ${data.currentY}px)`;
         });
 
-        requestAnimationFrame(renderLoop);
+        rafId = requestAnimationFrame(renderLoop);
     }
-    renderLoop();
+
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopLoop() : startLoop()));
+    reduceMotion?.addEventListener?.('change', () => (reduceMotion.matches ? stopLoop() : startLoop()));
+    window.addEventListener?.('pagehide', stopLoop);
+    startLoop();
 
     // 状态机更新视图
     function setState(newState) {
@@ -104,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isShowing) {
                     setState('peeking');
                 } else {
-                    setState(document.activeElement.tagName === 'INPUT' ? 'typing' : 'idle');
+                    setState(document.activeElement?.tagName === 'INPUT' ? 'typing' : 'idle');
                 }
             }, 10);
         });

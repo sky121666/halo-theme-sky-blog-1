@@ -23,11 +23,24 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-function validateUrl(url) {
-  if (!url) return false;
+function hasControlChar(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
 
-  const lower = url.toLowerCase();
-  return !lower.startsWith('javascript:') && !lower.startsWith('data:');
+export function validateUrl(url, baseOrigin = window.location.origin) {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed || hasControlChar(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed, baseOrigin);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 function sanitizeTag(tag) {
@@ -428,7 +441,7 @@ export function initMomentPublishModal() {
         signal: AbortSignal.any([signal, AbortSignal.timeout(30000)])
       });
     } catch (error) {
-      if (error.name === 'AbortError') {
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
         throw new Error('发布超时，请重试', { cause: error });
       }
       throw new Error('网络错误', { cause: error });
@@ -461,7 +474,7 @@ export function initMomentPublishModal() {
     }
 
     try {
-      const response = await fetch(window.location.href, { signal });
+      const response = await fetch(window.location.href, { cache: 'no-store', signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const html = await response.text();
       if (signal.aborted || version !== refreshVersion) return;
@@ -748,9 +761,12 @@ export function initMomentPublishModal() {
         uploadedMedia = [];
         updateTagsDisplay();
         updateMediaPreview();
-        getElement('moment-char-count').textContent = '0/1000';
-        getElement('moment-tags').value = '';
-        getElement('moment-tags-input-row').style.display = 'none';
+        const charCountEl = getElement('moment-char-count');
+        if (charCountEl) charCountEl.textContent = '0/1000';
+        const tagsEl = getElement('moment-tags');
+        if (tagsEl) tagsEl.value = '';
+        const tagsRowEl = getElement('moment-tags-input-row');
+        if (tagsRowEl) tagsRowEl.style.display = 'none';
         closeMomentModal();
       } else if (modal.style.display !== 'none') {
         showFeedback(`${resultMessage} 当前编辑已保留。`, 'success');

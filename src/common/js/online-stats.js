@@ -140,14 +140,32 @@ export function onlineStats() {
       this.wsActive = summary.wsActive ?? false;
       if (summary.updatedAt) {
         const date = new Date(summary.updatedAt);
-        this.updatedAt = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+        if (!Number.isNaN(date.getTime())) {
+          this.updatedAt = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+        }
       }
       if (Array.isArray(stats)) {
+        const safeHref = (value) => {
+          if (typeof value !== "string") return "";
+          const trimmed = value.trim();
+          if (!trimmed) return "";
+          if (/^\/(?!\/)/.test(trimmed)) return trimmed;
+          try {
+            const parsed = new URL(trimmed);
+            return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+          } catch {
+            return "";
+          }
+        };
         this.hotPages = stats
           .filter((page) => page?.count > 0 && typeof page.uri === "string")
           .sort((a, b) => b.count - a.count)
           .slice(0, 5)
-          .map((page) => ({ ...page, title: titleFor(page) }));
+          .map((page) => ({
+            ...page,
+            viewUrl: safeHref(page.viewUrl) || safeHref(page.uri) || "/",
+            title: titleFor(page),
+          }));
       }
     },
   };

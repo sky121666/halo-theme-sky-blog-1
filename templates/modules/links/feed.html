@@ -156,10 +156,12 @@
             <span th:text="${#strings.replace(#strings.substring(day, 5), '-', '.')}"></span><small th:if="${startsYear}" th:text="${year}"></small>
           </time>
         </div>
-        <article class="links-feed-story">
+        <article class="links-feed-story"
+          th:with="safeFeedUrl=${feed.url != null and feed.url.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*')},
+                   safeFeedLogo=${feed.authorLogo != null and feed.authorLogo.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*')}">
           <h3>
             <a
-              th:href="${feed.url}"
+              th:href="${safeFeedUrl ? feed.url : null}"
               data-feed-original
               target="_blank"
               rel="noopener noreferrer"
@@ -170,7 +172,7 @@
           <div class="links-feed-byline">
             <div class="links-feed-avatar">
               <img
-                th:if="${!#strings.isEmpty(feed.authorLogo)}"
+                th:if="${safeFeedLogo}"
                 th:src="${feed.authorLogo}"
                 width="24"
                 height="24"

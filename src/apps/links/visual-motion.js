@@ -91,7 +91,10 @@ export function mountLinksDialogMotion(root, signal) {
       ],
       { duration: 155, easing: "cubic-bezier(.42,0,1,1)", fill: "forwards" },
     );
-    if (!dialogAnimation) return dialog.close();
+    if (!dialogAnimation) {
+      closing = false;
+      return dialog.close();
+    }
     const animation = dialogAnimation;
     animation.finished.then(
       () => {

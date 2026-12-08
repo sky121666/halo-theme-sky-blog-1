@@ -41,7 +41,7 @@
                   th:alt="${moment.owner?.displayName}" />
                 <div th:if="${moment.owner?.avatar == null}"
                   class="w-full h-full flex items-center justify-center text-base-content/40 font-semibold"
-                  th:text="${moment.owner?.displayName != null ? #strings.substring(moment.owner?.displayName, 0, 1) : 'U'}">
+                  th:text="${!#strings.isEmpty(moment.owner?.displayName) ? #strings.substring(moment.owner.displayName, 0, 1) : 'U'}">
                   U</div>
               </a>
               <div th:unless="${moment.owner?.name != null}"

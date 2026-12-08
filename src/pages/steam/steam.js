@@ -164,65 +164,76 @@ async function fetchSteamEndpoint(endpoint, signal) {
 
     async loadProfile() {
       const signal = this._abortController?.signal;
+      const seq = ((this._reqSeq ??= {}).profile = (this._reqSeq.profile || 0) + 1);
       this.loading.profile = true;
       this.error = null;
       this.errors.profile = null;
       try {
-        this.profile = await fetchAPI('/profile', true, signal);
+        const data = await fetchAPI('/profile', true, signal);
+        if (signal?.aborted || this._reqSeq.profile !== seq) return;
+        this.profile = data;
       } catch (e) {
-        if (signal?.aborted) return;
+        if (signal?.aborted || this._reqSeq.profile !== seq) return;
         skyDebug.error('steam', 'profile 加载失败', e);
         this.error = 'Steam 资料加载失败';
         this.errors.profile = this.error;
       } finally {
-        if (!signal?.aborted) this.loading.profile = false;
+        if (!signal?.aborted && this._reqSeq.profile === seq) this.loading.profile = false;
       }
     },
 
     async loadStats() {
       const signal = this._abortController?.signal;
+      const seq = ((this._reqSeq ??= {}).stats = (this._reqSeq.stats || 0) + 1);
       this.loading.stats = true;
       this.errors.stats = null;
       try {
-        this.stats = await fetchAPI('/stats', true, signal);
+        const data = await fetchAPI('/stats', true, signal);
+        if (signal?.aborted || this._reqSeq.stats !== seq) return;
+        this.stats = data;
       } catch (e) {
-        if (signal?.aborted) return;
+        if (signal?.aborted || this._reqSeq.stats !== seq) return;
         skyDebug.error('steam', 'stats 加载失败', e);
         this.errors.stats = '统计数据加载失败';
       } finally {
-        if (!signal?.aborted) this.loading.stats = false;
+        if (!signal?.aborted && this._reqSeq.stats === seq) this.loading.stats = false;
       }
     },
 
     async loadBadges() {
       const signal = this._abortController?.signal;
+      const seq = ((this._reqSeq ??= {}).badges = (this._reqSeq.badges || 0) + 1);
       this.loading.badges = true;
       this.errors.badges = null;
       try {
-        this.badges = await fetchAPI('/badges', true, signal);
+        const data = await fetchAPI('/badges', true, signal);
+        if (signal?.aborted || this._reqSeq.badges !== seq) return;
+        this.badges = data;
       } catch (e) {
-        if (signal?.aborted) return;
+        if (signal?.aborted || this._reqSeq.badges !== seq) return;
         skyDebug.error('steam', 'badges 加载失败', e);
         this.errors.badges = '徽章数据加载失败';
       } finally {
-        if (!signal?.aborted) this.loading.badges = false;
+        if (!signal?.aborted && this._reqSeq.badges === seq) this.loading.badges = false;
       }
     },
 
     async loadRecent() {
       const signal = this._abortController?.signal;
+      const seq = ((this._reqSeq ??= {}).recent = (this._reqSeq.recent || 0) + 1);
       this.loading.recent = true;
       this.errors.recent = null;
       try {
         const limit = this.config.recentGamesLimit || 10;
         const data = await fetchAPI(`/recent?limit=${limit}`, true, signal);
+        if (signal?.aborted || this._reqSeq.recent !== seq) return;
         this.recentGames = Array.isArray(data) ? data : [];
       } catch (e) {
-        if (signal?.aborted) return;
+        if (signal?.aborted || this._reqSeq.recent !== seq) return;
         skyDebug.error('steam', 'recent 加载失败', e);
         this.errors.recent = '最近游玩加载失败';
       } finally {
-        if (!signal?.aborted) this.loading.recent = false;
+        if (!signal?.aborted && this._reqSeq.recent === seq) this.loading.recent = false;
       }
     },
 
@@ -317,13 +328,15 @@ function setupImageHandlers(img, signal) {
     img.addEventListener('load', function () {
       this.classList.add('loaded');
     }, { once: true, signal });
-    img.addEventListener('error', function () {
+    const onError = function () {
       if (!this.src || this.src === window.location.href || this.src.endsWith('/steam')) {
         return;
       }
+      this.removeEventListener('error', onError);
       this.classList.add('loaded');
       this.src = 'data:image/svg+xml,%3Csvg viewBox="0 0 460 215"%3E%3Crect fill="%231b2838" width="460" height="215"/%3E%3Ctext x="50%25" y="50%25" fill="%2366c0f4" font-size="24" text-anchor="middle" dy=".3em"%3E🎮%3C/text%3E%3C/svg%3E';
-    }, { once: true, signal });
+    };
+    img.addEventListener('error', onError, { signal });
   }
 }
 
@@ -489,6 +502,7 @@ function renderCustomHeatmap(container, dateMap, days, tooltip) {
     cell.dataset.minutes = minutes;
 
     cell.addEventListener('mouseenter', (e) => {
+      if (!tooltip) return;
       // This is a calendar date, not a UTC instant to convert to the viewer's timezone.
       const [, month, day] = dateStr.split('-');
       const formattedDate = `${Number(month)}月${Number(day)}日`;

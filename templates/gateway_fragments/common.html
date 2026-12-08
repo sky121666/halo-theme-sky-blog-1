@@ -57,12 +57,13 @@
     </th:block>
 
     <script th:inline="javascript">
-        const i18nResources = {
+        window.i18nResources = {
             sendVerificationCodeSuccess: '发送成功',
             sendVerificationCodeFailed: '发送失败',
             sendVerificationCodeSending: '发送中...',
             passwordConfirmationFailed: '两次密码输入不一致',
         };
+        const i18nResources = window.i18nResources;
 
         // 密码确认验证
         window.setupPasswordConfirmation = function (passwordId, confirmPasswordId) {

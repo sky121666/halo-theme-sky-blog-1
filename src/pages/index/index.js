@@ -347,7 +347,9 @@ page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("
     const weatherEffect = container.querySelector('.weather-effect');
     if (weatherEffect) {
       weatherEffect.className = 'weather-effect weather-' + currentState.type;
-      weatherEffect.style.setProperty('--wind-force', 1.0); // 默认微风
+      if (!weatherEffect.style.getPropertyValue('--wind-force')) {
+        weatherEffect.style.setProperty('--wind-force', '1.0');
+      }
     }
 
     createAtmosphere();
@@ -555,11 +557,11 @@ page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("
       const height = 180 + Math.random() * 100;
       const width = height * 0.6;
       tree.style.cssText = `
-            left: ${-10 + Math.random() * 110}%; // 覆盖稍宽范围
+            left: ${-10 + Math.random() * 110}%;
             width: ${width}px;
             height: ${height}px;
-            z-index: ${2 + Math.random() * 2};
-            transform: scaleX(${Math.random() > 0.5 ? 1 : -1}); // 随机翻转
+            z-index: ${Math.round(2 + Math.random() * 2)};
+            transform: scaleX(${Math.random() > 0.5 ? 1 : -1});
         `;
       sceneContainer.appendChild(tree);
     }
@@ -986,6 +988,7 @@ page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("
       clearTimeout(resizeTimeout);
       effectTimers.forEach((timer) => window.clearTimeout(timer));
       effectTimers.clear();
+      container.classList.remove('weather-shake');
       window.removeEventListener('resize', handleResize); // 移除正确的 listener
     };
     // ... (rest of renderRainSystem)

@@ -67,7 +67,7 @@
       <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-y-2">
         <!--/* 行1（左）：分类 + 标签 */-->
         <div class="flex items-center gap-2 overflow-hidden"
-          th:with="firstCat=${!#lists.isEmpty(post.categories) ? post.categories[0] : null}, end=${post.tags.size() >= 4 ? 4 : post.tags.size()}, limited=${post.tags.subList(0, end)}">
+          th:with="firstCat=${!#lists.isEmpty(post.categories) ? post.categories[0] : null}, tagsList=${post.tags ?: {}}, end=${tagsList.size() >= 4 ? 4 : tagsList.size()}, limited=${tagsList.subList(0, end)}">
 
           <!--/* 分类胶囊 */-->
           <span

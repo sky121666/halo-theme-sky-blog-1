@@ -40,15 +40,15 @@
             <div class="mb-4 flex items-center gap-3">
               <!--/* 站点图标 - 支持 Iconify、SVG 代码和图片上传 */-->
               <div class="text-primary flex h-10 w-10 items-center justify-center">
-                <!--/* Iconify 图标选择器类型 - 兼容两种数据格式 */-->
+                <!--/* Iconify 图标选择器类型 - 兼容对象与字符串格式 */-->
                 <span
-                  th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'iconify' and theme.config.components.footer.brand_settings.brand_icon != null and !theme.config.components.footer.brand_settings.brand_icon.toString().startsWith('<svg')}"
+                  th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'iconify' and theme.config.components.footer.brand_settings.brand_icon != null and !(theme.config.components.footer.brand_settings.brand_icon instanceof T(java.lang.String)) and !#strings.isEmpty(theme.config.components.footer.brand_settings.brand_icon['value'])}"
                   th:utext="${theme.config.components.footer.brand_settings.brand_icon['value']}"
                   class="flex h-full w-full items-center justify-center text-2xl"
                 >
                 </span>
                 <span
-                  th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'iconify' and theme.config.components.footer.brand_settings.brand_icon != null and theme.config.components.footer.brand_settings.brand_icon.toString().startsWith('<svg')}"
+                  th:if="${theme.config.components.footer.brand_settings.brand_icon_type == 'iconify' and theme.config.components.footer.brand_settings.brand_icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(theme.config.components.footer.brand_settings.brand_icon), '<svg')}"
                   th:utext="${theme.config.components.footer.brand_settings.brand_icon}"
                   class="flex h-full w-full items-center justify-center"
                 >
@@ -146,12 +146,12 @@
                 class="bg-base-200/50 text-base-content/60 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 hover:-translate-y-1"
               >
                 <th:block
-                  th:if="${social.icon != null and !social.icon.toString().startsWith('<svg')}"
+                  th:if="${social.icon != null and !(social.icon instanceof T(java.lang.String)) and !#strings.isEmpty(social.icon['value'])}"
                   th:utext="${social.icon['value']}"
                 >
                 </th:block>
                 <th:block
-                  th:if="${social.icon != null and social.icon.toString().startsWith('<svg')}"
+                  th:if="${social.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(social.icon), '<svg')}"
                   th:utext="${social.icon}"
                 >
                 </th:block>
@@ -196,12 +196,12 @@
             <th:block th:if="${theme.config.components.footer.copyright_settings.copyright_icon != null}">
               <th:block th:with="cIcon = ${theme.config.components.footer.copyright_settings.copyright_icon}">
                 <span
-                  th:if="${cIcon != null and !cIcon.toString().startsWith('<svg')}"
+                  th:if="${cIcon != null and !(cIcon instanceof T(java.lang.String)) and !#strings.isEmpty(cIcon['value'])}"
                   th:utext="${cIcon['value']}"
                   class="flex h-3.5 w-3.5 items-center justify-center"
                 ></span>
                 <span
-                  th:if="${cIcon != null and cIcon.toString().startsWith('<svg')}"
+                  th:if="${cIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(cIcon), '<svg')}"
                   th:utext="${cIcon}"
                   class="flex h-3.5 w-3.5 items-center justify-center"
                 ></span>
@@ -224,12 +224,12 @@
                 <th:block th:with="icpIcon = ${theme.config.components.footer.copyright_settings.icp_icon}">
                   <th:block th:if="${icpIcon != null}">
                     <span
-                      th:if="${!icpIcon.toString().startsWith('<svg')}"
+                      th:if="${!(icpIcon instanceof T(java.lang.String)) and !#strings.isEmpty(icpIcon['value'])}"
                       th:utext="${icpIcon['value']}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
                     <span
-                      th:if="${icpIcon.toString().startsWith('<svg')}"
+                      th:if="${icpIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(icpIcon), '<svg')}"
                       th:utext="${icpIcon}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
@@ -256,12 +256,12 @@
                 <th:block th:with="policeIcon = ${theme.config.components.footer.copyright_settings.police_icon}">
                   <th:block th:if="${policeIcon != null}">
                     <span
-                      th:if="${!policeIcon.toString().startsWith('<svg')}"
+                      th:if="${!(policeIcon instanceof T(java.lang.String)) and !#strings.isEmpty(policeIcon['value'])}"
                       th:utext="${policeIcon['value']}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
                     <span
-                      th:if="${policeIcon.toString().startsWith('<svg')}"
+                      th:if="${policeIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(policeIcon), '<svg')}"
                       th:utext="${policeIcon}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
@@ -293,10 +293,10 @@
                 >
                   <!--/* 托管图标（可选） */-->
                   <th:block th:if="${hosting.icon != null}">
-                    <th:block th:if="${!hosting.icon.toString().startsWith('<svg')}">
+                    <th:block th:if="${!(hosting.icon instanceof T(java.lang.String)) and !#strings.isEmpty(hosting.icon['value'])}">
                       <span th:utext="${hosting.icon['value']}" class="flex h-3 w-3 items-center justify-center"></span>
                     </th:block>
-                    <th:block th:if="${hosting.icon.toString().startsWith('<svg')}">
+                    <th:block th:if="${hosting.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(hosting.icon), '<svg')}">
                       <span th:utext="${hosting.icon}" class="flex h-3 w-3 items-center justify-center"></span>
                     </th:block>
                   </th:block>

@@ -28,16 +28,14 @@
     th:alt="${logoTitle}"
     th:class="${sizeClass} + ' object-contain'" />
 
-  <!--/* Iconify 图标选择器类型 - 兼容两种数据格式 */-->
-  <!--/* 对象格式：不是以 <svg 开头 */-->
+  <!--/* Iconify 图标选择器类型 - 兼容对象与字符串格式 */-->
   <span
-    th:if="${logoType == 'iconify' and logo.logo_icon != null and !logo.logo_icon.toString().startsWith('<svg')}"
+    th:if="${logoType == 'iconify' and logo.logo_icon != null and !(logo.logo_icon instanceof T(java.lang.String)) and !#strings.isEmpty(logo.logo_icon['value'])}"
     th:utext="${logo.logo_icon['value']}"
     th:class="${sizeClass} + ' text-primary flex items-center justify-center'">
   </span>
-  <!--/* 字符串格式：以 <svg 开头 */-->
   <span
-    th:if="${logoType == 'iconify' and logo.logo_icon != null and logo.logo_icon.toString().startsWith('<svg')}"
+    th:if="${logoType == 'iconify' and logo.logo_icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(logo.logo_icon), '<svg')}"
     th:utext="${logo.logo_icon}"
     th:class="${sizeClass} + ' text-primary flex items-center justify-center'">
   </span>

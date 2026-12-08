@@ -1330,8 +1330,10 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     }
   }
 
+  let unreadSeq = 0;
   async function refreshUnreadCount() {
     if (!capabilities.canReadFeed || root.dataset.linksFeedsEnabled === "false") return;
+    const seq = ++unreadSeq;
     try {
       const response = await fetch(LINK_FEED_UNREAD_SUMMARY_API, {
         credentials: "same-origin",
@@ -1341,9 +1343,11 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       });
       if (!response.ok) throw httpError(response, await responseMessage(response));
       const payload = await response.json();
+      if (signal.aborted || seq !== unreadSeq) return;
       state.unreadCount = Math.max(0, Number(payload?.totalUnreadCount || 0));
       render();
     } catch (error) {
+      if (signal.aborted || seq !== unreadSeq) return;
       if (error?.name !== "AbortError" && [401, 403].includes(Number(error?.status || 0))) {
         capabilities.canReadFeed = false;
         capabilities.canManage = false;
@@ -2121,6 +2125,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       if (field === "read") refreshUnreadCount();
     } catch (error) {
       updateValue(previous, false);
+      if (signal.aborted) return;
       if (error?.name !== "AbortError") toast("状态保存失败，请稍后重试", "error");
       if ([401, 403].includes(Number(error?.status || 0))) {
         capabilities.canReadFeed = false;
@@ -2131,27 +2136,29 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       }
     } finally {
       state.feedActionBusy.delete(busyKey);
-      const current = feed.items.find((entry) => entry.id === itemId);
-      const scope = state.route.scope;
-      const filterField =
-        scope === "unread" && current?.read
-          ? "read"
-          : scope === "favorite" && current && !current.favorite
-            ? "favorite"
-            : scope === "later" && current && !current.readLater
-              ? "later"
-              : "";
-      // An unrelated save must not apply a filter whose own write is still pending.
-      if (
-        capabilities.canReadFeed &&
-        filterField &&
-        state.route.itemId !== itemId &&
-        !state.feedActionBusy.has(`${itemId}:${filterField}`)
-      ) {
-        feed.items = feed.items.filter((entry) => entry.id !== itemId);
-        feed.status = feed.items.length || feed.hasNext ? "ready" : "empty";
+      if (!signal.aborted) {
+        const current = feed.items.find((entry) => entry.id === itemId);
+        const scope = state.route.scope;
+        const filterField =
+          scope === "unread" && current?.read
+            ? "read"
+            : scope === "favorite" && current && !current.favorite
+              ? "favorite"
+              : scope === "later" && current && !current.readLater
+                ? "later"
+                : "";
+        // An unrelated save must not apply a filter whose own write is still pending.
+        if (
+          capabilities.canReadFeed &&
+          filterField &&
+          state.route.itemId !== itemId &&
+          !state.feedActionBusy.has(`${itemId}:${filterField}`)
+        ) {
+          feed.items = feed.items.filter((entry) => entry.id !== itemId);
+          feed.status = feed.items.length || feed.hasNext ? "ready" : "empty";
+        }
+        renderFeedResults(activeFeedRequest());
       }
-      renderFeedResults(activeFeedRequest());
     }
   }
 

@@ -203,13 +203,21 @@
           const urlParams = new URLSearchParams(window.location.search);
           const encodedUrl = urlParams.get('url');
           
-          // 验证 URL 参数
-          if (!encodedUrl || encodedUrl === 'undefined' || encodedUrl === 'null' || encodedUrl.trim() === '') {
+          // 验证 URL 参数（仅允许 http / https 协议）
+          const trimmedUrl = typeof encodedUrl === 'string' ? encodedUrl.trim() : '';
+          if (!trimmedUrl || trimmedUrl === 'undefined' || trimmedUrl === 'null') {
             throw new Error('无效的分享链接');
           }
-          
-          // URL 已经是编码后的，直接使用
-          const shareUrl = encodedUrl;
+          let parsedShareUrl;
+          try {
+            parsedShareUrl = new URL(trimmedUrl);
+          } catch {
+            throw new Error('无效的分享链接');
+          }
+          if (parsedShareUrl.protocol !== 'http:' && parsedShareUrl.protocol !== 'https:') {
+            throw new Error('仅支持 http/https 分享链接');
+          }
+          const shareUrl = parsedShareUrl.href;
           
           // console.log('🔗 生成二维码:', shareUrl);
           

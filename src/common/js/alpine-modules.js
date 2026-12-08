@@ -139,7 +139,7 @@ function createShareModal() {
       if (shareUrl) {
         if (shareUrl.startsWith("/")) {
           this.permalink = window.location.origin + shareUrl;
-        } else if (shareUrl.startsWith("http")) {
+        } else if (/^https?:\/\//i.test(shareUrl)) {
           this.permalink = shareUrl;
         } else {
           this.permalink = window.location.href;
@@ -326,7 +326,7 @@ function createShareModal() {
       window.open(
         shareUrl,
         `分享到${platform.name}`,
-        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,status=no,scrollbars=yes,resizable=yes`,
+        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,status=no,scrollbars=yes,resizable=yes,noopener,noreferrer`,
       );
     },
 
@@ -342,7 +342,7 @@ function createShareModal() {
       window.open(
         qrcodePageUrl,
         "微信扫码分享",
-        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,status=no,scrollbars=no,resizable=no`,
+        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,status=no,scrollbars=no,resizable=no,noopener,noreferrer`,
       );
     },
   };
@@ -926,7 +926,9 @@ function welcomeWeatherCard() {
       const fallbackRegion = this.$el.dataset.fallbackRegion || "北京";
 
       try {
-        const data = await this.fetchWithTimeout("https://pconline.xoku.cn/", {}, 6000).then((r) => r.json());
+        const res = await this.fetchWithTimeout("https://pconline.xoku.cn/", {}, 6000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         const rawCity = data.city || data.addr || "";
         const city = rawCity.replace("市", "").trim() || "未知";
         const bad = city.includes("美国") || city.includes("CloudFlare") || city.includes("节点") || city === "未知";
@@ -1017,7 +1019,8 @@ function welcomeWeatherCard() {
 
     // 风向角度 → 方位文字
     degToDir(deg) {
-      if (deg == null) return "";
+      const num = Number(deg);
+      if (deg == null || !Number.isFinite(num)) return "";
       const dirs = [
         "北风",
         "东北偏北风",
@@ -1036,7 +1039,7 @@ function welcomeWeatherCard() {
         "西北风",
         "西北偏北风",
       ];
-      return dirs[Math.round(deg / 22.5) % 16];
+      return dirs[((Math.round(num / 22.5) % 16) + 16) % 16];
     },
 
     // WMO 标准天气代码映射 (Open-Meteo 使用)
@@ -1131,7 +1134,8 @@ function welcomeWeatherCard() {
       this.location = d.location;
       this.weather = d.weather;
       this.weatherIcon = d.weatherIcon;
-      this.weatherIconSvg = d.weatherIconSvg || "";
+      // 始终从内置白名单 SVG 重建，不直接信任 localStorage 缓存中的 HTML 字符串。
+      this.weatherIconSvg = typeof d.weatherIcon === "string" ? this.getInlineWeatherIcon(d.weatherIcon) : "";
       this.weatherBg = d.weatherBg || "sunny";
     },
 

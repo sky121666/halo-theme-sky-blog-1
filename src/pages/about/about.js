@@ -642,9 +642,14 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     anchors.forEach(function(anchor) {
       anchor.addEventListener('click', function(e) {
         const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
-        
-        const targetEl = document.querySelector(targetId);
+        if (!targetId || targetId === '#') return;
+        let rawId = targetId.slice(1);
+        try {
+          rawId = decodeURIComponent(rawId);
+        } catch {
+          // 保留原始片段名以兼容未编码锚点。
+        }
+        const targetEl = rawId ? document.getElementById(rawId) : null;
         if (targetEl) {
           e.preventDefault();
           targetEl.scrollIntoView({

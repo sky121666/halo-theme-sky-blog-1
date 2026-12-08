@@ -18,9 +18,13 @@ export function mount() {
   };
 
   // 从模板注入的 data-* 属性读取后端配置
-  const GAP = parseInt(photoGrid.dataset.gap ?? "16", 10);
-  const maxCols = parseInt(photoGrid.dataset.maxCols ?? "4", 10);
-  const borderRadius = parseInt(photoGrid.dataset.borderRadius ?? "12", 10);
+  const parseNonNeg = (raw, fallback, min = 0) => {
+    const n = Number.parseInt(raw ?? "", 10);
+    return Number.isFinite(n) && n >= min ? n : fallback;
+  };
+  const GAP = parseNonNeg(photoGrid.dataset.gap, 16, 0);
+  const maxCols = parseNonNeg(photoGrid.dataset.maxCols, 4, 1);
+  const borderRadius = parseNonNeg(photoGrid.dataset.borderRadius, 12, 0);
 
   // 将圆角以 CSS 变量方式注入，所有 photo-item（含无限滚动加载的）自动继承
   photoGrid.style.setProperty("--photo-radius", borderRadius + "px");
@@ -321,9 +325,11 @@ export function mount() {
     loadError?.classList.add("hidden");
 
     try {
-      const requestedPage = pageKey(nextUrlEl.href);
+      const nextUrl = new URL(nextUrlEl.href, window.location.origin);
+      if (nextUrl.origin !== window.location.origin) throw new Error("Cross-origin photo page URL");
+      const requestedPage = pageKey(nextUrl.href);
       if (loadedPages.has(requestedPage)) throw new Error("Repeated photo page URL");
-      const response = await fetch(nextUrlEl.href, { signal: requestController.signal });
+      const response = await fetch(nextUrl.href, { credentials: "same-origin", signal: requestController.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       if (disposed) return;

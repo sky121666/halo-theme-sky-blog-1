@@ -80,9 +80,11 @@
                th:href="${#strings.startsWith(primaryBtnLink, '#')} ? ${primaryBtnLink} : @{${primaryBtnLink}}"
                th:text="${primaryBtnText}"
                class="btn btn-neutral btn-lg">查看作品</a>
-            <a th:if="${showSecondaryBtn}" 
+            <a th:if="${showSecondaryBtn}"
+               th:with="secondaryExternal=${(secondaryBtnLink == null or secondaryBtnLink.isEmpty()) and secondaryActionLink != '#'}"
                th:href="${#strings.startsWith(secondaryActionLink, '#')} ? ${secondaryActionLink} : @{${secondaryActionLink}}"
-               th:target="${secondaryBtnLink != null && !secondaryBtnLink.isEmpty() ? '_self' : '_blank'}"
+               th:target="${secondaryExternal ? '_blank' : '_self'}"
+               th:rel="${secondaryExternal ? 'noopener noreferrer' : null}"
                th:text="${secondaryBtnText}"
                class="btn btn-outline btn-lg">联系我</a>
           </div>
@@ -96,9 +98,9 @@
                rel="noopener"
                class="sf-social-icon tooltip"
                th:attr="data-tip=${social.name},aria-label=${social.name}">
-              <span th:if="${social.icon != null and !social.icon.toString().startsWith('<svg')}"
+              <span th:if="${social.icon != null and !(social.icon instanceof T(java.lang.String)) and !#strings.isEmpty(social.icon['value'])}"
                     th:utext="${social.icon['value']}"></span>
-              <span th:if="${social.icon != null and social.icon.toString().startsWith('<svg')}"
+              <span th:if="${social.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(social.icon), '<svg')}"
                     th:utext="${social.icon}"></span>
             </a>
           </div>
@@ -112,9 +114,9 @@
             <!--/* 第一组 */-->
             <th:block th:each="tech : ${techStack}">
               <span class="sf-tech-tag">
-                <span class="sf-tech-icon" th:if="${tech.icon != null and !tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                       th:utext="${tech.icon['value']}"></span>
-                <span class="sf-tech-icon" th:if="${tech.icon != null and tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
                       th:utext="${tech.icon}"></span>
                 <span th:text="${tech.name}">Tech</span>
               </span>
@@ -122,9 +124,9 @@
             <!--/* 第二组 */-->
             <th:block th:each="tech : ${techStack}">
               <span class="sf-tech-tag">
-                <span class="sf-tech-icon" th:if="${tech.icon != null and !tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                       th:utext="${tech.icon['value']}"></span>
-                <span class="sf-tech-icon" th:if="${tech.icon != null and tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
                       th:utext="${tech.icon}"></span>
                 <span th:text="${tech.name}">Tech</span>
               </span>
@@ -132,9 +134,9 @@
             <!--/* 第三组（确保无缝） */-->
             <th:block th:each="tech : ${techStack}">
               <span class="sf-tech-tag">
-                <span class="sf-tech-icon" th:if="${tech.icon != null and !tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                       th:utext="${tech.icon['value']}"></span>
-                <span class="sf-tech-icon" th:if="${tech.icon != null and tech.icon.toString().startsWith('<svg')}"
+                <span class="sf-tech-icon" th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
                       th:utext="${tech.icon}"></span>
                 <span th:text="${tech.name}">Tech</span>
               </span>
@@ -299,10 +301,10 @@
               <div data-glow-owner="personal" class="sky-glow-card sf-tool-card" th:if="${stat.index < 6}"
                    th:with="percent=${tech.proficiency != null ? tech.proficiency : (95 - stat.index * 5)}">
                 <div class="sf-tool-icon" 
-                     th:if="${tech.icon != null and !tech.icon.toString().startsWith('<svg')}"
+                     th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                      th:utext="${tech.icon['value']}"></div>
                 <div class="sf-tool-icon" 
-                     th:if="${tech.icon != null and tech.icon.toString().startsWith('<svg')}"
+                     th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
                      th:utext="${tech.icon}"></div>
                 <h4 class="sf-tool-name" th:text="${tech.name}">Tool</h4>
                 <progress class="progress w-full" 

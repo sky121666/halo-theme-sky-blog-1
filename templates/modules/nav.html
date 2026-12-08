@@ -10,6 +10,7 @@
     th:with="navCfg=${theme.config?.['components']?.['nav']},
              visualCfg=${theme.config?.['visual']},
              navRight=${navCfg?.['right_settings']},
+             primaryMenu=${menuFinder.getByName(navCfg?.['menu_settings']?.['primary_menu'] ?: 'primary')},
              showShopCart=${navRight?.['show_shop_cart']?.toString() != 'false'},
              shopCartIcon=${navRight?.['shop_cart_icon']},
              hasShopCartIcon=${shopCartIcon != null and !#strings.isEmpty(#strings.toString(shopCartIcon))},
@@ -53,10 +54,8 @@
           <!--/* 主菜单区域（桌面端） */-->
           <div class="hidden flex-1 justify-end lg:flex">
             <nav class="flex items-center gap-0.5">
-              <th:block
-                th:with="primaryMenu = ${menuFinder.getByName(theme.config.components.nav.menu_settings.primary_menu ?: 'primary')}"
-              >
-                <div th:each="menuItem, iterStat : ${primaryMenu.menuItems}" class="group relative">
+              <th:block>
+                <div th:each="menuItem, iterStat : ${primaryMenu?.menuItems ?: {}}" class="group relative">
                   <!--/* 带子菜单的菜单项 */-->
                   <th:block
                     th:if="${menuItem.children != null and !menuItem.children.isEmpty()}"
@@ -113,6 +112,7 @@
                             th:with="targetHref=${childItem.status.href == '/friends' ? '/links?view=friends' : childItem.status.href}"
                             th:href="@{${targetHref}}"
                             th:target="${childItem.spec.target?.value}"
+                            th:rel="${childItem.spec.target?.value == '_blank' ? 'noopener noreferrer' : null}"
                             @click="reset()"
                             th:title="${childItem.status.href == '/friends' ? '友链动态' : childItem.status.displayName}"
                             class="text-base-content/70 hover:text-base-content hover:bg-primary/10 rounded-lg text-sm transition-all duration-200"
@@ -130,6 +130,7 @@
                       th:with="targetHref=${menuItem.status.href == '/friends' ? '/links?view=friends' : menuItem.status.href}"
                       th:href="@{${targetHref}}"
                       th:target="${menuItem.spec.target?.value}"
+                      th:rel="${menuItem.spec.target?.value == '_blank' ? 'noopener noreferrer' : null}"
                       class="nav-menu-item text-base-content/80 hover:text-base-content flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium transition-colors duration-200"
                     >
                       <span
@@ -523,7 +524,7 @@
           <div
             class="sidebar-header-texture relative isolate overflow-hidden px-6 pt-2 pb-5"
             th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
-                   isLoggedIn = ${!#strings.equals(currentUser.name, 'anonymousUser')},
+                   isLoggedIn = ${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')},
                    navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
                    navLogoType = ${navLogoSettings?.logo_type ?: 'system'},
                    navLogoIcon = ${navLogoSettings != null ? navLogoSettings['logo_icon'] : null},
@@ -532,7 +533,7 @@
                      or navLogoType == 'image' and !#strings.isEmpty(navLogoSettings['logo_image'])
                      or navLogoType == 'svg' and !#strings.isEmpty(navLogoSettings['logo_icon_html'])
                      or navLogoType == 'iconify' and navLogoIcon != null and !#strings.isEmpty(navLogoIcon)
-                       and (navLogoIcon.toString().startsWith('&lt;svg') or !#strings.isEmpty(navLogoIcon['value']))}"
+                       and (navLogoIcon instanceof T(java.lang.String) ? #strings.startsWith(#strings.trim(navLogoIcon), '&lt;svg') : !#strings.isEmpty(navLogoIcon['value']))}"
           >
             <div class="flex flex-col items-center text-center" th:classappend="${!isLoggedIn and !hasGuestLogo ? 'px-7' : ''}">
               <!--/* 已登录：用户头像 */-->
@@ -634,10 +635,8 @@
 
           <!--/* ===== 菜单区域 ===== */-->
           <nav id="mobile-nav-items" x-ref="mobileMenuItems" class="space-y-0.5 px-3 pt-4 pb-8">
-            <th:block
-              th:with="primaryMenu = ${menuFinder.getByName(theme.config.components.nav.menu_settings.primary_menu ?: 'primary')}"
-            >
-              <div th:each="menuItem, iterStat : ${primaryMenu.menuItems}">
+            <th:block>
+              <div th:each="menuItem, iterStat : ${primaryMenu?.menuItems ?: {}}">
                 <!--/* 带子菜单 */-->
                 <th:block
                   th:if="${menuItem.children != null and !menuItem.children.isEmpty()}"
@@ -700,6 +699,7 @@
                         th:with="targetHref=${childItem.status.href == '/friends' ? '/links?view=friends' : childItem.status.href}"
                         th:href="@{${targetHref}}"
                         th:target="${childItem.spec.target?.value}"
+                        th:rel="${childItem.spec.target?.value == '_blank' ? 'noopener noreferrer' : null}"
                         @click="open = false"
                         class="text-base-content/90 hover:text-base-content hover:bg-base-content/5 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                       >
@@ -732,6 +732,7 @@
                     th:with="targetHref=${menuItem.status.href == '/friends' ? '/links?view=friends' : menuItem.status.href}"
                     th:href="@{${targetHref}}"
                     th:target="${menuItem.spec.target?.value}"
+                    th:rel="${menuItem.spec.target?.value == '_blank' ? 'noopener noreferrer' : null}"
                     class="group text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
                   >
                     <span

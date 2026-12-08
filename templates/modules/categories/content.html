@@ -9,9 +9,7 @@
 <!--/* 分类集合和归档共享场景规则。分类专用模板可覆盖样式。 */-->
 
 <!--/* 分类集合内容片段：/categories */-->
-<div class="relative" th:fragment="category-collection" x-data="categoriesPage()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-collection" x-data="categoriesPage()">
   <h1 class="sr-only">文章分类</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与列表 */-->
 
@@ -63,9 +61,7 @@
 </div>
 
 <!--/* 分类归档内容片段：/categories/:slug */-->
-<div class="relative" th:fragment="category-archive" x-data="categoryArchive()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-archive" x-data="categoryArchive()">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
@@ -108,9 +104,7 @@
 </div>
 
 <!--/* 分类归档内容片段：/categories/:slug - 强制卡片风格 */-->
-<div class="relative" th:fragment="category-archive-card" x-data="categoryArchive()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-archive-card" x-data="categoryArchive()">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
@@ -154,9 +148,7 @@
 </div>
 
 <!--/* 分类归档内容片段：/categories/:slug - 强制列表风格 */-->
-<div class="relative" th:fragment="category-archive-list" x-data="categoryArchive()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-archive-list" x-data="categoryArchive()">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
@@ -200,9 +192,7 @@
 </div>
 
 <!--/* 分类归档内容片段：/categories/:slug - 强制杂志风格 */-->
-<div class="relative" th:fragment="category-archive-magazine" x-data="categoryArchive()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-archive-magazine" x-data="categoryArchive()">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 
@@ -246,9 +236,7 @@
 </div>
 
 <!--/* 分类归档内容片段：/categories/:slug - 强制极简风格 */-->
-<div class="relative" th:fragment="category-archive-minimal" x-data="categoryArchive()"
-  th:with="rootCfg = ${theme.config.pages.category},
-               cfg = ${rootCfg.basic_info}">
+<div class="relative" th:fragment="category-archive-minimal" x-data="categoryArchive()">
   <h1 class="sr-only" th:text="${category.spec.displayName + ' 分类'}">分类文章</h1>
   <!--/* 简约样式：不使用页头 Banner，直接展示分类按钮与当前分类列表 */-->
 

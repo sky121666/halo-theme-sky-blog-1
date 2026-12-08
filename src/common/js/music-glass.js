@@ -47,6 +47,7 @@ export function mountMusicGlass(root) {
   if (!root || !/Chrom(?:e|ium)\//.test(navigator.userAgent) || !CSS.supports("backdrop-filter", 'url("#lens")')) return;
   if (!root.querySelector(".music-disc") && !document.querySelector(".sky-wallpaper, .sky-global-grid")) return;
   const pane = root.querySelector(".music-glass-pane");
+  if (!pane) return;
   const accessibility = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)");
   const svg = node(root, "svg", { width: 0, height: 0, "aria-hidden": "true", class: "music-optics" });
   const id = "sky-music-rim-" + ++serial;

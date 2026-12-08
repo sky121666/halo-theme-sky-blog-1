@@ -731,7 +731,7 @@
 #article-content .admonition-icon svg {
   width: 100%;
   height: 100%;
-  fill: white;
+  fill: var(--admonition-fg, var(--color-primary-content));
 }
 
 #article-content .admonition-title {
@@ -762,6 +762,7 @@
 /* Info - 信息（蓝色，浅色背景） */
 #article-content .admonition-info {
   --admonition-color: var(--color-info);
+  --admonition-fg: var(--color-info-content);
   --admonition-bg: color-mix(in srgb, var(--color-info) 6%, var(--color-base-100));
   --admonition-border: color-mix(in srgb, var(--color-info) 15%, transparent);
 }
@@ -769,6 +770,7 @@
 /* Note - 备注（主题色，浅色背景） */
 #article-content .admonition-note {
   --admonition-color: var(--color-primary);
+  --admonition-fg: var(--color-primary-content);
   --admonition-bg: color-mix(in srgb, var(--color-primary) 6%, var(--color-base-100));
   --admonition-border: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
@@ -776,6 +778,7 @@
 /* Tip - 提示（绿色，浅色背景） */
 #article-content .admonition-tip {
   --admonition-color: var(--color-success);
+  --admonition-fg: var(--color-success-content);
   --admonition-bg: color-mix(in srgb, var(--color-success) 6%, var(--color-base-100));
   --admonition-border: color-mix(in srgb, var(--color-success) 15%, transparent);
 }
@@ -783,6 +786,7 @@
 /* Warning - 警告（黄色，浅色背景） */
 #article-content .admonition-warning {
   --admonition-color: var(--color-warning);
+  --admonition-fg: var(--color-warning-content);
   --admonition-bg: color-mix(in srgb, var(--color-warning) 6%, var(--color-base-100));
   --admonition-border: color-mix(in srgb, var(--color-warning) 15%, transparent);
 }
@@ -790,6 +794,7 @@
 /* Danger - 危险（红色，浅色背景） */
 #article-content .admonition-danger {
   --admonition-color: var(--color-error);
+  --admonition-fg: var(--color-error-content);
   --admonition-bg: color-mix(in srgb, var(--color-error) 6%, var(--color-base-100));
   --admonition-border: color-mix(in srgb, var(--color-error) 15%, transparent);
 }

@@ -202,7 +202,7 @@
     z-index: 10;
     max-width: 480px;
     padding: 4rem;
-    color: white;
+    color: var(--color-primary-content);
     width: 100%;
 }
 
@@ -270,9 +270,9 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 0.875rem;
-    background: oklch(from white l c h / 0.15);
-    border: 1px solid oklch(from white l c h / 0.15);
-    color: white;
+    background: color-mix(in oklab, var(--color-primary-content) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-primary-content) 18%, transparent);
+    color: var(--color-primary-content);
     box-shadow: 0 4px 6px -1px oklch(from black l c h / 0.05);
 }
 
@@ -280,13 +280,13 @@
     font-size: 1.125rem;
     font-weight: 700;
     margin-bottom: 0.25rem;
-    color: white;
+    color: var(--color-primary-content);
     text-shadow: 0 2px 4px oklch(from black l c h / 0.1);
 }
 
 .feature-text p {
     font-size: 0.9375rem;
-    color: oklch(from white l c h / 0.8);
+    color: color-mix(in oklab, var(--color-primary-content) 82%, transparent);
     line-height: 1.5;
     text-shadow: 0 1px 2px oklch(from black l c h / 0.1);
 }

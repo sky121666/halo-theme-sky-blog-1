@@ -193,7 +193,9 @@ export function mountHomeShowcase({ content, signal }) {
     try {
       const info = await readSharedGlobalInfo("/actuator/globalinfo");
       if (signal.aborted || info?.shopDisabled !== false) return;
-      const response = await fetch(showcase.dataset.shopSource, {
+      const sourceUrl = new URL(showcase.dataset.shopSource, window.location.origin);
+      if (sourceUrl.origin !== window.location.origin) return;
+      const response = await fetch(sourceUrl.href, {
         credentials: "same-origin",
         cache: "no-store",
         redirect: "error",

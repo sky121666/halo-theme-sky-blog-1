@@ -42,8 +42,8 @@ function copyStaticAssets() {
       if (statSync(srcPath).isDirectory()) {
         copyRecursive(srcPath, destPath);
       } else {
-        // article-content 已由页面入口打包成共享 chunk，禁止再复制顶层重复文件。
-        if (item === "README.md" || bundledStaticAssets.has(relativePath)) {
+        // article-content 已由页面入口打包成共享 chunk，禁止再复制顶层重复文件；同时跳过 .DS_Store 等隐藏文件。
+        if (item === "README.md" || item.startsWith(".") || bundledStaticAssets.has(relativePath)) {
           return;
         }
 

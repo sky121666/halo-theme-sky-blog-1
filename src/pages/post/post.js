@@ -232,8 +232,8 @@ export const { mount, registerAlpine } = page;
             this._signal = _pageAbort.signal;
 
             this.initWordCount();
-            this.initHeadingAnchors();
             const revealCurrentToc = this.initTOC();
+            this.initHeadingAnchors();
             this.initReadingProgress();
             this.initCodeCopy();
             this.initScrollToTop();
@@ -378,7 +378,7 @@ export const { mount, registerAlpine } = page;
                     feedback.hidden = true;
                     feedback.textContent = '';
                     feedback.remove();
-                    const url = window.location.origin + window.location.pathname + `#${id}`;
+                    const url = window.location.origin + window.location.pathname + `#${encodeURIComponent(id)}`;
 
                     try {
                         await navigator.clipboard.writeText(url);
@@ -490,6 +490,7 @@ export const { mount, registerAlpine } = page;
                     this.updateTocLayout();
                 }, 150);
             }, { signal: this._signal });
+            this._signal.addEventListener('abort', () => clearTimeout(this.resizeTimeout), { once: true });
 
             this.updateTocLayout();
         },
@@ -546,41 +547,50 @@ export const { mount, registerAlpine } = page;
          * 初始化代码复制功能
          */
         initCodeCopy() {
-            const codeBlocks = document.querySelectorAll('pre code');
+            const container = document.getElementById('article-content');
+            if (!container) return;
+            const codeBlocks = container.querySelectorAll('pre code');
 
             codeBlocks.forEach((codeElement) => {
                 const preElement = codeElement.parentElement;
-                if (!preElement) return;
+                if (!preElement || preElement.querySelector('[data-sky-code-copy]')) return;
 
-                // 创建复制按钮
                 const copyButton = document.createElement('button');
+                copyButton.type = 'button';
+                copyButton.setAttribute('data-sky-code-copy', '');
                 copyButton.className = 'absolute top-2 right-2 px-3 py-1 bg-base-200 hover:bg-base-300 rounded text-sm transition-colors';
                 copyButton.textContent = '复制';
                 copyButton.setAttribute('aria-label', '复制代码');
 
-                // 设置相对定位
                 preElement.style.position = 'relative';
                 preElement.appendChild(copyButton);
 
-                // 添加复制功能
+                let resetTimer = null;
+                this._signal.addEventListener('abort', () => {
+                    clearTimeout(resetTimer);
+                    copyButton.remove();
+                }, { once: true });
+
                 copyButton.addEventListener('click', async () => {
+                    clearTimeout(resetTimer);
                     try {
                         await navigator.clipboard.writeText(codeElement.textContent);
+                        if (this._signal.aborted) return;
                         copyButton.textContent = '已复制';
                         copyButton.classList.add('bg-success', 'text-success-content');
 
-                        setTimeout(() => {
+                        resetTimer = setTimeout(() => {
                             copyButton.textContent = '复制';
                             copyButton.classList.remove('bg-success', 'text-success-content');
                         }, 2000);
                     } catch {
-                        // console.error('复制失败:', copyError);
+                        if (this._signal.aborted) return;
                         copyButton.textContent = '复制失败';
-                        setTimeout(() => {
+                        resetTimer = setTimeout(() => {
                             copyButton.textContent = '复制';
                         }, 2000);
                     }
-                });
+                }, { signal: this._signal });
             });
         },
 

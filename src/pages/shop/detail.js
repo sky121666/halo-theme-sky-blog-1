@@ -103,7 +103,9 @@ function mountTabs(root, signal) {
   tablist.removeAttribute("hidden");
   container.setAttribute("data-shop-tabs-ready", "");
   select(tabs[0].dataset.shopTab, false);
-  requestAnimationFrame(() => mountTabIndicator(tablist, signal));
+  requestAnimationFrame(() => {
+    if (!signal.aborted) mountTabIndicator(tablist, signal);
+  });
 
   for (const [index, tab] of tabs.entries()) {
     tab.addEventListener("click", () => select(tab.dataset.shopTab, false), { signal });

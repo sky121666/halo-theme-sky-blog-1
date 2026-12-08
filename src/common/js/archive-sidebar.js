@@ -10,8 +10,10 @@ export function mountArchiveSidebar(root, signal) {
           if (isExpanded) {
               btn.classList.add('text-primary', 'bg-base-content/5');
               const icon = btn.querySelector('.archive-year-icon');
-              if (icon) icon.classList.replace('opacity-40', 'text-primary');
-              if (icon) icon.classList.remove('opacity-40');
+              if (icon) {
+                  icon.classList.remove('opacity-40');
+                  icon.classList.add('text-primary');
+              }
           } else {
               btn.classList.remove('text-primary', 'bg-base-content/5');
               const icon = btn.querySelector('.archive-year-icon');
@@ -20,19 +22,14 @@ export function mountArchiveSidebar(root, signal) {
           }
 
           const chevron = btn.querySelector('.archive-chevron');
-          if (isExpanded) {
-              chevron.classList.add('rotate-180');
-          } else {
-              chevron.classList.remove('rotate-180');
+          if (chevron) {
+              chevron.classList.toggle('rotate-180', isExpanded);
           }
 
           const wrapper = btn.nextElementSibling;
-          if (isExpanded) {
-              wrapper.classList.remove('grid-rows-[0fr]');
-              wrapper.classList.add('grid-rows-[1fr]');
-          } else {
-              wrapper.classList.remove('grid-rows-[1fr]');
-              wrapper.classList.add('grid-rows-[0fr]');
+          if (wrapper) {
+              wrapper.classList.toggle('grid-rows-[1fr]', isExpanded);
+              wrapper.classList.toggle('grid-rows-[0fr]', !isExpanded);
           }
       };
 
@@ -45,6 +42,9 @@ export function mountArchiveSidebar(root, signal) {
           const isExpanded = btn.getAttribute('data-expanded') === 'true';
           setExpandedState(btn, !isExpanded);
       }, { signal });
+      signal?.addEventListener('abort', () => {
+          delete btn.dataset.initialized;
+      }, { once: true });
 
       // Expose setter for external active routing logic
       btn._setExpandedState = setExpandedState;
