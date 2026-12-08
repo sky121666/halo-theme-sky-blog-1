@@ -55,31 +55,31 @@
 
 | 产出路径（统一 `?v=${theme.spec.version}`） | 源码 | 职责与规则 |
 | --- | --- | --- |
-| `/assets/css/main.css` | [main.ts](../../../../src/common/main.ts) + [tailwind.css](../../../../src/common/css/tailwind.css) | Tailwind v4 + DaisyUI 5（35 套主题）+ `base.css` + `card-glow.css` + `floating-dock.css` + `toc.css` + `nav-enhancements.css` + `navigation.css` |
+| `/assets/css/main.css` | [main.ts](../../../../src/common/main.ts) + [tailwind.css](../../../../src/common/css/tailwind.css) | Tailwind v4 + DaisyUI 5（35 套主题）+ `base.css`（含传递导入 `global-background.css`、`wallpaper-image.css`）+ `card-glow.css` + `floating-dock.css` + `toc.css` + `nav-enhancements.css` + `navigation.css` |
 | `/assets/css/rich-content.css` | [rich-content.css](../../../../src/common/css/rich-content.css) | `#article-content` / `.sky-rich-content` 富文本排版；**布局通过独立 `<link>` 引入，禁止在页级 CSS `@import`** |
 | `/assets/css/article-content.css` | [article-content.css](../../../../src/static/css/article-content.css) | 正文插件配色变量桥接（`halo-comment` / `shiki` / `vote` / `katex` / `text-diagram` / `restricted-reading` / `lottery` / `hyperlink-card`）；**不含 `.toc-*` 副本** |
-| `/assets/css/auth-common.css` | [auth-common.css](../../../../src/pages/auth/auth-common.css) | 认证页共享样式，提供 `--auth-link-color` / `--auth-link-hover` / `.auth-link`（35 主题 AA 对比度 `>= 5.66:1`） |
+| `/assets/css/auth-common.css` | [auth-common.css](../../../../src/pages/auth/auth-common.css) | 认证页共享样式，提供 `--auth-link-color` / `--auth-link-hover` / `.auth-link`；`color-mix` 回退（浅 `20%` / 暗 `45%`）与 `@supports`（含 `light-dark()` 避开 Chrome 119–121 旧 `l` 尺度）主分支在 sRGB 截断下 35 套主题于 `base-100`/`base-200` 均满足 WCAG AA（`>= 4.5:1`，由 `SITE-PBT 16` 逐主题复算） |
 | `/assets/css/shop.css` + `shop-{catalog,detail,trade}.css` | [shop.css](../../../../src/pages/shop/shop.css) | 商城按路由拆分范例（[custom-styles.html](../../../../templates/shop/modules/custom-styles.html) 通过 `shopStyleMode` 分发，未传参时全量回退） |
 
 > **Tailwind v4 `@source` 与 DaisyUI 5 `exclude` 提醒**：
-> 1. 新模板目录若不在 `templates/modules/**` 或 `templates/shop/**`，必须添加到 [tailwind.css](../../../../src/common/css/tailwind.css) 的 `@source`。
-> 2. [tailwind.css](../../../../src/common/css/tailwind.css) 当前排除了 13 个零引用 DaisyUI 组件：`checkbox, countdown, diff, dock, footer, hero, label, list, radio, range, stack, swap, toggle`。**新插件模板若真实使用其中任意 class，必须先从 `exclude` 移出。**
+> 1. 新模板目录若不在 `templates/modules/**` 或 `templates/shop/**`，必须添加到 [tailwind.css](../../../../src/common/css/tailwind.css) 的 `@source`（JS/TS 已覆盖 `**/*.{js,ts}`）。
+> 2. [tailwind.css](../../../../src/common/css/tailwind.css) 当前排除了 16 个零引用 DaisyUI 组件：`checkbox, countdown, diff, dock, filter, footer, hero, indicator, label, list, radio, range, stack, stat, swap, toggle`。**新插件模板若真实使用其中任意 class，必须先从 `exclude` 移出。**
 > 3. 已通过 `@source not inline("!menu !loading !status !link")` 屏蔽 JS `!var` 误编译。
 
-### C. 共享 JS 运行时模块（精确导出）
+### C. 共享 JS 运行时模块（核心导出）
 
-| 模块 | 精确导出 | 适用场景 |
+| 模块 | 导出 | 适用场景 |
 | --- | --- | --- |
 | [page.js](../../../../src/common/js/page.js) | `createPage` | M1 页面入口标准脚手架（输出 `mount`、`registerAlpine`，统一 Swup 挂载与 `signal` 清理） |
-| [http.js](../../../../src/common/js/http.js) | `createTimeoutSignal`, `fetchWithTimeout`, `isAbortOrTimeoutError` | **所有新增异步 `fetch` 必用**；自动合并页面 `signal` 与超时，区分 `AbortError` / `TimeoutError` |
+| [http.js](../../../../src/common/js/http.js) | `combineSignals`, `createTimeoutSignal`, `fetchWithTimeout`, `isAbortOrTimeoutError` | **所有新增异步 `fetch` 与多信号合并必用**（禁止裸调 `AbortSignal.any/timeout`）；正文读取期保留取消/超时，并归一 Chrome 116–123 超时 `AbortError` |
 | [navigation-policy.js](../../../../src/common/js/navigation-policy.js) | `ignoreDocumentVisit`, `resolveThemeUrl` | 配置 `documentRoutes`（绕过 Swup）与 `localQueryKeys`（`pushState`/`popstate` 局部查询键） |
 | [plugin-page.js](../../../../src/common/js/plugin-page.js) | `preparePluginPage`, `mountPluginPage`, `isNcmPlayerStylesheet` | M3 正文插件资源预热、Swup 切页重挂载与离页清理 |
 | [comment-widgets.js](../../../../src/common/js/comment-widgets.js) | `mountCommentWidgets` | `<halo:comment>` 懒挂载与动态追加（如瞬间列表刷新） |
 | [gallery.js](../../../../src/common/js/gallery.js) | `mountGalleries` | 共用 GLightbox 灯箱（动态追加项派发 `sky:gallery-items`） |
 | [modal-focus.js](../../../../src/common/js/modal-focus.js) | `mountContentDrawer`, `createModalFocus`, `restoreTriggerFocus` | 抽屉、`<dialog>`、筛选面板的焦点捕获与关闭归还 |
 | [tab-indicator.js](../../../../src/common/js/tab-indicator.js) | `mountTabIndicator` | `data-motion-tabs` 滑动指示线（已含 `rAF` abort 守卫） |
-| [toc-utils.js](../../../../src/common/js/toc-utils.js) | `ensureHeadingIds`, `buildDynamicTocTree`, `createDynamicTocHTML`, `smoothScrollToHeading`, `watchTocReadingPosition`, `restoreHeadingFragment` | 目录与锚点；**必须先执行 `initTOC` / `ensureHeadingIds` 再生成标题复制锚点** |
-| [cover-state.js](../../../../src/pages/shop/cover-state.js) | `mountShopCovers`, `observeNearViewport`, `readSharedGlobalInfo`, `mountHomeShowcase`, `resolveCoverState` | 封面防闪烁（先写 `coverFit` 后写 `coverState`）、单次回退、视口懒触发（兼容 `[hidden]` 哨兵）、`/actuator/globalinfo` 并发合并 |
+| [toc-utils.js](../../../../src/common/js/toc-utils.js) | `ensureHeadingIds`, `analyzeHeadingHierarchy`, `buildDynamicTocTree`, `createDynamicTocHTML`, `isPlainTocClick`, `smoothScrollToHeading`, `watchTocReadingPosition`, `restoreHeadingFragment` | 目录与锚点；**必须先执行 `initTOC` / `ensureHeadingIds` 再生成标题复制锚点** |
+| [cover-state.js](../../../../src/pages/shop/cover-state.js) | `mountShopCovers`, `observeNearViewport`, `readSharedGlobalInfo`, `mountHomeShowcase`, `resolveCoverState`（另导出 `INTRINSIC_COVER_MAX_PX`、`SINGLE_RATIO_*`、`isIntrinsicCover`、`computeSingleGallery*`、`computeIntrinsicScale` 等比例辅助） | 封面防闪烁（先写 `coverFit` 后写 `coverState`）、单次回退、视口懒触发（兼容 `[hidden]` 哨兵）、`/actuator/globalinfo` 并发合并（含超时与 `(fetchFn, url)` 缓存键） |
 | [external-links.js](../../../../src/common/js/external-links.js) | `decorateExternalLinks` | 外链安全属性补齐 |
 | [sticky-sidebar.js](../../../../src/common/js/sticky-sidebar.js) | `mountStickySidebar` | 长侧边栏粘性定位 |
 | [debug.js](../../../../src/common/js/debug.js) | `skyDebug` | 调试日志（仓库 ESLint 禁止 `src/` 出现裸 `console.*`） |
@@ -94,7 +94,7 @@
 3. **路由、链接与分页上限沿用插件契约**：使用 `product.permalink`、`photo.spec.url` 等官方链接；尊重 HTTP 列表与 Finder 各自的参数类型与 `size` 上限。
 4. **Finder 调用前强制版本门控**：用 `pluginFinder.available('<PluginId>', '>=X.Y.Z')` 守卫（缺失或版本不足时优雅降级/隐藏，不抛 SSR 500）。
 5. **多端/多组件共享同一缓存命名空间**：若插件既有独立页又有侧栏/首页卡，必须共用同一 `localStorage` 键前缀与规范化 key（参照 `sky_steam_cache`：`steam.js` 与 `widget-components.js` 共用 `profile` / `stats` / `badges`）。
-6. **双边契约印章同步**：新建或改写插件相关模板/样式/脚本时，按 `halo-theme-plugin-contract` 写入 `<!--/* @halo-contract plugin=<Id> surface=<...> contract=<X.Y.Z> */-->`（或 CSS/JS `/* @halo-contract ... */`），并同步更新 [plugin-contracts.mjs](../../../../scripts/plugin-contracts.mjs)（`evidence` 仅填仓库内**真实存在**的文件路径）。
+6. **契约标记与登记同步**：本仓库模板既有约定为 `<!-- plugin-contract: <Id>; contract-version: <X.Y.Z>; status: ...; source: ... -->`（如 [seo-head.html](../../../../templates/modules/seo-head.html#L27)）或根元素 `data-plugin-*-contract` 属性（如 `PluginLinks>=2.2.1` 目录基线 / `2.3.0` 申请分级）；新建或改写插件适配时，同步更新 [plugin-contracts.mjs](../../../../scripts/plugin-contracts.mjs)（`evidence` 仅填仓库内**真实存在**的文件路径）。
 
 ---
 
@@ -130,13 +130,19 @@
 
 ---
 
-## 七、全仓自动化 PBT 硬红线速查（写前必看）
+## 七、硬红线速查：自动门禁 vs 人工工程约定
 
-以下均由 `pnpm run lint && pnpm run format:check && pnpm run build-only` 自动强校验（共 `SITE-PBT 17` + `SHOP-PBT 12` 项）：
+### 自动强校验（由 `pnpm run lint && pnpm run format:check && pnpm run build-only` / `build` 执行，含 `SITE-PBT 17` + `SHOP-PBT 12`）
 
-- **SpEL 与配置安全**：禁用 `theme.config?.ident` 可选点号（防 `EL1008E`，改用 `theme.config?.['group']?.['key']`）；所有 `theme.config.<group>` 与 `pages.<key>` 必须在 `settings.yaml` 存在；`settings.yaml` 非标量别名 `<= 50` 且零 `&idN`；所有非 `#this` 的 Iconify `['value']` 必加 `instanceof T(java.lang.String)` 守卫。
-- **HTML / CSP / 外链**：模板开发注释统一用 `<!--/* ... */-->` 且成对闭合；零内联 `on*=` 事件；`<img>` 必有 `alt`、`<button>` 必有 `type`；静态 `target="_blank"` 与动态 `th:target` 必带含 `noopener` 的 `rel`/`th:rel`（推荐 `noopener noreferrer`）。
-- **URL 与缓存安全**：外部 `th:href`/`th:src` / `:href` / `validateUrl` 仅允许 `https?://` 或站内 `/...`（禁控制字符）；异步拉取 HTML 片段强制同源校验；禁止将 `localStorage` 中的 HTML/SVG 直写 `x-html`；全站 `localStorage`/`sessionStorage`/`JSON.parse` 必包 `try/catch`。
-- **资源版本与打包**：全站统一 `?v=${theme.spec.version}`，**禁止 `rev=`（含 Thymeleaf `, rev=`）与手写 `-suffix` 版本后缀**；`setInterval` 必配 `clearInterval`，各类 `Observer` 必配 `disconnect()`；静态大图优先 WebP；禁止在 `package.json` `scripts.build` 对 `theme-package` 传 `-a/--all`。
-- **CSS 与 35 主题对比度**：`-webkit-backdrop-filter` 必在 `backdrop-filter` 之前；零重复 CSS 声明；禁止 `#fff`/`white` 硬编码叠在 `--color-primary` / `--color-warning` / `--color-success` 上（改用 `--color-*-content`）；浅/暗底主色文字链接需满足 AA（参考 `auth-common.css` `--auth-link-color`）；禁止全局 `* { animation-duration: 0.01ms !important }`。
+- **SpEL 与配置安全**：禁用 `theme.config?.ident` 可选点号（防 `EL1008E`，改用 `theme.config?.['group']?.['key']`）；`theme.config.<group>` 与 `pages.<key>`（含点号与方括号写法）必须在 `settings.yaml` 存在；`settings.yaml` 非标量别名 `<= 50` 且零 `&idN`；非 `#this` 的 Iconify `['value']` 必加 `instanceof T(java.lang.String)` 守卫；`authLayout` 白名单归一、`categories/tags` `data-collection-base` 保留具体归档 permalink。
+- **HTML / CSP / 外链**：模板开发注释用 `<!--/* ... */-->` 且成对闭合；零内联 `on[a-z]+=` 事件；`<img>` 必有 `alt`、`<button>` 必有 `type`；静态 `target="_blank"` 与动态 `th:target` 必带含 `noopener` 的 `rel`/`th:rel`。
+- **运行时与存储守卫**：禁止在 `http.js` 之外裸调 `AbortSignal.any/timeout`；禁止 `rev=` 与手写 `-suffix` 版本后缀；全站 `th:style url(...)`、`validateUrl`、天气缓存零 SVG 直写；邻近 `try/catch` 包裹 WebStorage / `JSON.parse`；同文件 `setInterval`/`Observer` 配对释放；`package.json` `scripts.build` 禁止 `theme-package -a/--all`，且 `verify:seo:package` 仅放行显式根 YAML（`theme.yaml`/`settings.yaml`/`annotation-setting.yaml`）。
+- **CSS 与对比度**：`-webkit-backdrop-filter` 必在 `backdrop-filter` 之前；零重复 CSS 声明；禁止 `@supports` 外裸写 `oklch(from ...)`；`SITE-PBT 16` 逐主题复算 35 套 DaisyUI 主题下 `--auth-link-color` 回退与主分支在 `base-100`/`base-200` 上的 sRGB 截断对比度（`>= 4.5:1`），并校验关键提示框/按钮使用 `--color-*-content`。
 - **文档与契约**：仓库 `.md`（含 `.agents/**/*.md`）相对路径零断链；`plugin-contracts.mjs` 每条 `evidence` 路径必须真实存在。
+
+### 人工审查约定（当前门禁仅局部覆盖，编码与 Review 时需主动核对）
+
+- 面向贡献者/外部插件的 `th:href` / `th:src` / `:href` 必须做协议白名单校验（`https?://` 或站内 `/(?!/)`，社交配置按需保留 `mailto:`），且注意 `th:utext` 的上游清洗边界。
+- 静态大图优先转 WebP；所有异步写入（如发布/新增 POST）超时后需提示“可能已写入，请先刷新确认”并避免生成新资源名诱导重复提交。
+- 避免将 `#fff`/`white` 硬编码叠在 `--color-primary` / `--color-warning` / `--color-success` 上（统一改用 `--color-*-content`），避免在全局或过宽子树上使用 `animation-duration: 0.01ms !important`。
+- 缓存读取须校验 `Number.isFinite(expiry/timestamp)` 并在解析失败时 `removeItem` 驱逐损坏条目。

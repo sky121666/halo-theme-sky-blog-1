@@ -1,6 +1,6 @@
 # 友情链接多布局参考案例
 
-案例基于 `sky-links-static-6.zip` 的六套静态稿与 Sky Blog 1 友链源码。以下记录当前耦合点及后续接入建议。实施时复查目标分支、已发布契约和实例能力。
+> **现行状态提示**：以下“六套原型”与“迁移前耦合表”为**历史重构参考档案**（基于早期 `sky-links-static-6.zip` 与双布局旧版）。当前主分支已完成多布局迁移：**现行发布 5 套目录布局**（`land`、`silk`、`avatars`、`editorial`、`stars`，默认 `land`；原型中的 `folio` 与旧版 `modern`/`celestial` 已退役），由 [layout.html](../../../../templates/modules/links/layout.html) 统一服务端解析并按布局分发样式与素材，共享业务位于 `src/apps/links/`。改动友链前一律以当前源码为准。
 
 ## 从六套原型提取差异
 
@@ -15,18 +15,18 @@
 | 编辑式 `editorial` | 分组标题与站点列的排版轴、细分隔线及 `editorial-scene` 的边缘遮罩 | 版式和材质可以由模板与 CSS 实现，共用分组和资料交互。 |
 | 星幕 `stars` | `stars-atmosphere` 场景、驻留的侧栏分组索引与站点目录 | 先用 CSS 定位索引，通过共同动作筛组选中。确需独立的滚动定位时再增加行为。 |
 
-原型键用于定位素材和样式。星幕 `stars` 是背景场景加驻留侧栏索引，天体图谱 `celestial` 有交互星点、星图与列表切换及降级，两者的名称和行为分别评估。当前设置提供 `modern` 和 `celestial`，友链说明约定默认 `modern`，曾选经典卡片、数据地貌或折展目录的站点同样显示现代主义索引。接入原型或调整已有选项前，复核发布版本的设置、存量值和迁移说明，按实际契约保留旧值语义或制定迁移。浅深样式按站长使用的主题检验。 [主题设置](../../../../settings.yaml) · [友链功能说明](../../../../docs/plugins/content/links.md)
+原型键用于追溯设计稿差异。**现行设置与模板**由 [layout.html](../../../../templates/modules/links/layout.html) 提供 5 套布局（`land` / `silk` / `avatars` / `editorial` / `stars`，默认 `land`）；早期双布局版曾提供 `modern` / `celestial`（现已迁移退役）。接入新布局或调整选项前，复核当前 `settings.yaml`、存量兼容值与浅深主题效果。 [主题设置](../../../../settings.yaml) · [友链功能说明](../../../../docs/plugins/content/links.md)
 
-## 当前主题的接入位置
+## 历史迁移前的耦合剖析（参考归档，非当前源码）
 
-| 接入点 | 当前源码与耦合 |
+| 接入点 | 迁移前旧源码与耦合（已重构，仅供同类页面拆解对照） |
 | --- | --- |
-| 服务端片段与 Head | `content.html` 在自己的 `th:with` 内将 `theme.config.plugins.links.display_settings.layout_mode` 解析为 `modern` 或 `celestial`，`directory.html` 按该值出片段。`layout.html` 始终引用 `/assets/css/links.css`，未按该结果选样式。 |
-| Vite 入口 | `src/pages/links/links.js` 同时导入 `links.css` 和 `directory-index.css`，两种目录共用此入口。 |
-| 共享运行时 | `runtime.js` 静态导入 `directory-index.js`、`directory.js`、`directory-map.js` 和 `visual-motion.js`。挂载先尝试 `mountDirectoryIndex`，它找不到 `[data-link-directory-index]` 时返回空，随后走 `mountLinksDirectory`；后者又导入 `mountLinkMap`。 |
-| URL 规则 | `routeContext` 从页面根读取 `directoryLayout`，`normalizeLinksState` 用 `directoryLayout === "celestial"` 决定是否清除 `directoryView`、`directoryPage`、`directoryStatus`。 |
-| 状态依赖 | `directory-index.js` 和 `runtime.js` 从 `directory-map.js` 导入 `accessIndicators` 和 `unknownAccessIndicator`。索引与共享详情因检测状态显示依赖星图实现。 |
-| 动效依赖 | `visual-motion.js` 同时处理公共视图指示线、详情弹窗过渡，以及 `.modern-row` 条目和 `.atlas-field` 星图场景的指针反馈。`runtime.js` 共用入口导入这些行为。 |
+| 服务端片段与 Head | 旧版 `content.html` 在局部 `th:with` 解析 `modern`/`celestial`，`layout.html` 始终加载单一 `/assets/css/links.css`（现已改为外层 `layout.html` 统一解析并按布局加载 `links-base.css` + 专属布局 CSS）。 |
+| Vite 入口 | 旧版 `src/pages/links/links.js` 聚合导入 `links.css` 与 `directory-index.css`（上述旧样式文件名已退役）。 |
+| 共享运行时 | 旧版 `runtime.js` 静态导入 `directory-index.js`、`directory.js`、`directory-map.js`（已拆分为 `src/apps/links/` 下的共享运行时与 `src/pages/links/layouts/`）。 |
+| URL 规则 | 旧版以 `directoryLayout === "celestial"` 硬编码清理查询参数（现由 `src/apps/links/history.js` 与布局能力声明解耦）。 |
+| 状态依赖 | 旧版检测状态 `accessIndicators` 耦合在 `directory-map.js`（现已独立至 `src/apps/links/access-state.js`）。 |
+| 动效依赖 | 旧版 `visual-motion.js` 混写了公共过渡与旧布局 `.modern-row` / `.atlas-field` 反馈（旧选择器已移除）。 |
 
 从路由入口追踪整页与目录，用入口的实际导入关系定位当前分支的目录模块及动效源码。 [路由入口](../../../../templates/links.html) · [布局](../../../../templates/modules/links/layout.html) · [内容](../../../../templates/modules/links/content.html) · [页面入口](../../../../src/pages/links/links.js) · [运行时](../../../../src/apps/links/runtime.js)
 
