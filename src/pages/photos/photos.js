@@ -5,6 +5,7 @@
  */
 import "./photos.css";
 import { skyDebug } from "../../common/js/debug.js";
+import { fetchWithTimeout } from "../../common/js/http.js";
 
 export function mount() {
   const photoGrid = document.getElementById("photo-grid");
@@ -329,7 +330,7 @@ export function mount() {
       if (nextUrl.origin !== window.location.origin) throw new Error("Cross-origin photo page URL");
       const requestedPage = pageKey(nextUrl.href);
       if (loadedPages.has(requestedPage)) throw new Error("Repeated photo page URL");
-      const response = await fetch(nextUrl.href, { credentials: "same-origin", signal: requestController.signal });
+      const response = await fetchWithTimeout(nextUrl.href, { credentials: "same-origin", signal: requestController.signal }, 15000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       if (disposed) return;

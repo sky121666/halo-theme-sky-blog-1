@@ -38,6 +38,7 @@ const logicalChunks = [
   "cover-state",
   "debug",
   "gallery",
+  "http",
   "modal-focus",
   "navigation-policy",
   "page",

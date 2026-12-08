@@ -5,9 +5,11 @@
            collectionPageSize=${site.post.categoryPageSize ?: 10},
            rawPage=${category == null ? (param.p != null and !#lists.isEmpty(param.p) ? param.p[0] : (param.page != null and !#lists.isEmpty(param.page) ? param.page[0] : '1')) : '1'},
            requestedPage=${rawPage.matches('^[0-9]{1,6}$') ? T(java.lang.Integer).parseInt(rawPage) : 1},
-           firstCollectionPage=${category == null ? postFinder.list({page: 1, size: collectionPageSize}) : null},
-           collectionPageNumber=${category == null and requestedPage > 0 and requestedPage <= firstCollectionPage.totalPages ? requestedPage : 1},
-           collectionPosts=${category == null ? (collectionPageNumber == 1 ? firstCollectionPage : postFinder.list({page: collectionPageNumber, size: collectionPageSize})) : null}">
+           targetPage=${requestedPage > 0 ? requestedPage : 1},
+           initialCollectionPage=${category == null ? postFinder.list({page: targetPage, size: collectionPageSize}) : null},
+           collectionTotalPages=${initialCollectionPage != null ? (initialCollectionPage.totalPages ?: 0) : 0},
+           collectionPageNumber=${category == null and requestedPage > 0 and requestedPage <= collectionTotalPages ? requestedPage : 1},
+           collectionPosts=${category == null ? (collectionPageNumber == targetPage ? initialCollectionPage : postFinder.list({page: 1, size: collectionPageSize})) : null}">
   <!--/* 页面头部 */-->
 
   <head

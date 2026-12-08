@@ -4,6 +4,7 @@
 import './moments.css';
 import { initMomentPublishModal } from './moment-publish.js';
 import { skyDebug } from '../../common/js/debug.js';
+import { fetchWithTimeout } from '../../common/js/http.js';
 import { createPage } from "../../common/js/page.js";
 
 const page = createPage();
@@ -114,7 +115,7 @@ async function handleMomentUpvote(btn) {
   momentUpvoteStates.set(momentName, state);
   syncMomentUpvoteButtons(momentName, btn);
   try {
-    const response = await fetch('/apis/api.halo.run/v1alpha1/trackers/upvote', {
+    const response = await fetchWithTimeout('/apis/api.halo.run/v1alpha1/trackers/upvote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -123,7 +124,7 @@ async function handleMomentUpvote(btn) {
         name: momentName
       }),
       signal: state.controller.signal,
-    });
+    }, 10000);
     if (state.controller.signal.aborted) return;
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.confirmed = true;

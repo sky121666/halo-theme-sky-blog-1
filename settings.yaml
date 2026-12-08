@@ -518,7 +518,7 @@ spec:
                           fieldset-class: &sky_settings_preview_fieldset_class "$reset sky-settings-preview-layout"
                           legend-class: "$reset sr-only"
                           options-class: &sky_settings_palette_options_class sky-settings-palette-options
-                          __raw__sectionsSchema: &sky_settings_preview_label
+                          __raw__sectionsSchema:
                             label:
                               children:
                                 - $el: img
@@ -606,7 +606,16 @@ spec:
                           fieldset-class: *sky_settings_preview_fieldset_class
                           legend-class: "$reset sr-only"
                           options-class: *sky_settings_palette_options_class
-                          __raw__sectionsSchema: *sky_settings_preview_label
+                          __raw__sectionsSchema:
+                            label:
+                              children:
+                                - $el: img
+                                  attrs:
+                                    src: $option.attrs.dataPreview
+                                    alt: ""
+                                    loading: lazy
+                                - $el: span
+                                  children: $option.label
                           name: dark_theme
                           label: 深色色板
                           value: dark
@@ -1089,7 +1098,7 @@ spec:
                   wrapper-class: sky-glow-choice
                   help: &visual_glow_color_help 中性色使用主题正文色。
                   value: neutral
-                  options: &id003
+                  options:
                     - { label: 主题主色, value: "primary" }
                     - { label: 中性色, value: "neutral" }
                     - { label: 自选颜色, value: "custom" }
@@ -1151,7 +1160,7 @@ spec:
                   key: card_glow_site_geometry
                   if: $get(card_glow_site_shape).value
                   preserve: true
-                  children: &id004
+                  children: &visual_glow_color_swatch_children
                     - $el: div
                       attrs: { class: "sky-glow-fields sky-glow-numbers" }
                       children:
@@ -1205,7 +1214,7 @@ spec:
               label: 反馈模式
               outer-class: sky-setting-segments
               value: standard
-              options: &id005
+              options:
                 - { label: 标准反馈, value: standard }
                 - { label: 固定强度, value: rest }
                 - { label: 仅交互时显示, value: interactive }
@@ -1215,7 +1224,7 @@ spec:
               key: card_glow_site_state_values
               if: $get(card_glow_site_states).value === 'custom'
               preserve: true
-              children: &id006
+              children: &visual_glow_feedback_children
                 - $el: div
                   attrs: { class: "sky-glow-fields sky-glow-numbers" }
                   children:
@@ -1283,7 +1292,7 @@ spec:
         - $formkit: hidden
           id: visual_glow_catalog
           ignore: true
-          value: &id002
+          value: &visual_glow_catalog_defaults
             - {
                 label: 组件 · 顶部导航组,
                 value: nav,
@@ -1626,7 +1635,7 @@ spec:
                       name: id
                       if: "$value == undefined"
                       key: visual_glow_target_label
-                      options: *id002
+                      options: *visual_glow_catalog_defaults
                     - $el: div
                       if: '$value && $get("visual_glow_source_" + $value.id).value == undefined'
                       key: visual_glow_picker
@@ -1892,7 +1901,10 @@ spec:
                               wrapper-class: sky-glow-choice
                               help: *visual_glow_color_help
                               value: neutral
-                              options: *id003
+                              options:
+                                - { label: 主题主色, value: "primary" }
+                                - { label: 中性色, value: "neutral" }
+                                - { label: 自选颜色, value: "custom" }
                             - $formkit: number
                               name: strength
                               label: 基础强度（%）
@@ -1936,7 +1948,7 @@ spec:
                               key: visual_glow_component_geometry
                               if: $get(visual_glow_component_shape).value
                               preserve: true
-                              children: *id004
+                              children: *visual_glow_color_swatch_children
                     - $formkit: nativeGroup
                       name: interaction
                       if: '$value && $get(visual_glow_selected).value && $get(visual_glow_mode).value === "custom"'
@@ -1955,13 +1967,17 @@ spec:
                               label: 反馈模式
                               outer-class: sky-setting-segments
                               value: standard
-                              options: *id005
+                              options:
+                                - { label: 标准反馈, value: standard }
+                                - { label: 固定强度, value: rest }
+                                - { label: 仅交互时显示, value: interactive }
+                                - { label: 分状态调整, value: custom }
                             - $formkit: nativeGroup
                               name: states
                               key: visual_glow_component_state_values
                               if: $get(visual_glow_component_states).value === 'custom'
                               preserve: true
-                              children: *id006
+                              children: *visual_glow_feedback_children
                   __raw__sectionsSchema:
                     outer:
                       attrs:
@@ -2590,7 +2606,7 @@ spec:
                       key: sidebar_override_display
                       label: 显示侧边栏
                       value: inherit
-                      options: &component_display_modes
+                      options:
                         - { label: 跟随上级, value: inherit }
                         - { label: 显示, value: "on" }
                         - { label: 隐藏, value: "off" }
@@ -2784,7 +2800,7 @@ spec:
                       name: style
                       key: dock_suite_style_label
                       if: $value == undefined
-                      options: &dock_rule_style_labels
+                      options:
                         - { label: "", value: "inherit" }
                         - { label: "底部居中", value: "bottom" }
                         - { label: "右侧可折叠", value: "side" }
@@ -2820,7 +2836,7 @@ spec:
                       name: back_to_top
                       key: dock_suite_back_to_top_label
                       if: $value == undefined
-                      options: &dock_rule_back_labels
+                      options:
                         - { label: "", value: "inherit" }
                         - { label: "显示返回顶部", value: "on" }
                         - { label: "隐藏返回顶部", value: "off" }
@@ -2834,7 +2850,10 @@ spec:
                       if: $value
                       label: 返回顶部按钮
                       value: inherit
-                      options: *component_display_modes
+                      options:
+                        - { label: 跟随上级, value: inherit }
+                        - { label: 显示, value: "on" }
+                        - { label: 隐藏, value: "off" }
                   __raw__sectionsSchema:
                     outer:
                       attrs:
@@ -2873,12 +2892,18 @@ spec:
                       name: style
                       if: $value == undefined
                       key: dock_override_style_label
-                      options: *dock_rule_style_labels
+                      options:
+                        - { label: "", value: "inherit" }
+                        - { label: "底部居中", value: "bottom" }
+                        - { label: "右侧可折叠", value: "side" }
                     - $formkit: nativeSelect
                       name: back_to_top
                       if: $value == undefined
                       key: dock_override_back_label
-                      options: *dock_rule_back_labels
+                      options:
+                        - { label: "", value: "inherit" }
+                        - { label: "显示返回顶部", value: "on" }
+                        - { label: "隐藏返回顶部", value: "off" }
                     - $formkit: hidden
                       id: dock_override_original_host
                       key: dock_override_original_host
@@ -2924,7 +2949,10 @@ spec:
                       key: dock_override_display
                       label: 显示悬浮栏
                       value: inherit
-                      options: *component_display_modes
+                      options:
+                        - { label: 跟随上级, value: inherit }
+                        - { label: 显示, value: "on" }
+                        - { label: 隐藏, value: "off" }
                     - $el: div
                       attrs:
                         class: sky-component-rule-options
@@ -2964,7 +2992,10 @@ spec:
                           name: back_to_top
                           label: 返回顶部按钮
                           value: inherit
-                          options: *component_display_modes
+                          options:
+                            - { label: 跟随上级, value: inherit }
+                            - { label: 显示, value: "on" }
+                            - { label: 隐藏, value: "off" }
                   __raw__sectionsSchema:
                     outer:
                       attrs:
@@ -3292,12 +3323,21 @@ spec:
                   __raw__legend-class: &sky_settings_preview_legend_class "$remove:px-2"
                   options-class: &sky_settings_preview_options_class sky-settings-preview-options
                   wrapper-class: &sky_settings_preview_wrapper_class sky-settings-preview-option
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   name: list_style
                   key: post_list_default_style
                   label: 列表样式
                   value: modern
-                  options: &id023
+                  options:
                     - label: 卡片 · 上图下文
                       value: modern
                       attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/modern.svg }
@@ -3321,7 +3361,7 @@ spec:
                   __raw__legend-class: *sky_settings_preview_legend_class
                   options-class: *sky_settings_preview_options_class
                   wrapper-class: *sky_settings_preview_wrapper_class
-                  __raw__sectionsSchema: &sky_settings_navigation_preview_label
+                  __raw__sectionsSchema:
                     label:
                       children:
                         - $el: img
@@ -3432,13 +3472,36 @@ spec:
                               legend-class: "$reset sr-only"
                               options-class: *sky_settings_preview_options_class
                               wrapper-class: *sky_settings_preview_wrapper_class
-                              __raw__sectionsSchema: *sky_settings_preview_label
+                              __raw__sectionsSchema:
+                                label:
+                                  children:
+                                    - $el: img
+                                      attrs:
+                                        src: $option.attrs.dataPreview
+                                        alt: ""
+                                        loading: lazy
+                                    - $el: span
+                                      children: $option.label
                               name: list_style
                               key: post_list_suite_style
                               if: $value && $value.list_style_mode === 'custom'
                               label: 样式
                               value: modern
-                              options: *id023
+                              options:
+                                - label: 卡片 · 上图下文
+                                  value: modern
+                                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/modern.svg }
+                                - label: 列表 · 左图右文
+                                  value: media_text
+                                  attrs:
+                                    { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/media-text.svg }
+                                - label: 杂志 · 封面叠字
+                                  value: magazine
+                                  attrs:
+                                    { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/magazine.svg }
+                                - label: 极简 · 纯文字
+                                  value: minimal
+                                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/minimal.svg }
                         - $cmp: SkyBlogRuleNavigationStyle
                           props:
                             fieldId: post_list_suite_navigation_style
@@ -3455,7 +3518,18 @@ spec:
                               legend-class: "$reset sr-only"
                               options-class: *sky_settings_preview_options_class
                               wrapper-class: *sky_settings_preview_wrapper_class
-                              __raw__sectionsSchema: *sky_settings_navigation_preview_label
+                              __raw__sectionsSchema:
+                                label:
+                                  children:
+                                    - $el: img
+                                      key: navigation_preview_image
+                                      if: $option.attrs && $option.attrs.dataPreview
+                                      attrs:
+                                        src: $option.attrs.dataPreview
+                                        alt: ""
+                                        loading: lazy
+                                    - $el: span
+                                      children: $option.label
                               options: $get(sky_post_list_navigation_rule_options).value
                         - $formkit: radio
                           __raw__outer-class: *sky_settings_choice_outer_class
@@ -3600,13 +3674,36 @@ spec:
                               legend-class: "$reset sr-only"
                               options-class: *sky_settings_preview_options_class
                               wrapper-class: *sky_settings_preview_wrapper_class
-                              __raw__sectionsSchema: *sky_settings_preview_label
+                              __raw__sectionsSchema:
+                                label:
+                                  children:
+                                    - $el: img
+                                      attrs:
+                                        src: $option.attrs.dataPreview
+                                        alt: ""
+                                        loading: lazy
+                                    - $el: span
+                                      children: $option.label
                               name: list_style
                               key: post_list_override_style
                               if: $value.list_style_mode === 'custom'
                               label: 样式
                               value: modern
-                              options: *id023
+                              options:
+                                - label: 卡片 · 上图下文
+                                  value: modern
+                                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/modern.svg }
+                                - label: 列表 · 左图右文
+                                  value: media_text
+                                  attrs:
+                                    { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/media-text.svg }
+                                - label: 杂志 · 封面叠字
+                                  value: magazine
+                                  attrs:
+                                    { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/magazine.svg }
+                                - label: 极简 · 纯文字
+                                  value: minimal
+                                  attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/post-list/minimal.svg }
                         - $cmp: SkyBlogRuleNavigationStyle
                           key: post_list_override_navigation_style_preview
                           if: $value
@@ -3625,7 +3722,18 @@ spec:
                               legend-class: "$reset sr-only"
                               options-class: *sky_settings_preview_options_class
                               wrapper-class: *sky_settings_preview_wrapper_class
-                              __raw__sectionsSchema: *sky_settings_navigation_preview_label
+                              __raw__sectionsSchema:
+                                label:
+                                  children:
+                                    - $el: img
+                                      key: navigation_preview_image
+                                      if: $option.attrs && $option.attrs.dataPreview
+                                      attrs:
+                                        src: $option.attrs.dataPreview
+                                        alt: ""
+                                        loading: lazy
+                                    - $el: span
+                                      children: $option.label
                               options: $get(sky_post_list_navigation_rule_options).value
                         - $formkit: radio
                           __raw__outer-class: *sky_settings_choice_outer_class
@@ -4648,7 +4756,7 @@ spec:
                 # 蒙版渐变设置 - 扁平化到 background_settings 中
                 - $formkit: radio
                   outer-class: sky-setting-segments sky-settings-swatches
-                  __raw__sectionsSchema: &sky_settings_swatch_label
+                  __raw__sectionsSchema:
                     label:
                       children:
                         - $el: span
@@ -4688,7 +4796,17 @@ spec:
                   value: "#000000"
                 - $formkit: radio
                   outer-class: sky-setting-segments sky-settings-swatches
-                  __raw__sectionsSchema: *sky_settings_swatch_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: span
+                          attrs:
+                            class: sky-settings-swatch
+                            aria-hidden: true
+                            style:
+                              backgroundColor: $option.attrs.dataColor
+                        - $el: span
+                          children: $option.label
                   preserve: true
                   id: dark_scheme
                   name: dark_scheme
@@ -5861,7 +5979,7 @@ spec:
           name: about
           label: 关于
           value:
-            github: &id027
+            github:
               show_stats: true
               show_calendar: true
             social_links:
@@ -5936,7 +6054,7 @@ spec:
                   0-.18-.06-.24c-.04-.04-.1-.08-.16-.1m-.26-1.22c.16-.02.32-.06.32-.26c0-.22-.16-.32-.32-.36c-.1-.02-.2 0-.28.04c-.1.06-.18.16-.18.3c0 .1.06.2.16.26c.08.04.2.04.3.02m-1.04.86c-.08-.02-.18 0-.24.04c-.14.1-.14.28-.14.46c0
                   .1.02.22.1.28c.06.06.16.06.24.04c.12-.04.2-.16.24-.28c.02-.06.04-.14.04-.2c0-.08 0-.18-.06-.24c-.04-.04-.1-.08-.18-.1m-.2-1.04c.16-.02.32-.06.32-.26c0-.22-.16-.32-.32-.36c-.1-.02-.2 0-.28.04c-.1.06-.18.16-.18.3c0
                   .1.06.2.16.26c.08.04.2.04.3.02"/></svg>
-            hero_actions: &sky_about_hero_actions_default
+            hero_actions:
               primary_group:
                 show_primary: true
                 primary_text: 查看作品
@@ -5976,7 +6094,9 @@ spec:
             - $formkit: group
               name: github
               label: GitHub 展示
-              value: *id027
+              value:
+                show_stats: true
+                show_calendar: true
               children:
                 - $el: p
                   attrs:
@@ -6134,7 +6254,14 @@ spec:
               name: hero_actions
               id: sky_about_hero_actions
               label: 页首操作
-              value: *sky_about_hero_actions_default
+              value:
+                primary_group:
+                  show_primary: true
+                  primary_text: 查看作品
+                  primary_link: "#sf-projects"
+                secondary_group:
+                  show_secondary: true
+                  secondary_text: 联系我
               children:
                 - $cmp: SkyBlogAboutActions
                   props: { fieldId: sky_about_hero_actions }
@@ -6375,7 +6502,16 @@ spec:
               children:
                 - $formkit: radio
                   outer-class: sky-settings-preview sky-login-previews
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   id: auth_layout
                   name: auth_layout
                   label: 页面布局
@@ -6707,7 +6843,16 @@ spec:
                   __raw__legend-class: *sky_settings_preview_legend_class
                   options-class: *sky_settings_preview_options_class
                   wrapper-class: *sky_settings_preview_wrapper_class
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   name: layout_mode
                   key: links_directory_layout
                   id: links_directory_layout
@@ -7275,7 +7420,16 @@ spec:
               children:
                 - $formkit: radio
                   outer-class: sky-settings-preview
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   name: card_finish
                   key: equipment_card_finish_field
                   label: 默认卡面材质
@@ -7324,7 +7478,16 @@ spec:
                   if: $get(sky_equipment_color_source).value === 'custom'
                 - $formkit: radio
                   outer-class: sky-settings-preview sky-equipment-navigation
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   name: group_navigation
                   key: sky_equipment_group_navigation
                   label: 分组导航
@@ -7364,7 +7527,16 @@ spec:
               __raw__legend-class: *sky_settings_preview_legend_class
               options-class: *sky_settings_preview_options_class
               wrapper-class: *sky_settings_preview_wrapper_class
-              __raw__sectionsSchema: *sky_settings_preview_label
+              __raw__sectionsSchema:
+                label:
+                  children:
+                    - $el: img
+                      attrs:
+                        src: $option.attrs.dataPreview
+                        alt: ""
+                        loading: lazy
+                    - $el: span
+                      children: $option.label
               value: plugin
               options:
                 - label: 插件默认
@@ -7467,7 +7639,16 @@ spec:
                   __raw__legend-class: *sky_settings_preview_legend_class
                   options-class: *sky_settings_preview_options_class
                   wrapper-class: *sky_settings_preview_wrapper_class
-                  __raw__sectionsSchema: *sky_settings_preview_label
+                  __raw__sectionsSchema:
+                    label:
+                      children:
+                        - $el: img
+                          attrs:
+                            src: $option.attrs.dataPreview
+                            alt: ""
+                            loading: lazy
+                        - $el: span
+                          children: $option.label
                   value: sidebar
                   help: 移动端统一为筛选抽屉。
                   options:

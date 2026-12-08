@@ -11,6 +11,7 @@
              visualCfg=${theme.config?.['visual']},
              navRight=${navCfg?.['right_settings']},
              primaryMenu=${menuFinder.getByName(navCfg?.['menu_settings']?.['primary_menu'] ?: 'primary')},
+             currentUser=${contributorFinder.getContributor(#authentication.name)},
              showShopCart=${navRight?.['show_shop_cart']?.toString() != 'false'},
              shopCartIcon=${navRight?.['shop_cart_icon']},
              hasShopCartIcon=${shopCartIcon != null and !#strings.isEmpty(#strings.toString(shopCartIcon))},
@@ -281,10 +282,10 @@
 
             <!--/* 用户操作功能 */-->
             <div th:if="${theme.config.components.nav.right_settings.show_user_actions}" class="flex items-center">
-              <div th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)}">
+              <div>
                 <!--/* 已登录用户 */-->
                 <div
-                  th:if="${!#strings.equals(currentUser.name, 'anonymousUser')}"
+                  th:if="${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')}"
                   class="group/user relative"
                   x-data="{ userMenuOpen: false }"
                   @click.outside="userMenuOpen = false"
@@ -523,8 +524,7 @@
           <!--/* ===== 头部：居中头像/Logo + 名称 + 统计 ===== */-->
           <div
             class="sidebar-header-texture relative isolate overflow-hidden px-6 pt-2 pb-5"
-            th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
-                   isLoggedIn = ${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')},
+            th:with="isLoggedIn = ${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')},
                    navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
                    navLogoType = ${navLogoSettings?.logo_type ?: 'system'},
                    navLogoIcon = ${navLogoSettings != null ? navLogoSettings['logo_icon'] : null},
@@ -590,12 +590,11 @@
               </p>
             </div>
 
-            <!--/* 统计数据行 */-->
+            <!--/* 统计数据行（复用 siteStatsFinder，避免每页拉取文章分页与全量分类树并计入子分类） */-->
             <div
               class="mobile-nav-stats divide-base-content/10 mx-auto mt-5 grid max-w-48 grid-cols-3 divide-x text-center"
-              th:with="allPosts = ${postFinder.list({page: 1, size: 1})},
-                     allTags = ${tagFinder.listAll()},
-                     allCategories = ${categoryFinder.listAsTree()}"
+              th:with="navStats = ${siteStatsFinder.getStats()},
+                     allTags = ${tagFinder.listAll()}"
             >
               <a
                 th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
@@ -603,7 +602,7 @@
               >
                 <span
                   class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
-                  th:text="${allPosts.total}"
+                  th:text="${navStats.post}"
                   >0</span
                 >
                 <span class="text-base-content/90 mt-1 text-xs">文章</span>
@@ -625,7 +624,7 @@
               >
                 <span
                   class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
-                  th:text="${#lists.size(allCategories)}"
+                  th:text="${navStats.category}"
                   >0</span
                 >
                 <span class="text-base-content/90 mt-1 text-xs">分类</span>

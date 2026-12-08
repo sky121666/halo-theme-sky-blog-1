@@ -1,6 +1,7 @@
 import { createHistoryRecord, updateHistoryRecord } from "swup";
 import "./douban.css";
 import { skyDebug } from "../../common/js/debug.js";
+import { fetchWithTimeout } from "../../common/js/http.js";
 import { createPage } from "../../common/js/page.js";
 import { MEDIA, createCard, createEl, icon, showReader } from "./exhibit.js";
 
@@ -336,7 +337,7 @@ function initDoubanPage({ content, extras, signal }) {
     try {
       // Correct an old link once. A late response must not replace a newer filter or URL.
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const response = await fetch(buildUrl(API_BASE, query), { signal: request.signal });
+        const response = await fetchWithTimeout(buildUrl(API_BASE, query), { signal: request.signal }, 15000);
         if (!response.ok) {
           const error = new Error(`HTTP ${response.status}`);
           error.status = response.status;
@@ -390,7 +391,7 @@ function initDoubanPage({ content, extras, signal }) {
     };
     renderGenres([]);
     try {
-      const response = await fetch(buildUrl(`${API_BASE}/-/genres`, { type: state.type }), { signal: request.signal });
+      const response = await fetchWithTimeout(buildUrl(`${API_BASE}/-/genres`, { type: state.type }), { signal: request.signal }, 12000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const genres = await response.json();
       if (!signal.aborted && genresRequest === request) renderGenres(Array.isArray(genres) ? genres : []);
@@ -403,7 +404,7 @@ function initDoubanPage({ content, extras, signal }) {
 
   const loadTypes = async () => {
     try {
-      const response = await fetch(`${API_BASE}/-/types`, { signal });
+      const response = await fetchWithTimeout(`${API_BASE}/-/types`, { signal }, 12000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const types = await response.json();
       if (!signal.aborted && Array.isArray(types)) renderTypes(types);

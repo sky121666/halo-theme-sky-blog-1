@@ -11,13 +11,14 @@
 
 import './steam.css';
 import { skyDebug } from '../../common/js/debug.js';
+import { fetchWithTimeout } from '../../common/js/http.js';
 import { createPage } from "../../common/js/page.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
 
-// 缓存配置
-const CACHE_KEY = 'steam_page_cache';
+// 缓存配置（与侧边栏 steamCard 共用 sky_steam_cache 前缀，避免重复拉取 /profile、/stats、/badges）
+const CACHE_KEY = 'sky_steam_cache';
 const CACHE_TTL = 3 * 60 * 1000; // 3分钟
 const API_BASES = [
   '/apis/api.steam.timxs.com/v1alpha1',
@@ -58,7 +59,7 @@ const cache = {
  * API 请求封装
  */
 async function fetchAPI(endpoint, useCache = true, signal) {
-  const cacheKey = endpoint.replace(/[^a-z0-9]/gi, '_');
+  const cacheKey = endpoint.replace(/^\/+/, '').replace(/[^a-z0-9]/gi, '_');
 
   if (useCache) {
     const cached = cache.get(cacheKey);
@@ -76,7 +77,7 @@ async function fetchSteamEndpoint(endpoint, signal) {
   for (const base of API_BASES) {
     if (signal?.aborted) throw signal.reason;
     try {
-      const response = await fetch(`${base}${endpoint}`, { signal });
+      const response = await fetchWithTimeout(`${base}${endpoint}`, { signal }, 12000);
       if (response.ok) return await response.json();
       lastError = new Error(`API error: ${response.status}`);
     } catch (error) {
@@ -422,7 +423,7 @@ async function fetchHeatmapData(baseUrl, days, signal) {
       for (let page = 1; page <= 1000; page += 1) {
         if (signal?.aborted) throw signal.reason || new DOMException('Cancelled', 'AbortError');
         url.searchParams.set('page', String(page));
-        const response = await fetch(url.toString(), { signal });
+        const response = await fetchWithTimeout(url.toString(), { signal }, 12000);
         if (!response.ok) throw new Error(`Failed to fetch heatmap data: ${response.status}`);
         const data = await response.json();
         if (!Array.isArray(data.items) || (data.page != null && Number(data.page) !== page)) {

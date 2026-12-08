@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "../../common/js/http.js";
+
 const imageSelector = "img[data-shop-cover-image]";
 const GLOBALINFO_CACHE_KEY = Symbol.for("sky.shop.globalInfoCache");
 const GLOBALINFO_TTL_MS = 2000;
@@ -195,12 +197,17 @@ export function mountHomeShowcase({ content, signal }) {
       if (signal.aborted || info?.shopDisabled !== false) return;
       const sourceUrl = new URL(showcase.dataset.shopSource, window.location.origin);
       if (sourceUrl.origin !== window.location.origin) return;
-      const response = await fetch(sourceUrl.href, {
-        credentials: "same-origin",
-        cache: "no-store",
-        redirect: "error",
-        signal,
-      });
+      const response = await fetchWithTimeout(
+        sourceUrl.href,
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "error",
+          signal,
+        },
+        8000,
+        globalThis.fetch,
+      );
       if (!response.ok) return;
       const html = await response.text();
       if (signal.aborted || showcase.childElementCount) return;

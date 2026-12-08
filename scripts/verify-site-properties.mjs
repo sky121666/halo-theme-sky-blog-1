@@ -235,6 +235,7 @@ test("SITE-PBT 8. Tailwind @source 不反向扫描构建产物且 settings.yaml 
 
   const { nonScalarAliases } = countNonScalarYamlAliases(readText("settings.yaml"));
   assert.ok(nonScalarAliases <= 50, `settings.yaml nonScalarAliases=${nonScalarAliases} > 50`);
+  assert.equal(/[&*]id\d+\b/.test(readText("settings.yaml")), false, "settings.yaml must not contain machine-dumped &idN anchors");
 
   const builtMainCss = readText("templates/assets/css/main.css");
   for (const bogus of ["\\!menu", "\\!loading", "\\!status", "\\!link"]) {
@@ -410,8 +411,16 @@ test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及
 
   const navHtml = readText("templates/modules/nav.html");
   assert.equal((navHtml.match(/menuFinder\.getByName\(/g) ?? []).length, 1, "nav.html should query primary menu once");
+  assert.equal(
+    (navHtml.match(/contributorFinder\.getContributor\(/g) ?? []).length,
+    1,
+    "nav.html should query currentUser once",
+  );
+  assert.ok(navHtml.includes("siteStatsFinder.getStats()"), "nav.html should reuse siteStatsFinder for mobile drawer stats");
   assert.ok(navHtml.includes("primaryMenu?.menuItems"), "nav.html must null-guard primaryMenu?.menuItems");
   assert.equal(/\bprimaryMenu\.menuItems\b/.test(navHtml), false, "nav.html must not use unguarded primaryMenu.menuItems");
+  assert.ok(readText("src/pages/steam/steam.js").includes("'sky_steam_cache'"), "steam.js must share sky_steam_cache");
+  assert.ok(readText("src/common/js/widget-components.js").includes('"sky_steam_cache"'), "widget-components.js must share sky_steam_cache");
 });
 
 test("SITE-PBT 15. Swup localQueryKeys 与页面局部状态键一致且保留外部查询参数 (200 cases)", () => {

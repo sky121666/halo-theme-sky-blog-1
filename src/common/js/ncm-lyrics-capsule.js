@@ -1,5 +1,6 @@
 import { bindCapsuleGestures } from "./capsule-gestures.js";
 import { capsuleLyricsView, readCapsuleLyrics } from "./capsule-lyrics.js";
+import { fetchWithTimeout } from "./http.js";
 import { ncmTransportState, requestNcmPlayback, subscribeNcmPlayer } from "./ncm-theme-player.js";
 
 const modes = { off: "顺序播放", all: "列表循环", one: "单曲循环" };
@@ -143,7 +144,7 @@ export function ncmLyricsCapsule() {
       const request = lyricsRequest = new AbortController();
       this.lyricNote = "读取歌词中…";
       try {
-        const response = await fetch('/music/lyric/' + encodeURIComponent(this.id) + '?view=timed', { signal: request.signal });
+        const response = await fetchWithTimeout('/music/lyric/' + encodeURIComponent(this.id) + '?view=timed', { signal: request.signal }, 10000);
         if (!response.ok) throw new Error("歌词暂时无法加载");
         const result = await response.json();
         if (request.signal.aborted) return;

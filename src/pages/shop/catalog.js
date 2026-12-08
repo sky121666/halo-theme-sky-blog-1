@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "../../common/js/http.js";
 import { mountContentDrawer, restoreTriggerFocus } from "../../common/js/modal-focus.js";
 import { mountTabIndicator } from "../../common/js/tab-indicator.js";
 import { buildCatalogUrl, readCatalogQuery, validateShopPrice } from "./catalog-query.js";
@@ -225,11 +226,11 @@ export function mountCatalog({ content, signal }) {
     resultsBox.setAttribute("aria-busy", "true");
 
     try {
-      const response = await fetch(url.href, {
+      const response = await fetchWithTimeout(url.href, {
         credentials: "same-origin",
         headers: { Accept: "text/html" },
         signal: controller.signal,
-      });
+      }, 12000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const html = await response.text();
       if (pending !== request || signal.aborted) return;

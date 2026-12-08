@@ -5,6 +5,7 @@
 
 // 导入文章页面特定样式（已包含 article-content.css）
 import './post.css';
+import { fetchWithTimeout } from '../../common/js/http.js';
 import { mountContentDrawer } from '../../common/js/modal-focus.js';
 
 // 导入公共文章内容脚本
@@ -117,12 +118,12 @@ export const { mount, registerAlpine } = page;
           state.errorMessage = '';
           request = new AbortController();
           try {
-            const response = await fetch('/apis/api.halo.run/v1alpha1/trackers/upvote', {
+            const response = await fetchWithTimeout('/apis/api.halo.run/v1alpha1/trackers/upvote', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ group: 'content.halo.run', plural: 'posts', name: postName }),
               signal: request.signal,
-            });
+            }, 10000);
 
             if (disposed || owner.isConnected === false) return;
             if (!response.ok) {

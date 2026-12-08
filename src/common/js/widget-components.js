@@ -1,4 +1,5 @@
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
+import { fetchWithTimeout } from './http.js';
 import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
 
 export function registerGithubHeatmap(Alpine) {
@@ -460,7 +461,7 @@ export function registerArticleHeatmap(Alpine) {
           }));
 }
 
-const STEAM_CARD_CACHE_KEY = "steam_card_cache";
+const STEAM_CARD_CACHE_KEY = "sky_steam_cache";
 const STEAM_CARD_CACHE_TTL = 3 * 60 * 1000; // 3分钟
 const STEAM_API_BASES = ["/apis/api.steam.timxs.com/v1alpha1", "/apis/api.steam.halo.run/v1alpha1"];
 
@@ -468,11 +469,12 @@ async function fetchSteamCardEndpoint(endpoint, signal) {
   for (const base of STEAM_API_BASES) {
     if (signal?.aborted) return null;
     try {
-      const response = await fetch(`${base}${endpoint}`, { signal });
+      const response = await fetchWithTimeout(`${base}${endpoint}`, { signal }, 12000);
       if (response.ok) return await response.json();
     } catch (error) {
-      if (error?.name === "AbortError" || signal?.aborted) return null;
-      // 尝试下一个命名空间
+      if (signal?.aborted) return null;
+      if (error?.name === "AbortError") return null;
+      // TimeoutError 或网络错误时继续尝试下一个命名空间
     }
   }
   return null;
