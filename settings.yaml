@@ -1762,7 +1762,8 @@ spec:
                           id: visual_glow_pending
                           key: visual_glow_pending
                           ignore: true
-                          __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
+                          __raw__sectionsSchema:
+                            { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                           children:
                             - $formkit: hidden
                               for: [target, index, "$get(visual_glow_catalog).value"]
@@ -3549,7 +3550,8 @@ spec:
                           key: post_list_available_override_pages
                           if: $value
                           ignore: true
-                          __raw__sectionsSchema: { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
+                          __raw__sectionsSchema:
+                            { outer: { $el: div, attrs: { hidden: true }, children: $slots.default } }
                           children:
                             - $formkit: hidden
                               for: [page, index, "$get(sky_post_list_scopes).value"]
@@ -5052,7 +5054,16 @@ spec:
                 - $formkit: hidden
                   id: sky_home_content_status
                   ignore: true
-                  value: { pluginsLoaded: false, githubConfigured: null, moments: "", photos: "", links: "", docs: "", shop: "" }
+                  value:
+                    {
+                      pluginsLoaded: false,
+                      githubConfigured: null,
+                      moments: "",
+                      photos: "",
+                      links: "",
+                      docs: "",
+                      shop: "",
+                    }
                 - $cmp: SkyBlogHomeContentStatus
                   props:
                     stateId: sky_home_content_status

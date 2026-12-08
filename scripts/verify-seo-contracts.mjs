@@ -293,9 +293,13 @@ function verifyThemePackage(context) {
   const releaseRootFile = /^(?:README\.md|LICENSE|screenshot\.(?:png|jpe?g|webp)|[^/]+\.ya?ml)$/;
   const forbiddenPart = /^(?:\.{1,2}|\.git|\.github|\.agents|\.env(?:\..*)?|\.local-qa|\.DS_Store|node_modules|scripts|src|docs|tests?|__tests__|dist)$/i;
   for (const file of context.files) {
+    const parts = file.split("/");
     if (
       (!releaseDirectory.test(file) && !releaseRootFile.test(file)) ||
-      file.split("/").some((part) => !part || forbiddenPart.test(part)) ||
+      parts.some(
+        (part, index) =>
+          !part || (forbiddenPart.test(part) && !(part === "dist" && index === 1 && parts[0] === "ui-plugin")),
+      ) ||
       file.includes("\\") ||
       /\.(?:map|log|test\.[cm]?[jt]s|spec\.[cm]?[jt]s)$/i.test(file)
     ) {

@@ -64,10 +64,7 @@ export function startShopCartIndicator(): void {
 
   async function probe(): Promise<boolean> {
     try {
-      const info = (await readSharedGlobalInfo(
-        new URL("/actuator/globalinfo", cartUrl.origin).href,
-        jsonRequest,
-      )) as {
+      const info = (await readSharedGlobalInfo(new URL("/actuator/globalinfo", cartUrl.origin).href, jsonRequest)) as {
         shopDisabled?: unknown;
         activations?: Record<string, { state?: string } | undefined>;
       } | null;
@@ -97,7 +94,7 @@ export function startShopCartIndicator(): void {
     try {
       const response = await fetch(configUrl.href, jsonRequest);
       if (!response.ok) return false;
-      const config = await response.json() as { guestCheckoutEnabled?: unknown } | null;
+      const config = (await response.json()) as { guestCheckoutEnabled?: unknown } | null;
       return config?.guestCheckoutEnabled === true;
     } catch {
       return false;
@@ -109,7 +106,7 @@ export function startShopCartIndicator(): void {
     if (!available || !links.length) return;
     if (!links.some((link) => link.dataset.authenticated === "true")) {
       const guestBadgeEnabled = links.some((link) => link.dataset.shopGuestBadge !== "false");
-      if (!guestBadgeEnabled || !await (guestCheckout ??= readGuestCheckout())) {
+      if (!guestBadgeEnabled || !(await (guestCheckout ??= readGuestCheckout()))) {
         count = 0;
         apply();
         return;
@@ -120,10 +117,12 @@ export function startShopCartIndicator(): void {
       const response = await fetch(itemsUrl.href, jsonRequest);
       if (response.status === 404 || response.status === 410) available = false;
       const items: unknown = response.ok ? await response.json() : null;
-      count = Array.isArray(items) ? items.reduce<number>((total, item) => {
-        const quantity = Number(item?.quantity ?? 1);
-        return total + (Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 0);
-      }, 0) : 0;
+      count = Array.isArray(items)
+        ? items.reduce<number>((total, item) => {
+            const quantity = Number(item?.quantity ?? 1);
+            return total + (Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 0);
+          }, 0)
+        : 0;
     } catch {
       count = 0;
     }
@@ -149,13 +148,15 @@ export function startShopCartIndicator(): void {
     available = false;
     count = 0;
     apply();
-    probing = probe().then((exists) => {
-      available = exists;
-      apply();
-      if (exists) void refresh();
-    }).finally(() => {
-      probing = undefined;
-    });
+    probing = probe()
+      .then((exists) => {
+        available = exists;
+        apply();
+        if (exists) void refresh();
+      })
+      .finally(() => {
+        probing = undefined;
+      });
   }
 
   checkAvailability();
