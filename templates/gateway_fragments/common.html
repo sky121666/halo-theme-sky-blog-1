@@ -226,7 +226,7 @@
 <div th:remove="tag" th:fragment="signupNoticeContent">
     <div th:if="${globalInfo.allowRegistration}" class="text-center mt-6 text-sm text-base-content/60">
         <span>还没有账户?</span>
-        <a th:href="@{/signup}" class="text-primary hover:underline font-medium ml-1">立即注册</a>
+        <a th:href="@{/signup}" class="auth-link hover:underline font-medium ml-1">立即注册</a>
     </div>
 </div>
 
@@ -236,7 +236,7 @@
 <div th:remove="tag" th:fragment="loginNoticeContent">
     <div th:if="${globalInfo.allowRegistration}" class="text-center mt-6 text-sm text-base-content/60">
         <span>已有账户?</span>
-        <a th:href="@{/login}" class="text-primary hover:underline font-medium ml-1">立即登录</a>
+        <a th:href="@{/login}" class="auth-link hover:underline font-medium ml-1">立即登录</a>
     </div>
 </div>
 
@@ -246,7 +246,7 @@
 <div th:remove="tag" th:fragment="returnToSiteContent">
     <div class="text-center mt-6">
         <a th:href="@{/}"
-            class="inline-flex items-center gap-2 text-sm text-base-content/50 hover:text-primary transition-colors">
+            class="inline-flex items-center gap-2 text-sm text-base-content/60 hover:text-base-content transition-colors">
             <span class="icon-[heroicons--arrow-left] w-4 h-4"></span>
             <span>返回首页</span>
         </a>

@@ -2,6 +2,38 @@
 /*    Auth Common Styles                      */
 /* ========================================== */
 
+/* 认证页浅/暗底主色文字与链接令牌：保证全部 35 套 daisyUI 主题满足 WCAG AA (>= 4.5:1) */
+:root {
+    --auth-link-color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content));
+    --auth-link-hover: color-mix(in oklab, var(--color-primary) 30%, var(--color-base-content));
+}
+
+html[data-color-scheme="dark"] {
+    --auth-link-color: color-mix(in oklab, var(--color-primary) 65%, var(--color-base-content));
+    --auth-link-hover: color-mix(in oklab, var(--color-primary) 50%, var(--color-base-content));
+}
+
+@supports (color: oklch(from red min(l, 0.47) c h)) {
+    :root {
+        --auth-link-color: oklch(from var(--color-primary) min(l, 0.47) c h);
+        --auth-link-hover: oklch(from var(--color-primary) min(calc(l - 0.07), 0.4) c h);
+    }
+
+    html[data-color-scheme="dark"] {
+        --auth-link-color: oklch(from var(--color-primary) max(l, 0.76) c h);
+        --auth-link-hover: oklch(from var(--color-primary) max(calc(l + 0.08), 0.84) c h);
+    }
+}
+
+.auth-link,
+.auth-brand-text {
+    color: var(--auth-link-color);
+}
+
+.auth-link:hover {
+    color: var(--auth-link-hover);
+}
+
 .auth-title {
     font-size: 2.5rem;
     font-weight: 800;
@@ -105,7 +137,7 @@
 }
 
 .auth-copyright a:hover {
-    color: var(--color-primary);
+    color: var(--auth-link-color);
 }
 
 /* ========================================== */
@@ -145,7 +177,7 @@
 }
 
 .auth-provider-btn:hover {
-    color: var(--color-primary);
+    color: var(--auth-link-color);
     border-color: var(--color-primary);
     background: oklch(from var(--color-primary) l c h / 0.1);
     transform: translateY(-2px);
@@ -200,7 +232,7 @@
 }
 
 .pill-items a:hover {
-    color: var(--color-primary);
+    color: var(--auth-link-color);
     border-color: var(--color-primary);
     background: oklch(from var(--color-primary) l c h / 0.1);
     transform: translateY(-2px);
@@ -271,13 +303,14 @@
 
 .halo-form .form-item-extra-link {
     font-size: 0.75rem;
-    color: var(--color-primary);
+    font-weight: 500;
+    color: var(--auth-link-color);
     text-decoration: none;
-    transition: opacity 0.2s ease;
+    transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .halo-form .form-item-extra-link:hover {
-    opacity: 0.8;
+    color: var(--auth-link-hover);
     text-decoration: underline;
 }
 
@@ -406,13 +439,13 @@
     align-items: center;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-primary);
+    color: var(--auth-link-color);
     text-decoration: none;
     transition: all 0.2s ease;
 }
 
 .halo-form a:not(.form-item-extra-link):hover {
-    color: oklch(from var(--color-primary) calc(l + 0.1) c h);
+    color: var(--auth-link-hover);
     text-decoration: underline;
 }
 
@@ -436,9 +469,9 @@
     min-width: 5rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-primary);
+    color: var(--auth-link-color);
     background: oklch(from var(--color-primary) l c h / 0.1);
-    border: 2px solid var(--color-primary);
+    border: 2px solid var(--auth-link-color);
     border-radius: 1rem;
     cursor: pointer;
     white-space: nowrap;
@@ -476,7 +509,7 @@
 /* 当前选中的认证方式高亮 */
 .auth-provider-btn.active,
 .pill-items a.active {
-    color: var(--color-primary);
+    color: var(--auth-link-color);
     border-color: var(--color-primary);
     background: oklch(from var(--color-primary) l c h / 0.15);
 }
@@ -536,7 +569,7 @@
 }
 
 .altcha .altcha-footer a {
-    color: var(--color-primary) !important;
+    color: var(--auth-link-color) !important;
 }
 
 /* 箭头指示器 */

@@ -494,6 +494,11 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.match(readText("src/static/css/article-content.css"), /--halo-comment-btn-primary-color:\s*var\(--color-primary-content\)/);
   assert.match(readText("src/pages/steam/steam.css"), /\.steam-pagination-btn:hover\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
   assert.match(readText("src/pages/auth/themes/split.css"), /\.features-content\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
+  const authCommonCss = readText("src/pages/auth/auth-common.css");
+  assert.match(authCommonCss, /--auth-link-color:\s*oklch\(from var\(--color-primary\) min\(l,\s*0\.47\) c h\)/);
+  assert.match(authCommonCss, /\.halo-form\s+\.form-item-extra-link\s*\{[^}]*color:\s*var\(--auth-link-color\)/s);
+  assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login.html")), false, "login.html links should use .auth-link");
+  assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/signup.html")), false, "signup.html links should use .auth-link");
 });
 
 test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性 (240 cases)", async () => {
