@@ -1,13 +1,21 @@
 <th:block xmlns:th="https://www.thymeleaf.org">
   <th:block th:fragment="related(current)">
     <th:block th:if="${#ctx.getVariable('productFinder') != null}"
-      th:with="countSetting=${#strings.toString(theme.config?.['plugins']?.['shop']?.['display_settings']?.['related_count'])},
+      th:with="displayCfg=${theme.config?.['plugins']?.['shop']?.['display_settings']},
+               countSetting=${#strings.toString(displayCfg?.['related_count'])},
                count=${countSetting != null and countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4},
+               rawAspect=${displayCfg?.['card_aspect'] != null ? #strings.trim(#strings.toString(displayCfg['card_aspect'])) : ''},
+               cardAspect=${rawAspect.matches('16:9|4:3|5:4|1:1|3:4|2:3') ? rawAspect : '5:4'},
+               rawDesktopCols=${displayCfg?.['desktop_columns'] != null ? #strings.trim(#strings.toString(displayCfg['desktop_columns'])) : ''},
+               desktopCols=${rawDesktopCols.matches('[2-5]') ? rawDesktopCols : 'auto'},
+               rawMobileCols=${displayCfg?.['mobile_columns'] != null ? #strings.trim(#strings.toString(displayCfg['mobile_columns'])) : ''},
+               mobileCols=${rawMobileCols == '1' ? '1' : '2'},
                similarPage=${current.categoryId != null ? productFinder.list({page: 1, size: count + 1, categoryId: current.categoryId, sort: {'id,desc'}}) : null},
                similar=${similarPage != null ? similarPage.items.?[id != #ctx.getVariable('current').id] : {}},
                latestPage=${similar.isEmpty() ? productFinder.list({page: 1, size: count + 1, sort: {'id,desc'}}) : null},
                latest=${latestPage != null ? latestPage.items.?[id != #ctx.getVariable('current').id] : {}}">
-      <section class="sky-shop-shelf" th:if="${!similar.isEmpty() or !latest.isEmpty()}" aria-labelledby="shop-related-title">
+      <section class="sky-shop-shelf" th:if="${!similar.isEmpty() or !latest.isEmpty()}" aria-labelledby="shop-related-title"
+        th:attr="data-shop-card-ratio=${cardAspect},data-shop-cols=${desktopCols},data-shop-mobile-cols=${mobileCols}">
         <div class="sky-shop-shelf__head flex items-center justify-between gap-4">
           <div class="sky-shop-shelf__title-group inline-flex min-w-0 items-center gap-2.5">
             <span class="sky-shop-shelf__badge inline-flex shrink-0 items-center justify-center" aria-hidden="true">

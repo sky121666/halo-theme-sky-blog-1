@@ -688,7 +688,14 @@
   transition: opacity 160ms ease;
 }
 
-/* ---------- 全出血悬停画廊卡片 ---------- */
+/* ---------- 全出血悬停画廊卡片（宽高比与列数由后台白名单属性驱动） ---------- */
+
+[data-shop-card-ratio="16:9"] { --sky-shop-card-ratio: 16 / 9; }
+[data-shop-card-ratio="4:3"] { --sky-shop-card-ratio: 4 / 3; }
+[data-shop-card-ratio="5:4"] { --sky-shop-card-ratio: 5 / 4; }
+[data-shop-card-ratio="1:1"] { --sky-shop-card-ratio: 1 / 1; }
+[data-shop-card-ratio="3:4"] { --sky-shop-card-ratio: 3 / 4; }
+[data-shop-card-ratio="2:3"] { --sky-shop-card-ratio: 2 / 3; }
 
 .sky-shop-grid {
   display: grid;
@@ -697,11 +704,32 @@
   gap: 16px 20px;
 }
 
+[data-shop-cols="2"] .sky-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-shop-cols="3"] .sky-shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-shop-cols="4"] .sky-shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-shop-cols="5"] .sky-shop-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (max-width: 1200px) {
+  [data-shop-cols="5"] .sky-shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  :is([data-shop-cols="4"], [data-shop-cols="5"]) .sky-shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 740px) {
+  :is([data-shop-cols="3"], [data-shop-cols="4"], [data-shop-cols="5"]) .sky-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .sky-shop-card {
   --sky-card-elevation: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
   position: relative;
   display: block;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: var(--sky-shop-card-ratio, 5 / 4);
   overflow: hidden;
   border: 1px solid var(--sky-shop-hair);
   border-radius: var(--sky-shop-r-card);
@@ -966,9 +994,15 @@
   }
 }
 
+/* 竖图（3:4 / 2:3）收短暗角高度，保留上方更大面积的明亮画面 */
+:is([data-shop-card-ratio="3:4"], [data-shop-card-ratio="2:3"]) .sky-shop-card__cover::after {
+  block-size: 50%;
+}
+
 @media (max-width: 600px) {
-  .sky-shop-card {
-    aspect-ratio: 1 / 1;
+  /* 窄屏 2 列时仅对超扁 16:9 保底 4:3，其余比例（含 3:4 / 2:3 / 1:1 / 4:3 / 5:4）完整尊重后台设置 */
+  [data-shop-card-ratio="16:9"]:not([data-shop-mobile-cols="1"]) {
+    --sky-shop-card-ratio: 4 / 3;
   }
 
   .sky-shop-card__info {
@@ -1019,7 +1053,7 @@
 
 /* ---------- 列表视图（保持横排图文并展示完整简介） ---------- */
 
-[data-shop-view-mode="list"] .sky-shop-grid {
+[data-shop-catalog][data-shop-view-mode="list"] .sky-shop-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
@@ -1426,9 +1460,16 @@
 }
 
 @media (max-width: 640px) {
-  .sky-shop-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 146px), 1fr));
+  .sky-shop-grid,
+  .sky-shop-shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  [data-shop-mobile-cols="1"] .sky-shop-grid,
+  .sky-shop-shelf[data-shop-mobile-cols="1"] .sky-shop-shelf__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
@@ -1542,6 +1583,21 @@
   gap: clamp(12px, 1.6vw, 18px);
 }
 
+.sky-shop-shelf[data-shop-cols="2"] .sky-shop-shelf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sky-shop-shelf[data-shop-cols="3"] .sky-shop-shelf__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sky-shop-shelf[data-shop-cols="4"] .sky-shop-shelf__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sky-shop-shelf[data-shop-cols="5"] .sky-shop-shelf__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (max-width: 1200px) {
+  .sky-shop-shelf[data-shop-cols="5"] .sky-shop-shelf__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  .sky-shop-shelf:is([data-shop-cols="4"], [data-shop-cols="5"]) .sky-shop-shelf__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .sky-shop-card--compact .sky-shop-card__info {
   padding: 14px 14px 12px;
 }
@@ -1591,8 +1647,16 @@
 }
 
 @media (width <= 740px) {
-  .sky-shop-shelf__grid {
+  .sky-shop-shelf__grid,
+  .sky-shop-shelf:is([data-shop-cols="3"], [data-shop-cols="4"], [data-shop-cols="5"]) .sky-shop-shelf__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 640px) {
+  .sky-shop-shelf[data-shop-mobile-cols="1"] .sky-shop-shelf__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 

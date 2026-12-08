@@ -236,6 +236,10 @@ test("配置迁移保留商城页面设置并将旧 home_showcase 迁入首页 s
     basic_info: { page_title: "工作室商店", page_subtitle: "", show_catalog_count: false },
     display_settings: {
       catalog_filter_layout: "toolbar",
+      card_aspect: "3:4",
+      desktop_columns: "3",
+      mobile_columns: "1",
+      page_size: 12,
       enable_share: false,
       enable_related_products: false,
       related_count: 6,

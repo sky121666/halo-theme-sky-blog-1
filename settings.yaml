@@ -7404,6 +7404,10 @@ spec:
               show_catalog_count: true
             display_settings:
               catalog_filter_layout: sidebar
+              card_aspect: "5:4"
+              desktop_columns: auto
+              mobile_columns: "2"
+              page_size: 10
               enable_share: true
               enable_related_products: true
               related_count: 4
@@ -7461,6 +7465,70 @@ spec:
                     - label: 顶部筛选条
                       value: toolbar
                       attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/shop/filter-toolbar.svg }
+                - $formkit: radio
+                  name: card_aspect
+                  key: sky_shop_card_aspect
+                  outer-class: sky-setting-segments
+                  label: 卡片宽高比
+                  value: "5:4"
+                  help: 同时作用于商店目录与详情页「同类商品」；列表视图不受影响。
+                  options:
+                    - label: "16:9"
+                      value: "16:9"
+                    - label: "4:3"
+                      value: "4:3"
+                    - label: "5:4"
+                      value: "5:4"
+                    - label: "1:1"
+                      value: "1:1"
+                    - label: "3:4"
+                      value: "3:4"
+                    - label: "2:3"
+                      value: "2:3"
+                - $formkit: radio
+                  name: desktop_columns
+                  key: sky_shop_desktop_columns
+                  outer-class: sky-setting-segments
+                  label: 桌面每行列数
+                  value: auto
+                  help: 设为固定列数时在平板与窄屏下自动温和降级。
+                  options:
+                    - label: 自适应
+                      value: auto
+                    - label: "2 列"
+                      value: "2"
+                    - label: "3 列"
+                      value: "3"
+                    - label: "4 列"
+                      value: "4"
+                    - label: "5 列"
+                      value: "5"
+                - $formkit: radio
+                  name: mobile_columns
+                  key: sky_shop_mobile_columns
+                  outer-class: sky-setting-segments
+                  label: 移动端列数
+                  value: "2"
+                  help: 横图（16:9 / 4:3）或长标题建议选 1 列。
+                  options:
+                    - label: "2 列"
+                      value: "2"
+                    - label: "1 列"
+                      value: "1"
+                - $formkit: number
+                  name: page_size
+                  key: sky_shop_page_size
+                  label: 每页商品数
+                  __raw__outer-class: *sky_settings_number_outer_class
+                  wrapper-class: *sky_settings_number_wrapper_class
+                  __raw__inner-class: *sky_settings_number_inner_class
+                  __raw__input-class: *sky_settings_number_input_class
+                  value: 10
+                  min: 4
+                  max: 48
+                  step: 1
+                  validation: number|between:4,48
+                  help: 默认 10 跟随商城插件；设 12 / 24 可整除 2、3、4 列，15 / 20 适配 5 列。
                 - $formkit: switch
                   name: enable_share
                   id: sky_shop_enable_share

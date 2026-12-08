@@ -6,7 +6,19 @@
       th:fragment="resolvedProducts"
       class="shop-entry sky-shop-catalogue"
       data-shop-catalog
-      th:with="headerSettings=${theme.config?.['plugins']?.['shop']?.['basic_info']},
+      th:with="shopCfg=${theme.config?.['plugins']?.['shop']},
+               headerSettings=${shopCfg?.['basic_info']},
+               displaySettings=${shopCfg?.['display_settings']},
+               rawAspect=${displaySettings?.['card_aspect'] != null ? #strings.trim(#strings.toString(displaySettings['card_aspect'])) : ''},
+               cardAspect=${rawAspect.matches('16:9|4:3|5:4|1:1|3:4|2:3') ? rawAspect : '5:4'},
+               rawDesktopCols=${displaySettings?.['desktop_columns'] != null ? #strings.trim(#strings.toString(displaySettings['desktop_columns'])) : ''},
+               desktopCols=${rawDesktopCols.matches('[2-5]') ? rawDesktopCols : 'auto'},
+               rawMobileCols=${displaySettings?.['mobile_columns'] != null ? #strings.trim(#strings.toString(displaySettings['mobile_columns'])) : ''},
+               mobileCols=${rawMobileCols == '1' ? '1' : '2'},
+               rawPageSize=${displaySettings?.['page_size'] != null ? #strings.trim(#strings.toString(displaySettings['page_size'])) : ''},
+               parsedPageSize=${rawPageSize.matches('[1-9][0-9]?') ? T(java.lang.Integer).parseInt(rawPageSize) : 10},
+               cfgPageSize=${parsedPageSize >= 4 and parsedPageSize <= 48 ? parsedPageSize : 10},
+               hasExplicitSize=${param.size != null and !#lists.isEmpty(param.size) and !#strings.isEmpty(#strings.trim(param.size[0]))},
                keyword=${param.keyword != null and !#lists.isEmpty(param.keyword) ? param.keyword[0] : ''},
                categoryId=${param.categoryId != null and !#lists.isEmpty(param.categoryId) ? param.categoryId[0] : ''},
                sortOptions=${({'minPrice,asc': '价格从低到高', 'minPrice,desc': '价格从高到低', 'title,asc': '按名称排序'})},
@@ -14,10 +26,21 @@
                sort=${requestedSort == 'id,desc' or sortOptions.containsKey(requestedSort) ? requestedSort : ''},
                minPrice=${param.minPrice != null and !#lists.isEmpty(param.minPrice) ? param.minPrice[0] : ''},
                maxPrice=${param.maxPrice != null and !#lists.isEmpty(param.maxPrice) ? param.maxPrice[0] : ''},
+               rawPageParam=${param.page != null and !#lists.isEmpty(param.page) ? #strings.trim(param.page[0]) : ''},
+               reqPage=${rawPageParam.matches('[1-9][0-9]{0,5}') ? T(java.lang.Integer).parseInt(rawPageParam) : 1},
+               trimCat=${#strings.trim(categoryId)},
+               catIdNum=${trimCat.matches('[1-9][0-9]{0,17}') ? T(java.lang.Long).valueOf(trimCat) : null},
+               trimMin=${#strings.trim(minPrice)},
+               trimMax=${#strings.trim(maxPrice)},
+               minPriceNum=${trimMin.matches('(?:\d+(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMin) : null},
+               maxPriceNum=${trimMax.matches('(?:\d+(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMax) : null},
+               useCustomSize=${!hasExplicitSize and cfgPageSize != productPage.size and #ctx.getVariable('productFinder') != null},
+               customPage=${useCustomSize ? productFinder.list({page: reqPage, size: cfgPageSize, sort: {!#strings.isEmpty(sort) ? sort : 'id,desc'}, keyword: !#strings.isEmpty(keyword) ? keyword : null, categoryId: catIdNum, minPrice: minPriceNum, maxPrice: maxPriceNum}) : null},
+               activePage=${customPage != null ? customPage : productPage},
                sortLabel=${sortOptions[sort] ?: '默认排序'},
                hasPriceFilter=${!#strings.isEmpty(minPrice) or !#strings.isEmpty(maxPrice)},
                hasFilter=${!#strings.isEmpty(keyword) or !#strings.isEmpty(categoryId) or hasPriceFilter}"
-      th:attr="data-nav-style=${listNavigationStyle},data-shop-filter-layout=${filterLayout}"
+      th:attr="data-nav-style=${listNavigationStyle},data-shop-filter-layout=${filterLayout},data-shop-card-ratio=${cardAspect},data-shop-cols=${desktopCols},data-shop-mobile-cols=${mobileCols}"
     >
       <aside class="sky-shop-catalogue__sidebar" data-shop-desktop-filters aria-label="商品分类与筛选" th:if="${filterLayout == 'sidebar'}">
         <section class="sky-shop-side-section" th:if="${!#lists.isEmpty(categoryTree)}">
@@ -33,8 +56,8 @@
             <div class="sky-shop-hero__line">
               <h1 class="sky-shop-hero__title" th:text="${headerSettings?.['page_title'] != null and !#strings.isEmpty(#strings.trim(#strings.toString(headerSettings['page_title']))) ? #strings.trim(#strings.toString(headerSettings['page_title'])) : '精选商店'}">精选商店</h1>
               <span class="sky-shop-hero__count" data-shop-hero-count th:if="${headerSettings?.show_catalog_count != false}" th:hidden="${hasFilter}"
-                th:attr="aria-label=|共 ${productPage.total} 件商品|,title=|共 ${productPage.total} 件商品|">
-                <strong th:text="${productPage.total}">0</strong>
+                th:attr="aria-label=|共 ${activePage.total} 件商品|,title=|共 ${activePage.total} 件商品|">
+                <strong th:text="${activePage.total}">0</strong>
               </span>
             </div>
             <th:block th:with="rawSub=${headerSettings?.['page_subtitle'] != null ? #strings.trim(#strings.toString(headerSettings['page_subtitle'])) : ''},
@@ -134,18 +157,18 @@
 
         <!--/* 全宽陈列区 */-->
         <div class="sky-shop-results" data-shop-results>
-          <div class="sky-shop-result" th:if="${hasFilter and !productPage.items.isEmpty()}">
-            <span><strong th:text="${productPage.total}">0</strong> 件匹配</span>
+          <div class="sky-shop-result" th:if="${hasFilter and !activePage.items.isEmpty()}">
+            <span><strong th:text="${activePage.total}">0</strong> 件匹配</span>
             <a th:href="@{/shop/products(sort=${!#strings.isEmpty(sort) ? sort : null})}" class="sky-shop-result__clear" data-shop-clear-filter aria-label="清除全部筛选">清除</a>
           </div>
 
-          <div class="sky-shop-grid" th:if="${!productPage.items.isEmpty()}" data-shop-grid>
-            <th:block th:each="product : ${productPage.items}">
+          <div class="sky-shop-grid" th:if="${!activePage.items.isEmpty()}" data-shop-grid>
+            <th:block th:each="product : ${activePage.items}">
               <th:block th:replace="~{shop/modules/product-card :: card(${product}, false)}" />
             </th:block>
           </div>
 
-          <div class="shop-empty sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover" data-shop-empty th:if="${productPage.items.isEmpty()}">
+          <div class="shop-empty sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover" data-shop-empty th:if="${activePage.items.isEmpty()}">
             <div class="shop-empty__icon" aria-hidden="true">
               <span class="icon-[heroicons--magnifying-glass]"></span>
             </div>
@@ -156,25 +179,25 @@
             </div>
           </div>
 
-          <nav class="shop-pagination" aria-label="分页" th:if="${productPage.totalPages > 1}" data-shop-pagination>
+          <nav class="shop-pagination" aria-label="分页" th:if="${activePage.totalPages > 1}" data-shop-pagination>
             <a
               class="sky-shop-icon-btn sky-shop-page-nav sky-shop-page-nav--prev"
               rel="prev"
               aria-label="上一页"
               title="上一页"
-              th:if="${productPage.hasPrevious()}"
-              th:href="@{/shop/products(page=${productPage.page - 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+              th:if="${activePage.hasPrevious()}"
+              th:href="@{/shop/products(page=${activePage.page - 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
             ><span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span></a>
             <span class="shop-pagination__info"
-              th:attr="aria-label=|第 ${productPage.page} 页，共 ${productPage.totalPages} 页|"
-              th:text="|${productPage.page} / ${productPage.totalPages}|"></span>
+              th:attr="aria-label=|第 ${activePage.page} 页，共 ${activePage.totalPages} 页|"
+              th:text="|${activePage.page} / ${activePage.totalPages}|"></span>
             <a
               class="sky-shop-icon-btn sky-shop-page-nav sky-shop-page-nav--next"
               rel="next"
               aria-label="下一页"
               title="下一页"
-              th:if="${productPage.hasNext()}"
-              th:href="@{/shop/products(page=${productPage.page + 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+              th:if="${activePage.hasNext()}"
+              th:href="@{/shop/products(page=${activePage.page + 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
             ><span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span></a>
           </nav>
         </div>
