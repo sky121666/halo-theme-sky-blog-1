@@ -60,12 +60,13 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: theme-package
-          path: dist/*.zip
+          path: dist/theme-sky-blog-1-*.zip
           if-no-files-found: error
 
   github-release:
     name: Upload GitHub release asset
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     needs: package
     permissions:
       contents: write
@@ -81,7 +82,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" dist/*.zip --clobber
+        run: gh release upload "$RELEASE_TAG" "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip" --clobber
 
   appstore-release:
     name: Publish to Halo App Store

@@ -5,6 +5,7 @@ import path from "node:path";
 import { normalizeDoubanItem } from "../src/apps/douban/model.js";
 import { themeCodeIdentity } from "./theme-code-identity.mjs";
 import { previewPageUrl, renderedThemeIdentity } from "./plugin-preview.mjs";
+import { pluginContracts } from "./plugin-contracts.mjs";
 import { loadEnvFile } from "./lib/test-helpers.mjs";
 
 const startedAt = new Date().toISOString();
@@ -697,7 +698,9 @@ function pluginCoverage(check) {
   if (!pluginStates) {
     return { outcome: "not-covered", error: pluginInventory.error, runtimeIdentityMissing: true };
   }
-  const state = pluginStates.get(check.plugin);
+  const contract = pluginContracts.find((entry) => entry.plugin === check.plugin);
+  const candidateIds = [check.plugin, ...(Array.isArray(contract?.aliases) ? contract.aliases : [])];
+  const state = candidateIds.map((id) => pluginStates.get(id)).find(Boolean);
   if (!state) return { outcome: "not-applicable", error: `plugin ${check.plugin} is not installed` };
   if (state.enabled === false) {
     return { outcome: "not-applicable", error: `plugin ${check.plugin} is disabled` };

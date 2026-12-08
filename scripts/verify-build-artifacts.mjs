@@ -242,8 +242,9 @@ function collectTemplateAssetReferences() {
 
 function verifySettingsPreviews() {
   const pattern = /\/themes\/theme-sky-blog-1(\/assets\/previews\/[A-Za-z0-9_./-]+)/g;
+  const sources = ["settings.yaml", "annotation-setting.yaml"].filter(exists);
   const previews = new Set(
-    Array.from(read("settings.yaml").matchAll(pattern), ([, assetPath]) => assetPath),
+    sources.flatMap((file) => Array.from(read(file).matchAll(pattern), ([, assetPath]) => assetPath)),
   );
   for (const assetPath of previews) {
     recordMissing("templates" + assetPath, "设置预览图");
@@ -368,11 +369,15 @@ function verifyCacheContracts(packageVersion) {
     (file) => file.endsWith(".html") && !file.startsWith("templates/assets/"),
   );
 
+  const assetLinkExprRe = /[@][{](?:'\/assets\/[^']*'(?:[^{}]|\$\{[^}]*\})*|\/assets\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+(?:[^{}]|\{[^}]*\})*)[}]/g;
   for (const templateFile of templateFiles) {
     const lines = read(templateFile).split(/\r?\n/);
     lines.forEach((line, index) => {
-      if (/[@][{]\/assets\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+/.test(line) && !line.includes("?v=")) {
-        failures.push(`模板静态资源缺少主题版本缓存参数：${templateFile}:${index + 1}`);
+      for (const match of line.matchAll(assetLinkExprRe)) {
+        const expr = match[0];
+        if (!/[?&]v=|\(v=/.test(expr)) {
+          failures.push(`模板静态资源缺少主题版本缓存参数：${templateFile}:${index + 1} (${expr})`);
+        }
       }
     });
   }
@@ -383,7 +388,9 @@ function verifyCacheContracts(packageVersion) {
   }
 
   const builtQrcode = "templates/assets/qrcode/qrcode-share.html";
-  if (exists(builtQrcode)) {
+  if (!exists(builtQrcode)) {
+    recordMissing(builtQrcode, "二维码静态页产物");
+  } else {
     const builtSource = read(builtQrcode);
     if (builtSource.includes("__THEME_ASSET_VERSION__")) {
       failures.push("二维码构建产物仍包含未替换的主题版本占位符");

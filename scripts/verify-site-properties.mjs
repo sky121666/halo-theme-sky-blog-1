@@ -3,8 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
+import daisyuiPalettes from "daisyui/theme/object";
 import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
 import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
+import { collectionCanonical } from "../src/common/js/collection-canonical.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
@@ -341,7 +343,7 @@ test("SITE-PBT 11. 仓库 Markdown 相对路径链接零断链", () => {
 });
 
 test("SITE-PBT 12. 全站模板与静态二维码页零内联 DOM 事件属性 (CSP 友好)", () => {
-  const inlineEventRe = /\bon(?:error|click|load|change|submit|input|keydown|keyup|mouseover|focus|blur)\s*=/i;
+  const inlineEventRe = /(?:^|[\s<])on[a-z]+\s*=/i;
   for (const file of [...htmlTemplates(), join(ROOT, "src/static/qrcode/qrcode-share.html")]) {
     const html = readFileSync(file, "utf8");
     const stripped = html
@@ -395,7 +397,7 @@ test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及
       const key = m[1] || m[2];
       assert.ok(groups.has(key), `${rel(file)}: unknown theme.config root group "${key}"`);
     }
-    for (const m of html.matchAll(/theme\.config\.pages(?:\.([A-Za-z_][A-Za-z0-9_]*)|\??\['([^']+)'\])/g)) {
+    for (const m of html.matchAll(/theme\.config(?:\.pages|\??\['pages'\])(?:\.([A-Za-z_][A-Za-z0-9_]*)|\??\['([^']+)'\])/g)) {
       const key = m[1] || m[2];
       assert.ok(pageKeys.has(key), `${rel(file)}: unknown theme.config.pages key "${key}"`);
     }
@@ -417,7 +419,74 @@ test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及
     "nav.html should query currentUser once",
   );
   assert.ok(navHtml.includes("siteStatsFinder.getStats()"), "nav.html should reuse siteStatsFinder for mobile drawer stats");
+  assert.equal(navHtml.includes("tagFinder.listAll()"), false, "nav.html must use tagFinder.list(1, 1)?.total instead of tagFinder.listAll()");
+  assert.ok(navHtml.includes("isSignedIn="), "nav.html must derive isSignedIn from #authentication before resolving currentUser");
   assert.ok(navHtml.includes("primaryMenu?.menuItems"), "nav.html must null-guard primaryMenu?.menuItems");
+
+  // 回归守卫：分类/标签分页与具体归档 canonical 不得残留 firstCollectionPage，也不得丢失归档 slug
+  for (const [file, entity] of [
+    ["templates/modules/categories/layout.html", "category"],
+    ["templates/modules/tags/layout.html", "tag"],
+  ]) {
+    const layoutHtml = readText(file);
+    assert.equal(layoutHtml.includes("firstCollectionPage"), false, `${file}: stale firstCollectionPage reference`);
+    assert.ok(
+      layoutHtml.includes(`data-collection-base=\${${entity} != null ? ${entity}.status.permalink : collectionBase}`),
+      `${file}: concrete ${entity} archive must pass ${entity}.status.permalink as data-collection-base`,
+    );
+    assert.ok(
+      layoutHtml.includes("collectionTotalPages"),
+      `${file}: collection data-collection-total-pages must reference collectionTotalPages`,
+    );
+  }
+  const authLayoutHtml = readText("templates/gateway_fragments/layout.html");
+  assert.match(
+    authLayoutHtml,
+    /authLayout\s*=\s*\$\{rawAuthLayout == 'split' or rawAuthLayout == 'centered' \? rawAuthLayout : 'default'\}/,
+    "gateway_fragments/layout.html must allowlist authLayout to default|split|centered",
+  );
+  for (const file of walk("src", (p) => (p.endsWith(".js") || p.endsWith(".ts")) && !p.endsWith(".min.js"))) {
+    if (rel(file) === "src/common/js/http.js") continue;
+    const code = readFileSync(file, "utf8");
+    assert.equal(
+      /\bAbortSignal\.(?:any|timeout)\s*\(/.test(code),
+      false,
+      `${rel(file)}: direct AbortSignal.any/timeout bypasses http.js compatibility fallback`,
+    );
+  }
+  const mockContent = (dataset) => ({ dataset, querySelector: () => null, querySelectorAll: () => [] });
+  assert.equal(
+    collectionCanonical(
+      mockContent({ collectionBase: "/categories/tech", collectionMode: "path", collectionPage: "1", collectionTotalPages: "2" }),
+      new URL("https://example.test/categories/tech"),
+      "https://example.test",
+    ),
+    "https://example.test/categories/tech",
+  );
+  assert.equal(
+    collectionCanonical(
+      mockContent({ collectionBase: "/categories/tech", collectionMode: "path", collectionPage: "2", collectionTotalPages: "2" }),
+      new URL("https://example.test/categories/tech/page/2"),
+      "https://example.test",
+    ),
+    "https://example.test/categories/tech/page/2",
+  );
+  assert.equal(
+    collectionCanonical(
+      mockContent({ collectionBase: "/categories", collectionMode: "query", collectionPage: "2", collectionTotalPages: "3" }),
+      new URL("https://example.test/categories?p=2"),
+      "https://example.test",
+    ),
+    "https://example.test/categories?p=2",
+  );
+  assert.equal(
+    collectionCanonical(
+      mockContent({ collectionBase: "/photos", collectionMode: "photos", collectionPage: "2", collectionTotalPages: "3", collectionSize: "bad!" }),
+      new URL("https://example.test/photos?page=2&size=bad!"),
+      "https://example.test",
+    ),
+    "https://example.test/photos?page=2",
+  );
   assert.equal(/\bprimaryMenu\.menuItems\b/.test(navHtml), false, "nav.html must not use unguarded primaryMenu.menuItems");
   assert.ok(readText("src/pages/steam/steam.js").includes("'sky_steam_cache'"), "steam.js must share sky_steam_cache");
   assert.ok(readText("src/common/js/widget-components.js").includes('"sky_steam_cache"'), "widget-components.js must share sky_steam_cache");
@@ -504,8 +573,68 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.match(readText("src/pages/steam/steam.css"), /\.steam-pagination-btn:hover\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
   assert.match(readText("src/pages/auth/themes/split.css"), /\.features-content\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
   const authCommonCss = readText("src/pages/auth/auth-common.css");
-  assert.match(authCommonCss, /--auth-link-color:\s*oklch\(from var\(--color-primary\) min\(l,\s*0\.47\) c h\)/);
+  assert.match(authCommonCss, /@supports\s*\(color:\s*oklch\(from red min\(l,\s*0\.43\) c h\)\)\s*and\s*\(color:\s*light-dark\(white,\s*black\)\)/);
+  assert.match(authCommonCss, /--auth-link-color:\s*oklch\(from var\(--color-primary\) min\(l,\s*0\.43\) c h\)/);
   assert.match(authCommonCss, /\.halo-form\s+\.form-item-extra-link\s*\{[^}]*color:\s*var\(--auth-link-color\)/s);
+  // 禁止 @supports 之外出现裸 oklch(from ...)（防止不支持 CSS Relative Color Syntax 的基线浏览器隐形）
+  for (const file of walk("src", (p) => p.endsWith(".css") && !p.endsWith(".min.css"))) {
+    const css = readFileSync(file, "utf8").replace(/@supports\s*\(color:\s*oklch\(from[\s\S]*?\n\}/g, "");
+    assert.equal(
+      /oklch\(from\b/.test(css),
+      false,
+      `${rel(file)}: unguarded oklch(from ...) outside @supports`,
+    );
+  }
+  // 真实复算 35 套 DaisyUI 主题在 sRGB 截断下的 WCAG AA (>= 4.5:1) 对比度（同时验证 color-mix 回退与主分支）
+  const parseOklch = (str) => {
+    const m = String(str).match(/oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)/);
+    assert.ok(m, `无法解析 oklch 颜色: ${str}`);
+    const L = m[2] === "%" ? Number(m[1]) / 100 : Number(m[1]);
+    const C = Number(m[3]);
+    const H = (Number(m[4]) * Math.PI) / 180;
+    return { L, a: C * Math.cos(H), b: C * Math.sin(H) };
+  };
+  const toLinearSrgb = (L, a, b) => {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+    const l = l_ ** 3;
+    const m = m_ ** 3;
+    const s = s_ ** 3;
+    return [
+      Math.min(1, Math.max(0, 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
+      Math.min(1, Math.max(0, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)),
+      Math.min(1, Math.max(0, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)),
+    ];
+  };
+  const contrastRatio = (c1, c2) => {
+    const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const l1 = lum(c1);
+    const l2 = lum(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const themeEntries = Object.entries(daisyuiPalettes);
+  assert.ok(themeEntries.length >= 35, `expected >= 35 DaisyUI themes, got ${themeEntries.length}`);
+  for (const [name, palette] of themeEntries) {
+    const isDark = palette["color-scheme"] === "dark";
+    const p = parseOklch(palette["--color-primary"]);
+    const bc = parseOklch(palette["--color-base-content"]);
+    const mixW = isDark ? 0.45 : 0.2;
+    const fallbackFg = toLinearSrgb(p.L * mixW + bc.L * (1 - mixW), p.a * mixW + bc.a * (1 - mixW), p.b * mixW + bc.b * (1 - mixW));
+    const primaryFg = toLinearSrgb(isDark ? Math.max(p.L, 0.76) : Math.min(p.L, 0.43), p.a, p.b);
+    for (const surface of ["--color-base-100", "--color-base-200"]) {
+      const bg = parseOklch(palette[surface]);
+      const bgRgb = toLinearSrgb(bg.L, bg.a, bg.b);
+      assert.ok(
+        contrastRatio(fallbackFg, bgRgb) >= 4.5,
+        `auth link fallback contrast < 4.5 on ${name} ${surface}: ${contrastRatio(fallbackFg, bgRgb).toFixed(2)}`,
+      );
+      assert.ok(
+        contrastRatio(primaryFg, bgRgb) >= 4.5,
+        `auth link primary contrast < 4.5 on ${name} ${surface}: ${contrastRatio(primaryFg, bgRgb).toFixed(2)}`,
+      );
+    }
+  }
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login.html")), false, "login.html links should use .auth-link");
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/signup.html")), false, "signup.html links should use .auth-link");
 });

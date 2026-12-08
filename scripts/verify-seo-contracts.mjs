@@ -288,9 +288,10 @@ function createArchiveReader(requestedPath) {
   };
 }
 
-function verifyThemePackage(context) {
+function verifyThemePackage(context, { matchWorktree = false } = {}) {
   const releaseDirectory = /^(?:templates\/|ui-plugin\/dist\/|i18n\/)/;
-  const releaseRootFile = /^(?:README\.md|LICENSE|screenshot\.(?:png|jpe?g|webp)|[^/]+\.ya?ml)$/;
+  const releaseRootFile =
+    /^(?:README\.md|LICENSE|screenshot\.(?:png|jpe?g|webp)|theme\.yaml|settings\.yaml|annotation-setting\.yaml)$/;
   const forbiddenPart = /^(?:\.{1,2}|\.git|\.github|\.agents|\.env(?:\..*)?|\.local-qa|\.DS_Store|node_modules|scripts|src|docs|tests?|__tests__|dist)$/i;
   for (const file of context.files) {
     const parts = file.split("/");
@@ -314,27 +315,47 @@ function verifyThemePackage(context) {
     "settings.yaml",
     "templates/assets/js/main.js",
     "templates/assets/css/main.css",
-    manifest,
   ];
-  const provider = JSON.parse(fs.readFileSync(path.join(rootDir, manifest), "utf8"));
-  if (provider?.format !== "esm") fail(`${manifest}：Halo 设置扩展需使用 ESM 格式`);
-  for (const [key, extension] of [["entry", ".js"], ["style", ".css"]]) {
-    const value = provider?.[key];
-    if (key === "style" && value === undefined) continue;
-    if (
-      typeof value !== "string" ||
-      !/^\.\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(value) ||
-      !value.endsWith(extension)
-    ) {
-      fail(`${manifest}：${key} 必须指向扩展目录内的 ${extension} 文件`);
-      continue;
+  const packagedManifest = context.read(manifest);
+  if (packagedManifest === null) {
+    if (matchWorktree) fail(`主题包缺少设置扩展清单：${manifest}`);
+  } else {
+    buildFiles.push(manifest);
+    let provider = null;
+    try {
+      provider = JSON.parse(packagedManifest);
+    } catch (error) {
+      fail(`${manifest}：JSON 解析失败（${error.message}）`);
     }
-    buildFiles.push(`${uiDirectory}/${value.slice(2)}`);
+    if (provider) {
+      if (provider?.format !== "esm") fail(`${manifest}：Halo 设置扩展需使用 ESM 格式`);
+      for (const [key, extension] of [["entry", ".js"], ["style", ".css"]]) {
+        const value = provider?.[key];
+        if (key === "style" && value === undefined) continue;
+        if (
+          typeof value !== "string" ||
+          !/^\.\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(value) ||
+          !value.endsWith(extension)
+        ) {
+          fail(`${manifest}：${key} 必须指向扩展目录内的 ${extension} 文件`);
+          continue;
+        }
+        const entryFile = `${uiDirectory}/${value.slice(2)}`;
+        if (context.read(entryFile) === null) {
+          fail(`${manifest}：声明的 ${key} 文件不存在于主题包内（${entryFile}）`);
+        }
+        buildFiles.push(entryFile);
+      }
+    }
   }
-  for (const file of buildFiles) {
-    const packaged = context.read(file);
-    if (packaged !== null && packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
-      fail(`主题包资源与当前构建不一致：${file}`);
+  if (matchWorktree) {
+    for (const file of buildFiles) {
+      const packaged = context.read(file);
+      if (packaged === null) {
+        fail(`主题包缺少关键构建文件：${file}`);
+      } else if (packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
+        fail(`主题包资源与当前构建不一致：${file}`);
+      }
     }
   }
 }
@@ -783,7 +804,9 @@ if (options.help) {
         ? createSourceReader()
         : createArchiveReader(typeof options.archive === "string" ? options.archive : undefined);
     context = createContext(reader);
-    if (options.archive === true) verifyThemePackage(context);
+    if (options.archive !== undefined) {
+      verifyThemePackage(context, { matchWorktree: options.archive === true });
+    }
     runContracts(context);
   } catch (error) {
     fail(`无法初始化校验输入：${error.message}`);
@@ -793,7 +816,13 @@ if (options.help) {
     console.error(`SEO 契约验证失败（${failures.length} 项，${context?.label ?? "输入初始化"}）：`);
     for (const failure of failures) console.error(`- ${failure}`);
   } else {
-    if (options.archive === true) console.log("主题包文件范围、版本声明与前后台入口验证通过。");
+    if (options.archive !== undefined) {
+      console.log(
+        options.archive === true
+          ? "主题包文件范围、版本声明、前后台入口及工作树一致性验证通过。"
+          : "主题包文件范围与前后台入口自检通过（显式归档模式跳过工作树一致性比对）。",
+      );
+    }
     console.log(`SEO 契约验证通过（${context.label}）：${stats.layouts} 个真实布局均由统一 seo-head 接管。`);
     console.log(
       `已校验 ${stats.images} 个静态图片 alt、${stats.headings} 个关键 H1、${stats.paginationAnchors} 个分页锚点及内容 main 所有权。`,
