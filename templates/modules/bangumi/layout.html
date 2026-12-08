@@ -30,7 +30,7 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version + '-poster-caption'})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version})}" />
 
   </head>
 

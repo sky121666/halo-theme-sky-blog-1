@@ -23,9 +23,10 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <!--/* 文章样式（包含文章内容和目录样式） */-->
+    <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
+    <!--/* 文章与文档专用样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/post.css?v={version}(version=${theme.spec.version})}" />
-    <!--/* 文档页专用样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/doc.css?v={version}(version=${theme.spec.version})}" />
 
     <!--/* 额外的 head 内容（仅 CSS） */-->

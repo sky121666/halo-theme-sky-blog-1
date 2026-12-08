@@ -25,7 +25,7 @@
 
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/douban.css?v={version}(version=${theme.spec.version + '-wallpaper-2'})}" />
+    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/douban.css?v={version}(version=${theme.spec.version})}" />
 
   </head>
 
@@ -38,7 +38,7 @@
     class="text-base-content relative min-h-screen"
     th:classappend="${bgClass}"
   >
-    <th:block th:replace="~{modules/global-background :: scope('douban', ${dbSource}, ${dbCfg?.['banner_image']}, @{/assets/assets/douban-cloud-hero.jpg?v={version}(version=${theme.spec.version})}, ~{::wallpaperContent})}">
+    <th:block th:replace="~{modules/global-background :: scope('douban', ${dbSource}, ${dbCfg?.['banner_image']}, @{/assets/assets/douban-cloud-hero.webp?v={version}(version=${theme.spec.version})}, ~{::wallpaperContent})}">
     <th:block th:fragment="wallpaperContent">
     <div class="relative z-10">
 

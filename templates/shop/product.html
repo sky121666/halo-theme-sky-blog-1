@@ -13,7 +13,7 @@
       />
       <th:block th:replace="~{shop/modules/style}" />
       <th:block th:replace="~{shop/modules/script}" />
-      <th:block th:replace="~{shop/modules/custom-styles}" />
+      <th:block th:with="shopStyleMode='product'"><th:block th:replace="~{shop/modules/custom-styles}" /></th:block>
     </th:block>
     <th:block th:fragment="content">
       <th:block th:replace="~{shop/modules/product}" />

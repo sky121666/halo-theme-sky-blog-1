@@ -13,7 +13,7 @@
     <meta name="robots" content="noindex, nofollow" />
     <th:block th:replace="~{shop/modules/style}" />
     <th:block th:replace="~{shop/modules/script}" />
-    <th:block th:replace="~{shop/modules/custom-styles}" />
+    <th:block th:with="shopStyleMode='trade'"><th:block th:replace="~{shop/modules/custom-styles}" /></th:block>
   </th:block>
 
   <th:block th:fragment="content">

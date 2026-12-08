@@ -32,7 +32,8 @@
     <th:block th:replace="~{modules/theme-script :: head}" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
 
-    <!--/* Auth 布局 CSS */-->
+    <!--/* Auth 共享与布局 CSS */-->
+    <link rel="stylesheet" th:href="@{/assets/css/auth-common.css?v={version}(version=${theme.spec.version})}" />
     <link
         rel="stylesheet"
         th:href="@{'/assets/css/auth-' + ${authLayout} + '.css?v=' + ${theme.spec.version}}"

@@ -1,1 +1,23 @@
-<link rel="stylesheet" th:href="@{/assets/css/shop.css?v={version}(version=${theme.spec.version})}" />
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <link rel="stylesheet" th:href="@{/assets/css/shop.css?v={version}(version=${theme.spec.version})}" />
+  <link
+    rel="stylesheet"
+    th:if="${shopStyleMode == null or shopStyleMode == 'catalog' or shopStyleMode == 'product'}"
+    th:href="@{/assets/css/shop-catalog.css?v={version}(version=${theme.spec.version})}"
+  />
+  <link
+    rel="stylesheet"
+    th:if="${shopStyleMode == null or shopStyleMode == 'product'}"
+    th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}"
+  />
+  <link
+    rel="stylesheet"
+    th:if="${shopStyleMode == null or shopStyleMode == 'product'}"
+    th:href="@{/assets/css/shop-detail.css?v={version}(version=${theme.spec.version})}"
+  />
+  <link
+    rel="stylesheet"
+    th:if="${shopStyleMode == null or shopStyleMode == 'trade'}"
+    th:href="@{/assets/css/shop-trade.css?v={version}(version=${theme.spec.version})}"
+  />
+</th:block>

@@ -62,8 +62,10 @@ const copiedTopLevelCss = [
 ];
 const deferredStyles = ["gallery"];
 const linksModes = ["land", "silk", "avatars", "editorial", "stars"];
+const sharedCssEntries = ["rich-content", "article-content", "auth-common", "shop-catalog", "shop-detail", "shop-trade"];
 const cssEntries = [
   ...logicalEntries.filter((entry) => entry !== "links"),
+  ...sharedCssEntries,
   "links-base",
   "links-catalog",
   ...linksModes.map((mode) => `links-${mode}`),

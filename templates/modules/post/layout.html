@@ -17,7 +17,9 @@
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/post.css?v={version}(version=${theme.spec.version}, rev=1)}" />
+    <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
+    <link rel="stylesheet" th:href="@{/assets/css/post.css?v={version}(version=${theme.spec.version})}" />
 
 
   </head>

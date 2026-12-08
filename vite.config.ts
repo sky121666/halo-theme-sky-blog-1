@@ -42,7 +42,7 @@ function copyStaticAssets() {
       if (statSync(srcPath).isDirectory()) {
         copyRecursive(srcPath, destPath);
       } else {
-        // article-content 已由页面入口打包成共享 chunk，禁止再复制顶层重复文件；同时跳过 .DS_Store 等隐藏文件。
+        // article-content 已作为独立共享样式入口由 Vite 产出，禁止再复制未编译原文件；同时跳过 .DS_Store 等隐藏文件。
         if (item === "README.md" || item.startsWith(".") || bundledStaticAssets.has(relativePath)) {
           return;
         }
@@ -126,6 +126,16 @@ function generateEntries() {
   }
   for (const layout of ["land", "silk", "avatars", "editorial", "stars"]) {
     entries[`links-${layout}-style`] = `src/pages/links/layouts/links-${layout}.css`;
+  }
+
+  // 跨页面共享基础样式（仅打包一次，供 Swup 与多页共用浏览器缓存）
+  entries["rich-content"] = "src/common/css/rich-content.css";
+  entries["article-content"] = "src/static/css/article-content.css";
+  entries["auth-common"] = "src/pages/auth/auth-common.css";
+
+  // 商城按路由拆分的样式入口（shop.css 仅保留 tokens + covers 共享基础）
+  for (const part of ["catalog", "detail", "trade"]) {
+    entries[`shop-${part}`] = `src/pages/shop/styles/${part}.css`;
   }
 
   console.log(`✅ 生成 ${Object.keys(entries).length} 个入口点`);

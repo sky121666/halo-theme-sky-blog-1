@@ -1,7 +1,6 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
-  th:with="indexAssetRevision = 11,
-           indexCover = ${theme.config?.['pages']?.['index']?.['background_settings']},
+  th:with="indexCover = ${theme.config?.['pages']?.['index']?.['background_settings']},
            indexHeaderEnabled = ${indexCover?.['enable_header'] != false},
            indexMedia = ${#strings.trim(indexCover?.['background_image'])},
            indexBackgroundType = ${indexCover?.['background_type']},
@@ -39,7 +38,7 @@
     <th:block th:replace="~{modules/font-loader :: index-fonts}" />
     <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version}, rev=${indexAssetRevision})}" />
+    <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version})}" />
     <!--/* 以下样式仅在启用首页头部时加载 */-->
     <th:block th:if="${indexHeaderEnabled}">
       <!--/* 背景特效样式 - 只在选择 CSS 特效时加载 */-->
@@ -122,7 +121,7 @@
 
     <!--/* JavaScript 文件 */-->
 
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version}, rev=${indexAssetRevision})}"></script>
+    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
     </th:block>
     </th:block>
   </body>

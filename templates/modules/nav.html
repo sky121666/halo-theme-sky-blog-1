@@ -314,7 +314,7 @@
                         />
                         <img
                           th:unless="${!#strings.isEmpty(currentUser.avatar)}"
-                          th:src="@{/assets/images/heihei.png?v={version}(version=${theme.spec.version})}"
+                          th:src="@{/assets/images/heihei.webp?v={version}(version=${theme.spec.version})}"
                           th:alt="${currentUser.displayName}"
                         />
                       </div>
@@ -350,7 +350,7 @@
                             />
                             <img
                               th:unless="${!#strings.isEmpty(currentUser.avatar)}"
-                              th:src="@{/assets/images/heihei.png?v={version}(version=${theme.spec.version})}"
+                              th:src="@{/assets/images/heihei.webp?v={version}(version=${theme.spec.version})}"
                               th:alt="${currentUser.displayName}"
                             />
                           </div>
@@ -549,7 +549,7 @@
                   />
                   <img
                     th:unless="${!#strings.isEmpty(currentUser.avatar)}"
-                    th:src="@{/assets/images/heihei.png?v={version}(version=${theme.spec.version})}"
+                    th:src="@{/assets/images/heihei.webp?v={version}(version=${theme.spec.version})}"
                     th:alt="${currentUser.displayName}"
                     class="h-full w-full object-cover"
                   />

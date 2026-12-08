@@ -1,12 +1,9 @@
 /**
- * 商城页面样式入口
+ * 商城基础样式入口（仅含全路由共享的视觉令牌与封面状态）。
+ * 目录 (shop-catalog.css)、详情 (rich-content.css + shop-detail.css) 与交易 (shop-trade.css)
+ * 由 templates/shop/modules/custom-styles.html 按路由按需加载。
  *
- * 加载顺序：main.css → /shop-dist/style.css（官方）→ shop.css（本文件）。
- * 按视觉令牌、共用封面、目录、详情、交易拆分。
+ * 加载顺序：main.css → /shop-dist/style.css（官方）→ shop.css → 路由样式。
  */
 @import "./styles/tokens.css";
 @import "./styles/covers.css";
-@import "./styles/catalog.css";
-@import "../../common/css/rich-content.css";
-@import "./styles/detail.css";
-@import "./styles/trade.css";

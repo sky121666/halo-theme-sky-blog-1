@@ -62,7 +62,7 @@
 
 .douban-page:not([data-douban-background="wallpaper"]) .douban-sky-scene:not(:has(> img)),
 body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallpaper"] .douban-sky-scene:not(:has(> img)) {
-  background: url("./douban-cloud-hero.jpg") var(--douban-hero-position) / cover no-repeat;
+  background: url("./douban-cloud-hero.webp") var(--douban-hero-position) / cover no-repeat;
 }
 
 .douban-sky-image {
@@ -98,7 +98,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   inset: 0 0 calc(-1 * var(--douban-scene-fade));
   background:
     linear-gradient(var(--douban-exhibit-veil), var(--douban-exhibit-veil)),
-    url("./douban-cloud-atmosphere.jpg") center top / 100% 100% no-repeat var(--douban-wash);
+    url("./douban-cloud-atmosphere.webp") center top / 100% 100% no-repeat var(--douban-wash);
   mask-image: linear-gradient(
     to bottom,
     transparent,

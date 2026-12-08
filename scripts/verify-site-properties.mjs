@@ -137,7 +137,13 @@ test("SITE-PBT 4. 全站片段分发入口 (?skyShopShowcase / ?skyBangumi) 仅�
 test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、死代码防复活", () => {
   const jsFiles = walk("src", (p) => /\.(js|ts)$/.test(p) && !p.endsWith(".min.js"));
   for (const file of [...htmlTemplates(), ...jsFiles]) {
-    assert.equal(/[?&]rev=/.test(readFileSync(file, "utf8")), false, `forbidden rev= param in ${rel(file)}`);
+    const content = readFileSync(file, "utf8");
+    assert.equal(/(?:[?&]|,\s*)rev\s*=/.test(content), false, `forbidden rev= param in ${rel(file)}`);
+    assert.equal(
+      /theme\.spec\.version\s*\+\s*["']-[a-z]/i.test(content),
+      false,
+      `forbidden manual version suffix in ${rel(file)}`,
+    );
   }
 
   for (const file of jsFiles) {
@@ -229,6 +235,28 @@ test("SITE-PBT 8. Tailwind @source 不反向扫描构建产物且 settings.yaml 
 
   const { nonScalarAliases } = countNonScalarYamlAliases(readText("settings.yaml"));
   assert.ok(nonScalarAliases <= 50, `settings.yaml nonScalarAliases=${nonScalarAliases} > 50`);
+
+  const builtMainCss = readText("templates/assets/css/main.css");
+  for (const bogus of ["\\!menu", "\\!loading", "\\!status", "\\!link"]) {
+    assert.equal(builtMainCss.includes(`.${bogus}`), false, `main.css leaked false-positive selector .${bogus}`);
+  }
+  for (const entry of ["post", "page", "doc", "about"]) {
+    const built = readText(`templates/assets/css/${entry}.css`);
+    assert.equal(built.includes(".sky-rich-content"), false, `${entry}.css must not re-inline rich-content.css`);
+    assert.equal(built.includes("--halo-comment-btn-primary-color"), false, `${entry}.css must not re-inline article-content.css`);
+  }
+  for (const layout of ["default", "centered", "split"]) {
+    assert.equal(
+      readText(`templates/assets/css/auth-${layout}.css`).includes(".halo-form"),
+      false,
+      `auth-${layout}.css must not re-inline auth-common.css`,
+    );
+  }
+  const builtShopBase = readText("templates/assets/css/shop.css");
+  assert.equal(builtShopBase.includes(".sky-rich-content"), false, "shop.css must not inline rich-content.css");
+  assert.equal(builtShopBase.includes(".sky-shop-trade__head"), false, "shop.css must not inline trade.css");
+  assert.equal(builtShopBase.includes(".sky-shop-catalog"), false, "shop.css must not inline catalog.css");
+  assert.equal(builtShopBase.includes(".sky-shop-detail"), false, "shop.css must not inline detail.css");
 });
 
 test("SITE-PBT 9. 构建产物 templates/assets/ 零开发注释残留（源码注释不受影响）", () => {

@@ -13,8 +13,13 @@
 @source "../../pages/**/*.js";
 @source "../../static/**/*.js";
 
+/* 屏蔽 JS `!var` 与 Alpine `x-show="!loading"` 触发的 DaisyUI 误编译变体。 */
+@source not inline("!menu !loading !status !link");
+
 /* 插件 */
 @plugin "@iconify/tailwind4";
 @plugin "daisyui" {
   themes: all;
+  /* 仅排除经全仓 class 扫描确认零引用的 DaisyUI 组件，避免因 HTML 属性/JS 标识符误打包。 */
+  exclude: checkbox, countdown, diff, dock, footer, hero, label, list, radio, range, stack, swap, toggle;
 }
