@@ -21,11 +21,7 @@
 | 原接口契约（历史）       | `plugin-docsme v1.7.0`             |
 | 2026-10-27 核对与测试版本   | `plugin-docsme v1.10.2` / Halo Pro `2.27.1` |
 
-2026-10-27 的历史批次核对了 [1.10.2](https://www.halo.run/store/apps/app-yffxw/releases/app-release-eyumqpmy)（该插件版本最低要求 Halo `2.26.0`）。该批次用浏览器隔离样本验证正文表格的横向滚动。真实文档、权限和切页范围以该批次的运行记录为准。
-
-该批次还检查了真实目录页与正文的切页往返、抽屉开关和滚动恢复。[逐插件运行结果](../../system/adaptation/current-plugin-results.md)
-
-版本与语言选择器在桌面侧栏和手机抽屉中共用同一片段。切换时使用插件模板提供的 `currentVersion.status.permalink` / `currentLanguage.link` 识别当前根路径，并在目标根路径后保留当前正文后缀；路径不匹配或缺少元数据时保留插件原链接。目标版本或语言需存在同一篇文档。历史批次曾用 `/theme-settings/global` 在 1440 和 390 像素视口验证 v2→v1→v2 的切换。多语言只覆盖函数和编码路径样本。[逐插件运行结果](../../system/adaptation/current-plugin-results.md)
+版本与语言选择器在桌面侧栏和手机抽屉中共用同一片段。切换时通过 `currentVersion.status.permalink` / `currentLanguage.link` 识别当前根路径并保留正文后缀；路径不匹配或缺少元数据时保留插件原链接。契约基线见 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。
 
 ## 文档树、正文目录与分享按钮
 

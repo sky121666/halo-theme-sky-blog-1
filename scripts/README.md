@@ -1,121 +1,26 @@
-# DaisyUI 主题预览图生成脚本
+# 脚本索引
 
-## 📋 功能说明
+本目录仅用于本地校验、迁移与构建辅助，发布 `.zip` 时自动排除。详见 [开发说明](../docs/system/development/dev.md) · [升级指南](../docs/releases/upgrade-to-3.md)。
 
-自动从本地 DaisyUI 包提取精确配色，生成所有 35 个内置主题的 SVG 预览图。
+## 脚本清单
 
-## 🎨 生成的主题
+| 脚本 | 用途 | 对应命令 |
+| --- | --- | --- |
+| `verify-build-artifacts.mjs` | 校验前后台产物、资源引用与版本化 chunk | `pnpm verify:build-artifacts` |
+| `verify-core-compatibility.mjs` | 校验核心认证、ALTCHA 与预览链接契约 | `pnpm verify:core-compatibility` |
+| `verify-theme-settings.mjs` | 校验配置迁移与 YAML 别名上限（≤ 50） | `pnpm verify:theme-settings` |
+| `verify-home-layout-notice.mjs` | 校验首页模块布局提示逻辑 | `pnpm verify:theme-settings` |
+| `verify-shop-properties.mjs` | 校验商城属性不变量与状态边界 | `pnpm verify:shop` |
+| `verify-site-properties.mjs` | 校验全站 CSS 前缀、外链、SpEL、零内联事件、断链与 ZIP 排除 | `pnpm verify:site` |
+| `verify-seo-contracts.mjs` | 校验 Head/SEO 契约与 `--archive` 发布包范围 | `pnpm verify:seo` / `verify:seo:package` |
+| `verify-plugin-pages.mjs` | 本地 Halo 插件路由与 API 只读冒烟 | `pnpm verify:plugins` / `verify:plugins:deep` |
+| `check-plugin-versions.mjs` | 对比站点已装插件版本与 `plugin-contracts.mjs` | `pnpm verify:plugin-versions` |
+| `migrate-theme-settings.mjs` | 将 2.x 或旧版 ConfigMap 迁移为 3.x 结构 | `node scripts/migrate-theme-settings.mjs <in.json>` |
+| `generate-theme-previews.js` | 从本地 `daisyui` 生成 35 套主题 SVG 预览（40×20） | `node scripts/generate-theme-previews.js` |
+| `resume-halo-appstore-release.mjs` | CD 阶段恢复或确认 Halo 应用市场发布 | 由 `.github/workflows/cd.yaml` 调用 |
 
-脚本按 Halo 后台的浅色与深色分组生成预览，总计 35 个。具体名单由 `generate-theme-previews.js` 的 `LIGHT_THEMES`、`DARK_THEMES` 和本地 DaisyUI 版本决定。
+内部共用模块：`plugin-contracts.mjs`、`plugin-preview.mjs`、`theme-code-identity.mjs`、`version-utils.mjs`、`lib/`。
 
-迁移与验收脚本见 [3.x 升级指南](../docs/releases/upgrade-to-3.md) 和 [开发说明](../docs/system/development/dev.md)。
+## 主题预览图说明
 
-## 🚀 使用方法
-
-### 1. 生成预览图
-
-```bash
-node scripts/generate-theme-previews.js
-```
-
-这将：
-- 从 `node_modules/daisyui/theme/*.css` 读取精确 OKLCH 配色
-- 转换为 HEX 并在 `src/static/previews/` 生成 35 个 SVG 文件
-
-### 2. 构建主题
-
-```bash
-pnpm run build
-```
-
-这将：
-- 复制 SVG 到 `templates/assets/previews/`
-- 打包到 `dist/theme-sky-blog-1-*.zip`
-
-### 3. 配置说明
-
-主题设置的「视觉系统 → 主题配色」使用生成的 SVG 预览。浅色、深色和默认主题由 `settings.yaml` 的 `visual.theme_settings` 管理。
-
-## 📏 SVG 规格
-
-- **尺寸**: 40×20 px（紧凑型，一行可显示 6-7 个）
-- **文件大小**: 约 392 字节/个
-- **总大小**: 约 14 KB (35 个文件)
-- **背景圆角**: 4px
-- **配色按钮**: 4 个（primary, secondary, accent, neutral）
-- **按钮尺寸**: 7×12 px
-- **按钮圆角**: 2px
-- **按钮间距**: 2px
-
-## 🎯 预览效果
-
-每个主题 SVG 包含：
-- **主题背景色**: 代表该主题的基础背景 (base-100)
-- **4 个配色方块**: 简洁的圆角矩形，展示主要配色
-  - 方块 1: Primary（主色）
-  - 方块 2: Secondary（辅助色）
-  - 方块 3: Accent（强调色）
-  - 方块 4: Neutral（中性色）
-
-## 🔧 自定义修改
-
-如需修改 SVG 样式，编辑 `scripts/generate-theme-previews.js` 中的 `SVG_CONFIG`：
-
-```javascript
-const SVG_CONFIG = {
-  width: 40,
-  height: 20,
-  badgeWidth: 7,
-  badgeHeight: 12,
-  gap: 2,
-  padding: 3,
-  borderRadius: 2,
-  outerRadius: 4,
-};
-```
-
-修改后重新运行生成脚本即可。
-
-## 📦 配色数据来源
-
-颜色自动从本地 DaisyUI 包提取：
-- 路径: `node_modules/daisyui/theme/*.css`
-- 格式: OKLCH → 自动转换为 HEX
-- 更新 DaisyUI 版本后重新运行脚本即可获取最新配色
-
-## ⚠️ 注意事项
-
-1. **不要手动修改** `src/static/previews/` 和 `templates/assets/previews/` 中的 SVG 文件
-2. **修改后必须重新构建**: 运行 `pnpm run build`
-3. **主题包大小**: 添加 35 个 SVG 后，主题包增加约 14 KB
-4. **配色准确性**: 颜色直接从 DaisyUI 源文件提取，确保 100% 准确
-
-## 🐛 故障排除
-
-### SVG 不显示
-
-1. 检查构建是否成功：`pnpm run build`
-2. 检查文件是否存在：`ls templates/assets/previews/`
-3. 检查 zip 包内容：`unzip -l dist/theme-*.zip | grep previews`
-
-### YAML 配置错误
-
-运行语法检查：
-```bash
-ruby -ryaml -e "YAML.load_file('settings.yaml'); puts 'YAML OK'"
-```
-
-## 📝 更新日志
-
-- **2026-01-15 v3**: 紧凑型优化版本
-  - ✅ 尺寸优化：从 80×36 缩小到 40×20（一行 6-7 个）
-  - ✅ 配色来源：自动从本地 DaisyUI 包提取 OKLCH 颜色
-  - ✅ 转换准确：OKLCH → HEX 精确转换
-  - ✅ 文件大小：约 392 字节/个（优化 60%）
-
-- **2026-01-15 v2**: 按钮风格版本
-  - 尺寸：80×36 px
-  - 带 "A" 文字的按钮样式
-
-- **2026-01-15 v1**: 初始版本
-  - 基础圆点样式，100×50 px
+升级 `daisyui` 后执行 `node scripts/generate-theme-previews.js` 并重新 `pnpm build`；勿手改 `src/static/previews/` 与 `templates/assets/previews/` 下的生成文件。

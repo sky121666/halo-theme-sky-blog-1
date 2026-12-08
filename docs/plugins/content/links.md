@@ -148,6 +148,4 @@ RSS 首屏和后续分页固定每次读取 20 条，使用 `beforePublishedAt +
 | 不能直接创建 | 管理员检查 `plugin:links:manage`。访客自助新增需插件开放申请，也可按草稿提示前往提交入口 |
 | 留言不可用   | 检查 Halo 全局评论、友链的「启用评论」及 `PluginCommentWidget`                                   |
 
-## 历史运行记录
-
-PluginLinks `2.5.0` 的既有实测及申请、审核的验证范围见历史记录。[逐插件运行结果](../../system/adaptation/current-plugin-results.md)
+契约基线见 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。

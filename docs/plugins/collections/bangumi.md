@@ -66,6 +66,4 @@
 
 ## 灯箱
 
-封面卡片用于打开条目，保留其默认点击行为。
-
-插件 `1.4.1` 的路由边界和切页实测按原批次记录查阅。[逐插件运行结果](../../system/adaptation/current-plugin-results.md)
+封面卡片用于打开条目，保留默认点击行为。契约基线见 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。

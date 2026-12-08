@@ -12,6 +12,4 @@
 | 替代功能     | `PluginLinks 2.3.0` 的 `/links?view=friends`；当时本地 Halo Pro 2.26.1                                         |
 | 独立路由     | `/friends` 不再由主题提供模板；旧菜单项在主题中改指向 Links                                                    |
 
-当时记录的首页栏目顺序仍留有 `friends` 值，主题会过滤该项。退役工作保留了原有配置数据。Friends 首页 Tab、Finder、单页模板和设置组已从当前主题代码移除。退役批次保留了站点菜单数据及插件状态。
-
-旧版 `plugin-friends 1.4.6 + PluginLinks 2.0.0` 的运行结果和后来启用失败的类加载日志，仍保留在[主运行审计](../../system/adaptation/main-halo-runtime-audit.md)与[补充验收](../../system/adaptation/plugin-runtime-followup.md)中，可按对应版本查阅历史结果。
+旧配置中的 `friends` 栏目会被主题自动过滤；独立模板、Finder 与设置组已移除。历史诊断记录归档于 `v3.0.6` 及更早 Git 标签。

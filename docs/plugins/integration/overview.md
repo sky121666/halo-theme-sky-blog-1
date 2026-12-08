@@ -20,6 +20,7 @@
 | --- | --- | --- |
 | 图库 | 「显示图库模块」 | `PluginPhotos >= 2.1.1` |
 | 友链 | 「显示友链模块」 | `PluginLinks >= 2.2.1` |
+| 商店精选 | 「商店精选 · Shop」中的「显示商店精选」 | Halo 商城版 `>= 2.27`，懒加载 Bento 橱窗 |
 | 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.4.0`，由项目 Finder 读取 |
 | 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.16.1` 且瞬间 Finder 可用 |
 | 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.16.1` |
@@ -39,6 +40,7 @@
 | 追番卡片 | `plugin-bilibili-bangumi >= 1.4.0`，所选类型及观看状态有数据 |
 | Steam 卡片 | Halo 插件 ID `steam` 可用，版本 `>= 1.0.0` |
 | 在线统计 | Halo 插件 ID `online` 可用，版本 `>= 1.0.5` |
+| 商店卡片 | Halo 商城版 `>= 2.27`，屏下懒加载推荐小卡。[商城配置](./shop.md) |
 | 网抑云播放器 | 启用 `plugin-ncm`，并按网抑云指南启用侧栏播放控制。[启用条件](./ncm.md#启用条件) |
 
 插件适配页中，友链、瞬间列表和装备使用「侧边栏」页面类型规则。图库、豆瓣、追番和 Steam 的独立页面没有可添加这些小工具的侧边栏。文档的「文档树」和「正文目录」由 Docsme 模板及悬浮栏控制。
@@ -73,6 +75,7 @@
 
 | 插件                    | 用途                             | 入口                           | 说明                                                 |
 | ----------------------- | -------------------------------- | ------------------------------ | ---------------------------------------------------- |
+| Halo 商城版             | 商品目录、详情、购物车、结算、订单与首页橱窗 | `/shop/products`、`/shop/cart` | [商城页面](./shop.md) |
 | PluginLinks             | 友情链接、RSS 动态、申请入口     | `/links`、`/links?view=friends` | [友情链接](../content/links.md)                      |
 | PluginPhotos            | 图库列表、照片详情、EXIF         | `/photos`、`/photos/{name}`    | [图库页面](../content/photos.md)                     |
 | PluginMoments           | 瞬间、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)                    |
@@ -88,7 +91,7 @@
 | plugin-online           | 在线访客统计                     | 侧边栏小工具                   | [在线统计](../../theme/enhancements/online-stats.md) |
 | vote                    | 正文投票块                       | 文章、页面和文档正文           | 1.1.3 主题变量；交互需实站回归                       |
 | text-diagram            | Mermaid/PlantUML 文本绘图        | 文章、页面和文档正文           | 1.5.2 绘图容器与暗色 selector                        |
-| PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.1.0` 的嵌入、触发和自动展示契约，Swup 离页时清理弹层。[运行记录与覆盖范围](../../system/adaptation/current-plugin-results.md) |
+| PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.1.1` 宿主与自动展示契约，Swup 离页时清理弹层 |
 | ai-assistant            | AI 总结小部件                    | 文章顶部                       | 当前版本与验证范围见插件适配状态                     |
 | seo-tools               | canonical、社交标签及结构化数据 | 全站 Head                     | 插件拥有输出；主题仅按明确设置或插件不可用时兜底      |
 | PluginFeed              | RSS 自动发现与订阅              | Head、`/feed.xml`             | RSS 内容由插件提供                                  |
@@ -100,9 +103,9 @@
 | restricted-reading      | 受限内容提示及官方弹窗接入      | 文章、单页正文                | answer 样本已验，mp 仅隔离回归；不代替服务端解锁      |
 | dishes                  | 在线点菜独立页面                | `/dishes`                     | 由插件提供完整页面，整页打开 |
 | schedule-calendar       | 日程独立页面                    | `/schedule-calendar`          | 由插件提供完整页面，整页打开 |
-| maintenance             | 独立维护模板                    | `/maintenance`                | 整页打开，维护状态由插件控制。[运行记录与覆盖范围](../../system/adaptation/current-plugin-results.md) |
+| maintenance             | 独立维护模板                    | `/maintenance`                | 整页打开，维护状态由插件控制 |
 
-插件版本和实测范围按对应记录的日期、版本与环境查阅。3.x 工作区的配置、路由与接入说明依据当前实现编写。既有运行记录仍按原测试批次引用。[主题适配矩阵](../../system/adaptation/plugin-adaptation.md) · [逐插件运行结果](../../system/adaptation/current-plugin-results.md) · [3.x 开发记录](../../releases/unreleased.md)
+完整契约版本与验证边界见 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。
 
 旧 `plugin-friends` 菜单可改用 PluginLinks 的友链动态。[朋友圈退役记录](../content/friends.md)
 
@@ -151,23 +154,9 @@
 
 如果需要发视频或音频，优先使用本地存储或 S3/OSS。
 
-## 版本与历史运行记录
+## 契约与验证
 
-下表保留以往批次的适配基线、实装版本和覆盖范围。具体日期、主题身份与环境见各自的适配记录。3.x 的改动和对应验证见开发记录。[适配状态](../../system/adaptation/plugin-adaptation.md) · [3.x 开发记录](../../releases/unreleased.md)
-
-| 插件组合                | 注意事项                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| PluginLinks             | 当时实装和稳定目标 `2.5.0`，该批次沿用分组、公开 RSS 与 `2.3.0` 访客申请契约；申请/审核写入仍待验证 |
-| PluginPhotos            | `2.1.2` 列表、详情、PJAX、20→40→46 张无限滚动灯箱与 46 个唯一详情路由均通过                             |
-| plugin-bilibili-bangumi | `1.4.1` 在当时通过数值越界 404、文本参数回退及真实页面切换，模板契约基线为 `1.4.0`                    |
-| plugin-shiki            | 当时实装 `1.5.1`；主题代码块换行与 26 个代码块的代表文章已验证，完整插件结果见适配状态                 |
-| plugin-docsme           | 当时实装与目标版本、验证范围见适配状态；主题保留文档中心模板契约                                      |
-| plugin-douban           | 图片代理在插件后台配置，主题只做失败占位                                                                |
-| halo-plugin-steam       | Steam 资料需要 API Key、SteamID 和公开隐私设置                                                          |
-| Passkey                 | 主题负责登录入口；认证完成情况与用户手动验收记录见适配状态                                               |
-| ai-assistant            | 当时实装 `3.1.0` + Foundation `1.3.0`，主题采用 `3.0.0` 摘要宿主契约；前阶段既有摘要读取、390px 展示及 PJAX 离页清理已验，模型生成与自动注入未验，精确组合见[适配状态](../../system/adaptation/plugin-adaptation.md) |
-
-## 验证命令
+各插件版本基线、已测版本与验证边界统一维护在 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。
 
 本地 Halo 在 `http://localhost:8090` 启动后，可检查插件路由及响应标记。
 

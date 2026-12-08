@@ -1,18 +1,7 @@
 # 系统与维护
 
-这里收录登录认证、主题构建、发版和插件适配说明。旧站升级从 [3.x 升级指南](../releases/upgrade-to-3.md) 开始。
-
-| 二级目录      | 内容                               | 入口                                |
-| ------------- | ---------------------------------- | ----------------------------------- |
-| `auth`        | 登录页布局、认证主题、Passkey 兼容 | [认证](./auth/README.md)            |
-| `development` | 构建、Swup、资源缓存和发版     | [开发维护](./development/README.md) |
-| `adaptation`  | 插件版本基线、适配边界、验收清单   | [插件适配](./adaptation/README.md)  |
-
-## 使用场景
-
-| 场景                   | 先看                                |
-| ---------------------- | ----------------------------------- |
-| 登录页异常             | [认证](./auth/README.md)            |
-| 准备候选包或核对发布流程 | [发版前检查](./development/dev.md#发版前检查) |
-| 修改前端资源或页面脚本 | [开发维护](./development/README.md) |
-| 升级插件或排查插件页面 | [插件适配](./adaptation/README.md)  |
+| 目录 | 内容 | 入口 |
+| --- | --- | --- |
+| `auth` | 登录页布局、认证外观、Passkey | [认证](./auth/README.md) |
+| `development` | 构建、重载缓存、验收与发版 | [开发维护](./development/README.md) |
+| `adaptation` | 插件契约矩阵与兼容边界 | [插件适配](./adaptation/README.md) |
