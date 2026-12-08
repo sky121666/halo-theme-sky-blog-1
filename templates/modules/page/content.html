@@ -7,6 +7,7 @@
         th:if="${!#strings.isEmpty(singlePage.spec.cover)}"
         th:src="${singlePage.spec.cover}"
         alt=""
+        loading="eager"
         decoding="async"
         fetchpriority="high"
       />

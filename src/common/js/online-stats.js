@@ -82,22 +82,46 @@ export function onlineStats() {
     showHotPages: true,
     _timer: null,
     _refresh: null,
+    _observer: null,
+    _started: false,
     _destroyed: false,
 
     init() {
       this.showHotPages = this.$el.dataset.showHotPages !== "false";
       this._refresh = () => {
-        if (!document.hidden) void this.loadData();
+        if (!document.hidden && !this._destroyed) void this.loadData();
       };
-      document.addEventListener("visibilitychange", this._refresh);
-      this._refresh();
-      this._timer = setInterval(this._refresh, refreshInterval);
+      const start = () => {
+        if (this._started || this._destroyed) return;
+        this._started = true;
+        document.addEventListener("visibilitychange", this._refresh);
+        this._refresh();
+        this._timer = setInterval(this._refresh, refreshInterval);
+      };
+      if (typeof IntersectionObserver !== "function") {
+        start();
+        return;
+      }
+      this._observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          this._observer?.disconnect();
+          this._observer = null;
+          start();
+        },
+        { rootMargin: "240px 0px" },
+      );
+      this._observer.observe(this.$el);
     },
 
     destroy() {
       this._destroyed = true;
-      document.removeEventListener("visibilitychange", this._refresh);
-      clearInterval(this._timer);
+      this._observer?.disconnect();
+      this._observer = null;
+      if (this._started) {
+        document.removeEventListener("visibilitychange", this._refresh);
+        clearInterval(this._timer);
+      }
     },
 
     async loadData() {

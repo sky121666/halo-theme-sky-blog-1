@@ -57,7 +57,7 @@
     <div class="links-page-scene" data-sky-banner-art
       th:data-links-scene-source="${sharedBanner == true ? 'wallpaper' : (!#strings.isEmpty(bannerCover) ? 'cover' : 'layout')}" aria-hidden="true">
       <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerCover)}" class="links-hero-art size-full object-cover" data-sky-cover-image th:src="${bannerCover}" width="1600" height="900"
-        alt="" decoding="async" data-sky-img-fallback="links-scene" />
+        alt="" loading="eager" fetchpriority="high" decoding="async" data-sky-img-fallback="links-scene" />
     </div>
     <div class="links-frame mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
       <div class="links-heading">

@@ -196,7 +196,7 @@
       <h2 class="shop-card__title">商品清单</h2>
       <div class="shop-order-items">
         <div class="shop-order-item" th:each="item : ${order.items}">
-          <img class="shop-order-item__image" th:if="${item.itemImageUrl != null}" th:src="${item.itemImageUrl}" th:alt="${item.itemTitle}" />
+          <img class="shop-order-item__image" th:if="${item.itemImageUrl != null}" th:src="${item.itemImageUrl}" th:alt="${item.itemTitle}" loading="lazy" decoding="async" />
           <div class="shop-order-item__image shop-order-item__image--placeholder" th:if="${item.itemImageUrl == null}" aria-hidden="true">
             <span class="icon-[heroicons--photo]" aria-hidden="true"></span>
           </div>

@@ -77,13 +77,13 @@
                   data-no-swup
                   class="moment-single-img-wrap"
                 >
-                  <img th:src="${medium.url}" alt="瞬间图片" class="max-h-72 object-cover" loading="lazy" />
+                  <img th:src="${medium.url}" alt="瞬间图片" class="max-h-72 object-cover" loading="lazy" decoding="async" />
                 </a>
-                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="metadata"
+                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="none"
                   class="rounded-xl max-h-72 w-full">
                 </video>
                 <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 rounded-xl p-3">
-                  <audio th:src="${medium.url}" controls class="w-full"></audio>
+                  <audio th:src="${medium.url}" controls preload="none" class="w-full"></audio>
                 </div>
                 <th:block th:if="${medium.type.name == 'POST'}">
                   <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
@@ -120,13 +120,13 @@
                     #lists.size(nonPostMedia) == 8 && stat.index < 2 ? 'col-span-3 aspect-[4/3]' :
                     #lists.size(nonPostMedia) == 8 && stat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                   }">
-                  <img th:src="${medium.url}" alt="瞬间图片" loading="lazy" />
+                  <img th:src="${medium.url}" alt="瞬间图片" loading="lazy" decoding="async" />
                 </a>
-                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="metadata"
+                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="none"
                   class="col-span-full rounded-xl max-h-72 w-full">
                 </video>
                 <div th:if="${medium.type.name == 'AUDIO'}" class="col-span-full bg-base-200 rounded-xl p-3">
-                  <audio th:src="${medium.url}" controls class="w-full"></audio>
+                  <audio th:src="${medium.url}" controls preload="none" class="w-full"></audio>
                 </div>
               </th:block>
               </div>

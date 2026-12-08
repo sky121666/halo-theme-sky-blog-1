@@ -6,7 +6,7 @@
   data-widget="ncmSidebarPlayer" x-data="ncmSidebarPlayer" x-show="connected || musicPage" x-cloak>
   <div th:if="${opts?.show_cover != false}" class="music-scene" aria-hidden="true">
     <div class="music-disc">
-      <template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" referrerpolicy="no-referrer" /></template>
+      <template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></template>
     </div>
   </div>
   <div class="music-glass-pane" aria-hidden="true"></div>
@@ -17,7 +17,7 @@
       <div th:if="${opts?.show_cover != false}" class="music-cover" aria-hidden="true">
         <i class="icon-[heroicons--musical-note-solid]"></i>
         <template x-if="cover &amp;&amp; cover !== failedCover">
-          <img alt="" :src="cover" referrerpolicy="no-referrer" @load="artworkLoaded($el)" @error="failedCover = $el.getAttribute('src')" />
+          <img alt="" :src="cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" @load="artworkLoaded($el)" @error="failedCover = $el.getAttribute('src')" />
         </template>
       </div>
       <div class="music-label">

@@ -30,7 +30,7 @@
       <!--/* 背景大图：16:10 比例 */-->
       <div class="relative aspect-video overflow-hidden">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="absolute inset-0 block">
-          <img th:if="${coverUrl != null}" th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy"
+          <img th:if="${coverUrl != null}" th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
             class="absolute inset-0 w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.25,0.1,0.25,1)]" />
           <!--/* 无封面占位 */-->
           <div th:if="${coverUrl == null}"

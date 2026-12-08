@@ -74,7 +74,7 @@
                   th:src="${group.photos[0].spec.url}"
                   th:alt="${group.spec.displayName}"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                 />
                 <div
                   th:if="${group.photos == null || group.photos.isEmpty()}"

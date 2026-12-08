@@ -33,9 +33,11 @@
 /* 骨架屏                                      */
 /* ========================================== */
 
+/* 无 EXIF 宽高时给稳定 4:3 骨架占位，避免屏下瀑布流塌陷挤进首屏一次性全下 */
 .photo-item:not(.loaded):not(:has(> img[width][height])),
 .photo-item.load-error {
-  min-height: 180px;
+  aspect-ratio: 4 / 3;
+  min-height: 220px;
 }
 
 /* shimmer 闪光条（唯一的加载指示器，不加 spinner，更干净） */
@@ -386,7 +388,7 @@
 
 .animate-fade-in-up,
 .photo-item-new {
-  animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-in-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .photo-item[data-photo-appended] {

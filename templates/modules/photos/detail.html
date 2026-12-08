@@ -182,7 +182,7 @@
                   th:src="${neighbor.spec.cover ?: neighbor.spec.url}"
                   th:alt="${neighbor.spec.displayName ?: '照片'}"
                   class="h-full w-full object-cover transition-transform duration-500 group-hover/neighbor:scale-110"
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                 />
               </a>
             </div>

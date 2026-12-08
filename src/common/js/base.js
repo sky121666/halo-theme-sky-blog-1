@@ -165,22 +165,26 @@ const pageEffects = {
   },
 
   /**
-   * 初始化懒加载图片
+   * 初始化懒加载图片（仅接管尚未写入 src 的 data-src，避免误伤灯箱属性）
    */
   initLazyImages() {
-    const images = document.querySelectorAll("img[data-src]");
+    const images = document.querySelectorAll('img[data-src]:not([src]), img[data-src][src=""]');
+    if (images.length === 0) return;
 
     if ("IntersectionObserver" in window) {
-      const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const img = entry.target;
-            img.src = img.dataset.src;
-            img.classList.remove("lazy");
-            imageObserver.unobserve(img);
-          }
-        });
-      });
+      const imageObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const img = entry.target;
+              img.src = img.dataset.src;
+              img.classList.remove("lazy");
+              imageObserver.unobserve(img);
+            }
+          });
+        },
+        { rootMargin: "240px 0px" },
+      );
 
       this._imageObserver = imageObserver;
       images.forEach((img) => imageObserver.observe(img));
@@ -202,7 +206,7 @@ const pageEffects = {
 
   /**
    * 初始化懒加载动画 (Anti-Flicker)
-   * 监听页面元素进入视口，添加 .visible 类触发淡入动画
+   * 监听页面元素进入视口，添加 .visible 类触发克制淡入上浮
    */
   initLazyAnimations() {
     const animElements = document.querySelectorAll(".lazy-anim");
@@ -213,15 +217,14 @@ const pageEffects = {
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              // 添加 visible 类触发 CSS 动画
               entry.target.classList.add("visible");
               animObserver.unobserve(entry.target);
             }
           });
         },
         {
-          rootMargin: "200px 0px", // 提前 200px 触发，确保长页面也能触发
-          threshold: 0, // 只要有一点进入就触发
+          rootMargin: "120px 0px",
+          threshold: 0.01,
         },
       );
 
@@ -244,15 +247,22 @@ const pageEffects = {
   },
 
   /**
-   * 为原生 loading="lazy" 图片补充 loaded 状态，并跟踪当前内容区域的动态插入。
+   * 为原生 loading="lazy" 图片管理零闪烁淡入状态，并跟踪当前内容区域的动态插入。
+   * 已缓存命中的图片直接标记 ready/loaded，绝不经历 opacity: 0 闪烁。
    */
   initLoadingImageObserver() {
     const markImage = (img) => {
+      if (img.dataset.skyImg) return;
       if (img.complete) {
+        img.dataset.skyImg = "ready";
         img.classList.add("loaded");
         return;
       }
-      const reveal = () => img.classList.add("loaded");
+      img.dataset.skyImg = "pending";
+      const reveal = () => {
+        img.dataset.skyImg = "ready";
+        img.classList.add("loaded");
+      };
       img.addEventListener("load", reveal, { once: true });
       img.addEventListener("error", reveal, { once: true });
     };

@@ -118,7 +118,7 @@
                     <figure th:if="${post.spec.cover != null and !#strings.isEmpty(post.spec.cover)}"
                       class="relative w-full md:w-40 md:h-28 shrink-0 overflow-hidden rounded-xl">
                       <a data-glow-trigger th:href="@{${post.status.permalink}}" class="block w-full aspect-video md:aspect-auto md:h-full">
-                        <img th:src="${post.spec.cover}" th:alt="${postTitle}" loading="lazy"
+                        <img th:src="${post.spec.cover}" th:alt="${postTitle}" loading="lazy" decoding="async"
                           class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                       </a>
                     </figure>
@@ -230,16 +230,16 @@
                           <a th:if="${momentItem.type.name() == 'PHOTO'}" th:href="${momentItem.url}"
                             th:attr="data-src=${momentItem.url}" data-no-swup class="moment-single-img-wrap">
                             <img th:src="${momentItem.url}" th:alt="${author.spec.displayName + ' 的瞬间图片'}"
-                              class="max-h-72 object-cover" loading="lazy" />
+                              class="max-h-72 object-cover" loading="lazy" decoding="async" />
                           </a>
                           <div th:if="${momentItem.type.name() == 'VIDEO'}"
                             class="rounded-xl overflow-hidden bg-base-200 border border-base-content/5">
-                            <video th:src="${momentItem.url}" controls="controls"
+                            <video th:src="${momentItem.url}" controls="controls" preload="none"
                               class="w-full max-h-[400px] object-contain bg-black/5"></video>
                           </div>
                           <div th:if="${momentItem.type.name() == 'AUDIO'}"
                             class="bg-base-200/50 rounded-xl p-3 border border-base-content/5">
-                            <audio th:src="${momentItem.url}" controls="controls"
+                            <audio th:src="${momentItem.url}" controls="controls" preload="none"
                               class="w-full h-10 outline-none"></audio>
                           </div>
                           <th:block th:if="${momentItem.type.name() == 'POST'}">
@@ -279,18 +279,18 @@
                               #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                             }">
                             <img th:src="${momentItem.url}" th:alt="${author.spec.displayName + ' 的瞬间图片'}"
-                              loading="lazy" />
+                              loading="lazy" decoding="async" />
                           </a>
                           <!--/* 视频 */-->
                           <div th:if="${momentItem.type.name() == 'VIDEO'}"
                             class="col-span-full rounded-xl overflow-hidden bg-base-200 border border-base-content/5">
-                            <video th:src="${momentItem.url}" controls="controls"
+                            <video th:src="${momentItem.url}" controls="controls" preload="none"
                               class="w-full max-h-[400px] object-contain bg-black/5"></video>
                           </div>
                           <!--/* 音频 */-->
                           <div th:if="${momentItem.type.name() == 'AUDIO'}"
                             class="col-span-full bg-base-200/50 rounded-xl p-3 border border-base-content/5">
-                            <audio th:src="${momentItem.url}" controls="controls"
+                            <audio th:src="${momentItem.url}" controls="controls" preload="none"
                               class="w-full h-10 outline-none"></audio>
                           </div>
                         </th:block>

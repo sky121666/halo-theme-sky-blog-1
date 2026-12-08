@@ -279,7 +279,7 @@
                           th:src="${moment.owner.avatar}"
                           th:alt="|${moment.owner.displayName} 头像|"
                           class="ring-base-content/10 group-hover/avatar:ring-primary/50 h-10 w-10 rounded-xl object-cover ring-2 transition-all"
-                          loading="lazy"
+                          loading="lazy" decoding="async"
                         />
                         <div
                           th:unless="${moment.owner.avatar != null}"
@@ -356,7 +356,7 @@
                           th:src="${medium.url}"
                           alt="瞬间图片"
                           class="bg-base-200 max-h-72 object-cover"
-                          loading="lazy"
+                          loading="lazy" decoding="async"
                         />
                       </div>
                       <!--/* 视频播放器 (只有单视频为主) */-->
@@ -364,12 +364,12 @@
                         th:if="${medium.type.name == 'VIDEO'}"
                         th:src="${medium.url}"
                         controls
-                        preload="metadata"
+                        preload="none"
                         class="max-h-72 w-full rounded-xl object-cover"
                       ></video>
                       <!--/* 音频播放器 */-->
                       <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 rounded-xl p-3">
-                        <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
+                        <audio th:src="${medium.url}" controls preload="none" class="h-10 w-full"></audio>
                       </div>
                       <th:block th:if="${medium.type.name == 'POST'}">
                         <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
@@ -414,7 +414,7 @@
                           #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                         }"
                         >
-                          <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" />
+                          <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" />
                           <div
                             th:if="${mStat.index == 8 && #lists.size(nonPostMedia) > 9}"
                             class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
@@ -430,12 +430,12 @@
                           th:if="${medium.type.name == 'VIDEO'}"
                           th:src="${medium.url}"
                           controls
-                          preload="metadata"
+                          preload="none"
                           class="col-span-full max-h-72 w-full rounded-xl object-cover"
                         ></video>
                         <!--/* 音频播放器 */-->
                         <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 col-span-full rounded-xl p-3">
-                          <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
+                          <audio th:src="${medium.url}" controls preload="none" class="h-10 w-full"></audio>
                         </div>
                       </th:block>
                     </div>
@@ -489,7 +489,7 @@
                         th:src="${moment.owner.avatar}"
                         th:alt="|${moment.owner.displayName} 头像|"
                         class="ring-base-content/10 group-hover:ring-primary/50 h-12 w-12 rounded-xl object-cover ring-2 transition-all"
-                        loading="lazy"
+                        loading="lazy" decoding="async"
                       />
                       <div
                         th:unless="${moment.owner?.avatar != null}"
@@ -553,18 +553,18 @@
                             th:src="${medium.url}"
                             alt="瞬间图片"
                             class="bg-base-200 max-h-72 object-cover"
-                            loading="lazy"
+                            loading="lazy" decoding="async"
                           />
                         </div>
                         <video
                           th:if="${medium.type.name == 'VIDEO'}"
                           th:src="${medium.url}"
                           controls
-                          preload="metadata"
+                          preload="none"
                           class="max-h-72 w-full rounded-xl object-cover"
                         ></video>
                         <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 rounded-xl p-3">
-                          <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
+                          <audio th:src="${medium.url}" controls preload="none" class="h-10 w-full"></audio>
                         </div>
                         <th:block th:if="${medium.type.name == 'POST'}">
                           <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
@@ -609,7 +609,7 @@
                             #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                           }"
                           >
-                            <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" />
+                            <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" />
                             <div
                               th:if="${mStat.index == 8 && #lists.size(nonPostMedia) > 9}"
                               class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
@@ -624,11 +624,11 @@
                             th:if="${medium.type.name == 'VIDEO'}"
                             th:src="${medium.url}"
                             controls
-                            preload="metadata"
+                            preload="none"
                             class="col-span-full max-h-72 w-full rounded-xl object-cover"
                           ></video>
                           <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 col-span-full rounded-xl p-3">
-                            <audio th:src="${medium.url}" controls preload="metadata" class="h-10 w-full"></audio>
+                            <audio th:src="${medium.url}" controls preload="none" class="h-10 w-full"></audio>
                           </div>
                         </th:block>
                       </div>

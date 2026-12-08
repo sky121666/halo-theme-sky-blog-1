@@ -68,7 +68,7 @@
       >
         <th:block th:each="photo, stat : ${photos.items}">
           <div
-            th:style="'animation-delay: ' + (${stat.index} * 35) + 'ms;'"
+            th:style="|animation-delay: ${(stat.index lt 8 ? stat.index : 7) * 35}ms;|"
             data-glow-owner="personal" data-glow-interaction="hover press focus" class="sky-glow-card photo-item animate-fade-in-up group break-inside-avoid"
           >
             <img data-glow-trigger
@@ -83,6 +83,7 @@
               tabindex="0"
               class="h-auto w-full object-cover"
               loading="lazy"
+              decoding="async"
             />
 
             <div class="photo-load-error" hidden>

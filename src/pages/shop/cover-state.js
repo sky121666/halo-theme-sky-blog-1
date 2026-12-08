@@ -139,15 +139,57 @@ export function mountShopCovers({ content, signal }) {
   inspect(content);
 }
 
+/** Observe when a target (even if currently [hidden]) nears the viewport, once. */
+export function observeNearViewport(target, onEnter, { rootMargin = "260px 0px", signal } = {}) {
+  if (!target || signal?.aborted) return () => {};
+  if (typeof IntersectionObserver !== "function") {
+    onEnter();
+    return () => {};
+  }
+  const useSentinel = Boolean(target.hidden && target.parentNode && target.ownerDocument?.createElement);
+  let anchor = target;
+  let sentinel = null;
+  if (useSentinel) {
+    sentinel = target.ownerDocument.createElement("span");
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.dataset.skyLazySentinel = "";
+    sentinel.style.cssText = "display:block;height:1px;width:100%;margin:0;margin-top:-1px;padding:0;pointer-events:none;";
+    target.parentNode.insertBefore(sentinel, target);
+    anchor = sentinel;
+  }
+  let done = false;
+  let observer = null;
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    observer?.disconnect();
+    observer = null;
+    sentinel?.remove();
+    sentinel = null;
+  };
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      cleanup();
+      if (!signal?.aborted) onEnter();
+    },
+    { rootMargin },
+  );
+  observer.observe(anchor);
+  signal?.addEventListener("abort", cleanup, { once: true });
+  return cleanup;
+}
+
 /** Lazily load and mount at most one homepage shop showcase fragment per page lifecycle. */
 export function mountHomeShowcase({ content, signal }) {
   const showcase = content.querySelector("[data-shop-home-showcase]");
   if (!showcase || signal.aborted) return;
   mountShopCovers({ content: showcase, signal });
   if (showcase.childElementCount || showcase.dataset.shopLoading === "true" || !showcase.dataset.shopSource) return;
-  showcase.dataset.shopLoading = "true";
 
   async function loadShowcase() {
+    if (signal.aborted || showcase.childElementCount || showcase.dataset.shopLoading === "true") return;
+    showcase.dataset.shopLoading = "true";
     try {
       const info = await readSharedGlobalInfo("/actuator/globalinfo");
       if (signal.aborted || info?.shopDisabled !== false) return;
@@ -164,6 +206,7 @@ export function mountHomeShowcase({ content, signal }) {
       if (!fragment?.content.childElementCount) return;
       showcase.append(document.importNode(fragment.content, true));
       showcase.hidden = false;
+      showcase.classList.add("sky-widget-reveal");
     } catch {
       // Shop is optional and its status can change between the two requests.
     } finally {
@@ -171,5 +214,7 @@ export function mountHomeShowcase({ content, signal }) {
     }
   }
 
-  void loadShowcase();
+  observeNearViewport(showcase, () => {
+    void loadShowcase();
+  }, { rootMargin: "260px 0px", signal });
 }

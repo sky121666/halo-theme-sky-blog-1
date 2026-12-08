@@ -1,5 +1,5 @@
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
-import { mountShopCovers, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
+import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
 
 export function registerGithubHeatmap(Alpine) {
   Alpine.data('githubHeatmap', () => ({
@@ -8,8 +8,7 @@ export function registerGithubHeatmap(Alpine) {
         username: '',
         _initialized: false,
         _destroyed: false,
-        _idleHandle: null,
-        _loadTimer: null,
+        _stopObserve: null,
         _themeObserver: null,
         _themeFrame: null,
         _preloader: null,
@@ -26,20 +25,17 @@ export function registerGithubHeatmap(Alpine) {
             return;
           }
 
-          // 延迟加载热力图，不阻塞首屏
+          // 接近视口时再加载外链热力图，不占用首屏带宽
           this.$nextTick(() => {
             if (this._destroyed) return;
-            if ('requestIdleCallback' in window) {
-              this._idleHandle = window.requestIdleCallback(() => {
-                this._idleHandle = null;
+            this._stopObserve = observeNearViewport(
+              this.$el,
+              () => {
+                this._stopObserve = null;
                 if (!this._destroyed) this.loadImage();
-              }, { timeout: 3000 });
-            } else {
-              this._loadTimer = window.setTimeout(() => {
-                this._loadTimer = null;
-                if (!this._destroyed) this.loadImage();
-              }, 200);
-            }
+              },
+              { rootMargin: '240px 0px' },
+            );
           });
 
           this._themeObserver = new MutationObserver(() => {
@@ -121,12 +117,8 @@ export function registerGithubHeatmap(Alpine) {
           this._themeObserver = null;
           if (this._themeFrame !== null) cancelAnimationFrame(this._themeFrame);
           this._themeFrame = null;
-          if (this._idleHandle !== null && 'cancelIdleCallback' in window) {
-            window.cancelIdleCallback(this._idleHandle);
-          }
-          this._idleHandle = null;
-          if (this._loadTimer !== null) window.clearTimeout(this._loadTimer);
-          this._loadTimer = null;
+          this._stopObserve?.();
+          this._stopObserve = null;
           if (this._preloader) {
             this._preloader.onload = null;
             this._preloader.onerror = null;
@@ -526,48 +518,65 @@ export function registerSteamCard(Alpine) {
             _initialized: false,
             _destroyed: false,
             _abortController: null,
+            _stopObserve: null,
 
-            async init() {
+            init() {
               // 防止重复初始化
               if (this._initialized) return;
               this._initialized = true;
               this._destroyed = false;
+
+              const cachedProfile = steamCardCache.get("profile");
+              const cachedStats = steamCardCache.get("stats");
+              const cachedBadges = steamCardCache.get("badges");
+              if (cachedProfile && cachedStats && cachedBadges) {
+                this.profile = cachedProfile;
+                this.stats = cachedStats;
+                this.badges = cachedBadges;
+                const gameId = this.profile?.summary?.gameId || this.profile?.summary?.gameid;
+                if (this.profile?.playing && gameId) {
+                  this.gameHeaderUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`;
+                }
+                this.loading = false;
+                return;
+              }
+
+              // 未命中缓存时等卡片接近视口再请求 3 个接口（移动端隐藏侧栏不发请求）
+              this._stopObserve = observeNearViewport(
+                this.$el,
+                () => {
+                  this._stopObserve = null;
+                  if (!this._destroyed) void this.loadData();
+                },
+                { rootMargin: "240px 0px" },
+              );
+            },
+
+            async loadData() {
               const controller = new AbortController();
               this._abortController = controller;
 
               try {
-                // 尝试从缓存读取
                 const cachedProfile = steamCardCache.get("profile");
                 const cachedStats = steamCardCache.get("stats");
                 const cachedBadges = steamCardCache.get("badges");
+                const [profileRes, statsRes, badgesRes] = await Promise.all([
+                  cachedProfile
+                    ? Promise.resolve(cachedProfile)
+                    : fetchSteamCardEndpoint("/profile", controller.signal),
+                  cachedStats ? Promise.resolve(cachedStats) : fetchSteamCardEndpoint("/stats", controller.signal),
+                  cachedBadges ? Promise.resolve(cachedBadges) : fetchSteamCardEndpoint("/badges", controller.signal),
+                ]);
 
-                // 如果全部命中缓存，直接使用
-                if (cachedProfile && cachedStats && cachedBadges) {
-                  this.profile = cachedProfile;
-                  this.stats = cachedStats;
-                  this.badges = cachedBadges;
-                } else {
-                  // 否则请求 API
-                  const [profileRes, statsRes, badgesRes] = await Promise.all([
-                    cachedProfile
-                      ? Promise.resolve(cachedProfile)
-                      : fetchSteamCardEndpoint("/profile", controller.signal),
-                    cachedStats ? Promise.resolve(cachedStats) : fetchSteamCardEndpoint("/stats", controller.signal),
-                    cachedBadges ? Promise.resolve(cachedBadges) : fetchSteamCardEndpoint("/badges", controller.signal),
-                  ]);
+                if (controller.signal.aborted || this._destroyed) return;
+                this.profile = profileRes;
+                this.stats = statsRes;
+                this.badges = badgesRes;
 
-                  if (controller.signal.aborted || this._destroyed) return;
-                  this.profile = profileRes;
-                  this.stats = statsRes;
-                  this.badges = badgesRes;
+                if (profileRes) steamCardCache.set("profile", profileRes);
+                if (statsRes) steamCardCache.set("stats", statsRes);
+                if (badgesRes) steamCardCache.set("badges", badgesRes);
 
-                  // 写入缓存
-                  if (profileRes) steamCardCache.set("profile", profileRes);
-                  if (statsRes) steamCardCache.set("stats", statsRes);
-                  if (badgesRes) steamCardCache.set("badges", badgesRes);
-                }
-
-                // 设置游戏背景图
                 const gameId = this.profile?.summary?.gameId || this.profile?.summary?.gameid;
                 if (this.profile?.playing && gameId) {
                   this.gameHeaderUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`;
@@ -582,6 +591,8 @@ export function registerSteamCard(Alpine) {
 
             destroy() {
               this._destroyed = true;
+              this._stopObserve?.();
+              this._stopObserve = null;
               this._abortController?.abort();
               this._abortController = null;
             },
@@ -592,11 +603,19 @@ export function registerShopCard(Alpine) {
   Alpine.data("shopCard", () => ({
     _abortController: null,
     _coverController: null,
+    _stopObserve: null,
     _loaded: false,
     _destroyed: false,
 
     init() {
-      void this.load();
+      this._stopObserve = observeNearViewport(
+        this.$root,
+        () => {
+          this._stopObserve = null;
+          if (!this._destroyed) void this.load();
+        },
+        { rootMargin: "260px 0px" },
+      );
     },
 
     async load() {
@@ -632,6 +651,7 @@ export function registerShopCard(Alpine) {
         mountShopCovers({ content: host, signal: this._coverController.signal });
         this._loaded = true;
         root.hidden = false;
+        root.classList.add("sky-widget-reveal");
       } catch {
         // 商城可选：不可用或离页取消时保持静默隐藏。
       } finally {
@@ -641,6 +661,8 @@ export function registerShopCard(Alpine) {
 
     destroy() {
       this._destroyed = true;
+      this._stopObserve?.();
+      this._stopObserve = null;
       this._abortController?.abort();
       this._abortController = null;
       this._coverController?.abort();

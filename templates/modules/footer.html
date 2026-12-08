@@ -66,6 +66,8 @@
                   th:src="${theme.config.components.footer.brand_settings.brand_icon_image}"
                   th:alt="${#strings.isEmpty(theme.config.components.footer.brand_settings.custom_brand_title) ? site.title : theme.config.components.footer.brand_settings.custom_brand_title}"
                   class="h-full w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div>
@@ -269,6 +271,8 @@
                     src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png"
                     alt="公安备案"
                     class="h-3 w-3 opacity-40"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </th:block>
                 <span th:text="${theme.config.components.footer.copyright_settings.police_number}"></span>

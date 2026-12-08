@@ -24,6 +24,8 @@
             th:src="${project.spec.icon}"
             th:alt="${project.spec.displayName}"
             class="h-7 w-7 object-contain"
+            loading="lazy"
+            decoding="async"
           />
           <span
             th:if="${#strings.isEmpty(project.spec.icon)}"
@@ -61,6 +63,8 @@
             th:src="${project.spec.icon}"
             th:alt="${project.spec.displayName}"
             class="h-7 w-7 object-contain opacity-60 grayscale"
+            loading="lazy"
+            decoding="async"
           />
           <span
             th:if="${#strings.isEmpty(project.spec.icon)}"

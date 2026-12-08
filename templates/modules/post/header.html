@@ -12,7 +12,7 @@
     <!--/* 背景图片 */-->
     <div class="post-banner-cover absolute inset-0" data-sky-banner-art>
       <img th:if="${sharedBanner != true and !#strings.isEmpty(bannerPicture)}" class="w-full h-full object-cover object-center"
-        th:src="${bannerPicture}" data-sky-cover-image decoding="async" alt="">
+        th:src="${bannerPicture}" data-sky-cover-image loading="eager" fetchpriority="high" decoding="async" alt="">
 
       <!--/* 无图片时的渐变背景 */-->
       <div th:if="${#strings.isEmpty(bannerPicture)}"
@@ -72,7 +72,7 @@
                 class="flex items-center gap-2 group cursor-pointer" th:title="${post.owner.displayName}">
                 <div class="avatar" th:if="${post.owner.avatar != null}">
                   <div class="w-6 rounded-full group-hover:ring-2 group-hover:ring-primary/50 transition-all">
-                    <img th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}">
+                    <img th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" decoding="async">
                   </div>
                 </div>
                 <span th:text="${post.owner.displayName}"

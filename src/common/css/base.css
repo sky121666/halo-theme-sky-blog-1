@@ -585,7 +585,7 @@ html.theme-transitioning * {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(12px);
   }
 
   to {
@@ -599,10 +599,25 @@ html.theme-transitioning * {
   display: none !important;
 }
 
-/* Alpine 初始化后的渐入动画 - 细腻贝塞尔曲线 */
+/* Alpine 初始化后的渐入动画 - 短促克制曲线（仅在允许动态效果时启用位移） */
 [x-data]:not([x-cloak]) {
   --stagger-delay: 0ms;
-  animation: alpine-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay) both;
+  animation: sky-opacity-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [x-data]:not([x-cloak]) {
+    animation-name: alpine-fade-in;
+    animation-duration: 0.36s;
+  }
+
+  .heatmap-card[x-data]:not([x-cloak]) {
+    animation-name: alpine-scale-in;
+  }
+
+  .card[x-data]:not([x-cloak]) {
+    animation-name: alpine-slide-up;
+  }
 }
 
 /* Navigation and the server-rendered page frame are visible on first paint. */
@@ -614,38 +629,29 @@ html.theme-transitioning * {
   img[data-sky-art-pending] { visibility: hidden; }
 }
 
-/* 交错延迟 - 不同组件依次出现 */
+/* 交错延迟 - 步长 36ms，封顶 180ms 避免长列表尾项久等 */
 [x-data]:not([x-cloak]):nth-of-type(1) {
   --stagger-delay: 0ms;
 }
 
 [x-data]:not([x-cloak]):nth-of-type(2) {
-  --stagger-delay: 60ms;
+  --stagger-delay: 36ms;
 }
 
 [x-data]:not([x-cloak]):nth-of-type(3) {
-  --stagger-delay: 120ms;
+  --stagger-delay: 72ms;
 }
 
 [x-data]:not([x-cloak]):nth-of-type(4) {
-  --stagger-delay: 180ms;
+  --stagger-delay: 108ms;
 }
 
 [x-data]:not([x-cloak]):nth-of-type(5) {
-  --stagger-delay: 240ms;
+  --stagger-delay: 144ms;
 }
 
 [x-data]:not([x-cloak]):nth-of-type(n + 6) {
-  --stagger-delay: 300ms;
-}
-
-/* 不同类型组件使用不同动画 */
-.heatmap-card[x-data]:not([x-cloak]) {
-  animation-name: alpine-scale-in;
-}
-
-.card[x-data]:not([x-cloak]) {
-  animation-name: alpine-slide-up;
+  --stagger-delay: 180ms;
 }
 
 /* 修复：防止 body 或顶级容器应用 transform 动画导致 fixed 定位失效 (如 Live2D 看板娘) */
@@ -654,11 +660,45 @@ body[x-data]:not([x-cloak]) {
   transform: none !important;
 }
 
+@keyframes sky-opacity-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 异步懒加载区块就绪入场 */
+.sky-widget-reveal {
+  animation: sky-opacity-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-widget-reveal {
+    animation-name: sky-widget-rise;
+    animation-duration: 0.3s;
+  }
+}
+
+@keyframes sky-widget-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* 基础淡入（默认） */
 @keyframes alpine-fade-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 
   to {
@@ -671,45 +711,54 @@ body[x-data]:not([x-cloak]) {
 /* Lazy Animation System (Anti-Flicker)       */
 /* ========================================== */
 
-/* 初始状态：透明并下沉 */
+/* 初始状态：透明；仅在 no-preference 时叠加 12px 轻上浮，避免常驻 will-change 占显存 */
 .lazy-anim {
   opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 激活状态：显现并上浮 */
+@media (prefers-reduced-motion: no-preference) {
+  .lazy-anim {
+    transform: translateY(12px);
+    transition:
+      opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* 激活状态：显现并归位 */
 .lazy-anim.visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* 交错延迟 - 让列表元素依次出现 */
+/* 交错延迟 - 35ms 步长，封顶 210ms */
 .lazy-anim-stagger > *:nth-child(1) {
   transition-delay: 0ms;
 }
 
 .lazy-anim-stagger > *:nth-child(2) {
-  transition-delay: 50ms;
+  transition-delay: 35ms;
 }
 
 .lazy-anim-stagger > *:nth-child(3) {
-  transition-delay: 100ms;
+  transition-delay: 70ms;
 }
 
 .lazy-anim-stagger > *:nth-child(4) {
-  transition-delay: 150ms;
+  transition-delay: 105ms;
 }
 
 .lazy-anim-stagger > *:nth-child(5) {
-  transition-delay: 200ms;
+  transition-delay: 140ms;
 }
 
-.lazy-anim-stagger > *:nth-child(n + 6) {
-  transition-delay: 250ms;
+.lazy-anim-stagger > *:nth-child(6) {
+  transition-delay: 175ms;
+}
+
+.lazy-anim-stagger > *:nth-child(n + 7) {
+  transition-delay: 210ms;
 }
 
 /* Alpine 缩放淡入（热力图等大块内容） */
@@ -785,18 +834,29 @@ html.font-siyuan-songti body {
  * 图片懒加载优化 - 骨架屏 + 淡入效果
  * ==================================================*/
 
-/* 图片容器 - 防止布局抖动 */
+/* 图片容器 - 防止布局抖动（中性 oklab 混色适配 35 主题，加载完成后自动停播） */
 .img-lazy-container {
   position: relative;
   overflow: hidden;
   background: linear-gradient(
     90deg,
-    color-mix(in oklch, var(--color-base-content) 5%, transparent) 25%,
-    color-mix(in oklch, var(--color-base-content) 10%, transparent) 50%,
-    color-mix(in oklch, var(--color-base-content) 5%, transparent) 75%
+    color-mix(in oklab, var(--color-base-content) 4%, transparent) 25%,
+    color-mix(in oklab, var(--color-base-content) 9%, transparent) 50%,
+    color-mix(in oklab, var(--color-base-content) 4%, transparent) 75%
   );
   background-size: 200% 100%;
-  animation: img-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .img-lazy-container {
+    animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+.img-lazy-container:has(> img.loaded),
+.img-lazy-container.is-loaded {
+  animation: none;
+  background: transparent;
 }
 
 @keyframes img-skeleton-shimmer {
@@ -809,26 +869,40 @@ html.font-siyuan-songti body {
   }
 }
 
-/* 图片加载中状态 */
-img[loading="lazy"] {
+/* 图片懒加载淡入：仅对 JS 确认尚未加载完成的图片隐藏，已缓存图零闪烁且无 JS 环境可读 */
+img[loading="lazy"][data-sky-img="pending"]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
   opacity: 0;
-  transition: opacity 0.4s ease;
 }
 
-/* 图片加载完成 */
-img[loading="lazy"].loaded,
-img[loading="lazy"]:not([src=""]):not([src*="data:"]) {
+img[loading="lazy"][data-sky-img]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img[loading="lazy"][data-sky-img="pending"]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
+    transform: scale(1.015);
+  }
+
+  img[loading="lazy"][data-sky-img]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
+    transition:
+      opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+img[loading="lazy"][data-sky-img="ready"]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]),
+img[loading="lazy"].loaded:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
   opacity: 1;
 }
 
-/* 文章卡片封面图优化 */
-article img[loading="lazy"] {
-  background: color-mix(in oklch, var(--color-base-content) 5%, transparent);
+/* 文章卡片封面图占位底色 */
+article img[loading="lazy"]:not(.loaded) {
+  background: color-mix(in oklab, var(--color-base-content) 5%, transparent);
 }
 
 /* 头像图片 - 圆形骨架 */
 .avatar img[loading="lazy"]:not(.loaded) {
-  background: color-mix(in oklch, var(--color-base-content) 10%, transparent);
+  background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
 }
 
 /* 修复移动端底部布局问题 */
@@ -860,15 +934,15 @@ article img[loading="lazy"] {
 .moment-single-img-wrap img {
   display: block;
   transition:
-    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, filter;
+    opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .moment-single-img-wrap:hover img {
-    transform: scale(1.04);
-    filter: brightness(1.06);
+    transform: scale(1.03);
+    filter: brightness(1.05);
   }
 }
 
@@ -876,7 +950,7 @@ article img[loading="lazy"] {
 .moment-grid-item {
   position: relative;
   overflow: hidden;
-  background-color: color-mix(in oklch, var(--color-base-content) 6%, transparent);
+  background-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
   cursor: pointer;
 }
 
@@ -886,9 +960,9 @@ article img[loading="lazy"] {
   object-fit: cover;
   display: block;
   transition:
-    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, filter;
+    opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 极淡遮罩覆盖层 - 默认微暗，hover 后光感上升消失 */
@@ -897,15 +971,15 @@ article img[loading="lazy"] {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.06);
-  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   z-index: 1;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .moment-grid-item:hover img {
-    transform: scale(1.04);
-    filter: brightness(1.06);
+    transform: scale(1.03);
+    filter: brightness(1.05);
   }
 
   .moment-grid-item:hover::after {
@@ -914,13 +988,6 @@ article img[loading="lazy"] {
 }
 
 /* 暗色模式下亮度差异更小，避免过曝 */
-[data-color-scheme="dark"] .moment-grid-item img,
-[data-color-scheme="dark"] .moment-single-img-wrap img {
-  transition:
-    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 [data-color-scheme="dark"] .moment-grid-item::after {
   background: rgba(0, 0, 0, 0.12);
 }
@@ -1014,4 +1081,48 @@ article img[loading="lazy"] {
   .sky-shop-side-item,
   .sky-shop-side-name,
   .sky-shop-side-all { transition: none; }
+}
+
+/* 长列表与屏下独立区块跳过屏外布局与绘制（带 auto 记忆真实高度，回滚不抖动） */
+@supports (content-visibility: auto) {
+  footer[data-sky-footer] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+
+  #swup[data-page="moments"] article.card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
+  }
+
+  #swup[data-page="archives"] .archive-timeline > :is(section, div) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+
+  [data-links-view-panel="links"] > section,
+  [data-links-view-panel="links"] [data-link-group-section] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+  }
+
+  [data-index-content] [data-shop-home-showcase]:not([hidden]) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+  }
+
+  .sky-shop-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+
+  .bangumi-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+
+  .steam-game-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
+  }
 }

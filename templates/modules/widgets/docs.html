@@ -75,7 +75,7 @@
                       th:src="${project.spec.icon}"
                       th:alt="${project.spec.displayName}"
                       class="h-4 w-4 object-contain sm:h-5 sm:w-5"
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                     />
                     <span
                       th:if="${project.spec.icon == null or project.spec.icon.isEmpty()}"
@@ -133,7 +133,7 @@
                       th:src="${project.spec.icon}"
                       th:alt="${project.spec.displayName}"
                       class="h-4 w-4 object-contain grayscale sm:h-5 sm:w-5"
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                     />
                     <span
                       th:if="${project.spec.icon == null or project.spec.icon.isEmpty()}"
