@@ -42,6 +42,7 @@ const logicalChunks = [
   "modal-focus",
   "navigation-policy",
   "page",
+  "steam-api",
   "tab-indicator",
   "toc-utils",
   "widget-components",

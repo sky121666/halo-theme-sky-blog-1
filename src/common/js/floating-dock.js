@@ -60,12 +60,16 @@ export function createFloatingDock() {
     updateCurrentLink() {
       const current = new URL(window.location.href);
       for (const link of this.$el.querySelectorAll("[data-dock-site-link]")) {
-        const url = new URL(link.href);
-        if (url.origin === current.origin && url.pathname === current.pathname && url.search === current.search) {
-          link.setAttribute("aria-current", "page");
-        } else {
-          link.removeAttribute("aria-current");
+        try {
+          const url = new URL(link.href, current.origin);
+          if (url.origin === current.origin && url.pathname === current.pathname && url.search === current.search) {
+            link.setAttribute("aria-current", "page");
+            continue;
+          }
+        } catch {
+          // 忽略非法 href
         }
+        link.removeAttribute("aria-current");
       }
     },
 

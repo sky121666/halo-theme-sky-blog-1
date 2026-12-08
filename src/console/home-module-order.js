@@ -1,5 +1,5 @@
 import { getNode } from "@formkit/core";
-import { computed, defineComponent, h, nextTick, ref } from "vue";
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { keepControlVisible } from "./settings-order.js";
 
 export default defineComponent({
@@ -9,8 +9,43 @@ export default defineComponent({
     const picker = ref(null);
     const preview = ref(null);
     const announcement = ref("");
+    const disabled = ref(false);
     const options = computed(() => props.options || []);
-    const disabled = computed(() => getNode(props.fieldId)?.context?.disabled === true);
+    let boundNode;
+    let disabledReceipt;
+
+    function unbindNode() {
+      if (boundNode && disabledReceipt && typeof boundNode.off === "function") {
+        boundNode.off(disabledReceipt);
+      }
+      boundNode = undefined;
+      disabledReceipt = undefined;
+    }
+
+    function readDisabled(node) {
+      return node?.context?.disabled === true || node?.props?.disabled === true;
+    }
+
+    function bindFieldNode(fieldId) {
+      unbindNode();
+      const node = fieldId ? getNode(fieldId) : undefined;
+      disabled.value = readDisabled(node);
+      if (node && typeof node.on === "function") {
+        boundNode = node;
+        disabledReceipt = node.on("prop:disabled", () => {
+          disabled.value = readDisabled(node);
+        });
+      }
+    }
+
+    watch(() => props.fieldId, bindFieldNode, { immediate: true });
+    onMounted(() => {
+      if (!boundNode && props.fieldId) {
+        void nextTick(() => bindFieldNode(props.fieldId));
+      }
+    });
+    onBeforeUnmount(unbindNode);
+
     const labels = computed(() => new Map(options.value.map(({ value, label }) => [value, label])));
     const selected = computed(() => {
       if (!Array.isArray(props.selected)) return [];
@@ -22,7 +57,8 @@ export default defineComponent({
 
     function update(order, index, control) {
       const field = getNode(props.fieldId);
-      if (!field || disabled.value) return;
+      if (!boundNode && field) bindFieldNode(props.fieldId);
+      if (!field || disabled.value || readDisabled(field)) return;
       void field.input(order, false);
       void nextTick(() => {
         const rows = list.value?.children;

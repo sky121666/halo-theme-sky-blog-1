@@ -2,7 +2,7 @@ import{t as Te}from"./chunks/modal-focus-3.0.7-cs2.js";import{t as N}from"./chun
       <div class="emoji-selector-content">
         <div class="emoji-grid">
           ${o.map(l=>`
-            <button class="emoji-item" data-emoji="${l}" title="${l}">
+            <button type="button" class="emoji-item" data-emoji="${l}" title="${l}">
               ${l}
             </button>
           `).join("")}

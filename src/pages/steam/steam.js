@@ -13,85 +13,16 @@ import './steam.css';
 import { skyDebug } from '../../common/js/debug.js';
 import { fetchWithTimeout } from '../../common/js/http.js';
 import { createPage } from "../../common/js/page.js";
+import { expandSteamFallbackUrls, fetchSteamCached } from '../../common/js/steam-api.js';
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
 
-// 缓存配置（与侧边栏 steamCard 共用 sky_steam_cache 前缀，避免重复拉取 /profile、/stats、/badges）
-const CACHE_KEY = 'sky_steam_cache';
-const CACHE_TTL = 3 * 60 * 1000; // 3分钟
-const API_BASES = [
-  '/apis/api.steam.timxs.com/v1alpha1',
-  '/apis/api.steam.halo.run/v1alpha1'
-];
-
 /**
- * 缓存管理
+ * API 请求封装（复用共享 sky_steam_cache 与双命名空间回退）
  */
-const cache = {
-  get(key) {
-    const storageKey = `${CACHE_KEY}_${key}`;
-    try {
-      const data = localStorage.getItem(storageKey);
-      if (!data) return null;
-      const parsed = JSON.parse(data);
-      if (!parsed || typeof parsed !== 'object' || !Number.isFinite(parsed.expiry) || Date.now() > parsed.expiry) {
-        localStorage.removeItem(storageKey);
-        return null;
-      }
-      return parsed.value;
-    } catch {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {
-        // 忽略隐私模式等存储异常
-      }
-      return null;
-    }
-  },
-  set(key, value) {
-    try {
-      localStorage.setItem(`${CACHE_KEY}_${key}`, JSON.stringify({
-        value,
-        expiry: Date.now() + CACHE_TTL
-      }));
-    } catch {
-      // 忽略缓存写入失败
-    }
-  }
-};
-
-/**
- * API 请求封装
- */
-async function fetchAPI(endpoint, useCache = true, signal) {
-  const cacheKey = endpoint.replace(/^\/+/, '').replace(/[^a-z0-9]/gi, '_');
-
-  if (useCache) {
-    const cached = cache.get(cacheKey);
-    if (cached) return cached;
-  }
-
-  const data = await fetchSteamEndpoint(endpoint, signal);
-  if (useCache) cache.set(cacheKey, data);
-  return data;
-}
-
-async function fetchSteamEndpoint(endpoint, signal) {
-  let lastError;
-
-  for (const base of API_BASES) {
-    if (signal?.aborted) throw signal.reason;
-    try {
-      const response = await fetchWithTimeout(`${base}${endpoint}`, { signal }, 12000);
-      if (response.ok) return await response.json();
-      lastError = new Error(`API error: ${response.status}`);
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  throw lastError || new Error('Steam API unavailable');
+function fetchAPI(endpoint, useCache = true, signal) {
+  return fetchSteamCached(endpoint, { useCache, signal });
 }
 
 /**
@@ -409,10 +340,7 @@ async function fetchHeatmapData(baseUrl, days, signal) {
     return `${year}-${month}-${day}`;
   };
 
-  const urls = [baseUrl];
-  if (baseUrl.includes('/apis/api.steam.halo.run/')) {
-    urls.push(baseUrl.replace('/apis/api.steam.halo.run/', '/apis/api.steam.timxs.com/'));
-  }
+  const urls = expandSteamFallbackUrls(baseUrl);
 
   let lastError;
   for (const apiUrl of urls) {

@@ -83,8 +83,10 @@ export function mountSettingsArrays(form) {
   const { signal } = listeners;
   let modalObserver;
   let modalFrame;
+  let modalTimeout;
   let disposeModalOrder;
   let removeFrame;
+  let cardsFrame;
 
   function syncCards() {
     const menus = new Map(
@@ -125,6 +127,8 @@ export function mountSettingsArrays(form) {
   function stopWatchingDialog() {
     modalObserver?.disconnect();
     cancelAnimationFrame(modalFrame);
+    clearTimeout(modalTimeout);
+    modalTimeout = undefined;
     modalObserver = undefined;
     disposeModalOrder?.();
     disposeModalOrder = undefined;
@@ -133,12 +137,18 @@ export function mountSettingsArrays(form) {
   function watchDialog(trigger, list) {
     const index = [...list.querySelectorAll(cardSelector)].indexOf(trigger);
     let dialog;
+    const attachDialog = () => {
+      if (dialog) return true;
+      dialog = ownerDocument.querySelector(editorSelector);
+      if (!dialog) return false;
+      clearTimeout(modalTimeout);
+      modalTimeout = undefined;
+      disposeModalOrder = mountKeyboardOrder(dialog.querySelector("form"));
+      return true;
+    };
     modalObserver = new MutationObserver(() => {
-      if (!dialog) {
-        dialog = ownerDocument.querySelector(editorSelector);
-        if (dialog) disposeModalOrder = mountKeyboardOrder(dialog.querySelector("form"));
-      }
-      if (!dialog || dialog.isConnected) return;
+      if (!attachDialog()) return;
+      if (dialog.isConnected) return;
 
       stopWatchingDialog();
       modalFrame = requestAnimationFrame(() => {
@@ -151,9 +161,11 @@ export function mountSettingsArrays(form) {
       });
     });
     modalObserver.observe(ownerDocument.body, { subtree: true, childList: true });
-    modalFrame = requestAnimationFrame(() => {
-      if (!dialog) stopWatchingDialog();
-    });
+    if (!attachDialog()) {
+      modalTimeout = setTimeout(() => {
+        if (!attachDialog()) stopWatchingDialog();
+      }, 400);
+    }
   }
 
   function focusAfterRemoval(trigger, list) {
@@ -206,7 +218,14 @@ export function mountSettingsArrays(form) {
     { signal },
   );
 
-  const cardsObserver = new MutationObserver(syncCards);
+  const scheduleSyncCards = () => {
+    if (cardsFrame !== undefined) return;
+    cardsFrame = requestAnimationFrame(() => {
+      cardsFrame = undefined;
+      if (form.isConnected) syncCards();
+    });
+  };
+  const cardsObserver = new MutationObserver(scheduleSyncCards);
   cardsObserver.observe(form, { childList: true, characterData: true, subtree: true });
   syncCards();
   const disposeOrder = mountKeyboardOrder(form);
@@ -214,6 +233,8 @@ export function mountSettingsArrays(form) {
   return () => {
     listeners.abort();
     cardsObserver.disconnect();
+    cancelAnimationFrame(cardsFrame);
+    cardsFrame = undefined;
     disposeOrder?.();
     stopWatchingDialog();
     cancelAnimationFrame(removeFrame);

@@ -26,8 +26,14 @@ export function mountDetail({ content, signal }) {
 function restoreCatalogLink(root) {
   const link = root.querySelector(".sky-shop-detail__top a.sky-shop-crumb");
   if (!link || !document.referrer) return;
-  const from = new URL(document.referrer);
-  const target = new URL(link.href);
+  let from;
+  let target;
+  try {
+    from = new URL(document.referrer);
+    target = new URL(link.href, window.location.href);
+  } catch {
+    return;
+  }
   const sameCatalog = from.pathname.replace(/\/$/, "") === target.pathname.replace(/\/$/, "");
   if (from.origin !== target.origin || !sameCatalog) return;
   const size = from.searchParams.get("size");

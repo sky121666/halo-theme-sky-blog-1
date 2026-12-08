@@ -201,6 +201,7 @@ export function ncmLyricsCapsule() {
       view.stopFollow();
       if (tab === "queue") this.queueRequested = true;
       this.$nextTick(() => {
+        if (life.signal.aborted) return;
         this.paint();
         if (tab !== this.tab || this.shape !== "expanded") return;
         if (tab === "lyrics" && !this.browsing) view.center();
@@ -224,6 +225,7 @@ export function ncmLyricsCapsule() {
       const preserved = cursorId ? this.queue.findIndex(song => song.id === cursorId) : -1;
       this.queueCursor = preserved >= 0 ? preserved : Math.max(0, this.index);
       if (this.shape === "expanded" && this.tab === "queue" && !queueVisited && this.queue.length) this.$nextTick(() => {
+        if (life.signal.aborted) return;
         if (this.shape === "expanded" && this.tab === "queue" && !queueVisited) this.centerQueue();
       });
     },

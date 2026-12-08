@@ -134,13 +134,23 @@ export function mountKeyboardOrder(root) {
     { capture: true, signal },
   );
 
+  let syncFrame;
   const sync = () => root.querySelectorAll(listSelector).forEach(syncOrder);
-  const observer = new MutationObserver(sync);
+  const scheduleSync = () => {
+    if (syncFrame !== undefined) return;
+    syncFrame = requestAnimationFrame(() => {
+      syncFrame = undefined;
+      if (root.isConnected) sync();
+    });
+  };
+  const observer = new MutationObserver(scheduleSync);
   observer.observe(root, { childList: true, subtree: true, characterData: true });
   sync();
   return () => {
     controller.abort();
     observer.disconnect();
+    cancelAnimationFrame(syncFrame);
+    syncFrame = undefined;
     cancelAnimationFrame(frame);
   };
 }

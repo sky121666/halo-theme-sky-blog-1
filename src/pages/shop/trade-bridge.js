@@ -116,12 +116,29 @@ function holdButtonWidth(button, signal) {
 const RECEIVE_TIMEOUT_MS = 15_000;
 
 function readCurrentOrder() {
-  const target = (location.pathname || "/") + (location.search || "");
+  const rawPath = location.pathname || "/";
+  const safePath = rawPath.startsWith("/") && !rawPath.startsWith("//") ? rawPath : "/";
+  const target = safePath + (location.search || "");
   if (typeof location.replace === "function") {
     location.replace(target);
   } else {
     location.reload();
   }
+}
+
+function resolveSameOriginAction(form) {
+  const attr = typeof form.getAttribute === "function" ? form.getAttribute("action") : null;
+  const raw = (attr ?? (typeof form.action === "string" ? form.action : "")).trim();
+  if (!raw || raw.startsWith("//")) return null;
+  if (location.origin) {
+    try {
+      const parsed = new URL(raw, location.origin);
+      return parsed.origin === location.origin ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  return raw.startsWith("/") ? raw : null;
 }
 
 function mountOrderReceive(root, signal) {
@@ -183,6 +200,12 @@ function mountOrderReceive(root, signal) {
       return;
     }
 
+    const actionUrl = resolveSameOriginAction(form);
+    if (!actionUrl) {
+      requireRefresh("请刷新页面后再确认收货。");
+      return;
+    }
+
     const attempt = ++activeAttempt;
     const requestController = new AbortController();
     activeController = requestController;
@@ -196,7 +219,7 @@ function mountOrderReceive(root, signal) {
     }, RECEIVE_TIMEOUT_MS);
 
     try {
-      const response = await fetch(form.action, {
+      const response = await fetch(actionUrl, {
         method: "POST",
         credentials: "same-origin",
         redirect: "error",

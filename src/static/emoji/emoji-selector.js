@@ -53,7 +53,7 @@ class EmojiSelector {
       <div class="emoji-selector-content">
         <div class="emoji-grid">
           ${EMOJI_DATA.map(emoji => `
-            <button class="emoji-item" data-emoji="${emoji}" title="${emoji}">
+            <button type="button" class="emoji-item" data-emoji="${emoji}" title="${emoji}">
               ${emoji}
             </button>
           `).join('')}

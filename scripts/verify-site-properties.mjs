@@ -563,8 +563,9 @@ test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及
     "https://example.test/photos?page=2",
   );
   assert.equal(/\bprimaryMenu\.menuItems\b/.test(navHtml), false, "nav.html must not use unguarded primaryMenu.menuItems");
-  assert.ok(readText("src/pages/steam/steam.js").includes("'sky_steam_cache'"), "steam.js must share sky_steam_cache");
-  assert.ok(readText("src/common/js/widget-components.js").includes('"sky_steam_cache"'), "widget-components.js must share sky_steam_cache");
+  assert.ok(readText("src/common/js/steam-api.js").includes('"sky_steam_cache"'), "steam-api.js must define shared sky_steam_cache");
+  assert.ok(readText("src/pages/steam/steam.js").includes("steam-api.js"), "steam.js must reuse steam-api.js");
+  assert.ok(readText("src/common/js/widget-components.js").includes("steam-api.js"), "widget-components.js must reuse steam-api.js");
 });
 
 test("SITE-PBT 15. Swup localQueryKeys 与页面局部状态键一致且保留外部查询参数 (200 cases)", () => {
@@ -746,6 +747,7 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     }
   }
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login.html")), false, "login.html links should use .auth-link");
+  assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login_local.html")), false, "login_local.html links should use .auth-link");
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/signup.html")), false, "signup.html links should use .auth-link");
 });
 

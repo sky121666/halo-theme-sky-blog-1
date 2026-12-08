@@ -341,6 +341,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
       var canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
       var ctx = canvas.getContext('2d');
+      if (!ctx) return defaultHex;
       ctx.fillStyle = colorStr;
       ctx.fillRect(0, 0, 1, 1);
       var data = ctx.getImageData(0, 0, 1, 1).data;
@@ -352,52 +353,90 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
       return defaultHex;
     }
   }
+
+  function normalizeStatsHost(rawHost) {
+    const trimmed = String(rawHost || '').trim().replace(/\/+$/, '');
+    if (!trimmed) return '';
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href.replace(/\/+$/, '') : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function cleanConfigString(raw) {
+    const value = raw ? String(raw).trim() : '';
+    return value && value !== 'null' && value !== 'undefined' ? value : '';
+  }
+
+  function readThemeHexColors() {
+    const probe = document.getElementById('about-color-probe');
+    let primaryHex = '1f2937';
+    let textHex = '6b7280';
+    if (probe) {
+      const computed = getComputedStyle(probe);
+      primaryHex = colorToHex(computed.backgroundColor, primaryHex);
+      textHex = colorToHex(computed.color, textHex);
+    }
+    return { primaryHex, textHex };
+  }
+
+  function buildGitHubCardUrls(cfg, primaryHex, textHex) {
+    const username = encodeURIComponent(String(cfg.username).trim());
+    const localeValue = cleanConfigString(cfg.locale);
+    const themeValue = cleanConfigString(cfg.theme);
+    const hasCustomTheme = Boolean(themeValue);
+    const localeParam = localeValue ? '&locale=' + encodeURIComponent(localeValue) : '';
+    const host = normalizeStatsHost(cfg.statsHost);
+    const heatmapUrl = 'https://ghchart.rshah.org/' + primaryHex + '/' + username;
+
+    if (!host) {
+      return { heatmapUrl, statsUrl: '', langsUrl: '', hasCustomTheme };
+    }
+
+    const themeSuffix = hasCustomTheme
+      ? '&theme=' + encodeURIComponent(themeValue)
+      : '&theme=transparent&title_color=' + primaryHex + '&text_color=' + textHex + '&bg_color=00000000';
+    const statsThemeSuffix = hasCustomTheme
+      ? themeSuffix
+      : '&theme=transparent&title_color=' + primaryHex + '&icon_color=' + primaryHex + '&text_color=' + textHex + '&bg_color=00000000';
+
+    return {
+      heatmapUrl,
+      statsUrl: host + '/api?username=' + username + '&show_icons=true&hide_border=true' + localeParam + statsThemeSuffix,
+      langsUrl: host + '/api/top-langs/?username=' + username + '&layout=compact&hide_border=true' + localeParam + themeSuffix,
+      hasCustomTheme,
+    };
+  }
   
   // 更新 GitHub 卡片颜色（供主题切换时调用）
   SF.updateGitHubColors = function() {
     const cfg = document.querySelector("[data-about-github]")?.dataset;
     if (!cfg || !cfg.username) return;
     
-    // 获取当前主题颜色
-    const probe = document.getElementById('about-color-probe');
-    let primaryHex = '1f2937';
-    let textHex = '6b7280';
-    
-    if (probe) {
-      primaryHex = colorToHex(getComputedStyle(probe).backgroundColor, primaryHex);
-      textHex = colorToHex(getComputedStyle(probe).color, textHex);
-    }
+    const { primaryHex, textHex } = readThemeHexColors();
+    const { heatmapUrl, statsUrl, langsUrl, hasCustomTheme } = buildGitHubCardUrls(cfg, primaryHex, textHex);
 
     // 热力图始终跟随站点主色（与 initGitHub 保持一致）
     const heatmapImg = document.querySelector('.github-heatmap-img');
     if (heatmapImg) {
-      heatmapImg.src = 'https://ghchart.rshah.org/' + primaryHex + '/' + cfg.username;
+      heatmapImg.src = heatmapUrl;
     }
 
     // 检查 Stats/Langs 卡片是否使用自定义主题
-    var themeValue = cfg.theme ? String(cfg.theme).trim() : '';
-    var hasCustomTheme = themeValue && themeValue !== 'null' && themeValue !== 'undefined';
-    if (hasCustomTheme) return;
-    
-    var localeValue = cfg.locale ? String(cfg.locale).trim() : '';
-    var locale = (localeValue && localeValue !== 'null' && localeValue !== 'undefined') ? '&locale=' + localeValue : '';
+    if (hasCustomTheme || !statsUrl) return;
     
     // 更新 Stats 卡片
     const statsImg = document.getElementById('github-stats-img');
     if (statsImg) {
-      statsImg.src = cfg.statsHost + '/api?username=' + cfg.username + 
-        '&show_icons=true&hide_border=true' + locale +
-        '&theme=transparent&title_color=' + primaryHex + 
-        '&icon_color=' + primaryHex + '&text_color=' + textHex + '&bg_color=00000000';
+      statsImg.src = statsUrl;
     }
     
     // 更新 Langs 卡片
     const langsImg = document.getElementById('github-langs-img');
     if (langsImg) {
-      langsImg.src = cfg.statsHost + '/api/top-langs/?username=' + cfg.username + 
-        '&layout=compact&hide_border=true' + locale +
-        '&theme=transparent&title_color=' + primaryHex + 
-        '&text_color=' + textHex + '&bg_color=00000000';
+      langsImg.src = langsUrl;
     }
   };
   
@@ -406,15 +445,8 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     const cfg = document.querySelector("[data-about-github]")?.dataset;
     if (!cfg || !cfg.username) return;
 
-    // 获取主题颜色
-    const probe = document.getElementById('about-color-probe');
-    let primaryHex = '1f2937';
-    let textHex = '6b7280';
-    
-    if (probe) {
-      primaryHex = colorToHex(getComputedStyle(probe).backgroundColor, primaryHex);
-      textHex = colorToHex(getComputedStyle(probe).color, textHex);
-    }
+    const { primaryHex, textHex } = readThemeHexColors();
+    const { heatmapUrl, statsUrl, langsUrl } = buildGitHubCardUrls(cfg, primaryHex, textHex);
 
     // GitHub 贡献热力图
     if (container) {
@@ -431,49 +463,19 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
           if (loading) loading.innerHTML = '<span style="opacity:0.6;">加载失败</span>';
         };
         
-        img.src = 'https://ghchart.rshah.org/' + primaryHex + '/' + cfg.username;
+        img.src = heatmapUrl;
       }
     }
 
-    // 构建公共参数
-    var localeValue = cfg.locale ? String(cfg.locale).trim() : '';
-    var locale = (localeValue && localeValue !== 'null' && localeValue !== 'undefined') ? '&locale=' + localeValue : '';
-    
-    var themeValue = cfg.theme ? String(cfg.theme).trim() : '';
-    var hasCustomTheme = themeValue && themeValue !== 'null' && themeValue !== 'undefined';
-    
     // GitHub Stats 卡片
     const statsImg = document.getElementById('github-stats-img');
     const langsImg = document.getElementById('github-langs-img');
     
-    if (statsImg) {
-      var statsUrl = cfg.statsHost + '/api?username=' + cfg.username + 
-        '&show_icons=true&hide_border=true' + locale;
-      
-      if (hasCustomTheme) {
-        statsUrl += '&theme=' + themeValue;
-      } else {
-        statsUrl += '&theme=transparent' +
-          '&title_color=' + primaryHex + 
-          '&icon_color=' + primaryHex + 
-          '&text_color=' + textHex + 
-          '&bg_color=00000000';
-      }
+    if (statsImg && statsUrl) {
       statsImg.src = statsUrl;
     }
     
-    if (langsImg) {
-      var langsUrl = cfg.statsHost + '/api/top-langs/?username=' + cfg.username + 
-        '&layout=compact&hide_border=true' + locale;
-      
-      if (hasCustomTheme) {
-        langsUrl += '&theme=' + themeValue;
-      } else {
-        langsUrl += '&theme=transparent' +
-          '&title_color=' + primaryHex + 
-          '&text_color=' + textHex + 
-          '&bg_color=00000000';
-      }
+    if (langsImg && langsUrl) {
       langsImg.src = langsUrl;
     }
     

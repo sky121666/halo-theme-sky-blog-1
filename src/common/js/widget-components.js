@@ -1,5 +1,6 @@
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
 import { fetchWithTimeout } from './http.js';
+import { fetchSteamOptional, steamCache, steamGameHeaderUrl } from './steam-api.js';
 import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
 
 export function registerGithubHeatmap(Alpine) {
@@ -56,6 +57,7 @@ export function registerGithubHeatmap(Alpine) {
           const canvas = document.createElement('canvas');
           canvas.width = canvas.height = 1;
           const ctx = canvas.getContext('2d');
+          if (!ctx) return '6366f1';
           ctx.fillStyle = color;
           ctx.fillRect(0, 0, 1, 1);
           const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
@@ -63,7 +65,7 @@ export function registerGithubHeatmap(Alpine) {
         },
 
         getImageUrl() {
-          return `https://ghchart.rshah.org/${this.getPrimaryHex()}/${this.username}`;
+          return `https://ghchart.rshah.org/${this.getPrimaryHex()}/${encodeURIComponent(this.username)}`;
         },
 
         loadImage() {
@@ -102,8 +104,12 @@ export function registerGithubHeatmap(Alpine) {
 
         updateImageSrc() {
           if (this._destroyed) return;
+          if (this._preloader) {
+            this.loadImage();
+            return;
+          }
           const img = this.$refs.img;
-          if (img && !this.error) {
+          if (img && !this.error && !this.loading) {
             img.src = this.getImageUrl();
           }
         },
@@ -218,6 +224,7 @@ export function registerArticleHeatmap(Alpine) {
                 const canvas = document.createElement('canvas');
                 canvas.width = canvas.height = 1;
                 const ctx = canvas.getContext('2d');
+                if (!ctx) return 'rgba(128,128,128,0.1)';
                 ctx.fillStyle = color;
                 ctx.fillRect(0, 0, 1, 1);
                 const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
@@ -409,10 +416,15 @@ export function registerArticleHeatmap(Alpine) {
             handleClick(cell) {
               const dateStr = cell.getAttribute('data-date');
               const count = parseInt(cell.getAttribute('data-count') || '0');
-              if (count > 0) {
-                const target = new URL(this.$el.dataset.archivesBase || '/archives', window.location.origin);
-                target.searchParams.set('date', dateStr);
-                window.location.href = target.href;
+              if (count > 0 && dateStr) {
+                try {
+                  const target = new URL(this.$el.dataset.archivesBase || '/archives', window.location.origin);
+                  if (target.origin !== window.location.origin) return;
+                  target.searchParams.set('date', dateStr);
+                  window.location.href = target.href;
+                } catch {
+                  // 忽略非法归档路径配置
+                }
               }
             },
 
@@ -461,61 +473,6 @@ export function registerArticleHeatmap(Alpine) {
           }));
 }
 
-const STEAM_CARD_CACHE_KEY = "sky_steam_cache";
-const STEAM_CARD_CACHE_TTL = 3 * 60 * 1000; // 3分钟
-const STEAM_API_BASES = ["/apis/api.steam.timxs.com/v1alpha1", "/apis/api.steam.halo.run/v1alpha1"];
-
-async function fetchSteamCardEndpoint(endpoint, signal) {
-  for (const base of STEAM_API_BASES) {
-    if (signal?.aborted) return null;
-    try {
-      const response = await fetchWithTimeout(`${base}${endpoint}`, { signal }, 12000);
-      if (response.ok) return await response.json();
-    } catch (error) {
-      if (signal?.aborted) return null;
-      if (error?.name === "AbortError") return null;
-      // TimeoutError 或网络错误时继续尝试下一个命名空间
-    }
-  }
-  return null;
-}
-
-const steamCardCache = {
-  get(key) {
-    const storageKey = `${STEAM_CARD_CACHE_KEY}_${key}`;
-    try {
-      const data = localStorage.getItem(storageKey);
-      if (!data) return null;
-      const parsed = JSON.parse(data);
-      if (!parsed || typeof parsed !== "object" || !Number.isFinite(parsed.expiry) || Date.now() > parsed.expiry) {
-        localStorage.removeItem(storageKey);
-        return null;
-      }
-      return parsed.value;
-    } catch {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {
-        // 忽略存储不可用
-      }
-      return null;
-    }
-  },
-  set(key, value) {
-    try {
-      localStorage.setItem(
-        `${STEAM_CARD_CACHE_KEY}_${key}`,
-        JSON.stringify({
-          value,
-          expiry: Date.now() + STEAM_CARD_CACHE_TTL,
-        }),
-      );
-    } catch {
-      // 忽略缓存写入失败
-    }
-  },
-};
-
 export function registerSteamCard(Alpine) {
   Alpine.data("steamCard", () => ({
             loading: true,
@@ -534,16 +491,16 @@ export function registerSteamCard(Alpine) {
               this._initialized = true;
               this._destroyed = false;
 
-              const cachedProfile = steamCardCache.get("profile");
-              const cachedStats = steamCardCache.get("stats");
-              const cachedBadges = steamCardCache.get("badges");
+              const cachedProfile = steamCache.get("profile");
+              const cachedStats = steamCache.get("stats");
+              const cachedBadges = steamCache.get("badges");
               if (cachedProfile && cachedStats && cachedBadges) {
                 this.profile = cachedProfile;
                 this.stats = cachedStats;
                 this.badges = cachedBadges;
                 const gameId = this.profile?.summary?.gameId || this.profile?.summary?.gameid;
                 if (this.profile?.playing && gameId) {
-                  this.gameHeaderUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`;
+                  this.gameHeaderUrl = steamGameHeaderUrl(gameId);
                 }
                 this.loading = false;
                 return;
@@ -565,15 +522,15 @@ export function registerSteamCard(Alpine) {
               this._abortController = controller;
 
               try {
-                const cachedProfile = steamCardCache.get("profile");
-                const cachedStats = steamCardCache.get("stats");
-                const cachedBadges = steamCardCache.get("badges");
+                const cachedProfile = steamCache.get("profile");
+                const cachedStats = steamCache.get("stats");
+                const cachedBadges = steamCache.get("badges");
                 const [profileRes, statsRes, badgesRes] = await Promise.all([
                   cachedProfile
                     ? Promise.resolve(cachedProfile)
-                    : fetchSteamCardEndpoint("/profile", controller.signal),
-                  cachedStats ? Promise.resolve(cachedStats) : fetchSteamCardEndpoint("/stats", controller.signal),
-                  cachedBadges ? Promise.resolve(cachedBadges) : fetchSteamCardEndpoint("/badges", controller.signal),
+                    : fetchSteamOptional("/profile", controller.signal),
+                  cachedStats ? Promise.resolve(cachedStats) : fetchSteamOptional("/stats", controller.signal),
+                  cachedBadges ? Promise.resolve(cachedBadges) : fetchSteamOptional("/badges", controller.signal),
                 ]);
 
                 if (controller.signal.aborted || this._destroyed) return;
@@ -581,13 +538,13 @@ export function registerSteamCard(Alpine) {
                 this.stats = statsRes;
                 this.badges = badgesRes;
 
-                if (profileRes) steamCardCache.set("profile", profileRes);
-                if (statsRes) steamCardCache.set("stats", statsRes);
-                if (badgesRes) steamCardCache.set("badges", badgesRes);
+                if (profileRes) steamCache.set("profile", profileRes);
+                if (statsRes) steamCache.set("stats", statsRes);
+                if (badgesRes) steamCache.set("badges", badgesRes);
 
                 const gameId = this.profile?.summary?.gameId || this.profile?.summary?.gameid;
                 if (this.profile?.playing && gameId) {
-                  this.gameHeaderUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${gameId}/header.jpg`;
+                  this.gameHeaderUrl = steamGameHeaderUrl(gameId);
                 }
               } catch {
                 // Silent fail
