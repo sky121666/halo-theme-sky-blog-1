@@ -207,6 +207,7 @@ export function mountHomeShowcase({ content, signal }) {
       showcase.append(document.importNode(fragment.content, true));
       showcase.hidden = false;
       showcase.classList.add("sky-widget-reveal");
+      showcase.dispatchEvent(new CustomEvent("sky:shop-home-ready", { bubbles: false }));
     } catch {
       // Shop is optional and its status can change between the two requests.
     } finally {

@@ -12,6 +12,360 @@ const page = createPage();
 export const { mount, registerAlpine } = page;
 
 page.onMount(mountHomeShowcase);
+page.onMount(({ content, signal }) => {
+  const host = content.querySelector("[data-shop-home-showcase]");
+  if (!host) return;
+  const setup = () => {
+    const root = host.querySelector("[data-hshop-root]");
+    if (!root || root.dataset.hshopBound === "true" || signal.aborted) return;
+    root.dataset.hshopBound = "true";
+
+    const items = [...root.querySelectorAll("[data-hshop-item]")];
+    const media = root.querySelector("[data-hshop-media]");
+    const mediaLink = root.querySelector("[data-hshop-media-link]");
+    const heroImg = root.querySelector("[data-hshop-hero-img]");
+    const emptyEl = root.querySelector("[data-hshop-empty]");
+    const tagEl = root.querySelector("[data-hshop-tag]");
+    const photoCountEl = root.querySelector("[data-hshop-photo-count]");
+    const photoTextEl = root.querySelector("[data-hshop-photo-text]");
+    const photoPrev = root.querySelector("[data-hshop-photo-prev]");
+    const photoNext = root.querySelector("[data-hshop-photo-next]");
+    const dotsEl = root.querySelector("[data-hshop-dots]");
+    const infoEl = root.querySelector("[data-hshop-info]");
+    const titleEl = root.querySelector("[data-hshop-title]");
+    const descEl = root.querySelector("[data-hshop-desc]");
+    const priceEl = root.querySelector("[data-hshop-price]");
+    const origEl = root.querySelector("[data-hshop-orig]");
+    const offEl = root.querySelector("[data-hshop-off]");
+    const ctaEl = root.querySelector("[data-hshop-cta]");
+    const ctaLabel = root.querySelector("[data-hshop-cta-label]");
+    const ctaIcon = root.querySelector("[data-hshop-cta-icon]");
+    const curEl = root.querySelector("[data-hshop-cur]");
+    const prevBtn = root.querySelector("[data-hshop-prev]");
+    const nextBtn = root.querySelector("[data-hshop-next]");
+    const rail = root.querySelector("[data-hshop-rail]");
+    if (!items.length || !media || !heroImg) return;
+
+    const parsePhotos = (el) => {
+      const list = (el.dataset.photos || "").split(/\s+/).map((s) => s.trim()).filter(Boolean);
+      const unique = [...new Set(list)];
+      if (unique.length) return unique;
+      const thumbSrc = el.querySelector("img")?.getAttribute("src") || el.dataset.cover || "";
+      return thumbSrc ? [thumbSrc] : [];
+    };
+
+    const calcOff = (priceRaw, origRaw) => {
+      const p = Number(priceRaw);
+      const o = Number(origRaw);
+      if (!Number.isFinite(p) || !Number.isFinite(o) || !(o > 0) || !(o > p)) return "";
+      const pct = Math.round(((o - p) * 100) / o);
+      return pct >= 5 && pct <= 95 ? `-${pct}%` : "";
+    };
+
+    const records = items.map((el) => ({
+      el,
+      href: el.getAttribute("href") || "/shop/products",
+      title: el.dataset.title || "",
+      desc: el.dataset.desc || "",
+      type: el.dataset.type || "",
+      typeLabel: el.dataset.typeLabel || "精选商品",
+      price: el.dataset.price || "",
+      orig: el.dataset.orig || "",
+      off: calcOff(el.dataset.priceNum, el.dataset.origNum),
+      free: el.dataset.free === "true",
+      muted: el.dataset.muted === "true",
+      ownCover: el.dataset.ownCover === "true",
+      fallback: el.dataset.fallback || "",
+      photos: parsePhotos(el),
+    }));
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // 优先聚焦首件拥有多图或独立封面的商品，若全部为常规商品则默认第 1 件
+    let activeIdx = records.findIndex((r) => r.photos.length > 1);
+    if (activeIdx < 0) activeIdx = records.findIndex((r) => r.ownCover && !r.photos[0]?.startsWith("data:"));
+    if (activeIdx < 0) activeIdx = 0;
+    let photoIdx = 0;
+    let visible = true;
+    let hovered = false;
+    let focused = false;
+    let timer = null;
+    let imgAnim = null;
+    let infoAnim = null;
+    let suppressLinkUntil = 0;
+    const INTERVAL_MS = 5600;
+
+    const setAutoplayAttr = () => {
+      if (records.length < 2 || reduced.matches) {
+        delete root.dataset.autoplay;
+        return;
+      }
+      root.dataset.autoplay = visible && !hovered && !focused && !document.hidden ? "running" : "paused";
+    };
+
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = null;
+      setAutoplayAttr();
+      if (root.dataset.autoplay !== "running" || signal.aborted) return;
+      timer = window.setTimeout(() => {
+        if (!signal.aborted) selectProduct((activeIdx + 1) % records.length, 1, { animate: true, fromAuto: true });
+      }, INTERVAL_MS);
+    };
+
+    const restartProgress = (el) => {
+      const bar = el?.querySelector(".sky-hshop-progress");
+      if (!bar) return;
+      bar.style.animation = "none";
+      void bar.offsetWidth;
+      bar.style.removeProperty("animation");
+    };
+
+    const animateMedia = (dir) => {
+      if (reduced.matches || !heroImg.animate) return;
+      imgAnim?.cancel();
+      const shift = dir === 0 ? 0 : dir > 0 ? 14 : -14;
+      imgAnim = heroImg.animate(
+        [
+          { opacity: 0.28, transform: `translate3d(${shift}px, 0, 0) scale(1.022)` },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    };
+
+    const animateInfo = () => {
+      if (reduced.matches || !infoEl?.animate) return;
+      infoAnim?.cancel();
+      infoAnim = infoEl.animate(
+        [
+          { opacity: 0.45, transform: "translate3d(0, 6px, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    };
+
+    const renderPhoto = (rec, nextPhotoIdx, dir = 0, animate = false) => {
+      const total = rec.photos.length;
+      photoIdx = total ? (nextPhotoIdx + total) % total : 0;
+      const src = rec.photos[photoIdx] || "";
+      delete media.dataset.coverFit;
+      if (src) {
+        if (rec.fallback && photoIdx === 0 && src !== rec.fallback) heroImg.dataset.fallbackSrc = rec.fallback;
+        else delete heroImg.dataset.fallbackSrc;
+        heroImg.hidden = false;
+        if (emptyEl) emptyEl.hidden = true;
+        if (heroImg.getAttribute("src") !== src) {
+          // Halo 缩略图插件会给初始 SSR <img> 注入 srcset/sizes，换图时必须清除否则浏览器会继续显示旧图
+          heroImg.removeAttribute("srcset");
+          heroImg.removeAttribute("sizes");
+          media.dataset.coverState = "loading";
+          heroImg.src = src;
+        }
+        if (heroImg.complete) {
+          media.dataset.coverState = heroImg.naturalWidth > 0 ? "ready" : "failure";
+          if (heroImg.naturalWidth > 0 && Math.max(heroImg.naturalWidth, heroImg.naturalHeight) < 180) {
+            media.dataset.coverFit = "intrinsic";
+          }
+        }
+        if (animate) animateMedia(dir);
+      } else {
+        delete heroImg.dataset.fallbackSrc;
+        heroImg.removeAttribute("srcset");
+        heroImg.removeAttribute("sizes");
+        heroImg.removeAttribute("src");
+        heroImg.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
+        media.dataset.coverState = "missing";
+      }
+
+      const multiPhoto = total > 1;
+      if (photoCountEl) photoCountEl.hidden = !multiPhoto;
+      if (photoTextEl && multiPhoto) photoTextEl.textContent = `${photoIdx + 1} / ${total}`;
+      if (photoPrev) photoPrev.hidden = !multiPhoto;
+      if (photoNext) photoNext.hidden = !multiPhoto;
+      if (dotsEl) {
+        dotsEl.hidden = !multiPhoto;
+        if (multiPhoto) {
+          if (dotsEl.childElementCount !== total) {
+            dotsEl.replaceChildren();
+            for (let i = 0; i < total; i += 1) {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "sky-hshop-dot";
+              dot.setAttribute("aria-label", `查看第 ${i + 1} 张商品图`);
+              dot.dataset.photoIndex = String(i);
+              dotsEl.append(dot);
+            }
+          }
+          [...dotsEl.children].forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === photoIdx)));
+        }
+      }
+    };
+
+    const selectProduct = (nextIdx, dir = 1, { animate = true, fromAuto = false } = {}) => {
+      const total = records.length;
+      activeIdx = (nextIdx + total) % total;
+      const rec = records[activeIdx];
+      if (curEl) curEl.textContent = activeIdx + 1 < 10 ? `0${activeIdx + 1}` : String(activeIdx + 1);
+      if (tagEl) tagEl.textContent = rec.typeLabel;
+      if (mediaLink) {
+        mediaLink.href = rec.href;
+        mediaLink.setAttribute("aria-label", `查看 ${rec.title}`);
+      }
+      if (titleEl) {
+        titleEl.href = rec.href;
+        titleEl.textContent = rec.title;
+      }
+      if (descEl) {
+        descEl.textContent = rec.desc;
+        descEl.hidden = !rec.desc;
+      }
+      if (priceEl) {
+        priceEl.textContent = rec.price;
+        if (rec.free) priceEl.dataset.free = "true";
+        else delete priceEl.dataset.free;
+        if (rec.muted) priceEl.dataset.muted = "true";
+        else delete priceEl.dataset.muted;
+      }
+      if (origEl) {
+        origEl.textContent = rec.orig;
+        origEl.hidden = !rec.orig;
+      }
+      if (offEl) {
+        offEl.textContent = rec.off;
+        offEl.hidden = !rec.off;
+      }
+      if (ctaEl) ctaEl.href = rec.href;
+      if (ctaLabel) ctaLabel.textContent = rec.type === "EXTERNAL" ? "前往购买" : "查看详情";
+      if (ctaIcon) {
+        ctaIcon.className = rec.type === "EXTERNAL"
+          ? "icon-[heroicons--arrow-top-right-on-square] h-3.5 w-3.5"
+          : "icon-[heroicons--arrow-right] h-3.5 w-3.5";
+      }
+
+      records.forEach((entry, idx) => {
+        const selected = idx === activeIdx;
+        entry.el.setAttribute("aria-selected", String(selected));
+        entry.el.tabIndex = selected ? 0 : -1;
+      });
+      if (!fromAuto && rail && (rail.scrollWidth > rail.clientWidth + 2 || rail.scrollHeight > rail.clientHeight + 2)) {
+        rec.el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced.matches ? "instant" : "smooth" });
+      }
+      renderPhoto(rec, 0, dir, animate);
+      if (animate) animateInfo();
+      restartProgress(rec.el);
+      schedule();
+    };
+
+    prevBtn?.addEventListener("click", () => selectProduct(activeIdx - 1, -1), { signal });
+    nextBtn?.addEventListener("click", () => selectProduct(activeIdx + 1, 1), { signal });
+    photoPrev?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      renderPhoto(records[activeIdx], photoIdx - 1, -1, true);
+      schedule();
+    }, { signal });
+    photoNext?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      renderPhoto(records[activeIdx], photoIdx + 1, 1, true);
+      schedule();
+    }, { signal });
+    dotsEl?.addEventListener("click", (e) => {
+      const dot = e.target.closest("[data-photo-index]");
+      if (!dot) return;
+      e.preventDefault();
+      const target = Number(dot.dataset.photoIndex);
+      if (Number.isInteger(target) && target !== photoIdx) {
+        renderPhoto(records[activeIdx], target, target > photoIdx ? 1 : -1, true);
+        schedule();
+      }
+    }, { signal });
+
+    records.forEach((rec, idx) => {
+      rec.el.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        // 点击未选中项切换到聚焦舞台；再次点击当前选中项直接进入商品详情
+        if (idx !== activeIdx) {
+          e.preventDefault();
+          selectProduct(idx, idx > activeIdx ? 1 : -1);
+        }
+      }, { signal });
+    });
+
+    rail?.addEventListener("keydown", (e) => {
+      if (records.length < 2) return;
+      const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = (activeIdx + step + records.length) % records.length;
+      selectProduct(next, step);
+      records[next].el.focus({ preventScroll: true });
+    }, { signal });
+
+    // 主图区域支持水平轻扫（多图切图，单图切商品）
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    media.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button")) return;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+    }, { signal });
+    media.addEventListener("pointerup", (e) => {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) < 36 || Math.abs(dy) > Math.abs(dx)) return;
+      suppressLinkUntil = performance.now() + 180;
+      const dir = dx < 0 ? 1 : -1;
+      const rec = records[activeIdx];
+      if (rec.photos.length > 1) {
+        renderPhoto(rec, photoIdx + dir, dir, true);
+        schedule();
+      } else if (records.length > 1) {
+        selectProduct(activeIdx + dir, dir);
+      }
+    }, { signal });
+    media.addEventListener("pointercancel", () => { pointerId = null; }, { signal });
+    mediaLink?.addEventListener("click", (e) => {
+      if (performance.now() < suppressLinkUntil) e.preventDefault();
+    }, { signal });
+
+    root.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch") { hovered = true; schedule(); }
+    }, { signal });
+    root.addEventListener("pointerleave", () => { hovered = false; schedule(); }, { signal });
+    root.addEventListener("focusin", () => { focused = true; schedule(); }, { signal });
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget)) { focused = false; schedule(); }
+    }, { signal });
+    document.addEventListener("visibilitychange", schedule, { signal });
+    reduced.addEventListener("change", schedule, { signal });
+
+    if (typeof IntersectionObserver === "function") {
+      const obs = new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        schedule();
+      }, { threshold: 0.1 });
+      obs.observe(root);
+      signal.addEventListener("abort", () => obs.disconnect(), { once: true });
+    }
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      imgAnim?.cancel();
+      infoAnim?.cancel();
+    }, { once: true });
+
+    selectProduct(activeIdx, 0, { animate: false, fromAuto: true });
+  };
+
+  host.addEventListener("sky:shop-home-ready", setup, { signal });
+  if (host.childElementCount) setup();
+});
 
 page.useAlpine((Alpine) => {
   Alpine.data('homeContentTabs', (defaultTab) => ({
