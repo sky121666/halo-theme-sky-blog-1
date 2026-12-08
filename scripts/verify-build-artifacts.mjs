@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(scriptDir, "..");
@@ -211,6 +212,17 @@ function verifyChunks(packageVersion) {
   };
 }
 
+function stripHtmlComments(html) {
+  return html.replace(/<!--[\s\S]*?-->/g, " ");
+}
+
+function isPrecededByExternalOrigin(source, index) {
+  let start = index;
+  while (start > 0 && !/[\s"'`<>()={}]/.test(source[start - 1])) start -= 1;
+  const prefix = source.slice(start, index);
+  return /^(?:https?:\/\/|\/\/)/i.test(prefix);
+}
+
 function collectTemplateAssetReferences() {
   const references = new Map();
   const templateFiles = walk("templates").filter(
@@ -219,10 +231,11 @@ function collectTemplateAssetReferences() {
   const assetPattern = /\/assets\/[A-Za-z0-9_./-]+/g;
 
   for (const templateFile of templateFiles) {
-    const source = read(templateFile);
+    const source = stripHtmlComments(read(templateFile));
     for (const match of source.matchAll(assetPattern)) {
       const previousCharacter = match.index > 0 ? source[match.index - 1] : "";
       if (/[A-Za-z0-9_.-]/.test(previousCharacter)) continue;
+      if (isPrecededByExternalOrigin(source, match.index)) continue;
 
       const assetPath = match[0];
       if (!path.posix.extname(assetPath)) continue;
@@ -338,10 +351,136 @@ function verifyLinksLayoutResources() {
   }
 }
 
-function stripJsComments(source) {
-  return source.replace(/(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (token, quote) =>
-    quote ? token : " ",
-  );
+function readCssEscape(css, slashIndex) {
+  const next = css[slashIndex + 1];
+  if (next === undefined) return { value: "", nextIndex: slashIndex + 1 };
+  if (next === "\r" && css[slashIndex + 2] === "\n") return { value: "", nextIndex: slashIndex + 3 };
+  if (next === "\n" || next === "\r" || next === "\f") return { value: "", nextIndex: slashIndex + 2 };
+  const hexMatch = css.slice(slashIndex + 1, slashIndex + 7).match(/^[0-9a-fA-F]{1,6}/);
+  if (hexMatch) {
+    let nextIndex = slashIndex + 1 + hexMatch[0].length;
+    if (css[nextIndex] === "\r" && css[nextIndex + 1] === "\n") nextIndex += 2;
+    else if (/[ \t\n\r\f]/.test(css[nextIndex] || "")) nextIndex += 1;
+    const cp = Number.parseInt(hexMatch[0], 16);
+    const value = cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? "\uFFFD" : String.fromCodePoint(cp);
+    return { value, nextIndex };
+  }
+  return { value: next, nextIndex: slashIndex + 2 };
+}
+
+function readCssString(css, quoteIndex) {
+  const quote = css[quoteIndex];
+  let i = quoteIndex + 1;
+  let value = "";
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === quote) return { value, nextIndex: i + 1, closed: true };
+    if (ch === "\\") {
+      const esc = readCssEscape(css, i);
+      value += esc.value;
+      i = esc.nextIndex;
+      continue;
+    }
+    if (ch === "\n" || ch === "\r" || ch === "\f") return { value, nextIndex: i, closed: false };
+    value += ch;
+    i += 1;
+  }
+  return { value, nextIndex: i, closed: false };
+}
+
+function skipCssWsAndComments(css, start) {
+  let i = start;
+  while (i < css.length) {
+    if (/[ \t\n\r\f]/.test(css[i])) {
+      i += 1;
+    } else if (css[i] === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      i = end < 0 ? css.length : end + 2;
+    } else {
+      break;
+    }
+  }
+  return i;
+}
+
+function extractCssUrlTokens(css) {
+  const urls = [];
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      i = end < 0 ? css.length : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      i = readCssString(css, i).nextIndex;
+      continue;
+    }
+    if (
+      (ch === "u" || ch === "U") &&
+      css.slice(i, i + 4).toLowerCase() === "url(" &&
+      (i === 0 || !/[A-Za-z0-9_-]/.test(css[i - 1]))
+    ) {
+      let j = skipCssWsAndComments(css, i + 4);
+      if (css[j] === '"' || css[j] === "'") {
+        const str = readCssString(css, j);
+        j = skipCssWsAndComments(css, str.nextIndex);
+        if (str.closed && css[j] === ")") {
+          urls.push(str.value);
+          i = j + 1;
+          continue;
+        }
+        i = str.nextIndex;
+        continue;
+      }
+      let value = "";
+      let valid = true;
+      while (j < css.length) {
+        const c = css[j];
+        if (c === ")") break;
+        if (/[ \t\n\r\f]/.test(c)) {
+          j = skipCssWsAndComments(css, j);
+          if (css[j] !== ")") valid = false;
+          break;
+        }
+        if (c === '"' || c === "'" || c === "(") {
+          valid = false;
+          break;
+        }
+        if (c === "\\") {
+          const esc = readCssEscape(css, j);
+          value += esc.value;
+          j = esc.nextIndex;
+          continue;
+        }
+        value += c;
+        j += 1;
+      }
+      if (valid && css[j] === ")") {
+        urls.push(value);
+        i = j + 1;
+        continue;
+      }
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return urls;
+}
+
+function extractJsStringLiterals(filePath, source) {
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
+  const literals = [];
+  const visit = (node) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      literals.push(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return literals;
 }
 
 function isExternalAssetUrl(raw) {
@@ -373,27 +512,28 @@ function verifyBundledAssetDirectory(packageVersion) {
   };
 
   for (const cssFile of walk("templates/assets/css").filter((f) => f.endsWith(".css"))) {
-    const css = read(cssFile).replace(/\/\*[\s\S]*?\*\//g, " ");
     const dir = path.posix.dirname(cssFile);
-    for (const m of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]+))\s*\)/gi)) {
-      const rawToken = (m[1] ?? m[2] ?? m[3] ?? "").trim();
-      if (!rawToken || isExternalAssetUrl(rawToken)) continue;
-      const rawUrl = rawToken.replace(/[?#][\s\S]*$/, "");
+    for (const rawToken of extractCssUrlTokens(read(cssFile))) {
+      const trimmed = rawToken.trim();
+      if (!trimmed || isExternalAssetUrl(trimmed)) continue;
+      const rawUrl = trimmed.replace(/[?#][\s\S]*$/, "");
       const resolved = resolveLocalAssetPath(rawUrl, dir);
       if (resolved) recordRef(resolved, cssFile);
     }
   }
   for (const jsFile of walk("templates/assets/js").filter((f) => f.endsWith(".js"))) {
-    const js = stripJsComments(read(jsFile));
     const dir = path.posix.dirname(jsFile);
-    for (const [, rawRef] of js.matchAll(/["']([^"'?#\s]+)(?:[?#][^"']*)?["']/g)) {
+    for (const rawLiteral of extractJsStringLiterals(jsFile, read(jsFile))) {
+      const trimmed = rawLiteral.trim();
+      if (!trimmed || /\s/.test(trimmed) || isExternalAssetUrl(trimmed)) continue;
+      const rawRef = trimmed.replace(/[?#][\s\S]*$/, "");
       if (!rawRef.includes("/assets/") && !rawRef.startsWith("../assets/") && !rawRef.startsWith("./assets/")) continue;
       const resolved = resolveLocalAssetPath(rawRef, dir);
       if (resolved && resolved.startsWith(`${bundledDir}/`)) recordRef(resolved, jsFile);
     }
   }
   for (const tplFile of walk("templates").filter((f) => f.endsWith(".html") && !f.startsWith("templates/assets/"))) {
-    const html = read(tplFile).replace(/<!--[\s\S]*?-->/g, " ");
+    const html = stripHtmlComments(read(tplFile));
     for (const [, rawRef] of html.matchAll(
       /(?:(?:th:)?(?:src|href|poster|content|data-[a-z0-9-]+)\s*=\s*["']|@\{\s*|url\(\s*['"]?)((?:\/themes\/theme-sky-blog-1)?\/assets\/assets\/[A-Za-z0-9_./-]+)(?=[?#"'}\s)])/gi,
     )) {

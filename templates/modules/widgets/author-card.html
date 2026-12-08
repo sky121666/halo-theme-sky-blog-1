@@ -73,7 +73,7 @@
       <!--/* 信息 */-->
       <div
         class="flex-1 min-w-0"
-        th:with="cleanBio=${profile?.bio != null ? #strings.trim(profile.bio.replaceAll('<[^>]*>', ' ').replaceAll('(?i)&nbsp;|&#0*160;|&#x0*a0;', ' ').replaceAll('[\s\u00a0\u200b\ufeff]+', ' ')) : ''}"
+        th:with="cleanBio=${profile?.bio != null ? #strings.trim(profile.bio.replaceAll('<[^>]*>', ' ').replaceAll('(?i)&amp;nbsp;|&amp;#0*160;|&amp;#x0*a0;', ' ').replaceAll('[\s\u00a0\u200b\ufeff]+', ' ')) : ''}"
       >
         <h3 class="text-sm font-semibold text-base-content truncate"
           th:text="${profile?.nickname != null and !profile.nickname.isEmpty()} ? ${profile.nickname} : ${site.title}">

@@ -142,7 +142,8 @@ function analyzeLexicalAliases(sf) {
   const nodeScope = new WeakMap();
   const declSym = new WeakMap();
   const refSym = new WeakMap();
-  const makeScope = (parent, isFn) => ({ parent, isFn, bindings: new Map() });
+  const paramToBodyEdges = [];
+  const makeScope = (parent, isFn, isFnBody = false) => ({ parent, isFn, isFnBody, bindings: new Map() });
   const nearestFn = (scope) => {
     let cur = scope;
     while (cur && !cur.isFn) cur = cur.parent;
@@ -153,6 +154,10 @@ function analyzeLexicalAliases(sf) {
     if (target.bindings.has(name)) return target.bindings.get(name);
     const id = nextSym++;
     target.bindings.set(name, id);
+    // ES §10.2.11: 函数体 var 与同名形参共享初值，但函数体 var 不得反向遮蔽参数默认值表达式。
+    if (isVar && target.isFnBody && target.parent?.bindings.has(name)) {
+      paramToBodyEdges.push([target.parent.bindings.get(name), id]);
+    }
     return id;
   };
   const declareBinding = (scope, nameNode, isVar) => {
@@ -190,8 +195,11 @@ function analyzeLexicalAliases(sf) {
       inner = makeScope(scope, false);
       nodeScope.set(node, inner);
       if (node.variableDeclaration) declareBinding(inner, node.variableDeclaration.name, false);
+    } else if (ts.isBlock(node)) {
+      const isFnBody = Boolean(node.parent && ts.isFunctionLike(node.parent) && node.parent.body === node);
+      inner = makeScope(scope, isFnBody, isFnBody);
+      nodeScope.set(node, inner);
     } else if (
-      ts.isBlock(node) ||
       ts.isModuleBlock(node) ||
       ts.isCaseBlock(node) ||
       ts.isForStatement(node) ||
@@ -301,8 +309,10 @@ function analyzeLexicalAliases(sf) {
 
   const assignments = [];
   const collectAssignments = (node) => {
-    if (ts.isVariableDeclaration(node) && node.initializer) {
-      assignments.push({ target: node.name, source: node.initializer, isDecl: true });
+    if (ts.isVariableDeclaration(node) && (node.initializer || !ts.isIdentifier(node.name))) {
+      assignments.push({ target: node.name, source: node.initializer ?? null, isDecl: true });
+    } else if (ts.isParameter(node) && (node.initializer || !ts.isIdentifier(node.name))) {
+      assignments.push({ target: node.name, source: node.initializer ?? null, isDecl: true });
     } else if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
       assignments.push({ target: unwrapExpr(node.left), source: node.right, isDecl: false });
     }
@@ -310,12 +320,14 @@ function analyzeLexicalAliases(sf) {
   };
   collectAssignments(sf);
 
-  const propagatePattern = (target, kinds, isDecl) => {
+  const emptyKinds = new Set();
+  const propagatePattern = (target, kinds, isDecl, sourceExpr = null) => {
     let changed = false;
-    if (!target || kinds.size === 0) return false;
+    if (!target) return false;
     const node = isDecl ? target : unwrapExpr(target);
     if (!node) return false;
     if (ts.isIdentifier(node)) {
+      if (kinds.size === 0) return false;
       const sym = isDecl ? (declSym.get(node) ?? null) : (refSym.get(node) ?? null);
       for (const k of kinds) {
         if (addTaint(sym, k)) changed = true;
@@ -323,8 +335,8 @@ function analyzeLexicalAliases(sf) {
       return changed;
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && !isDecl) {
-      if (propagatePattern(node.left, kinds, false)) changed = true;
-      if (propagatePattern(node.left, classifyExpr(node.right), false)) changed = true;
+      if (propagatePattern(node.left, kinds, false, sourceExpr)) changed = true;
+      if (propagatePattern(node.left, classifyExpr(node.right), false, node.right)) changed = true;
       return changed;
     }
     if (ts.isObjectBindingPattern(node)) {
@@ -332,7 +344,24 @@ function analyzeLexicalAliases(sf) {
         const key = el.propertyName ? propertyKeyText(el.propertyName) : ts.isIdentifier(el.name) ? el.name.text : null;
         const propKinds = classifyProp(kinds, key);
         if (propagatePattern(el.name, propKinds, true)) changed = true;
-        if (el.initializer && propagatePattern(el.name, classifyExpr(el.initializer), true)) changed = true;
+        if (el.initializer && propagatePattern(el.name, classifyExpr(el.initializer), true, el.initializer)) {
+          changed = true;
+        }
+      }
+      return changed;
+    }
+    if (ts.isArrayBindingPattern(node)) {
+      const unwrappedSrc = sourceExpr ? unwrapExpr(sourceExpr) : null;
+      const srcElems = unwrappedSrc && ts.isArrayLiteralExpression(unwrappedSrc) ? unwrappedSrc.elements : null;
+      for (let idx = 0; idx < node.elements.length; idx += 1) {
+        const el = node.elements[idx];
+        if (ts.isOmittedExpression(el)) continue;
+        const elemExpr = srcElems && !el.dotDotDotToken ? srcElems[idx] : null;
+        const elemKinds = elemExpr && !ts.isSpreadElement(elemExpr) ? classifyExpr(elemExpr) : emptyKinds;
+        if (propagatePattern(el.name, elemKinds, true, elemExpr)) changed = true;
+        if (el.initializer && propagatePattern(el.name, classifyExpr(el.initializer), true, el.initializer)) {
+          changed = true;
+        }
       }
       return changed;
     }
@@ -346,11 +375,28 @@ function analyzeLexicalAliases(sf) {
           if (propagatePattern(prop.name, classifyProp(kinds, key), false)) changed = true;
           if (
             prop.objectAssignmentInitializer &&
-            propagatePattern(prop.name, classifyExpr(prop.objectAssignmentInitializer), false)
+            propagatePattern(
+              prop.name,
+              classifyExpr(prop.objectAssignmentInitializer),
+              false,
+              prop.objectAssignmentInitializer,
+            )
           ) {
             changed = true;
           }
         }
+      }
+      return changed;
+    }
+    if (ts.isArrayLiteralExpression(node) && !isDecl) {
+      const unwrappedSrc = sourceExpr ? unwrapExpr(sourceExpr) : null;
+      const srcElems = unwrappedSrc && ts.isArrayLiteralExpression(unwrappedSrc) ? unwrappedSrc.elements : null;
+      for (let idx = 0; idx < node.elements.length; idx += 1) {
+        const el = node.elements[idx];
+        if (ts.isOmittedExpression(el) || ts.isSpreadElement(el)) continue;
+        const elemExpr = srcElems ? srcElems[idx] : null;
+        const elemKinds = elemExpr && !ts.isSpreadElement(elemExpr) ? classifyExpr(elemExpr) : emptyKinds;
+        if (propagatePattern(el, elemKinds, false, elemExpr)) changed = true;
       }
     }
     return changed;
@@ -360,7 +406,12 @@ function analyzeLexicalAliases(sf) {
   while (changed) {
     changed = false;
     for (const { target, source, isDecl } of assignments) {
-      if (propagatePattern(target, classifyExpr(source), isDecl)) changed = true;
+      if (propagatePattern(target, source ? classifyExpr(source) : emptyKinds, isDecl, source)) changed = true;
+    }
+    for (const [paramSym, bodySym] of paramToBodyEdges) {
+      for (const kind of Object.keys(tainted)) {
+        if (tainted[kind].has(paramSym) && addTaint(bodySym, kind)) changed = true;
+      }
     }
   }
 
@@ -624,6 +675,20 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
     [],
   );
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "const obj = { localStorage: 1 }; obj.localStorage;"), []);
+  assert.deepEqual(
+    findUnguardedStorageAccesses(
+      "selftest.js",
+      "let s; try { ({ s = localStorage } = opts); } catch {}\ns.getItem('k');",
+    ),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedStorageAccesses(
+      "selftest.js",
+      "function f(x = localStorage.getItem('k')) { var localStorage = { getItem() {} }; return x; }",
+    ),
+    [1],
+  );
   // 跨函数/内层遮蔽的同名参数不得误报
   assert.deepEqual(
     findUnguardedStorageAccesses(
@@ -791,6 +856,37 @@ test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资�
   assert.deepEqual(findUnguardedJsonParse("selftest.js", 'const J = window.JSON; J["parse"](x);'), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { x = JSON.parse('{}'); } } catch {}"), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { static x = JSON.parse('{}'); } } catch {}"), []);
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "const { parse = JSON.parse } = options;\nparse(x);"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "let p; ({ parse: p = JSON.parse } = options);\np(x);"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function f(p = JSON.parse) {\nvar p;\nreturn p(x);\n}"),
+    [3],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function f({ parse = JSON.parse } = options) {\nreturn parse(x);\n}"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "function f({ a: { parse = JSON.parse } = {} }) {\nreturn parse(x);\n}"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse("selftest.js", "const [p] = [JSON.parse];\np(x);"),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedJsonParse(
+      "selftest.js",
+      "function f(x = JSON.parse('{}')) { var JSON = { parse: () => 1 }; return x; }",
+    ),
+    [1],
+  );
   assert.deepEqual(
     findUnguardedJsonParse(
       "selftest.js",
@@ -1133,13 +1229,24 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.equal(validateMomentUrl("https://example.test/a\\b.png", origin), false);
   assert.equal(validateMomentUrl("\\\\evil.test\\a.png", origin), false);
 
-  // 瞬间多媒体服务端与发布端同组验收样例：兼容空格路径/相对/协议相对/IPv6/IDN，拒绝空主机、仅端口、主机空格、/// 与危险协议。
+  // 瞬间多媒体服务端与发布端同组验收样例：兼容空格路径/相对/协议相对/严格 IPv6/补充平面 IDN，拒绝空主机、仅端口、无效 IPv6、无效 IPv4、Unicode 空白、/// 与裁剪前控制字符。
   const momentsMediaHtml = readText("templates/modules/moments/media.html");
+  assert.ok(
+    momentsMediaHtml.includes("!url.matches('(?s).*[\\x00-\\x1f\\x7f].*')"),
+    "moments/media.html must reject control chars before trim",
+  );
   const mediaRegexMatch = momentsMediaHtml.match(/\.matches\('\(\?i\)([^']+)'\)/);
   assert.ok(mediaRegexMatch, "moments/media.html must define (?i) URL allowlist regex");
-  const mediaUrlRe = new RegExp(`^(?:${mediaRegexMatch[1]})$`, "i");
+  const mediaUrlRe = new RegExp(`^(?:${mediaRegexMatch[1]})$`, "iu");
+  const hasCtrl = (raw) => [...raw].some((ch) => {
+    const cp = ch.codePointAt(0);
+    return cp < 0x20 || cp === 0x7f;
+  });
+  const testMediaTemplate = (raw) =>
+    typeof raw === "string" && !hasCtrl(raw) && mediaUrlRe.test(raw.replace(/^ +| +$/g, ""));
   for (const validUrl of [
     "/upload/A B.jpg",
+    " https://example.com/a.jpg ",
     "upload/a.jpg",
     "upload/my photo 1.webp",
     "//cdn.example.com/a.jpg",
@@ -1147,10 +1254,16 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "https://cdn.example.com/a b.jpg",
     "HTTP://example.com:8090/v.mp4?t=1#s",
     "https://localhost:8090/a.png",
+    "https://127.0.0.1:8090/a.png",
     "https://[::1]:8090/a.png",
+    "https://[::]/a.png",
+    "https://[2001:db8::1]/a.png",
+    "https://[::ffff:192.0.2.128]/a.png",
+    "https://[2001:db8:0:0:0:0:2:1]/a.png",
     "https://例子.测试/图 片.webp",
+    "https://𠀀.test/a.jpg",
   ]) {
-    assert.equal(mediaUrlRe.test(validUrl), true, `moments/media.html should accept ${validUrl}`);
+    assert.equal(testMediaTemplate(validUrl), true, `moments/media.html should accept ${validUrl}`);
     assert.equal(validateMomentUrl(validUrl, origin), true, `validateMomentUrl should accept ${validUrl}`);
   }
   for (const badUrl of [
@@ -1161,8 +1274,21 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "https://",
     "https://:443/a.jpg",
     "https://example.com:/a.jpg",
+    "https://example.com:65536/a.jpg",
     "https://example.com:99999/a.jpg",
+    "https://999.999.999.999/a.jpg",
+    "https://a.123/a.jpg",
+    "https://[1:2]/a.jpg",
+    "https://[:::]/a.jpg",
+    "https://[1::2::3]/a.jpg",
+    "https://[1:2:3:4:5:6:7]/a.jpg",
+    "https://[1:2:3:4:5:6:7::8]/a.jpg",
+    "https://[1:2:3:4:5:6:7:8:9]/a.jpg",
+    "https://[::ffff:999.0.0.1]/a.jpg",
     "https://a b/a.jpg",
+    "https://a\u2003b.test/a.jpg",
+    "https://a\u00a0b.test/a.jpg",
+    "https://a\u3000b.test/a.jpg",
     "https:// /a.jpg",
     "https://user:pass@example.com/a.jpg",
     "https://a\u0007b.com/a.jpg",
@@ -1177,33 +1303,44 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "#hash",
     "\\\\evil.test\\a.jpg",
     "https://example.com/a\\b.jpg",
+    "\nhttps://example.com/a.jpg",
+    "https://example.com/a.jpg\t",
+    "\u0000/upload/a.jpg",
     "/upload/a\u0000b.jpg",
     "/upload/a\nb.jpg",
     "/upload/a\u007fb.jpg",
     "",
   ]) {
-    assert.equal(mediaUrlRe.test(badUrl), false, `moments/media.html must reject ${JSON.stringify(badUrl)}`);
+    assert.equal(testMediaTemplate(badUrl), false, `moments/media.html must reject ${JSON.stringify(badUrl)}`);
     assert.equal(validateMomentUrl(badUrl, origin), false, `validateMomentUrl must reject ${JSON.stringify(badUrl)}`);
   }
 
-  // 页脚与字体 CDN 服务端正则回归：拒绝仅含端口/空格/空主机
+  // 页脚与字体 CDN 服务端正则回归：支持严格 IPv6 与补充平面 IDN，拒绝仅端口/无效 IPv6/Unicode 空白/空主机
   const footerHtml = readText("templates/modules/footer.html");
   for (const m of footerHtml.matchAll(/\.matches\('\(\?i\)([^']+)'\)/g)) {
-    const re = new RegExp(`^(?:${m[1]})$`, "i");
+    const re = new RegExp(`^(?:${m[1]})$`, "iu");
     assert.equal(re.test("https://beian.miit.gov.cn/"), true);
     assert.equal(re.test("https://example.com:443/p"), true);
+    assert.equal(re.test("https://[::1]:443/p"), true);
+    assert.equal(re.test("https://𠀀.test/p"), true);
     assert.equal(re.test("https://:443/p"), false, `footer regex accepted port-only host: ${m[1]}`);
+    assert.equal(re.test("https://[1:2]/p"), false, `footer regex accepted invalid IPv6: ${m[1]}`);
     assert.equal(re.test("https://a b/p"), false, `footer regex accepted space in host: ${m[1]}`);
+    assert.equal(re.test("https://a\u2003b.test/p"), false, `footer regex accepted U+2003 in host: ${m[1]}`);
     assert.equal(re.test("https://"), false);
   }
   const fontLoaderHtml = readText("templates/modules/font-loader.html");
   const fontMatches = [...fontLoaderHtml.matchAll(/\.matches\('\(\?i\)([^']+)'\)/g)];
   assert.equal(fontMatches.length, 2, "font-loader.html should declare 2 fontCdn allowlists");
   for (const m of fontMatches) {
-    const re = new RegExp(`^(?:${m[1]})$`, "i");
+    const re = new RegExp(`^(?:${m[1]})$`, "iu");
     assert.equal(re.test("https://cdn.5ee.net/fonts"), true);
+    assert.equal(re.test("https://[::1]:8443/fonts"), true);
+    assert.equal(re.test("https://𠀀.test/fonts"), true);
     assert.equal(re.test("/fonts"), true);
     assert.equal(re.test("https://:443/fonts"), false);
+    assert.equal(re.test("https://[1:2]/fonts"), false);
+    assert.equal(re.test("https://a\u2003b.test/fonts"), false);
     assert.equal(re.test("https://cdn.5ee.net/fonts?v=1"), false);
     assert.equal(re.test("https://cdn.5ee.net/fonts#x"), false);
     assert.equal(re.test("///fonts"), false);
