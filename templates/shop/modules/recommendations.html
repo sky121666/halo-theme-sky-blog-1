@@ -81,7 +81,7 @@
                   <p id="sky-shop-home-subtitle" class="text-base-content/45 mt-0.5 truncate text-xs font-medium" th:text="${sectionSubtitle}">Featured Shop</p>
                 </div>
               </div>
-              <div class="sky-hshop-controls flex shrink-0 items-center gap-1.5">
+              <div class="sky-hshop-controls flex shrink-0 items-center gap-0.5">
                 <th:block th:if="${itemCount > 1}">
                   <span class="sky-hshop-counter" data-hshop-counter aria-live="off">
                     <span data-hshop-cur>01</span><span class="sky-hshop-counter-sep">/</span><span th:text="${itemCount < 10 ? '0' + itemCount : itemCount}">04</span>

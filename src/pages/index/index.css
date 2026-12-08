@@ -1030,33 +1030,34 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 .sky-hshop-divider {
   inline-size: 1px;
-  block-size: 14px;
-  margin-inline: 0.2rem;
-  background: var(--hshop-hair-strong);
+  block-size: 12px;
+  margin-inline: 0.25rem;
+  background: var(--hshop-hair);
 }
 
 .sky-hshop-iconbtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 32px;
-  block-size: 32px;
-  border: 1px solid var(--hshop-hair);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-base-100) 68%, transparent);
-  color: var(--hshop-muted);
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--color-base-content) 48%, transparent);
   cursor: pointer;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
+  transition: color 180ms ease, background-color 180ms ease, transform 120ms ease;
 }
 
 .sky-hshop-iconbtn [class*="icon-"] {
-  inline-size: 15px;
-  block-size: 15px;
-  transition: transform 200ms var(--hshop-ease);
+  inline-size: 16px;
+  block-size: 16px;
+  transition: transform 220ms var(--hshop-ease);
 }
 
 .sky-hshop-iconbtn:active {
-  transform: scale(0.94);
+  transform: scale(0.9);
 }
 
 .sky-hshop-iconbtn:focus-visible,
@@ -1707,13 +1708,24 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   }
 
   .sky-hshop-iconbtn:hover {
-    border-color: color-mix(in oklab, var(--color-primary) 30%, var(--hshop-hair));
-    background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100));
-    color: var(--hshop-accent);
+    background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+    color: var(--color-base-content);
+  }
+
+  .sky-hshop-iconbtn[data-hshop-prev]:hover [class*="icon-"] {
+    transform: translateX(-1.5px);
+  }
+
+  .sky-hshop-iconbtn[data-hshop-next]:hover [class*="icon-"] {
+    transform: translateX(1.5px);
+  }
+
+  .sky-hshop-all:hover {
+    color: var(--color-primary);
   }
 
   .sky-hshop-all:hover [class*="icon-"] {
-    transform: translateX(2px);
+    transform: translateX(2.5px);
   }
 
   .sky-hshop-media:not([data-cover-fit="intrinsic"]):hover .sky-hshop-media-link > img {

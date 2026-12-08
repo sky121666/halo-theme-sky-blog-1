@@ -1236,21 +1236,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 30px;
+  block-size: 30px;
   flex-shrink: 0;
-  border: 1px solid var(--sky-shop-hair);
-  border-radius: 999px;
-  background: var(--sky-shop-surface);
-  color: var(--shop-gray-500);
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--color-base-content) 48%, transparent);
   text-decoration: none;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: color 180ms ease, background-color 180ms ease, transform 120ms ease;
 }
 
 .sky-shop-shelf__link [class*="icon-"] {
-  inline-size: 15px;
-  block-size: 15px;
-  transition: transform 200ms ease;
+  inline-size: 16px;
+  block-size: 16px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sky-shop-shelf__link:active {
+  transform: scale(0.9);
 }
 
 .sky-shop-shelf__link:focus-visible {
@@ -1260,13 +1264,12 @@
 
 @media (hover: hover) {
   .sky-shop-shelf__link:hover {
-    border-color: color-mix(in oklab, var(--shop-color-primary) 30%, var(--sky-shop-hair));
-    background: var(--shop-color-primary-light);
-    color: var(--sky-shop-accent-text);
+    background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+    color: var(--shop-color-primary);
   }
 
   .sky-shop-shelf__link:hover [class*="icon-"] {
-    transform: translateX(2px);
+    transform: translateX(2.5px);
   }
 }
 
