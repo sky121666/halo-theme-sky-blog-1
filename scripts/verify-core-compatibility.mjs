@@ -353,10 +353,18 @@ test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份
     "/photos",
     "/docs",
     "/bangumis",
+    "/douban",
+    "/equipments",
     "/steam",
+    "/shop",
+    "/shop/products",
+    "/shop/cart",
+    "/shop/checkout",
+    "/shop/orders",
     "/login",
     "/logout",
     "/signup",
+    "/password-reset",
   ]);
   const failures = [];
   for (const file of readdirSync(templateRoot, { recursive: true })) {

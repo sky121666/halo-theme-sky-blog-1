@@ -178,6 +178,11 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   gap: 8px;
   font-size: 14px;
   opacity: 0.96;
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
 }
 .douban-stat .douban-icon {
   width: 22px;
@@ -276,15 +281,18 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   margin-left: auto;
 }
 .douban-genre-select {
+  appearance: auto;
   height: 32px;
   min-height: 32px;
+  min-width: 100px;
+  max-width: 130px;
   background: transparent;
   border: 0;
   color: var(--douban-ink);
   font-size: 13px;
-  padding-inline: 8px 24px;
-  max-width: 130px;
+  padding-inline: 8px 3px;
   box-shadow: none;
+  cursor: pointer;
 }
 .douban-tools .btn {
   width: 32px;
@@ -380,6 +388,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   position: relative;
   z-index: 1;
   border-radius: 1px;
+  background: none;
   box-shadow: inset 0 0 0 1px #fff2;
 }
 .douban-cover[data-media="book"]:before,
@@ -398,6 +407,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   transform: skewY(-7deg);
 }
 .douban-work-lead .douban-cover {
+  aspect-ratio: 303/437;
   transform: perspective(1400px) rotateY(-6deg) rotateZ(0.6deg);
   filter: drop-shadow(-10px 13px 8px var(--douban-shadow));
 }
@@ -413,6 +423,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 .douban-work-info {
   align-self: center;
   min-width: 0;
+  padding: 0;
   overflow-wrap: anywhere;
 }
 .douban-type-pill {
@@ -592,9 +603,14 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 }
 .douban-work-mini .douban-cover {
   aspect-ratio: 2/2.86;
+  align-items: flex-start;
+  filter: drop-shadow(-3px 4px 3px var(--douban-shadow));
 }
 .douban-work-mini .douban-cover-link {
   align-self: start;
+  justify-self: start;
+  max-width: 108px;
+  width: 100%;
 }
 .douban-work-mini .douban-work-info {
   align-self: start;
@@ -643,17 +659,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 }
 .douban-work-mini .douban-cover img {
   object-fit: contain;
-}
-.douban-work-mini .douban-cover-link {
-  max-width: 108px;
-  width: 100%;
-  justify-self: start;
-}
-.douban-work-mini .douban-cover img {
   max-height: 140px;
-}
-.douban-work-mini .douban-cover {
-  align-items: flex-start;
 }
 .douban-list-grid {
   display: grid;
@@ -696,14 +702,18 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 .douban-reader-link {
   background: transparent;
   border: 0;
+  border-bottom: 1px solid var(--douban-line);
   padding: 3px 0;
+  min-height: 22px;
   color: var(--douban-muted);
   font-size: 11px;
+  text-decoration: none;
   text-underline-offset: 3px;
   display: inline-block;
 }
 .douban-work-mini .douban-reader-link {
   font-size: 10px;
+  min-height: 18px;
   margin-top: 4px;
 }
 .douban-work-lead .douban-reader-link {
@@ -816,6 +826,8 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   padding: 13px 0;
   border-top: 1px solid var(--douban-line);
   margin: 10px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .douban-reader-grid .btn {
   margin-top: 10px;
@@ -1204,43 +1216,8 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
     display: none;
   }
 }
-.douban-genre-select {
-  appearance: auto;
-  min-width: 100px;
-  padding-right: 3px;
-}
-.douban-reader-link {
-  min-height: 22px;
-  text-decoration: none;
-  border-bottom: 1px solid var(--douban-line);
-}
-.douban-work-mini .douban-reader-link {
-  min-height: 18px;
-}
-.douban-work-lead .douban-remark {
-  overflow: visible;
-  display: block;
-}
-.douban-work-lead .douban-cover {
-  aspect-ratio: 303/437;
-}
-.douban-cover img {
-  background: none;
-}
 .douban-media-nav {
   justify-content: space-between;
-}
-.douban-stat {
-  background: none;
-  border: none;
-  color: inherit;
-  padding: 0;
-}
-.douban-work-info {
-  padding: 0;
-}
-.douban-work-mini .douban-cover {
-  filter: drop-shadow(-3px 4px 3px var(--douban-shadow));
 }
 @media (min-width: 971px) {
   .douban-media-nav {
@@ -1504,17 +1481,9 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   overflow-wrap: anywhere;
 }
 
-.douban-stat {
-  cursor: pointer;
-}
-
 .douban-stat[aria-pressed="true"] {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-
-.douban-genre-select {
-  cursor: pointer;
 }
 
 .douban-genre-select:disabled {
@@ -1720,11 +1689,6 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 .douban-reader-grid .douban-scores,
 .douban-reader-grid p {
   margin-block: 0 10px;
-}
-
-.douban-reader-remark {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 @keyframes douban-pulse {

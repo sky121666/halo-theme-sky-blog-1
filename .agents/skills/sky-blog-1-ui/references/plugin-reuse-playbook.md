@@ -38,16 +38,17 @@
 
 | 能力 | 文件 | 精确 `th:fragment` 签名 | 何时复用 / 注意 |
 | --- | --- | --- | --- |
-| 通用整页外壳 | [layout.html](../../../../templates/layout.html) | `shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)` / `html (head, content)` | M2 独立页（如商城 7 页）首选，自动挂 Nav + Dock + Footer + 全局背景 |
-| 顶部导航 | [nav.html](../../../../templates/modules/nav.html) | `navbar` | 全站统一；已单次查询 `primaryMenu` 与 `currentUser`，移动统计走 `siteStatsFinder.getStats()` |
-| 悬浮 Dock | [floating-dock.html](../../../../templates/modules/floating-dock.html) | `dockFor(host, actions)` / `dockWithConfig(host, pageType)` / `dock` / `backToTop` | 必须放在 `#swup-page-extras` 内；页面底部操作栏需避让 `[data-sky-dock]` 与 `.ncm-capsule` |
-| 全站页脚 | [footer.html](../../../../templates/modules/footer.html) | `footer` | 全站统一 |
+| 通用整页外壳 | [layout.html](../../../../templates/layout.html) | `shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)` / `html (head, content)` | M2 独立页（如商城 7 页）首选，自动挂 Nav + Dock + Footer + 全局背景，并在 `<body>` 预取 `sharedPrimaryMenu` 供导航/Dock/页脚去重复用 |
+| 顶部导航 | [nav.html](../../../../templates/modules/nav.html) | `navbar` | 全站统一；复用 `sharedPrimaryMenu` 且单次查询 `currentUser`，移动统计走 `siteStatsFinder.getStats()` |
+| 悬浮 Dock | [floating-dock.html](../../../../templates/modules/floating-dock.html) | `dockFor(host, actions)` / `dockWithConfig(host, pageType)` / `dock` / `backToTop` | 必须放在 `#swup-page-extras` 内；复用 `sharedPrimaryMenu`；页面底部操作栏需避让 `[data-sky-dock]` 与 `.ncm-capsule` |
+| 全站页脚 | [footer.html](../../../../templates/modules/footer.html) | `footer` | 全站统一；复用 `sharedPrimaryMenu`，内置默认图标（无外部 CDN），校验社交/法律/备案链接协议 |
+| 瞬间多媒体网格 | [moments/media.html](../../../../templates/modules/moments/media.html) | `gallery(media, altText, wrapClass)` | 瞬间列表、详情与作者页共用，内置 `https?://` 与单斜杠相对路径白名单 |
 | 组件继承解析 | [component-settings.html](../../../../templates/modules/component-settings.html) | `sidebar(host, content)` / `dock(host, content)` / `share(host, content)` / `postList(host, content)` | 按「单页规则 → 共用规则 → 默认 → 回退」解析；保留显式关闭与空列表 |
 | 全局背景 / 壁纸 | [global-background.html](../../../../templates/modules/global-background.html) | `scope(host, bannerSource, candidate, defaultBanner, contents)` / `layer` | 接入实色/网格/壁纸及横幅同图去重；内容区保持 `.relative.z-10` |
 | SEO Head | [seo-head.html](../../../../templates/modules/seo-head.html) | `meta(title, description, canonical, image, type)` | 与 `seo-tools` 协同单一所有权，避免重复 canonical/OG |
 | 分享弹窗 | [share-modal.html](../../../../templates/modules/share-modal.html) | `shareFor(host, title, shareUrl, shareTitle)` / `shareModal(title, shareUrl, shareTitle, shareItemIds)` | 有分享需求的详情页统一复用；Dock 已有分享时页头不重复放 |
 | 统一光晕 | [card-glow.html](../../../../templates/modules/card-glow.html) | `styles` / `target(components, targetId, selector)` | 卡片加 `.sky-glow-card` + `data-glow-owner` + `data-glow-interaction`；按需在 `settings.yaml` `visual_glow_catalog` 注册 |
-| 主题与字体引导 | [theme-script.html](../../../../templates/modules/theme-script.html) · [font-loader.html](../../../../templates/modules/font-loader.html) | `head` / `fonts` / `index-fonts` | 防闪烁主题初始化与全站字体加载 |
+| 主题与字体引导 | [theme-script.html](../../../../templates/modules/theme-script.html) · [font-loader.html](../../../../templates/modules/font-loader.html) | `head` / `fonts` / `index-fonts` | 防闪烁主题初始化与按需字体加载（`open-fonts.css` 仅首页 `index-fonts` 在启用非默认英文标题/副标题字体时加载） |
 | 站点 Logo | [logo.html](../../../../templates/modules/logo.html) | `icon(sizeClass)` / `title` | 含 Iconify `String` / Map 安全判空 |
 | 动态侧栏分发 | [sidebar.html](../../../../templates/modules/widgets/sidebar.html) | `dynamic(widgets)` | 仅 M1 内容/个人展示页使用；新增小工具需同步 `settings.yaml` `components.sidebar` |
 
@@ -72,6 +73,9 @@
 | --- | --- | --- |
 | [page.js](../../../../src/common/js/page.js) | `createPage` | M1 页面入口标准脚手架（输出 `mount`、`registerAlpine`，统一 Swup 挂载与 `signal` 清理） |
 | [http.js](../../../../src/common/js/http.js) | `combineSignals`, `createTimeoutSignal`, `fetchWithTimeout`, `isAbortOrTimeoutError` | **所有新增异步 `fetch` 与多信号合并必用**（禁止裸调 `AbortSignal.any/timeout`）；正文读取期保留取消/超时，并归一 Chrome 116–123 超时 `AbortError` |
+| [ttl-cache.js](../../../../src/common/js/ttl-cache.js) | `readTtlCache`, `writeTtlCache`, `removeCacheKey`, `createPrefixedTtlCache` | **共享 WebStorage TTL 缓存（含 `// @ts-check`）**：支持 `expiry` 与 `timestamp + maxAgeMs` 两种格式、`Number.isFinite` 校验与损坏 JSON 自动驱逐 |
+| [steam-api.js](../../../../src/common/js/steam-api.js) | `STEAM_CACHE_PREFIX`, `steamCache`, `fetchSteamEndpoint`, `fetchSteamCached`, `fetchSteamOptional`, `expandSteamFallbackUrls`, `steamGameHeaderUrl` | Steam 页与侧栏 `steamCard` 共享适配层（`sky_steam_cache` 3 分钟缓存 + `timxs.com` ↔ `halo.run` 对称回退） |
+| [alpine-modules.js](../../../../src/common/js/alpine-modules.js) | `initializeAll`, `createShareModal`, `createHeaderController`, `createNavbarController`, `createDesktopMenu`, `createThemeToggle`, `welcomeWeatherCard`, `degToDir` | 全局 Alpine 入口 barrel，子域拆分于 `src/common/js/alpine/{share-modal,navigation-controllers,theme-toggle,weather-card}.js` |
 | [navigation-policy.js](../../../../src/common/js/navigation-policy.js) | `ignoreDocumentVisit`, `resolveThemeUrl` | 配置 `documentRoutes`（绕过 Swup）与 `localQueryKeys`（`pushState`/`popstate` 局部查询键） |
 | [plugin-page.js](../../../../src/common/js/plugin-page.js) | `preparePluginPage`, `mountPluginPage`, `isNcmPlayerStylesheet` | M3 正文插件资源预热、Swup 切页重挂载与离页清理 |
 | [comment-widgets.js](../../../../src/common/js/comment-widgets.js) | `mountCommentWidgets` | `<halo:comment>` 懒挂载与动态追加（如瞬间列表刷新） |
@@ -136,7 +140,8 @@
 
 - **SpEL 与配置安全**：禁用 `theme.config?.ident` 可选点号（防 `EL1008E`，改用 `theme.config?.['group']?.['key']`）；`theme.config.<group>` 与 `pages.<key>`（含点号与方括号写法）必须在 `settings.yaml` 存在；`settings.yaml` 非标量别名 `<= 50` 且零 `&idN`；非 `#this` 的 Iconify `['value']` 必加 `instanceof T(java.lang.String)` 守卫；`authLayout` 白名单归一、`categories/tags` `data-collection-base` 保留具体归档 permalink。
 - **HTML / CSP / 外链**：模板开发注释用 `<!--/* ... */-->` 且成对闭合；零内联 `on[a-z]+=` 事件；`<img>` 必有 `alt`、`<button>` 必有 `type`；静态 `target="_blank"` 与动态 `th:target` 必带含 `noopener` 的 `rel`/`th:rel`。
-- **运行时与存储守卫**：禁止在 `http.js` 之外裸调 `AbortSignal.any/timeout`；禁止 `rev=` 与手写 `-suffix` 版本后缀；全站 `th:style url(...)`、`validateUrl`、天气缓存零 SVG 直写；邻近 `try/catch` 包裹 WebStorage / `JSON.parse`；同文件 `setInterval`/`Observer` 配对释放；`package.json` `scripts.build` 禁止 `theme-package -a/--all`，且 `verify:seo:package` 仅放行显式根 YAML（`theme.yaml`/`settings.yaml`/`annotation-setting.yaml`）。
+- **运行时与存储守卫**：禁止在 `http.js` 之外裸调 `AbortSignal.any/timeout`；禁止 `rev=` 与手写 `-suffix` 版本后缀；全站 `th:style url(...)`、`validateUrl`、天气缓存零 SVG 直写；**TypeScript AST 校验** WebStorage 与 `JSON.parse` 必须直接位于带 `catch` 的 `try` 块内（不跨函数边界）；同文件 `setInterval`/`Observer` 配对释放；`verify-build-artifacts` 校验 `templates/assets/assets/` 无过期版本化或未引用静态素材；`package.json` `scripts.build` 禁止 `theme-package -a/--all`，且 `verify:seo:package` 仅放行显式根 YAML（`theme.yaml`/`settings.yaml`/`annotation-setting.yaml`）。
+- **大模块拆分约定**：复杂页面运行时按子域拆分（参照 `src/pages/index/weather-{state,effects}.js` 与 `src/apps/links/{constants,format,catalog,dialogs,feed-view,apply-view,events,runtime}.js`），入口保留向后兼容导出，避免再次堆叠千行单体。
 - **CSS 与对比度**：`-webkit-backdrop-filter` 必在 `backdrop-filter` 之前；零重复 CSS 声明；禁止 `@supports` 外裸写 `oklch(from ...)`；`SITE-PBT 16` 逐主题复算 35 套 DaisyUI 主题下 `--auth-link-color` 回退与主分支在 `base-100`/`base-200` 上的 sRGB 截断对比度（`>= 4.5:1`），并校验关键提示框/按钮使用 `--color-*-content`。
 - **文档与契约**：仓库 `.md`（含 `.agents/**/*.md`）相对路径零断链；`plugin-contracts.mjs` 每条 `evidence` 路径必须真实存在。
 

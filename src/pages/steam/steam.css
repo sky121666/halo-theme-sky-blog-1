@@ -225,31 +225,13 @@
 
 /* 热力图容器 - 采用深度透明玻璃感 */
 .steam-heatmap-inline {
+  width: 100%;
+  max-width: 100%;
   background: color-mix(in srgb, var(--color-base-content) 4%, transparent);
   border-radius: 1rem;
-  padding: 1.5rem;
+  padding: 0.5rem 1.5rem 1.5rem;
   border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
   transition: all 0.3s ease;
-  max-width: 100%;
-}
-
-.heatmap-container {
-  position: relative;
-  width: 100%;
-}
-
-/* 状态叠加层 */
-.steam-heatmap-status {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--color-base-100) 40%, transparent);
-  backdrop-filter: blur(4px);
-  border-radius: 0.75rem;
-  z-index: 10;
 }
 
 .heatmap-legend {
@@ -342,11 +324,6 @@
   align-items: center;
 }
 
-.steam-stat-label {
-  font-size: 0.875rem;
-  opacity: 0.5;
-}
-
 .steam-stat-value {
   font-weight: 600;
   color: var(--color-base-content);
@@ -364,11 +341,6 @@
 /* ========================================== */
 /*     Heatmap - 游戏时长热力图               */
 /* ========================================== */
-
-.steam-heatmap-inline {
-  width: 100%;
-  padding-top: 0.5rem;
-}
 
 .heatmap-container {
   position: relative;

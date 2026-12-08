@@ -587,15 +587,11 @@
   }
 }
 
-/* 减少动画（仅限文档布局容器，避免覆盖全局过渡） */
+/* 减少动画（仅限文档布局交互元素，避免通配符覆盖） */
 @media (prefers-reduced-motion: reduce) {
-  .doc-layout,
-  .doc-layout *,
-  .doc-layout *::before,
-  .doc-layout *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .doc-layout :is(a, button, .doc-sidebar, .doc-toc, .doc-nav-link, .toc-link, .doc-drawer-overlay, .doc-drawer-panel) {
+    animation: none;
+    transition: none;
   }
 }
 

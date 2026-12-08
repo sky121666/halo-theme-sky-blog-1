@@ -338,6 +338,32 @@ function verifyLinksLayoutResources() {
   }
 }
 
+function verifyBundledAssetDirectory(packageVersion) {
+  const bundledDir = "templates/assets/assets";
+  const files = walk(bundledDir);
+  if (!files.length) return;
+
+  const corpus = [
+    ...walk("templates/assets/css").filter((f) => f.endsWith(".css")),
+    ...walk("templates/assets/js").filter((f) => f.endsWith(".js")),
+    ...walk("templates").filter((f) => f.endsWith(".html") && !f.startsWith("templates/assets/")),
+  ]
+    .map((f) => read(f))
+    .join("\n");
+
+  const versionedAssetRe = /-(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)\.[A-Za-z0-9]+$/;
+  for (const file of files) {
+    const name = path.posix.basename(file);
+    const match = name.match(versionedAssetRe);
+    if (match && packageVersion && match[1] !== packageVersion) {
+      failures.push(`发现过期版本化静态素材：${file}（期望版本 ${packageVersion}）`);
+    }
+    if (!corpus.includes(name)) {
+      failures.push(`发现未被引用的打包静态素材：${file}`);
+    }
+  }
+}
+
 function verifyDeferredThemeStyles(packageVersion) {
   const main = "templates/assets/js/main.js";
   if (!exists(main)) return;
@@ -441,6 +467,7 @@ const templateAssetReferences = collectTemplateAssetReferences();
 const settingsPreviewCount = verifySettingsPreviews();
 const jsReferenceCount = verifyRelativeChunkImports(expectedChunkFiles);
 verifyLinksLayoutResources();
+verifyBundledAssetDirectory(packageVersion);
 verifyDeferredThemeStyles(packageVersion);
 verifyNoSourceMaps();
 verifyCacheContracts(packageVersion);

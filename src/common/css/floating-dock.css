@@ -66,6 +66,8 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
   border: var(--dock-surface-border);
   background: var(--dock-surface);
   backdrop-filter: blur(14px) saturate(115%);
+  padding: .3125rem .4375rem;
+  border-radius: 999px;
 }
 
 .dock-container,
@@ -75,11 +77,6 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
   display: flex;
   align-items: center;
   gap: .1875rem;
-}
-
-.dock-container {
-  padding: .3125rem .4375rem;
-  border-radius: 999px;
 }
 
 .dock-page-actions:not(:has(> .dock-btn:not([hidden], .hidden))) {

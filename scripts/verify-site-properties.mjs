@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import daisyuiPalettes from "daisyui/theme/object";
+import ts from "typescript";
 import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
 import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
 import { degToDir } from "../src/common/js/alpine/weather-card.js";
@@ -14,6 +15,59 @@ import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween
 
 const SEED = resolveSeed(0x517e2026);
 const htmlTemplates = () => walk("templates", (p) => p.endsWith(".html") && !p.includes("/assets/"));
+
+const STORAGE_METHODS = new Set(["getItem", "setItem", "removeItem"]);
+const STORAGE_ROOTS = new Set(["localStorage", "sessionStorage"]);
+const GLOBAL_ROOTS = new Set(["window", "globalThis", "self"]);
+
+function scriptKindFor(filePath) {
+  return filePath.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+}
+
+function isGlobalScopedIdent(expr, allowedNames) {
+  if (ts.isIdentifier(expr)) return allowedNames.has(expr.text);
+  if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)) {
+    return GLOBAL_ROOTS.has(expr.expression.text) && allowedNames.has(expr.name.text);
+  }
+  return false;
+}
+
+function isProtectedByTryCatch(node) {
+  let current = node;
+  while (current.parent) {
+    const parent = current.parent;
+    if (ts.isTryStatement(parent) && parent.tryBlock === current && parent.catchClause != null) {
+      return true;
+    }
+    if (ts.isFunctionLike(parent)) return false;
+    current = parent;
+  }
+  return false;
+}
+
+function findUnguardedCalls(filePath, text, matcher) {
+  const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindFor(filePath));
+  const hits = [];
+  const visit = (node) => {
+    if (ts.isCallExpression(node) && matcher(node) && !isProtectedByTryCatch(node)) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+      hits.push(line + 1);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+const isWebStorageCall = (call) =>
+  ts.isPropertyAccessExpression(call.expression) &&
+  STORAGE_METHODS.has(call.expression.name.text) &&
+  isGlobalScopedIdent(call.expression.expression, STORAGE_ROOTS);
+
+const isJsonParseCall = (call) =>
+  ts.isPropertyAccessExpression(call.expression) &&
+  call.expression.name.text === "parse" &&
+  isGlobalScopedIdent(call.expression.expression, new Set(["JSON"]));
 
 test(`SITE-PBT[seed=0x${SEED.toString(16)}] 1. 全站 CSS backdrop-filter 前缀顺序与编译产物 1:1 守恒`, () => {
   for (const file of walk("src", (p) => p.endsWith(".css") && !p.endsWith(".min.css"))) {
@@ -148,16 +202,26 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
     );
   }
 
+  // AST 守卫自检：确保已闭合的前置 try、回调内调用及无 catch 的 try/finally 不会被误放行。
+  assert.deepEqual(
+    findUnguardedCalls("selftest.js", "try {} catch {} localStorage.getItem('k');", isWebStorageCall),
+    [1],
+  );
+  assert.deepEqual(
+    findUnguardedCalls("selftest.js", "try { fn(() => sessionStorage.setItem('k','1')); } catch {}", isWebStorageCall),
+    [1],
+  );
+  assert.deepEqual(
+    findUnguardedCalls("selftest.js", "try { localStorage.removeItem('k'); } finally {}", isWebStorageCall),
+    [1],
+  );
+
   for (const file of jsFiles) {
     const text = readFileSync(file, "utf8");
     assert.equal(/\b(?:eval|document\.write)\s*\(|\bnew\s+Function\s*\(/.test(text), false, `unsafe eval in ${rel(file)}`);
-    const lines = text.split("\n");
-    lines.forEach((line, idx) => {
-      if (/\b(?:local|session)Storage\.(?:getItem|setItem|removeItem)\(/.test(line)) {
-        const ctx = lines.slice(Math.max(0, idx - 12), idx + 1).join("\n");
-        assert.match(ctx, /\btry\s*\{/, `${rel(file)}:${idx + 1}: storage access must be wrapped in try/catch`);
-      }
-    });
+    for (const line of findUnguardedCalls(file, text, isWebStorageCall)) {
+      assert.fail(`${rel(file)}:${line}: storage access must be directly inside try/catch`);
+    }
   }
 
   for (const deleted of [
@@ -288,15 +352,16 @@ test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资�
     }
   }
 
+  // AST 守卫自检：JSON.parse 必须直接位于带 catch 的 try 块内。
+  assert.deepEqual(findUnguardedCalls("selftest.js", "try {} catch {} JSON.parse(x);", isJsonParseCall), [1]);
+  assert.deepEqual(findUnguardedCalls("selftest.js", "try { cb(() => JSON.parse(x)); } catch {}", isJsonParseCall), [1]);
+  assert.deepEqual(findUnguardedCalls("selftest.js", "try { JSON.parse(x); } finally {}", isJsonParseCall), [1]);
+
   for (const file of walk("src", (p) => /\.(js|ts)$/.test(p) && !p.endsWith(".min.js"))) {
     const text = readFileSync(file, "utf8");
-    const lines = text.split("\n");
-    lines.forEach((line, idx) => {
-      if (/\bJSON\.parse\s*\(/.test(line)) {
-        const ctx = lines.slice(Math.max(0, idx - 8), idx + 1).join("\n");
-        assert.match(ctx, /\btry\s*\{/, `${rel(file)}:${idx + 1}: JSON.parse must be wrapped in try/catch`);
-      }
-    });
+    for (const line of findUnguardedCalls(file, text, isJsonParseCall)) {
+      assert.fail(`${rel(file)}:${line}: JSON.parse must be directly inside try/catch`);
+    }
     if (/\bsetInterval\s*\(/.test(text)) {
       assert.match(text, /\bclearInterval\s*\(/, `${rel(file)}: setInterval without clearInterval`);
     }
