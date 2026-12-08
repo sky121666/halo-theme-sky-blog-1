@@ -12,7 +12,6 @@
            hasContent=${richContent or !#strings.isEmpty(plainContent)},
            hasSpecs=${pType != 'SUBSCRIPTION' and !#lists.isEmpty(product.specDefinition)},
            compactContent=${hasContent and !hasSpecs and !richContent and plainContent.length() < 180},
-           enableShare=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'},
            ringEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_3d_ring_gallery']?.toString() != 'false'}">
   <div class="sky-shop-detail__top">
     <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
@@ -20,23 +19,11 @@
 
   <div class="shop-product-detail sky-shop-detail">
     <header class="sky-shop-product-heading">
-      <div class="sky-shop-product-heading__bar flex items-center justify-between gap-3">
+      <div class="sky-shop-product-heading__bar flex items-center gap-3">
         <span class="sky-shop-detail__meta inline-flex items-center gap-1.5">
           <th:block th:replace="~{shop/modules/controls :: typeIcon(${pType})}" />
           <span th:text="${typeLabel}"></span>
         </span>
-        <button
-          th:if="${enableShare}"
-          type="button"
-          class="sky-shop-share-btn inline-flex items-center gap-1.5"
-          data-shop-share
-          aria-label="分享商品"
-          x-data
-          @click="$dispatch('open-share-modal')"
-        >
-          <span class="icon-[heroicons--share]" aria-hidden="true"></span>
-          <span>分享</span>
-        </button>
       </div>
       <h1 class="shop-product-info__title" th:text="${product.title}"></h1>
       <p

@@ -53,6 +53,17 @@ export function mountGallery({ content, signal }) {
     const url = source.currentSrc || source.src;
     if (preview.src !== url) preview.src = url;
     preview.alt = source.alt;
+    const isTiny = isIntrinsicCover(source.naturalWidth, source.naturalHeight);
+    if (isTiny) {
+      const targetScale = Math.min(3, Math.max(1, 192 / Math.max(source.naturalWidth, source.naturalHeight)));
+      preview.dataset.previewFit = "intrinsic";
+      preview.style.setProperty("--sky-shop-preview-w", `${Math.round(source.naturalWidth * targetScale)}px`);
+      preview.style.setProperty("--sky-shop-preview-h", `${Math.round(source.naturalHeight * targetScale)}px`);
+    } else {
+      delete preview.dataset.previewFit;
+      preview.style.removeProperty("--sky-shop-preview-w");
+      preview.style.removeProperty("--sky-shop-preview-h");
+    }
     const multiple = ready.length > 1;
     prevDialogBtn.hidden = !multiple;
     nextDialogBtn.hidden = !multiple;
@@ -185,6 +196,14 @@ export function mountGallery({ content, signal }) {
     dragOffset = 0;
     active = photo;
     transition?.cancel();
+    if (dialog?.open) {
+      // 灯箱内切图时同步让底层图库立即落位，避免关闭灯箱时 FLIP 飞向偏离位置
+      frame.dataset.dragging = "true";
+      render();
+      void frame.offsetWidth;
+      delete frame.dataset.dragging;
+      return;
+    }
     render();
   }
 
@@ -298,19 +317,21 @@ export function mountGallery({ content, signal }) {
     transition?.cancel();
     const start = imageRect(source);
     const end = imageRect(preview);
-    if (!start.width || !end.width || !end.height || start.left >= innerWidth || start.top >= innerHeight ||
+    if (!start.width || !start.height || !end.width || !end.height || start.left >= innerWidth || start.top >= innerHeight ||
       start.left + start.width <= 0 || start.top + start.height <= 0) return null;
 
     const dx = start.left + start.width / 2 - end.left - end.width / 2;
     const dy = start.top + start.height / 2 - end.top - end.height / 2;
+    const sx = start.width / end.width;
+    const sy = start.height / end.height;
     const bridge = {
-      transform: `translate(${dx}px,${dy}px) scale(${start.width / end.width},${start.height / end.height})`,
+      transform: `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,
       borderRadius: "10px",
     };
-    const rest = { transform: "none", borderRadius: "0" };
+    const rest = { transform: "translate3d(0,0,0) scale(1,1)", borderRadius: "var(--sky-shop-r-inner)" };
     transition = preview.animate(reverse ? [{ ...rest, transform: currentTransform }, bridge] : [bridge, rest], {
-      duration: reverse ? 240 : 340,
-      easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+      duration: reverse ? 220 : 300,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       fill: reverse ? "forwards" : "none",
     });
     return transition;
@@ -321,15 +342,33 @@ export function mountGallery({ content, signal }) {
     opener = event.currentTarget;
     syncPreview();
     dialog.showModal();
+    if (preview && (!preview.complete || !preview.naturalWidth)) {
+      const targetSrc = preview.src;
+      preview.style.visibility = "hidden";
+      const run = () => {
+        if (!dialog.open || closing || preview.src !== targetSrc) return;
+        preview.style.removeProperty("visibility");
+        animatePreview();
+      };
+      if (typeof preview.decode === "function") {
+        preview.decode().then(run, run);
+      } else {
+        preview.addEventListener("load", run, { once: true, signal });
+        preview.addEventListener("error", run, { once: true, signal });
+      }
+      return;
+    }
     animatePreview();
   }
 
   async function closeDialog() {
     if (!dialog?.open || closing) return;
     closing = true;
+    dialog.dataset.closing = "true";
     const animation = animatePreview(true);
     if (animation) await animation.finished.catch(() => {});
     if (dialog.open) dialog.close();
+    delete dialog.dataset.closing;
     animation?.cancel();
     closing = false;
   }
@@ -346,10 +385,14 @@ export function mountGallery({ content, signal }) {
     void closeDialog();
   }, { signal });
   dialog?.addEventListener("click", (event) => {
-    if (event.target === dialog) void closeDialog();
+    if (event.target === dialog || event.target.classList?.contains("sky-shop-lightbox__stage")) {
+      void closeDialog();
+    }
   }, { signal });
   dialog?.addEventListener("close", () => {
     if (dialog.open) return;
+    delete dialog.dataset.closing;
+    preview?.style.removeProperty("visibility");
     const target = opener === openButton || opener === active?.slide ? opener : openButton;
     restoreTriggerFocus(target && !target.hidden ? target : frame);
   }, { signal });
@@ -373,12 +416,19 @@ export function mountGallery({ content, signal }) {
   syncMedia();
 }
 
-/* Measure the contained image, excluding letterboxing inside its element. */
+/* Measure the contained image, excluding letterboxing and padding inside its element. */
 function imageRect(image) {
   const box = image.getBoundingClientRect();
   if (!image.naturalWidth || !image.naturalHeight) return box;
-  const ratio = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+  const style = image.dataset?.previewFit === "intrinsic" ? getComputedStyle(image) : null;
+  const padL = style ? parseFloat(style.paddingLeft) || 0 : 0;
+  const padR = style ? parseFloat(style.paddingRight) || 0 : 0;
+  const padT = style ? parseFloat(style.paddingTop) || 0 : 0;
+  const padB = style ? parseFloat(style.paddingBottom) || 0 : 0;
+  const innerW = Math.max(0, box.width - padL - padR);
+  const innerH = Math.max(0, box.height - padT - padB);
+  const ratio = Math.min(innerW / image.naturalWidth, innerH / image.naturalHeight);
   const width = image.naturalWidth * ratio;
   const height = image.naturalHeight * ratio;
-  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+  return { left: box.left + padL + (innerW - width) / 2, top: box.top + padT + (innerH - height) / 2, width, height };
 }

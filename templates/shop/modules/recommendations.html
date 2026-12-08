@@ -8,15 +8,20 @@
                latestPage=${similar.isEmpty() ? productFinder.list({page: 1, size: count + 1, sort: {'id,desc'}}) : null},
                latest=${latestPage != null ? latestPage.items.?[id != #ctx.getVariable('current').id] : {}}">
       <section class="sky-shop-shelf" th:if="${!similar.isEmpty() or !latest.isEmpty()}" aria-labelledby="shop-related-title">
-        <div class="sky-shop-shelf__head">
-          <div class="sky-shop-shelf__title-group">
-            <span class="sky-shop-shelf__badge" aria-hidden="true">
+        <div class="sky-shop-shelf__head flex items-center justify-between gap-4">
+          <div class="sky-shop-shelf__title-group inline-flex min-w-0 items-center gap-2.5">
+            <span class="sky-shop-shelf__badge inline-flex shrink-0 items-center justify-center" aria-hidden="true">
               <span class="icon-[heroicons--shopping-bag]"></span>
             </span>
             <h2 id="shop-related-title" th:text="${similar.isEmpty() ? '更多商品' : '同类商品'}"></h2>
           </div>
-          <a class="sky-shop-shelf__link" th:href="@{/shop/products}">
-            全部商品 <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
+          <a
+            class="sky-shop-shelf__link inline-flex shrink-0 items-center justify-center"
+            th:href="@{/shop/products}"
+            aria-label="全部商品"
+            title="全部商品"
+          >
+            <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
           </a>
         </div>
         <div class="sky-shop-shelf__grid">
