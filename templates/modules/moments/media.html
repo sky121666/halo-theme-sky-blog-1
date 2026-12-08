@@ -1,0 +1,105 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <!--/* 共享瞬间多媒体画廊片段：统一 moments/content、moments/detail 与 author/content，并强制 URL 协议白名单。 */-->
+  <th:block th:fragment="gallery(media, altText, wrapClass)">
+    <div th:if="${media != null and !#lists.isEmpty(media)}" th:class="${wrapClass ?: 'moment-media mb-3'}">
+      <!--/* 单项媒体 */-->
+      <th:block th:if="${#lists.size(media) == 1}">
+        <th:block
+          th:each="medium : ${media}"
+          th:with="mType=${medium?.type?.name()},
+                   rawUrl=${medium?.url != null ? #strings.trim(medium.url) : ''},
+                   safeUrl=${rawUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawUrl : null}"
+        >
+          <a
+            th:if="${mType == 'PHOTO' and safeUrl != null}"
+            th:href="${safeUrl}"
+            th:attr="data-src=${safeUrl}"
+            data-no-swup
+            class="moment-single-img-wrap"
+          >
+            <img th:src="${safeUrl}" th:alt="${altText ?: '瞬间图片'}" class="max-h-72 object-cover" loading="lazy" decoding="async" />
+          </a>
+          <video
+            th:if="${mType == 'VIDEO' and safeUrl != null}"
+            th:src="${safeUrl}"
+            controls
+            preload="none"
+            class="rounded-xl max-h-72 w-full"
+          ></video>
+          <div th:if="${mType == 'AUDIO' and safeUrl != null}" class="bg-base-200 rounded-xl p-3">
+            <audio th:src="${safeUrl}" controls preload="none" class="w-full"></audio>
+          </div>
+          <th:block th:if="${mType == 'POST'}">
+            <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
+          </th:block>
+        </th:block>
+      </th:block>
+
+      <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
+      <th:block
+        th:if="${#lists.size(media) > 1}"
+        th:with="nonPostMedia=${media.?[#this != null and type != null and type.name() != 'POST']},
+                 postMedia=${media.?[#this != null and type != null and type.name() == 'POST']},
+                 gridCount=${nonPostMedia != null ? #lists.size(nonPostMedia) : 0}"
+      >
+        <div
+          th:if="${gridCount > 0}"
+          class="grid gap-1 rounded-xl overflow-hidden"
+          th:classappend="${
+            gridCount == 1 ? 'grid-cols-1' :
+            gridCount == 2 ? 'grid-cols-2 w-3/4' :
+            gridCount == 3 ? 'grid-cols-3' :
+            gridCount == 4 ? 'grid-cols-2 w-3/4' :
+            gridCount == 5 ? 'grid-cols-6' :
+            gridCount == 6 ? 'grid-cols-3' :
+            gridCount == 7 ? 'grid-cols-12' :
+            gridCount == 8 ? 'grid-cols-6' : 'grid-cols-3'
+          }"
+        >
+          <th:block
+            th:each="medium, mStat : ${nonPostMedia}"
+            th:with="mType=${medium.type.name()},
+                     rawUrl=${medium.url != null ? #strings.trim(medium.url) : ''},
+                     safeUrl=${rawUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawUrl : null}"
+          >
+            <a
+              th:if="${mType == 'PHOTO' and safeUrl != null}"
+              th:href="${safeUrl}"
+              th:attr="data-src=${safeUrl}"
+              data-no-swup
+              class="moment-grid-item"
+              th:classappend="${
+                gridCount == 3 and mStat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
+                gridCount == 3 and mStat.index > 0 ? 'col-span-1 aspect-square' :
+                gridCount == 5 and mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
+                gridCount == 5 and mStat.index >= 2 ? 'col-span-2 aspect-square' :
+                gridCount == 7 and mStat.index < 3 ? 'col-span-4 aspect-square' :
+                gridCount == 7 and mStat.index >= 3 ? 'col-span-3 aspect-square' :
+                gridCount == 8 and mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
+                gridCount == 8 and mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
+              }"
+            >
+              <img th:src="${safeUrl}" th:alt="${altText ?: '瞬间图片'}" loading="lazy" decoding="async" />
+            </a>
+            <video
+              th:if="${mType == 'VIDEO' and safeUrl != null}"
+              th:src="${safeUrl}"
+              controls
+              preload="none"
+              class="col-span-full rounded-xl max-h-72 w-full"
+            ></video>
+            <div th:if="${mType == 'AUDIO' and safeUrl != null}" class="col-span-full bg-base-200 rounded-xl p-3">
+              <audio th:src="${safeUrl}" controls preload="none" class="w-full"></audio>
+            </div>
+          </th:block>
+        </div>
+        <div th:if="${postMedia != null and !postMedia.isEmpty()}" class="mt-2 space-y-2">
+          <th:block th:each="medium : ${postMedia}">
+            <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
+          </th:block>
+        </div>
+      </th:block>
+    </div>
+  </th:block>
+</html>

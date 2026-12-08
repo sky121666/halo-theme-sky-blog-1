@@ -126,14 +126,16 @@
     color: var(--color-base-content);
 }
 
-.brand-text h1 {
+.brand-text h1,
+.brand-text .brand-title {
     font-size: 3rem;
     font-weight: 800;
     margin-bottom: 1rem;
+    opacity: 1;
     text-shadow: 0 4px 30px color-mix(in oklab, var(--color-primary) 30%, transparent);
 }
 
-.brand-text p {
+.brand-text p:not(.brand-title) {
     font-size: 1.25rem;
     opacity: 0.7;
 }
@@ -221,7 +223,8 @@
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
 }
 
-.features-logo h2 {
+.features-logo h2,
+.features-logo .features-logo-title {
     font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: -0.01em;

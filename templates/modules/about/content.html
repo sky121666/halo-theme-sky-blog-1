@@ -127,9 +127,9 @@
                 <span th:text="${tech.name}">Tech</span>
               </span>
             </th:block>
-            <!--/* 第二组 */-->
+            <!--/* 第二组（视觉无缝克隆，读屏隐藏） */-->
             <th:block th:each="tech : ${techStack}">
-              <span class="sf-tech-tag">
+              <span class="sf-tech-tag" aria-hidden="true">
                 <span class="sf-tech-icon" th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                       th:utext="${tech.icon['value']}"></span>
                 <span class="sf-tech-icon" th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
@@ -137,9 +137,9 @@
                 <span th:text="${tech.name}">Tech</span>
               </span>
             </th:block>
-            <!--/* 第三组（确保无缝） */-->
+            <!--/* 第三组（视觉无缝克隆，读屏隐藏） */-->
             <th:block th:each="tech : ${techStack}">
-              <span class="sf-tech-tag">
+              <span class="sf-tech-tag" aria-hidden="true">
                 <span class="sf-tech-icon" th:if="${tech.icon != null and !(tech.icon instanceof T(java.lang.String)) and !#strings.isEmpty(tech.icon['value'])}"
                       th:utext="${tech.icon['value']}"></span>
                 <span class="sf-tech-icon" th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
@@ -335,11 +335,11 @@
                  th:if="${locationDesc != null}" 
                  th:text="${locationDesc}"></p>
               <div class="sf-location-coords">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 1.892.402 3.13 1.5 4.5L12 22l6.5-7.5c1.098-1.37 1.5-2.608 1.5-4.5a8 8 0 0 0-8-8"/></svg>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 1.892.402 3.13 1.5 4.5L12 22l6.5-7.5c1.098-1.37 1.5-2.608 1.5-4.5a8 8 0 0 0-8-8"/></svg>
                 <span th:text="${locationLat} + '°N, ' + ${locationLng} + '°E'">39.9042°N, 116.4074°E</span>
               </div>
               <noscript>
-                <a th:href="${'https://uri.amap.com/marker?position=' + locationLng + ',' + locationLat + '&name=' + locationName + '&coordinate=gaode&callnative=1'}"
+                <a th:href="@{https://uri.amap.com/marker(position=|${locationLng},${locationLat}|,name=${locationName ?: '位置'},coordinate='gaode',callnative=1)}"
                    target="_blank" rel="noopener noreferrer" class="btn btn-neutral btn-sm mt-4">在高德地图中查看</a>
               </noscript>
             </div>

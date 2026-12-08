@@ -66,77 +66,7 @@
           </div>
 
           <!--/* 媒体区域 */-->
-          <div th:if="${content.medium != null && !content.medium.isEmpty()}" class="moment-media mb-3">
-            <!--/* 单图 */-->
-            <th:block th:if="${#lists.size(content.medium) == 1}">
-              <th:block th:each="medium : ${content.medium}">
-                <a
-                  th:if="${medium.type.name == 'PHOTO'}"
-                  th:href="${medium.url}"
-                  th:attr="data-src=${medium.url}"
-                  data-no-swup
-                  class="moment-single-img-wrap"
-                >
-                  <img th:src="${medium.url}" alt="瞬间图片" class="max-h-72 object-cover" loading="lazy" decoding="async" />
-                </a>
-                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="none"
-                  class="rounded-xl max-h-72 w-full">
-                </video>
-                <div th:if="${medium.type.name == 'AUDIO'}" class="bg-base-200 rounded-xl p-3">
-                  <audio th:src="${medium.url}" controls preload="none" class="w-full"></audio>
-                </div>
-                <th:block th:if="${medium.type.name == 'POST'}">
-                  <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
-                </th:block>
-              </th:block>
-            </th:block>
-
-            <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
-            <th:block th:if="${#lists.size(content.medium) > 1}" th:with="
-              nonPostMedia = ${content.medium.?[type.name() != 'POST']},
-              postMedia = ${content.medium.?[type.name() == 'POST']}
-            ">
-              <div th:if="${nonPostMedia != null and !nonPostMedia.isEmpty()}"
-                class="grid gap-1 rounded-xl overflow-hidden"
-                th:classappend="${
-                  #lists.size(nonPostMedia) == 1 ? 'grid-cols-1' :
-                  #lists.size(nonPostMedia) == 2 ? 'grid-cols-2 w-3/4' :
-                  #lists.size(nonPostMedia) == 3 ? 'grid-cols-3' :
-                  #lists.size(nonPostMedia) == 4 ? 'grid-cols-2 w-3/4' :
-                  #lists.size(nonPostMedia) == 5 ? 'grid-cols-6' :
-                  #lists.size(nonPostMedia) == 6 ? 'grid-cols-3' :
-                  #lists.size(nonPostMedia) == 7 ? 'grid-cols-12' :
-                  #lists.size(nonPostMedia) == 8 ? 'grid-cols-6' : 'grid-cols-3'
-                }">
-              <th:block th:each="medium, stat : ${nonPostMedia}">
-                <a th:if="${medium.type.name == 'PHOTO'}" th:href="${medium.url}"
-                  th:attr="data-src=${medium.url}" data-no-swup class="moment-grid-item" th:classappend="${
-                    #lists.size(nonPostMedia) == 3 && stat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
-                    #lists.size(nonPostMedia) == 3 && stat.index > 0 ? 'col-span-1 aspect-square' :
-                    #lists.size(nonPostMedia) == 5 && stat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                    #lists.size(nonPostMedia) == 5 && stat.index >= 2 ? 'col-span-2 aspect-square' :
-                    #lists.size(nonPostMedia) == 7 && stat.index < 3 ? 'col-span-4 aspect-square' :
-                    #lists.size(nonPostMedia) == 7 && stat.index >= 3 ? 'col-span-3 aspect-square' :
-                    #lists.size(nonPostMedia) == 8 && stat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                    #lists.size(nonPostMedia) == 8 && stat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
-                  }">
-                  <img th:src="${medium.url}" alt="瞬间图片" loading="lazy" decoding="async" />
-                </a>
-                <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls preload="none"
-                  class="col-span-full rounded-xl max-h-72 w-full">
-                </video>
-                <div th:if="${medium.type.name == 'AUDIO'}" class="col-span-full bg-base-200 rounded-xl p-3">
-                  <audio th:src="${medium.url}" controls preload="none" class="w-full"></audio>
-                </div>
-              </th:block>
-              </div>
-              <div th:if="${postMedia != null and !postMedia.isEmpty()}" class="mt-2 space-y-2">
-                <th:block th:each="medium : ${postMedia}">
-                  <th:block th:replace="~{modules/moments/post-media :: post-card(${medium}, false)}" />
-                </th:block>
-              </div>
-            </th:block>
-          </div>
+          <th:block th:replace="~{modules/moments/media :: gallery(${content.medium}, '瞬间图片', 'moment-media mb-3')}" />
 
           <!--/* 标签 */-->
           <div th:if="${moment.spec.tags != null && !moment.spec.tags.isEmpty()}" class="mb-3 flex flex-wrap gap-1.5">

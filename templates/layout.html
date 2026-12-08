@@ -16,7 +16,10 @@
     </th:block>
   </head>
   <body class="text-base-content flex min-h-screen flex-col relative"
-    th:with="bgConfig=${theme.config?.['visual']?.['global_background']}, surface=${bgConfig?.['surface'] ?: bgConfig?.['background_style']}"
+    th:with="bgConfig=${theme.config?.['visual']?.['global_background']},
+             surface=${bgConfig?.['surface'] ?: bgConfig?.['background_style']},
+             sharedPrimaryMenuName=${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
+             sharedPrimaryMenu=${menuFinder.getByName(sharedPrimaryMenuName)}"
     th:classappend="${bgConfig?.['enable_custom'] == true and (surface == 'grid' or surface == 'base-100') ? 'bg-base-100' : (bgConfig?.['enable_custom'] == true and surface == 'base-300' ? 'bg-base-300' : 'bg-base-200')}">
     <div class="relative z-10 flex min-h-screen flex-1 flex-col">
       <th:block th:replace="~{modules/nav :: navbar}" />

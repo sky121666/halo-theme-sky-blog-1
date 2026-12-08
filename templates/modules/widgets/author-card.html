@@ -76,7 +76,8 @@
           th:text="${profile?.nickname != null and !profile.nickname.isEmpty()} ? ${profile.nickname} : ${site.title}">
           昵称</h3>
         <p th:if="${profile?.bio != null and !profile.bio.isEmpty()}"
-          class="text-xs text-base-content/50 truncate mt-0.5" th:text="${profile.bio}">描述</p>
+          class="text-xs text-base-content/60 truncate mt-0.5"
+          th:text="${#strings.trim(profile.bio.replaceAll('<[^>]*>', ' ').replaceAll('\s+', ' '))}">描述</p>
         <p th:unless="${profile?.bio != null and !profile.bio.isEmpty()}" class="text-xs text-base-content/50 mt-0.5">
           了解更多</p>
       </div>

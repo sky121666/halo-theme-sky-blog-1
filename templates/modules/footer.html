@@ -109,19 +109,24 @@
 
           <!--/* 快速导航 */-->
           <div
-            th:fragment="navigation-section"
             th:if="${theme.config.components.footer.navigation_settings.show_quick_nav and not #strings.isEmpty(theme.config.components.footer.navigation_settings.nav_menu)}"
           >
-            <h4
+            <h2
               class="text-base-content mb-4 text-sm font-semibold"
               th:text="${theme.config.components.footer.navigation_settings.nav_title}"
-            ></h4>
-            <th:block th:with="footerMenu = ${menuFinder.getByName(theme.config.components.footer.navigation_settings.nav_menu)}">
-              <nav class="flex flex-wrap gap-x-4 gap-y-2" th:if="${footerMenu != null}">
+            ></h2>
+            <th:block
+              th:with="footerMenuName=${theme.config.components.footer.navigation_settings.nav_menu},
+                       footerMenu=${sharedPrimaryMenu != null and sharedPrimaryMenuName == footerMenuName ? sharedPrimaryMenu : menuFinder.getByName(footerMenuName)}"
+            >
+              <nav class="flex flex-wrap gap-x-4 gap-y-2" aria-label="页脚快速导航" th:if="${footerMenu != null}">
                 <a
                   th:each="item : ${footerMenu.menuItems}"
-                  th:with="targetHref=${item.status.href == '/friends' ? '/links?view=friends' : item.status.href}"
+                  th:with="targetHref=${item.status.href == '/friends' ? '/links?view=friends' : item.status.href},
+                           itemTarget=${item.spec.target?.value}"
                   th:href="@{${targetHref}}"
+                  th:target="${itemTarget}"
+                  th:rel="${itemTarget == '_blank' ? 'noopener noreferrer' : null}"
                   class="text-base-content/60 hover:text-primary text-sm transition-all duration-300 hover:-translate-y-0.5"
                   th:text="${item.status.href == '/friends' ? '友链动态' : item.status.displayName}"
                 ></a>
@@ -130,77 +135,91 @@
           </div>
 
           <!--/* 关注我们 */-->
-          <div th:fragment="social-section" th:if="${theme.config.components.footer.social_settings.show_social_links}">
-            <h4
+          <div th:if="${theme.config.components.footer.social_settings.show_social_links}">
+            <h2
               class="text-base-content mb-4 text-sm font-semibold"
               th:text="${theme.config.components.footer.social_settings.social_title}"
-            ></h4>
+            ></h2>
             <div class="flex flex-wrap gap-2">
-              <a
+              <th:block
                 th:each="social : ${theme.config.components.footer.social_settings.social_links}"
-                th:href="${social.url}"
-                th:title="${social.name}"
-                th:aria-label="${social.name}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="bg-base-200/50 text-base-content/60 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 hover:-translate-y-1"
+                th:with="rawSocialUrl=${social?.url != null ? #strings.trim(#strings.toString(social.url)) : ''},
+                         safeSocialUrl=${rawSocialUrl.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|mailto:[^\s\\]+)') ? rawSocialUrl : null}"
               >
-                <th:block
-                  th:if="${social.icon != null and !(social.icon instanceof T(java.lang.String)) and !#strings.isEmpty(social.icon['value'])}"
-                  th:utext="${social.icon['value']}"
+                <a
+                  th:if="${safeSocialUrl != null}"
+                  th:href="${safeSocialUrl}"
+                  th:title="${social.name}"
+                  th:aria-label="${social.name}"
+                  th:target="${#strings.startsWith(#strings.toLowerCase(safeSocialUrl), 'mailto:') ? null : '_blank'}"
+                  th:rel="${#strings.startsWith(#strings.toLowerCase(safeSocialUrl), 'mailto:') ? null : 'noopener noreferrer'}"
+                  class="bg-base-200/50 text-base-content/60 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 hover:-translate-y-1"
                 >
-                </th:block>
-                <th:block
-                  th:if="${social.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(social.icon), '<svg')}"
-                  th:utext="${social.icon}"
-                >
-                </th:block>
-              </a>
+                  <span
+                    aria-hidden="true"
+                    th:if="${social.icon != null and !(social.icon instanceof T(java.lang.String)) and !#strings.isEmpty(social.icon['value'])}"
+                    th:utext="${social.icon['value']}"
+                  ></span>
+                  <span
+                    aria-hidden="true"
+                    th:if="${social.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(social.icon), '<svg')}"
+                    th:utext="${social.icon}"
+                  ></span>
+                </a>
+              </th:block>
             </div>
           </div>
         </div>
       </div>
 
       <!--/* 装饰分隔线 */-->
-      <div class="relative flex items-center gap-2 py-4">
+      <div class="relative flex items-center gap-2 py-4" aria-hidden="true">
         <div class="via-base-content/10 to-base-content/5 h-px flex-1 bg-gradient-to-r from-transparent"></div>
         <span class="icon-[heroicons--sparkles] text-base-content/10 h-3 w-3"></span>
         <div class="via-base-content/10 to-base-content/5 h-px flex-1 bg-gradient-to-l from-transparent"></div>
       </div>
 
       <!--/* 底部版权信息 */-->
-      <div class="pb-8" th:fragment="copyright-section">
+      <div class="pb-8">
         <div class="flex flex-col gap-4">
           <!--/* 法律链接 */-->
           <div
-            class="text-base-content/50 flex items-center justify-center gap-3 text-xs"
+            class="text-base-content/65 flex items-center justify-center gap-3 text-xs"
             th:if="${theme.config.components.footer.copyright_settings.show_legal_links}"
           >
-            <th:block th:each="legal, iterStat : ${theme.config.components.footer.copyright_settings.legal_links}">
+            <th:block
+              th:each="legal, iterStat : ${theme.config.components.footer.copyright_settings.legal_links}"
+              th:with="rawLegalUrl=${legal?.url != null ? #strings.trim(#strings.toString(legal.url)) : ''},
+                       safeLegalUrl=${rawLegalUrl.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*)') ? rawLegalUrl : null}"
+            >
               <a
-                th:href="@{${legal.url}}"
-                th:text="${legal.name}"
+                th:if="${safeLegalUrl != null}"
+                th:href="@{${safeLegalUrl}}"
                 class="hover:text-primary group/link relative transition-colors"
               >
+                <span th:text="${legal.name}"></span>
                 <span
+                  aria-hidden="true"
                   class="bg-primary absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform group-hover/link:scale-x-100"
                 ></span>
               </a>
-              <span th:if="${!iterStat.last}" class="text-base-content/15">•</span>
+              <span th:if="${safeLegalUrl != null and !iterStat.last}" aria-hidden="true" class="text-base-content/25">•</span>
             </th:block>
           </div>
 
           <!--/* 版权文字 */-->
-          <div class="text-base-content/40 flex items-center justify-center gap-1 text-center text-xs font-light">
+          <div class="text-base-content/60 flex items-center justify-center gap-1 text-center text-xs font-light">
             <!--/* 版权图标（可选） */-->
             <th:block th:if="${theme.config.components.footer.copyright_settings.copyright_icon != null}">
               <th:block th:with="cIcon = ${theme.config.components.footer.copyright_settings.copyright_icon}">
                 <span
+                  aria-hidden="true"
                   th:if="${cIcon != null and !(cIcon instanceof T(java.lang.String)) and !#strings.isEmpty(cIcon['value'])}"
                   th:utext="${cIcon['value']}"
                   class="flex h-3.5 w-3.5 items-center justify-center"
                 ></span>
                 <span
+                  aria-hidden="true"
                   th:if="${cIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(cIcon), '<svg')}"
                   th:utext="${cIcon}"
                   class="flex h-3.5 w-3.5 items-center justify-center"
@@ -211,72 +230,84 @@
           </div>
 
           <!--/* 备案信息 */-->
-          <div class="text-base-content/30 space-y-2 text-center text-xs">
+          <div class="text-base-content/55 space-y-2 text-center text-xs">
             <div class="flex flex-wrap items-center justify-center gap-2">
-              <a
+              <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_icp_info}"
-                th:href="${not #strings.isEmpty(theme.config.components.footer.copyright_settings.icp_url) ? theme.config.components.footer.copyright_settings.icp_url : 'https://beian.miit.gov.cn/'}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
+                th:with="rawIcpUrl=${#strings.trim(theme.config.components.footer.copyright_settings.icp_url ?: '')},
+                         safeIcpUrl=${!#strings.isEmpty(rawIcpUrl) and rawIcpUrl.matches('^https?://.*') ? rawIcpUrl : 'https://beian.miit.gov.cn/'}"
               >
-                <!--/* ICP 图标：自定义或默认 */-->
-                <th:block th:with="icpIcon = ${theme.config.components.footer.copyright_settings.icp_icon}">
-                  <th:block th:if="${icpIcon != null}">
-                    <span
-                      th:if="${!(icpIcon instanceof T(java.lang.String)) and !#strings.isEmpty(icpIcon['value'])}"
-                      th:utext="${icpIcon['value']}"
-                      class="flex h-3 w-3 items-center justify-center"
-                    ></span>
-                    <span
-                      th:if="${icpIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(icpIcon), '<svg')}"
-                      th:utext="${icpIcon}"
-                      class="flex h-3 w-3 items-center justify-center"
-                    ></span>
+                <a
+                  th:href="${safeIcpUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
+                >
+                  <!--/* ICP 图标：自定义或默认 */-->
+                  <th:block th:with="icpIcon = ${theme.config.components.footer.copyright_settings.icp_icon}">
+                    <th:block th:if="${icpIcon != null}">
+                      <span
+                        aria-hidden="true"
+                        th:if="${!(icpIcon instanceof T(java.lang.String)) and !#strings.isEmpty(icpIcon['value'])}"
+                        th:utext="${icpIcon['value']}"
+                        class="flex h-3 w-3 items-center justify-center"
+                      ></span>
+                      <span
+                        aria-hidden="true"
+                        th:if="${icpIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(icpIcon), '<svg')}"
+                        th:utext="${icpIcon}"
+                        class="flex h-3 w-3 items-center justify-center"
+                      ></span>
+                    </th:block>
+                    <span th:if="${icpIcon == null}" aria-hidden="true" class="icon-[heroicons--shield-check] h-3 w-3"></span>
                   </th:block>
-                  <span th:if="${icpIcon == null}" class="icon-[heroicons--shield-check] h-3 w-3"></span>
-                </th:block>
-                <span th:text="${theme.config.components.footer.copyright_settings.icp_number}"></span>
-              </a>
+                  <span th:text="${theme.config.components.footer.copyright_settings.icp_number}"></span>
+                </a>
+              </th:block>
               <span
+                aria-hidden="true"
                 th:if="${theme.config.components.footer.copyright_settings.show_icp_info and theme.config.components.footer.copyright_settings.show_police_info}"
-                class="text-base-content/10"
+                class="text-base-content/25"
                 >•</span
               >
-              <a
+              <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_police_info}"
-                id="policeRecordLink"
-                th:data-police-number="${theme.config.components.footer.copyright_settings.police_number}"
-                th:href="${not #strings.isEmpty(theme.config.components.footer.copyright_settings.police_url) ? theme.config.components.footer.copyright_settings.police_url : '#'}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
+                th:with="rawPoliceUrl=${#strings.trim(theme.config.components.footer.copyright_settings.police_url ?: '')},
+                         safePoliceUrl=${!#strings.isEmpty(rawPoliceUrl) and rawPoliceUrl.matches('^https?://.*') ? rawPoliceUrl : '#'}"
               >
-                <!--/* 公安图标：自定义或默认 */-->
+                <a
+                  id="policeRecordLink"
+                  th:data-police-number="${theme.config.components.footer.copyright_settings.police_number}"
+                  th:href="${safePoliceUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
+                >
+                <!--/* 公安图标：自定义或默认（使用内置图标，移除硬编码外部 CDN 依赖） */-->
                 <th:block th:with="policeIcon = ${theme.config.components.footer.copyright_settings.police_icon}">
                   <th:block th:if="${policeIcon != null}">
                     <span
+                      aria-hidden="true"
                       th:if="${!(policeIcon instanceof T(java.lang.String)) and !#strings.isEmpty(policeIcon['value'])}"
                       th:utext="${policeIcon['value']}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
                     <span
+                      aria-hidden="true"
                       th:if="${policeIcon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(policeIcon), '<svg')}"
                       th:utext="${policeIcon}"
                       class="flex h-3 w-3 items-center justify-center"
                     ></span>
                   </th:block>
-                  <img
+                  <span
                     th:if="${policeIcon == null}"
-                    src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png"
-                    alt="公安备案"
-                    class="h-3 w-3 opacity-40"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                    aria-hidden="true"
+                    class="icon-[heroicons--check-badge] h-3 w-3 opacity-75"
+                  ></span>
                 </th:block>
                 <span th:text="${theme.config.components.footer.copyright_settings.police_number}"></span>
-              </a>
+                </a>
+              </th:block>
             </div>
 
             <!--/* 托管信息 */-->

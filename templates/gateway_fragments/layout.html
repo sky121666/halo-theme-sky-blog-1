@@ -26,7 +26,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <th:block th:replace="~{modules/seo-head :: meta(${title}, ${null}, ${null}, ${site.logo}, 'website')}" />
 
@@ -88,8 +88,8 @@
                 <div class="floating-shape floating-shape-2"></div>
                 <div class="floating-shape floating-shape-3"></div>
                 <div class="brand-text">
-                    <h1 th:text="${not #strings.isEmpty(authSiteTitleSimple) ? authSiteTitleSimple : site.title}">Sky
-                        Blog</h1>
+                    <p class="brand-title" th:text="${not #strings.isEmpty(authSiteTitleSimple) ? authSiteTitleSimple : site.title}">Sky
+                        Blog</p>
                     <p th:text="${brandSlogan}">探索、记录、分享</p>
                 </div>
             </div>
@@ -105,9 +105,9 @@
                         <img th:if="${not #strings.isEmpty(authLogo) or not #strings.isEmpty(site.logo)}"
                             th:src="${not #strings.isEmpty(authLogo) ? authLogo : site.logo}"
                             th:alt="${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}" />
-                        <h2 th:text="${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}">Site</h2>
+                        <p class="features-logo-title" th:text="${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}">Site</p>
                     </div>
-                    <h1 class="features-title" th:text="${featuresWelcome}">欢迎来到</h1>
+                    <p class="features-title" th:text="${featuresWelcome}">欢迎来到</p>
                     <p class="features-slogan" th:text="${brandSlogan}">探索、记录、分享</p>
                     <ul class="features-list">
                         <li>

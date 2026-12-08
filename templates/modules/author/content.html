@@ -222,87 +222,9 @@
                       class="prose prose-sm max-w-none text-base-content/80 mb-4 prose-a:text-primary hover:prose-a:text-primary-focus leading-relaxed [&_a.tag]:hidden"
                       th:utext="${content.html}"></div>
                     <!--/* 多媒体 */-->
-                    <div th:if="${not #lists.isEmpty(content.medium)}" class="mb-4 mt-1">
-
-                      <!--/* 单图 */-->
-                      <th:block th:if="${#lists.size(content.medium) == 1}">
-                        <th:block th:each="momentItem : ${content.medium}">
-                          <a th:if="${momentItem.type.name() == 'PHOTO'}" th:href="${momentItem.url}"
-                            th:attr="data-src=${momentItem.url}" data-no-swup class="moment-single-img-wrap">
-                            <img th:src="${momentItem.url}" th:alt="${author.spec.displayName + ' 的瞬间图片'}"
-                              class="max-h-72 object-cover" loading="lazy" decoding="async" />
-                          </a>
-                          <div th:if="${momentItem.type.name() == 'VIDEO'}"
-                            class="rounded-xl overflow-hidden bg-base-200 border border-base-content/5">
-                            <video th:src="${momentItem.url}" controls="controls" preload="none"
-                              class="w-full max-h-[400px] object-contain bg-black/5"></video>
-                          </div>
-                          <div th:if="${momentItem.type.name() == 'AUDIO'}"
-                            class="bg-base-200/50 rounded-xl p-3 border border-base-content/5">
-                            <audio th:src="${momentItem.url}" controls="controls" preload="none"
-                              class="w-full h-10 outline-none"></audio>
-                          </div>
-                          <th:block th:if="${momentItem.type.name() == 'POST'}">
-                            <th:block th:replace="~{modules/moments/post-media :: post-card(${momentItem}, false)}" />
-                          </th:block>
-                        </th:block>
-                      </th:block>
-
-                      <!--/* 多媒体网格：POST 单独放在网格后，避免影响图片排版 */-->
-                      <th:block th:if="${#lists.size(content.medium) > 1}" th:with="
-                        nonPostMedia = ${content.medium.?[type.name() != 'POST']},
-                        postMedia = ${content.medium.?[type.name() == 'POST']}
-                      ">
-                        <div th:if="${nonPostMedia != null and !nonPostMedia.isEmpty()}"
-                          class="grid gap-1 rounded-xl overflow-hidden"
-                          th:classappend="${
-                            #lists.size(nonPostMedia) == 1 ? 'grid-cols-1' :
-                            #lists.size(nonPostMedia) == 2 ? 'grid-cols-2 w-3/4' :
-                            #lists.size(nonPostMedia) == 3 ? 'grid-cols-3' :
-                            #lists.size(nonPostMedia) == 4 ? 'grid-cols-2 w-3/4' :
-                            #lists.size(nonPostMedia) == 5 ? 'grid-cols-6' :
-                            #lists.size(nonPostMedia) == 6 ? 'grid-cols-3' :
-                            #lists.size(nonPostMedia) == 7 ? 'grid-cols-12' :
-                            #lists.size(nonPostMedia) == 8 ? 'grid-cols-6' : 'grid-cols-3'
-                          }">
-                        <th:block th:each="momentItem, mStat : ${nonPostMedia}">
-                          <a th:if="${momentItem.type.name() == 'PHOTO'}" th:href="${momentItem.url}"
-                            th:attr="data-src=${momentItem.url}" data-no-swup class="moment-grid-item"
-                            th:classappend="${
-                              #lists.size(nonPostMedia) == 3 && mStat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
-                              #lists.size(nonPostMedia) == 3 && mStat.index > 0 ? 'col-span-1 aspect-square' :
-                              #lists.size(nonPostMedia) == 5 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                              #lists.size(nonPostMedia) == 5 && mStat.index >= 2 ? 'col-span-2 aspect-square' :
-                              #lists.size(nonPostMedia) == 7 && mStat.index < 3 ? 'col-span-4 aspect-square' :
-                              #lists.size(nonPostMedia) == 7 && mStat.index >= 3 ? 'col-span-3 aspect-square' :
-                              #lists.size(nonPostMedia) == 8 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                              #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
-                            }">
-                            <img th:src="${momentItem.url}" th:alt="${author.spec.displayName + ' 的瞬间图片'}"
-                              loading="lazy" decoding="async" />
-                          </a>
-                          <!--/* 视频 */-->
-                          <div th:if="${momentItem.type.name() == 'VIDEO'}"
-                            class="col-span-full rounded-xl overflow-hidden bg-base-200 border border-base-content/5">
-                            <video th:src="${momentItem.url}" controls="controls" preload="none"
-                              class="w-full max-h-[400px] object-contain bg-black/5"></video>
-                          </div>
-                          <!--/* 音频 */-->
-                          <div th:if="${momentItem.type.name() == 'AUDIO'}"
-                            class="col-span-full bg-base-200/50 rounded-xl p-3 border border-base-content/5">
-                            <audio th:src="${momentItem.url}" controls="controls" preload="none"
-                              class="w-full h-10 outline-none"></audio>
-                          </div>
-                        </th:block>
-                        </div>
-                        <div th:if="${postMedia != null and !postMedia.isEmpty()}" class="mt-2 space-y-2">
-                          <th:block th:each="momentItem : ${postMedia}">
-                            <th:block th:replace="~{modules/moments/post-media :: post-card(${momentItem}, false)}" />
-                          </th:block>
-                        </div>
-                      </th:block>
-
-                    </div>
+                    <th:block
+                      th:replace="~{modules/moments/media :: gallery(${content.medium}, ${author.spec.displayName + ' 的瞬间图片'}, 'mb-4 mt-1')}"
+                    />
 
                     <!--/* 底部元信息 */-->
                     <div class="mt-auto pt-3 flex flex-wrap items-center justify-between gap-y-2">

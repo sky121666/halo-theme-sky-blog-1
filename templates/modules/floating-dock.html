@@ -14,7 +14,7 @@
   </th:block>
 
   <th:block th:fragment="resolvedDock(actions)" th:if="${enableDock}">
-    <th:block th:with="menu=${menuFinder.getByName(dockMenuName)}, items=${menu?.menuItems ?: {}}, side=${dockStyle == 'side'}">
+    <th:block th:with="menu=${sharedPrimaryMenu != null and sharedPrimaryMenuName == dockMenuName ? sharedPrimaryMenu : menuFinder.getByName(dockMenuName)}, items=${menu?.menuItems ?: {}}, side=${dockStyle == 'side'}">
       <div
         th:if="${!#lists.isEmpty(items) or enableBackToTop or actions != null}"
         th:attr="data-sky-dock=${side ? 'side' : 'bottom'},data-dock-long-menu=${!side and #lists.size(items) > 5 ? 'true' : null}"
@@ -92,7 +92,8 @@
 
   <a th:fragment="siteLink(item, label)"
     th:href="@{${item.status.href == '/friends' ? '/links?view=friends' : item.status.href}}"
-    th:target="${item.spec.target?.value}" rel="noopener"
+    th:target="${item.spec.target?.value}"
+    th:rel="${item.spec.target?.value == '_blank' ? 'noopener noreferrer' : 'noopener'}"
     th:attr="aria-label=${label},data-dock-label=${label},title=${side ? label : null}"
     class="btn dock-btn" th:classappend="${side ? 'btn-circle' : 'btn-ghost'}" data-dock-site-link>
     <span th:if="${item.metadata?.annotations?.get('icon') != null}" class="dock-icon dock-icon-svg"
