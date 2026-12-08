@@ -6,6 +6,36 @@
 :root {
     --auth-link-color: color-mix(in oklab, var(--color-primary) 20%, var(--color-base-content));
     --auth-link-hover: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-content));
+    --auth-btn-bg-start: var(--color-primary);
+    --auth-btn-bg-end: var(--color-primary);
+}
+
+/* 认证主按钮/品牌渐变按 --color-primary-content 极性调校：35 套主题起点/中点/终点均满足 WCAG AA (>= 4.5:1) */
+@supports (color: color-mix(in oklab, red 50%, white)) {
+    :root {
+        --auth-btn-bg-start: var(--color-primary);
+        --auth-btn-bg-end: color-mix(in oklab, var(--color-primary) 90%, white);
+    }
+
+    :root:not([data-theme]),
+    :root:is(
+        [data-theme="silk"],
+        [data-theme="corporate"],
+        [data-theme="winter"],
+        [data-theme="dark"],
+        [data-theme="caramellatte"],
+        [data-theme="fantasy"],
+        [data-theme="autumn"],
+        [data-theme="garden"],
+        [data-theme="light"],
+        [data-theme="business"],
+        [data-theme="lofi"],
+        [data-theme="valentine"],
+        [data-theme="black"]
+    ) {
+        --auth-btn-bg-start: color-mix(in oklab, var(--color-primary) 85%, black);
+        --auth-btn-bg-end: color-mix(in oklab, var(--color-primary) 75%, black);
+    }
 }
 
 html[data-color-scheme="dark"] {
@@ -94,8 +124,8 @@ html[data-color-scheme="dark"] {
     font-weight: 600;
     border: none;
     border-radius: 1rem;
-    background-color: var(--color-primary);
-    background-image: linear-gradient(135deg, var(--color-primary) 0%, color-mix(in oklab, var(--color-primary) 86%, black) 100%);
+    background-color: var(--auth-btn-bg-start);
+    background-image: linear-gradient(135deg, var(--auth-btn-bg-start) 0%, var(--auth-btn-bg-end) 100%);
     color: var(--color-primary-content);
     cursor: pointer;
     position: relative;
@@ -386,8 +416,8 @@ html[data-color-scheme="dark"] {
     font-weight: 600;
     border: none;
     border-radius: 1rem;
-    background-color: var(--color-primary);
-    background-image: linear-gradient(135deg, var(--color-primary) 0%, color-mix(in oklab, var(--color-primary) 86%, black) 100%);
+    background-color: var(--auth-btn-bg-start);
+    background-image: linear-gradient(135deg, var(--auth-btn-bg-start) 0%, var(--auth-btn-bg-end) 100%);
     color: var(--color-primary-content);
     cursor: pointer;
     position: relative;

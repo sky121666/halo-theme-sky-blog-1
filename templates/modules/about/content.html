@@ -47,8 +47,10 @@
     actionSocialLinks=${socialLinks ?: legacyAbout?.['social_links']},
     firstSocialLink=${actionSocialLinks != null ? actionSocialLinks.^[#this != null and #this['url'] != null and #this['url'].toString() != 'null' and !#strings.isEmpty(#strings.trim(#strings.toString(#this['url'])))] : null},
     rawSecondaryCustom=${secondaryBtnLink != null and secondaryBtnLink.toString() != 'null' ? #strings.trim(#strings.toString(secondaryBtnLink)) : ''},
+    safeSecondaryCustom=${rawSecondaryCustom.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*|mailto:[^\s\\]+)') ? rawSecondaryCustom : ''},
     rawSecondarySocial=${firstSocialLink != null ? #strings.trim(#strings.toString(firstSocialLink['url'])) : ''},
-    secondaryActionLink=${!#strings.isEmpty(rawSecondaryCustom) ? rawSecondaryCustom : (!#strings.isEmpty(rawSecondarySocial) ? rawSecondarySocial : '#')},
+    safeSecondarySocial=${rawSecondarySocial.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*|mailto:[^\s\\]+)') ? rawSecondarySocial : ''},
+    secondaryActionLink=${!#strings.isEmpty(safeSecondaryCustom) ? safeSecondaryCustom : (!#strings.isEmpty(safeSecondarySocial) ? safeSecondarySocial : '#')},
     ctaCfg=${cfg?.['cta']},
     showCta=${ctaCfg?.['show_cta'] != false},
     ctaTitle=${ctaCfg?.['title'] ?: '让我们一起打造卓越的数字体验'},
@@ -85,7 +87,7 @@
                class="btn btn-neutral btn-lg">查看作品</a>
             <a th:if="${showSecondaryBtn and !#strings.isEmpty(secondaryActionLink)}"
                th:with="isMailto=${#strings.startsWith(#strings.toLowerCase(secondaryActionLink), 'mailto:')},
-                        secondaryExternal=${#strings.isEmpty(rawSecondaryCustom) and secondaryActionLink != '#' and !isMailto}"
+                        secondaryExternal=${#strings.isEmpty(safeSecondaryCustom) and secondaryActionLink != '#' and !isMailto}"
                th:href="${#strings.startsWith(secondaryActionLink, '#') or isMailto} ? ${secondaryActionLink} : @{${secondaryActionLink}}"
                th:target="${secondaryExternal ? '_blank' : '_self'}"
                th:rel="${secondaryExternal ? 'noopener noreferrer' : null}"

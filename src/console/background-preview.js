@@ -33,8 +33,11 @@ async function savedPicture(page, signal) {
     if (!listing.ok) return "";
     path = (await listing.json()).items?.[0]?.status?.permalink;
   }
-  if (!path || new URL(path, location.origin).origin !== location.origin) return "";
-  const response = await fetch(path, { signal });
+  if (!path) return "";
+  const previewUrl = new URL(path, location.origin);
+  if (previewUrl.origin !== location.origin) return "";
+  previewUrl.searchParams.set("preview-theme", "theme-sky-blog-1");
+  const response = await fetch(previewUrl, { signal });
   if (!response.ok) return "";
   // Parse only the server's selected banner declaration, excluding page images and widgets.
   const doc = new DOMParser().parseFromString(await response.text(), "text/html");

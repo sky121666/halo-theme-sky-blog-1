@@ -310,22 +310,30 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
 
   const uiDirectory = "ui-plugin/dist";
   const manifest = `${uiDirectory}/ui-plugin.json`;
-  const buildFiles = [
+  const requiredFiles = [
     "theme.yaml",
     "settings.yaml",
     "templates/assets/js/main.js",
     "templates/assets/css/main.css",
   ];
-  const packagedManifest = context.read(manifest);
-  if (packagedManifest === null) {
+  const buildFiles = [...requiredFiles];
+  for (const file of requiredFiles) {
+    if (!context.has(file)) {
+      fail(`主题包缺少关键文件：${file}`);
+    }
+  }
+  if (!context.has(manifest)) {
     if (matchWorktree) fail(`主题包缺少设置扩展清单：${manifest}`);
   } else {
+    const packagedManifest = context.read(manifest);
     buildFiles.push(manifest);
     let provider = null;
-    try {
-      provider = JSON.parse(packagedManifest);
-    } catch (error) {
-      fail(`${manifest}：JSON 解析失败（${error.message}）`);
+    if (packagedManifest !== null) {
+      try {
+        provider = JSON.parse(packagedManifest);
+      } catch (error) {
+        fail(`${manifest}：JSON 解析失败（${error.message}）`);
+      }
     }
     if (provider) {
       if (provider?.format !== "esm") fail(`${manifest}：Halo 设置扩展需使用 ESM 格式`);
@@ -341,19 +349,59 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
           continue;
         }
         const entryFile = `${uiDirectory}/${value.slice(2)}`;
-        if (context.read(entryFile) === null) {
+        if (!context.has(entryFile)) {
           fail(`${manifest}：声明的 ${key} 文件不存在于主题包内（${entryFile}）`);
+        } else {
+          buildFiles.push(entryFile);
         }
-        buildFiles.push(entryFile);
       }
     }
   }
+
+  // 校验主题包内所有 JS 入口/分包的相对导入依赖完整存在（默认与显式 --archive 模式均生效）。
+  const jsImportRe =
+    /(?:^|[^\w$])(?:import|export)\s*(?:[^"'();]*?\bfrom\s*)?["'](\.{1,2}\/[^"'?#]+\.js)(?:\?[^"']*)?["']|\bimport\s*\(\s*["'](\.{1,2}\/[^"'?#]+\.js)(?:\?[^"']*)?["']\s*\)/g;
+  const packagedJsFiles = context.files.filter(
+    (file) => file.startsWith("templates/assets/js/") && file.endsWith(".js") && !file.endsWith(".min.js"),
+  );
+  for (const jsFile of packagedJsFiles) {
+    const source = context.read(jsFile);
+    if (source === null) continue;
+    for (const match of source.matchAll(jsImportRe)) {
+      const specifier = match[1] || match[2];
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(jsFile), specifier));
+      if (!target.startsWith("templates/assets/js/")) {
+        fail(`主题包 JS 相对导入越界：${jsFile} -> ${specifier}`);
+      } else if (!context.has(target)) {
+        fail(`主题包缺少 JS 相对导入依赖：${jsFile} -> ${target}`);
+      }
+    }
+  }
+
   if (matchWorktree) {
-    for (const file of buildFiles) {
+    const walkLocal = (dir) => {
+      const abs = path.join(rootDir, dir);
+      if (!fs.existsSync(abs)) return [];
+      const out = [];
+      for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+        const relPath = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) out.push(...walkLocal(relPath));
+        else out.push(relPath);
+      }
+      return out;
+    };
+    const parityFiles = new Set([
+      ...buildFiles,
+      ...walkLocal("templates/assets/js"),
+      ...walkLocal("templates/assets/css"),
+    ]);
+    for (const file of parityFiles) {
+      if (!context.has(file)) {
+        if (!requiredFiles.includes(file)) fail(`主题包缺少当前构建资产：${file}`);
+        continue;
+      }
       const packaged = context.read(file);
-      if (packaged === null) {
-        fail(`主题包缺少关键构建文件：${file}`);
-      } else if (packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
+      if (packaged !== null && packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
         fail(`主题包资源与当前构建不一致：${file}`);
       }
     }
@@ -366,6 +414,9 @@ function createContext(reader) {
   return {
     files: reader.files,
     label: reader.label,
+    has(file) {
+      return reader.has(file);
+    },
     read(file) {
       if (cache.has(file)) return cache.get(file);
       if (!reader.has(file)) {

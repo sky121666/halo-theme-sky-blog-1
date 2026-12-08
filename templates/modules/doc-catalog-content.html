@@ -2,7 +2,7 @@
 <div th:fragment="content" class="doc-layout">
 
   <!--/* 左侧文档树 - 复用 doc-content.html 的侧边栏结构 */-->
-  <aside class="doc-sidebar hidden lg:block">
+  <aside class="doc-sidebar hidden lg:block" aria-label="文档目录树">
     <div class="doc-sidebar-inner scrollbar-thin">
 
       <th:block th:replace="~{modules/doc/selectors :: selectors}" />

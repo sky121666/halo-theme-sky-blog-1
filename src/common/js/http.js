@@ -108,7 +108,11 @@ function attachResponseCleanup(response, clear, signal, parentSignal, timeoutMs)
     response.bodyUsed !== true &&
     response.body !== null;
   const methods = hasBody
-    ? BODY_METHODS.filter((name) => typeof response[name] === "function")
+    ? BODY_METHODS.filter((name) => {
+        if (typeof response[name] !== "function") return false;
+        const own = Object.getOwnPropertyDescriptor(response, name);
+        return own ? own.configurable === true : Object.isExtensible(response);
+      })
     : [];
   if (methods.length === 0) {
     clear();
@@ -119,17 +123,14 @@ function attachResponseCleanup(response, clear, signal, parentSignal, timeoutMs)
     Object.defineProperty(response, name, {
       configurable: true,
       writable: true,
-      value(...args) {
-        return Promise.resolve(original.apply(this, args)).then(
-          (value) => {
-            clear();
-            return value;
-          },
-          (error) => {
-            clear();
-            throw normalizeAbortError(error, signal, parentSignal, timeoutMs);
-          },
-        );
+      async value(...args) {
+        try {
+          return await original.apply(this, args);
+        } catch (error) {
+          throw normalizeAbortError(error, signal, parentSignal, timeoutMs);
+        } finally {
+          clear();
+        }
       },
     });
   }

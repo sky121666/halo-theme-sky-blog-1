@@ -163,10 +163,10 @@
 
 /* ============= 功能特性风格 ============= */
 .auth-brand-features {
-    background-color: var(--color-primary);
+    background-color: var(--auth-btn-bg-start, var(--color-primary));
     background-image: linear-gradient(135deg,
-            var(--color-primary) 0%,
-            color-mix(in oklab, var(--color-primary) 86%, black) 100%);
+            var(--auth-btn-bg-start, var(--color-primary)) 0%,
+            var(--auth-btn-bg-end, var(--color-primary)) 100%);
     align-items: center;
     justify-content: center;
     background-size: cover;

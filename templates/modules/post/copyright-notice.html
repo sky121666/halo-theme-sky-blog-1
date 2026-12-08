@@ -37,7 +37,7 @@
   noticeLinkUrl=${rawNoticeLinkUrl != null and rawNoticeLinkUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawNoticeLinkUrl : post.status.permalink},
   noticeLinkText=${(noticeType == 'repost' or noticeType == 'derivative') and noticeSourceTitle != null and !noticeSourceTitle.isEmpty() ? noticeSourceTitle : noticeTitle},
   noticeLicenseName=${usePostNotice and postNoticeLicenseName != null and !postNoticeLicenseName.isEmpty() ? postNoticeLicenseName : defaultNoticeLicenseName},
-  rawNoticeLicenseUrl=${usePostNotice and postNoticeLicenseUrl != null and !postNoticeLicenseUrl.isEmpty() ? #strings.trim(postNoticeLicenseUrl) : defaultNoticeLicenseUrl},
+  rawNoticeLicenseUrl=${usePostNotice and postNoticeLicenseUrl != null and !postNoticeLicenseUrl.isEmpty() ? #strings.trim(postNoticeLicenseUrl) : (defaultNoticeLicenseUrl != null ? #strings.trim(defaultNoticeLicenseUrl) : '')},
   noticeLicenseUrl=${rawNoticeLicenseUrl != null and rawNoticeLicenseUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawNoticeLicenseUrl : 'https://creativecommons.org/licenses/by-nc-sa/4.0/'},
   noticeBadge=${noticeType == 'repost' ? '搬运' : (noticeType == 'ai' ? 'AI' : (noticeType == 'derivative' ? '二创' : (noticeType == 'custom' ? '声明' : '原创')))}"
   >

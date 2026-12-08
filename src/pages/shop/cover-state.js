@@ -52,7 +52,18 @@ export function computeIntrinsicScale(naturalWidth, naturalHeight) {
   return Math.max(1, Math.min(2, 144 / longest));
 }
 
-/** 合并同页并发的 /actuator/globalinfo 探测；按 fetch 引用隔离以保证单测零污染。 */
+function normalizeGlobalInfoKey(url) {
+  const raw = String(url);
+  const base = globalThis.location?.href;
+  if (!base) return raw;
+  try {
+    return new URL(raw, base).href;
+  } catch {
+    return raw;
+  }
+}
+
+/** 合并同页并发的 /actuator/globalinfo 探测；按 fetch 引用与规范化 URL 隔离以保证单测零污染。 */
 export async function readSharedGlobalInfo(url = "/actuator/globalinfo", options = {}) {
   const fetchFn = globalThis.fetch;
   if (typeof fetchFn !== "function") return null;
@@ -67,7 +78,7 @@ export async function readSharedGlobalInfo(url = "/actuator/globalinfo", options
     byUrl = new Map();
     store.set(fetchFn, byUrl);
   }
-  const cacheKey = String(url);
+  const cacheKey = normalizeGlobalInfoKey(url);
   const cached = byUrl.get(cacheKey);
   if (cached && cached.expiresAt > now) {
     return cached.promise;

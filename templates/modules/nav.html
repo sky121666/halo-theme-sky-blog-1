@@ -301,7 +301,6 @@
                     tabindex="0"
                     x-ref="userMenuTrigger"
                     aria-label="打开用户菜单"
-                    aria-haspopup="menu"
                     :aria-expanded="userMenuOpen.toString()"
                     class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110"
                     @click="userMenuOpen = !userMenuOpen"
@@ -369,11 +368,10 @@
                       </div>
                     </div>
 
-                    <div class="divider my-1 opacity-50"></div>
-                    <ul role="menu" class="flex flex-col">
-                      <li role="none">
+                    <div class="divider my-1 opacity-50" aria-hidden="true"></div>
+                    <ul class="flex flex-col">
+                      <li>
                         <a
-                          role="menuitem"
                           href="/console"
                           class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
                         >
@@ -381,9 +379,8 @@
                           <span>控制台</span>
                         </a>
                       </li>
-                      <li role="none">
+                      <li>
                         <a
-                          role="menuitem"
                           href="/uc"
                           class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
                         >
@@ -391,12 +388,9 @@
                           <span>个人中心</span>
                         </a>
                       </li>
-                    </ul>
-                    <div class="divider my-1 opacity-50"></div>
-                    <ul role="menu" class="flex flex-col">
-                      <li role="none">
+                      <li aria-hidden="true" class="divider my-1 opacity-50 pointer-events-none"></li>
+                      <li>
                         <a
-                          role="menuitem"
                           th:href="@{/logout}"
                           class="text-error/70 hover:text-error hover:bg-error/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
                         >

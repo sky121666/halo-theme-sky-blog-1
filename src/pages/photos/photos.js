@@ -336,6 +336,18 @@ export function mount() {
       if (disposed) return;
       const newItems = doc.querySelectorAll(".photo-item");
 
+      const newNextUrlEl = doc.querySelector("#next-page-url");
+      let validatedNextHref = null;
+      if (newNextUrlEl?.href) {
+        const candidateUrl = new URL(newNextUrlEl.href, window.location.origin);
+        if (candidateUrl.origin !== window.location.origin) throw new Error("Cross-origin photo next-page URL");
+        const candidateKey = pageKey(candidateUrl.href);
+        if (candidateKey === requestedPage || loadedPages.has(candidateKey)) {
+          throw new Error("Repeated photo next-page URL");
+        }
+        validatedNextHref = candidateUrl.href;
+      }
+
       if (newItems.length > 0) {
         for (const item of newItems) {
           item.style.animationDelay = "";
@@ -349,12 +361,8 @@ export function mount() {
       }
 
       loadedPages.add(requestedPage);
-      const newNextUrlEl = doc.querySelector("#next-page-url");
-      if (newNextUrlEl?.href) {
-        const candidateUrl = new URL(newNextUrlEl.href, window.location.origin);
-        if (candidateUrl.origin !== window.location.origin) throw new Error("Cross-origin photo next-page URL");
-        if (loadedPages.has(pageKey(candidateUrl.href))) throw new Error("Repeated photo next-page URL");
-        nextUrlEl.href = candidateUrl.href;
+      if (validatedNextHref) {
+        nextUrlEl.href = validatedNextHref;
         canContinue = true;
       } else {
         nextUrlEl.remove();

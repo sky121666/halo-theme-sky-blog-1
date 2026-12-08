@@ -290,6 +290,20 @@ test("PBT 4. readSharedGlobalInfo 并发合并、异步/同步失败驱逐与 fe
       globalThis.fetch = async () => ({ ok: true, json: async () => ({ isolated: ++isoCalls }) });
       assert.equal((await readSharedGlobalInfo("/actuator/globalinfo"))?.isolated, 1);
     }
+
+    await withGlobals({ location: { href: "https://shop.example.test/" } }, async () => {
+      let dedupCalls = 0;
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ dedup: ++dedupCalls }) });
+      const [relRes, absRes, otherRes] = await Promise.all([
+        readSharedGlobalInfo("/actuator/globalinfo"),
+        readSharedGlobalInfo("https://shop.example.test/actuator/globalinfo"),
+        readSharedGlobalInfo("https://other.example.test/actuator/globalinfo"),
+      ]);
+      assert.equal(relRes?.dedup, 1);
+      assert.equal(absRes?.dedup, 1);
+      assert.equal(otherRes?.dedup, 2);
+      assert.equal(dedupCalls, 2);
+    });
   });
 });
 

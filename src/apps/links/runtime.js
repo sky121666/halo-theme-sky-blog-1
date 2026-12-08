@@ -346,14 +346,16 @@ function safeJsonResponse(response) {
 
 async function responseMessage(response) {
   try {
-    const value = await response.clone().json();
-    return stringValue(value?.detail || value?.message || value?.title);
-  } catch {
+    const raw = await response.text();
+    if (!raw) return "";
     try {
-      return stringValue(await response.text());
+      const value = JSON.parse(raw);
+      return stringValue(value?.detail || value?.message || value?.title);
     } catch {
-      return "";
+      return stringValue(raw);
     }
+  } catch {
+    return "";
   }
 }
 

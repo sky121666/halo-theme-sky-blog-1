@@ -161,15 +161,18 @@
           <p class="shop-order-fulfillment__item-title" th:if="${item.orderItem != null}" th:text="${item.orderItem.itemTitle}"></p>
           <p class="shop-order-fulfillment__instructions" th:if="${item.instructions != null}" th:text="${item.instructions}"></p>
           <div class="shop-order-fulfillment__resources" th:if="${item.digitalResources != null}">
-            <a
-              class="shop-order-fulfillment__resource"
+            <th:block
               th:each="resource : ${item.digitalResources}"
               th:with="safeResourceUrl=${resource.resourceUrl != null and #strings.trim(resource.resourceUrl).matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? #strings.trim(resource.resourceUrl) : null}"
-              th:if="${resource.resourceType?.name() == 'STATIC_URL' and safeResourceUrl != null}"
-              th:href="${safeResourceUrl}"
-              target="_blank"
-              rel="noopener noreferrer"
-            ><span class="icon-[heroicons--arrow-up-right]" aria-hidden="true"></span><span th:text="|打开 ${resource.resourceName ?: '资源'}|">打开资源</span></a>
+            >
+              <a
+                class="shop-order-fulfillment__resource"
+                th:if="${resource.resourceType?.name() == 'STATIC_URL' and safeResourceUrl != null}"
+                th:href="${safeResourceUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><span class="icon-[heroicons--arrow-up-right]" aria-hidden="true"></span><span th:text="|打开 ${resource.resourceName ?: '资源'}|">打开资源</span></a>
+            </th:block>
             <a
               class="shop-order-fulfillment__resource"
               th:each="resource : ${item.digitalResources}"

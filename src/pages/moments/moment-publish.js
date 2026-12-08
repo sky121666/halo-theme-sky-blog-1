@@ -416,15 +416,17 @@ export function initMomentPublishModal() {
     return pendingMomentName;
   }
 
-  function clearSubmissionName() {
+  function clearSubmissionName(expectedKey) {
+    if (expectedKey !== undefined && pendingDraftKey !== expectedKey) return;
     pendingDraftKey = '';
     pendingMomentName = '';
   }
 
-  async function publishMoment(content, tags, media, submissionName) {
+  async function publishMoment(content, tags, media) {
     if (media?.length > MAX_MEDIA_COUNT) {
       throw new Error(`最多允许添加 ${MAX_MEDIA_COUNT} 个附件`);
     }
+    const trimmedContent = content.trim();
     const safeTags = (tags || [])
       .filter((tag) => typeof tag === 'string' && tag.length > 0 && tag.length <= 50)
       .map(sanitizeTag)
@@ -437,17 +439,29 @@ export function initMomentPublishModal() {
         validateUrl(item.url) &&
         ['PHOTO', 'VIDEO', 'AUDIO', 'POST'].includes(item.type);
     });
+    const normalizedMedia = safeMedia.map((item) => ({
+      type: item.type,
+      url: item.url,
+      originType: item.originType,
+    }));
+    // 幂等键基于实际提交的归一化载荷；原始 snapshotDraft() 单独保留用于成功后保护并发编辑。
+    const idempotencyKey = JSON.stringify({
+      raw: trimmedContent,
+      tags: safeTags,
+      medium: normalizedMedia,
+    });
+    const momentName = resolveSubmissionName(idempotencyKey);
 
     const momentData = {
       apiVersion: 'moment.halo.run/v1alpha1',
       kind: 'Moment',
       metadata: {
-        name: submissionName || `moment-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+        name: momentName,
       },
       spec: {
         content: {
-          raw: content.trim(),
-          html: escapeHtml(content.trim()).replace(/\n/g, '<br>')
+          raw: trimmedContent,
+          html: escapeHtml(trimmedContent).replace(/\n/g, '<br>')
         },
         visible: 'PUBLIC',
         releaseTime: new Date().toISOString(),
@@ -455,12 +469,8 @@ export function initMomentPublishModal() {
       }
     };
 
-    if (safeMedia.length > 0) {
-      momentData.spec.content.medium = safeMedia.map((item) => ({
-        type: item.type,
-        url: item.url,
-        originType: item.originType
-      }));
+    if (normalizedMedia.length > 0) {
+      momentData.spec.content.medium = normalizedMedia;
     }
 
     let response;
@@ -485,7 +495,7 @@ export function initMomentPublishModal() {
 
     if (!response.ok) {
       if (response.status === 409) {
-        clearSubmissionName();
+        // 保留 pendingMomentName，避免用户未刷新直接再次点击发布时换新名造成重复写入。
         throw new Error('该瞬间已提交过，请刷新页面核对发布结果');
       }
       if (response.status === 401 || response.status === 403) {
@@ -497,7 +507,7 @@ export function initMomentPublishModal() {
       throw new Error('请稍后重试');
     }
 
-    clearSubmissionName();
+    clearSubmissionName(idempotencyKey);
     // POST 已被接受；响应体异常不能误报为发布失败而诱导用户重复提交。
     try {
       return await response.json();
@@ -787,9 +797,8 @@ export function initMomentPublishModal() {
       publishBtn.innerHTML = '<span class="loading loading-spinner loading-sm" aria-hidden="true"></span> 发布中...';
     }
 
-    const submissionName = resolveSubmissionName(submittedDraft);
     try {
-      const moment = await publishMoment(content, [...selectedTags], [...uploadedMedia], submissionName);
+      const moment = await publishMoment(content, [...selectedTags], [...uploadedMedia]);
       if (signal.aborted) return;
       const isPublic = moment?.spec?.approved === true && moment.spec.visible === 'PUBLIC';
       const resultMessage = isPublic ? '瞬间已公开发布。'

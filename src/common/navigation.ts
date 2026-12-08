@@ -98,7 +98,6 @@ function syncCanonical(doc: Document, source: URL) {
   const primary = themeOwned[0];
   primary.href = href;
   primary.setAttribute("data-theme-seo-canonical", "");
-  primary.dataset.swupHeadMerge = "append";
 }
 
 function syncThemeShell(alpine: Alpine, incoming: Document) {

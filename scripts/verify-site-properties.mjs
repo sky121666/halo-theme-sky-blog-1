@@ -423,6 +423,81 @@ test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及
   assert.ok(navHtml.includes("isSignedIn="), "nav.html must derive isSignedIn from #authentication before resolving currentUser");
   assert.ok(navHtml.includes("primaryMenu?.menuItems"), "nav.html must null-guard primaryMenu?.menuItems");
 
+  // 回归守卫：禁止同一 HTML 标签上 th:if/th:unless 引用同标签 th:with 定义的变量（Thymeleaf 中 th:if 优先级 300 先于 th:with 600）
+  for (const file of htmlTemplates()) {
+    const html = readFileSync(file, "utf8");
+    let cursor = 0;
+    while (cursor < html.length) {
+      if (html.startsWith("<!--", cursor)) {
+        const end = html.indexOf("-->", cursor + 4);
+        cursor = end < 0 ? html.length : end + 3;
+        continue;
+      }
+      if (html[cursor] === "<" && /[A-Za-z]/.test(html[cursor + 1] || "")) {
+        const start = cursor;
+        cursor += 1;
+        let quote = null;
+        while (cursor < html.length) {
+          const ch = html[cursor];
+          if (quote) {
+            if (ch === quote) quote = null;
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+          } else if (ch === ">") {
+            cursor += 1;
+            break;
+          }
+          cursor += 1;
+        }
+        const rawTag = html.slice(start, cursor);
+        if (!rawTag.includes("th:with") || (!rawTag.includes("th:if") && !rawTag.includes("th:unless"))) continue;
+        const attrs = {};
+        let idx = rawTag.search(/\s/);
+        while (idx >= 0 && idx < rawTag.length) {
+          while (idx < rawTag.length && /[\s/>]/.test(rawTag[idx])) idx += 1;
+          const ns = idx;
+          while (idx < rawTag.length && !/[\s=/>]/.test(rawTag[idx])) idx += 1;
+          const attrName = rawTag.slice(ns, idx);
+          if (!attrName) break;
+          while (idx < rawTag.length && /\s/.test(rawTag[idx])) idx += 1;
+          if (rawTag[idx] === "=") {
+            idx += 1;
+            while (idx < rawTag.length && /\s/.test(rawTag[idx])) idx += 1;
+            const q = rawTag[idx];
+            if (q === '"' || q === "'") {
+              idx += 1;
+              const vs = idx;
+              while (idx < rawTag.length && rawTag[idx] !== q) idx += 1;
+              attrs[attrName] = rawTag.slice(vs, idx);
+              idx += 1;
+            } else {
+              const vs = idx;
+              while (idx < rawTag.length && !/[\s>]/.test(rawTag[idx])) idx += 1;
+              attrs[attrName] = rawTag.slice(vs, idx);
+            }
+          }
+        }
+        if (attrs["th:with"] && (attrs["th:if"] || attrs["th:unless"])) {
+          const withVars = [...attrs["th:with"].matchAll(/(?:^|,)\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/g)].map((m) => m[1]);
+          const cond = [attrs["th:if"], attrs["th:unless"]]
+            .filter(Boolean)
+            .join(" | ")
+            .replace(/'(?:\\.|[^'\\])*'/g, "''");
+          for (const varName of withVars) {
+            const line = html.slice(0, start).split("\n").length;
+            assert.equal(
+              new RegExp(`(?<![A-Za-z0-9_.#])${varName}\\b`).test(cond),
+              false,
+              `${rel(file)}:${line}: th:if/th:unless references same-element th:with var "${varName}" (th:if runs before th:with)`,
+            );
+          }
+        }
+        continue;
+      }
+      cursor += 1;
+    }
+  }
+
   // 回归守卫：分类/标签分页与具体归档 canonical 不得残留 firstCollectionPage，也不得丢失归档 slug
   for (const [file, entity] of [
     ["templates/modules/categories/layout.html", "category"],
@@ -615,9 +690,16 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   };
   const themeEntries = Object.entries(daisyuiPalettes);
   assert.ok(themeEntries.length >= 35, `expected >= 35 DaisyUI themes, got ${themeEntries.length}`);
+  const lightBtnBlock = authCommonCss.match(/:root:is\(([\s\S]*?)\)\s*\{\s*--auth-btn-bg-start:\s*color-mix\(in oklab,\s*var\(--color-primary\)\s*85%,\s*black\);\s*--auth-btn-bg-end:\s*color-mix\(in oklab,\s*var\(--color-primary\)\s*75%,\s*black\);/);
+  assert.ok(lightBtnBlock, "auth-common.css must define light primary-content button polarity selector block");
+  const lightBtnThemes = new Set([...lightBtnBlock[1].matchAll(/\[data-theme="([^"]+)"\]/g)].map((m) => m[1]));
+  const linToSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+  const srgbToLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
   for (const [name, palette] of themeEntries) {
     const isDark = palette["color-scheme"] === "dark";
     const p = parseOklch(palette["--color-primary"]);
+    const pc = parseOklch(palette["--color-primary-content"]);
     const bc = parseOklch(palette["--color-base-content"]);
     const mixW = isDark ? 0.45 : 0.2;
     const fallbackFg = toLinearSrgb(p.L * mixW + bc.L * (1 - mixW), p.a * mixW + bc.a * (1 - mixW), p.b * mixW + bc.b * (1 - mixW));
@@ -632,6 +714,34 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
       assert.ok(
         contrastRatio(primaryFg, bgRgb) >= 4.5,
         `auth link primary contrast < 4.5 on ${name} ${surface}: ${contrastRatio(primaryFg, bgRgb).toFixed(2)}`,
+      );
+    }
+    // 认证主按钮 / split 品牌区渐变（起点 / OKLab 中点 / sRGB 中点 / 终点）35 套主题 WCAG AA (>= 4.5:1)
+    const pcRgb = toLinearSrgb(pc.L, pc.a, pc.b);
+    const isLightBtnFg = lightBtnThemes.has(name);
+    const btnStartOklab = isLightBtnFg
+      ? { L: p.L * 0.85, a: p.a * 0.85, b: p.b * 0.85 }
+      : { L: p.L, a: p.a, b: p.b };
+    const btnEndOklab = isLightBtnFg
+      ? { L: p.L * 0.75, a: p.a * 0.75, b: p.b * 0.75 }
+      : { L: p.L * 0.9 + 0.1, a: p.a * 0.9, b: p.b * 0.9 };
+    const startRgb = toLinearSrgb(btnStartOklab.L, btnStartOklab.a, btnStartOklab.b);
+    const endRgb = toLinearSrgb(btnEndOklab.L, btnEndOklab.a, btnEndOklab.b);
+    const midOklabRgb = toLinearSrgb(
+      (btnStartOklab.L + btnEndOklab.L) / 2,
+      (btnStartOklab.a + btnEndOklab.a) / 2,
+      (btnStartOklab.b + btnEndOklab.b) / 2,
+    );
+    const midSrgbRgb = startRgb.map((c, idx) => srgbToLin((linToSrgb(c) + linToSrgb(endRgb[idx])) / 2));
+    for (const [stop, bgRgb] of [
+      ["start", startRgb],
+      ["mid-oklab", midOklabRgb],
+      ["mid-srgb", midSrgbRgb],
+      ["end", endRgb],
+    ]) {
+      assert.ok(
+        contrastRatio(pcRgb, bgRgb) >= 4.5,
+        `auth button contrast < 4.5 on ${name} (${stop}): ${contrastRatio(pcRgb, bgRgb).toFixed(2)}`,
       );
     }
   }
