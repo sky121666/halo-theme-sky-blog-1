@@ -50,26 +50,26 @@
   </th:block>
 
   <th:block th:fragment="homeSource">
-    <!--/* 首页商店精选：Editorial 分栏聚焦舞台 + 双层多图切换，样式归属 index.css，零 shop.css 注入。 */-->
+    <!--/* 首页商店精选：全出血不对称 Bento 橱窗 + daisyUI 5 .hover-gallery，样式归属 index.css，零 shop.css 注入。 */-->
     <th:block th:if="${#ctx.getVariable('productFinder') != null}"
       th:with="indexShop=${theme.config?.['pages']?.['index']?.['shop_settings']},
                legacyHome=${theme.config?.['plugins']?.['shop']?.['home_showcase']},
                hasNewTitle=${indexShop?.['shop_title'] != null and indexShop['shop_title'].toString() != 'null'},
                rawTitle=${hasNewTitle ? #strings.trim(#strings.toString(indexShop['shop_title'])) : (legacyHome?.['title'] != null and legacyHome['title'].toString() != 'null' ? #strings.trim(#strings.toString(legacyHome['title'])) : '')},
                sectionTitle=${!#strings.isEmpty(rawTitle) ? rawTitle : '商店新上架'},
-                hasSubtitle=${indexShop?.['shop_subtitle'] != null and indexShop['shop_subtitle'].toString() != 'null'},
-                rawSubtitle=${hasSubtitle ? #strings.trim(#strings.toString(indexShop['shop_subtitle'])) : ''},
-                sectionSubtitle=${!#strings.isEmpty(rawSubtitle) and !rawSubtitle.equalsIgnoreCase('Featured Shop') ? rawSubtitle : ''},
-                hasNewCount=${indexShop?.['shop_count'] != null and indexShop['shop_count'].toString() != 'null'},
-                rawCount=${hasNewCount ? indexShop['shop_count'] : legacyHome?.['count']},
-                countSetting=${rawCount != null and rawCount.toString() != 'null' ? #strings.trim(#strings.toString(rawCount)) : ''},
-                count=${countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4},
-                fallbackCfg=${theme.config?.['plugins']?.['shop']?.['cover_fallback']},
-                rawFallback=${fallbackCfg?.['mode']?.toString() == 'image' and fallbackCfg?.['image'] != null and fallbackCfg['image'].toString() != 'null' ? #strings.replace(#strings.trim(#strings.toString(fallbackCfg['image'])), ' ', '%20') : ''},
-                fallbackImg=${rawFallback.matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+') ? rawFallback : ''},
-                featured=${productFinder.list({page: 1, size: count, sort: {'id,desc'}})},
-                items=${featured != null and featured.items != null ? featured.items : {}},
-                itemCount=${#lists.size(items)}">
+               hasSubtitle=${indexShop?.['shop_subtitle'] != null and indexShop['shop_subtitle'].toString() != 'null'},
+               rawSubtitle=${hasSubtitle ? #strings.trim(#strings.toString(indexShop['shop_subtitle'])) : ''},
+               sectionSubtitle=${!#strings.isEmpty(rawSubtitle) and !rawSubtitle.equalsIgnoreCase('Featured Shop') ? rawSubtitle : ''},
+               hasNewCount=${indexShop?.['shop_count'] != null and indexShop['shop_count'].toString() != 'null'},
+               rawCount=${hasNewCount ? indexShop['shop_count'] : legacyHome?.['count']},
+               countSetting=${rawCount != null and rawCount.toString() != 'null' ? #strings.trim(#strings.toString(rawCount)) : ''},
+               count=${countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4},
+               fallbackCfg=${theme.config?.['plugins']?.['shop']?.['cover_fallback']},
+               rawFallback=${fallbackCfg?.['mode']?.toString() == 'image' and fallbackCfg?.['image'] != null and fallbackCfg['image'].toString() != 'null' ? #strings.replace(#strings.trim(#strings.toString(fallbackCfg['image'])), ' ', '%20') : ''},
+               fallbackImg=${rawFallback.matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+') ? rawFallback : ''},
+               featured=${productFinder.list({page: 1, size: count, sort: {'id,desc'}})},
+               items=${featured != null and featured.items != null ? featured.items : {}},
+               itemCount=${#lists.size(items)}">
       <template data-shop-home-source th:if="${!items.isEmpty()}">
         <section
           data-glow-owner="home"
@@ -77,123 +77,78 @@
           data-hshop-root
           th:attr="data-hshop-count=${itemCount}"
           aria-labelledby="sky-shop-home-title"
-          class="sky-glow-card sky-hshop card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-5 shadow-lg backdrop-blur-xl sm:p-7 lg:mb-0"
+          class="sky-glow-card sky-hshop card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-5 shadow-lg backdrop-blur-xl sm:p-6 lg:mb-0"
         >
           <div class="sky-hshop-shell">
             <header class="sky-hshop-head flex items-center justify-between gap-3">
               <div class="flex min-w-0 items-center gap-3">
-                <div class="from-primary/20 to-primary/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br">
-                  <span class="icon-[heroicons--shopping-bag] text-primary h-5 w-5" aria-hidden="true"></span>
+                <div class="from-primary/20 to-primary/10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br">
+                  <span class="icon-[heroicons--shopping-bag] text-primary h-[18px] w-[18px]" aria-hidden="true"></span>
                 </div>
                 <div class="min-w-0">
                   <h2 id="sky-shop-home-title" class="text-base-content truncate text-lg font-bold tracking-tight sm:text-xl" th:text="${sectionTitle}">商店新上架</h2>
                   <p id="sky-shop-home-subtitle" th:if="${!#strings.isEmpty(sectionSubtitle)}" class="text-base-content/45 mt-0.5 truncate text-xs font-medium" th:text="${sectionSubtitle}"></p>
                 </div>
               </div>
-              <div class="sky-hshop-controls flex shrink-0 items-center gap-0.5">
-                <th:block th:if="${itemCount > 1}">
-                  <span class="sky-hshop-counter" data-hshop-counter aria-live="off">
-                    <span data-hshop-cur>01</span><span class="sky-hshop-counter-sep">/</span><span th:text="${itemCount < 10 ? '0' + itemCount : itemCount}">04</span>
-                  </span>
-                  <button type="button" class="sky-hshop-iconbtn" data-hshop-prev aria-label="上一件商品" title="上一件商品">
-                    <span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="sky-hshop-iconbtn" data-hshop-next aria-label="下一件商品" title="下一件商品">
-                    <span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span>
-                  </button>
-                  <span class="sky-hshop-divider" aria-hidden="true"></span>
-                </th:block>
-                <a th:href="@{/shop/products}" class="sky-hshop-iconbtn sky-hshop-all" aria-label="全部商品" title="全部商品">
-                  <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
-                </a>
-              </div>
+              <a th:href="@{/shop/products}" class="sky-hshop-all" aria-label="全部商品" title="全部商品">
+                <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
+              </a>
             </header>
 
-            <div class="sky-hshop-body" th:with="first=${items[0]}">
-              <!--/* 左侧聚焦舞台：单品多图切换 + 三锚点（图/标题/价格） */-->
-              <article class="sky-hshop-stage" data-hshop-stage
-                th:with="fOwn=${!#strings.isEmpty(first.coverImageUrl) ? #strings.trim(first.coverImageUrl) : ''},
-                         fCover=${!#strings.isEmpty(fOwn) ? fOwn : fallbackImg},
-                         fAlt=${!#strings.isEmpty(fOwn) and !#strings.isEmpty(fallbackImg) and !fOwn.equals(fallbackImg) ? fallbackImg : null},
-                         fHas=${!#strings.isEmpty(fCover)},
-                         fType=${first.productType?.toString() ?: ''},
-                         fRange=${first.minPrice != null and first.maxPrice != null and first.maxPrice > first.minPrice},
-                         fFree=${first.minPrice != null and first.minPrice == 0 and !fRange},
-                         fShowPrice=${fType != 'EXTERNAL' and fType != 'INQUIRY' and first.minPrice != null},
-                         fPrice=${fType == 'EXTERNAL' ? '外部购买' : (fType == 'INQUIRY' ? '询价' : (first.minPrice == null ? '' : (fFree ? '免费' : '¥' + #numbers.formatDecimal(first.minPrice, 1, 2) + (fRange ? ' 起' : ''))))},
-                         fHasOrig=${fShowPrice and !fRange and first.minOriginalPrice != null and first.minOriginalPrice > first.minPrice}">
-                <div class="sky-hshop-media" data-shop-cover data-hshop-media th:attr="data-cover-state=${fHas ? null : 'missing'}">
-                  <a th:href="@{${first.permalink}}" class="sky-hshop-media-link" data-hshop-media-link th:attr="aria-label=${'查看 ' + first.title}">
-                    <img th:if="${fHas}" th:src="${fCover}" th:attr="data-fallback-src=${fAlt}" alt="" decoding="async" data-shop-cover-image data-hshop-hero-img />
-                    <img th:unless="${fHas}" alt="" decoding="async" hidden data-shop-cover-image data-hshop-hero-img />
-                  </a>
-                  <div class="sky-hshop-empty" data-hshop-empty th:hidden="${fHas}" aria-hidden="true">
-                    <span class="sky-hshop-empty-badge"><span class="icon-[heroicons--shopping-bag] h-8 w-8"></span></span>
-                  </div>
-                  <button type="button" class="sky-hshop-pnav sky-hshop-pnav--prev" data-hshop-photo-prev aria-label="上一张商品图" hidden>
-                    <span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="sky-hshop-pnav sky-hshop-pnav--next" data-hshop-photo-next aria-label="下一张商品图" hidden>
-                    <span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span>
-                  </button>
-                  <div class="sky-hshop-dots" data-hshop-dots role="group" aria-label="切换商品图片" hidden></div>
+            <div class="sky-hshop-bento" data-hshop-bento>
+              <a th:each="item : ${items}"
+                th:href="@{${item.permalink}}"
+                th:title="${item.title}"
+                data-shop-home-card
+                class="sky-hshop-card"
+                th:with="ownCover=${!#strings.isEmpty(item.coverImageUrl) ? #strings.trim(item.coverImageUrl) : ''},
+                         detail=${!#strings.isEmpty(item.handle) ? productFinder.getByHandle(item.handle) : null},
+                         rawImgs=${detail != null ? detail.images : null},
+                         safeImgs=${rawImgs != null ? rawImgs.?[#this != null and #strings.trim(#this).matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')] : {}},
+                         galleryImgs=${#lists.size(safeImgs) > 9 ? safeImgs.subList(0, 9) : safeImgs},
+                         hasGallery=${#lists.size(galleryImgs) > 1},
+                         cover=${!#strings.isEmpty(ownCover) ? ownCover : (!#lists.isEmpty(galleryImgs) ? galleryImgs[0] : fallbackImg)},
+                         altFallback=${!#strings.isEmpty(ownCover) and !#strings.isEmpty(fallbackImg) and !ownCover.equals(fallbackImg) ? fallbackImg : null},
+                         hasCover=${!#strings.isEmpty(cover)},
+                         isDataCover=${#strings.startsWith(ownCover, 'data:')},
+                         pType=${item.productType?.toString() ?: ''},
+                         priceRange=${item.minPrice != null and item.maxPrice != null and item.maxPrice > item.minPrice},
+                         free=${item.minPrice != null and item.minPrice == 0 and !priceRange},
+                         showPrice=${pType != 'EXTERNAL' and pType != 'INQUIRY' and item.minPrice != null},
+                         hasOrig=${showPrice and !priceRange and item.minOriginalPrice != null and item.minOriginalPrice > item.minPrice}"
+                th:attr="data-hshop-gallery=${hasGallery ? #lists.size(galleryImgs) : null},data-hshop-own-cover=${(!#strings.isEmpty(ownCover) and !isDataCover) ? 'true' : null},data-hshop-data-cover=${isDataCover ? 'true' : null}">
+                <div class="sky-hshop-cover" data-shop-cover th:attr="data-cover-state=${hasCover ? 'loading' : 'missing'}">
+                  <figure class="hover-gallery sky-hshop-hg" th:if="${hasGallery}">
+                    <img th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
+                    <img th:each="gImg : ${galleryImgs}" th:src="${gImg}" alt="" decoding="async" />
+                  </figure>
+                  <img th:if="${hasCover and !hasGallery}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
+                  <span class="sky-hshop-empty" th:hidden="${hasCover}" aria-hidden="true">
+                    <span class="icon-[heroicons--shopping-bag]"></span>
+                  </span>
+                  <span class="sky-hshop-hg-bars" th:if="${hasGallery}" aria-hidden="true">
+                    <span class="sky-hshop-hg-bar" th:each="gImg : ${galleryImgs}"></span>
+                  </span>
                 </div>
-
-                <div class="sky-hshop-info" data-hshop-info>
-                  <a th:href="@{${first.permalink}}" class="sky-hshop-title" data-hshop-title th:text="${first.title}"></a>
+                <div class="sky-hshop-info">
+                  <h3 class="sky-hshop-title" th:text="${item.title}"></h3>
                   <div class="sky-hshop-foot">
                     <div class="sky-hshop-prices">
-                      <span class="sky-hshop-price" data-hshop-price th:hidden="${#strings.isEmpty(fPrice)}" th:attr="data-free=${fFree ? 'true' : null},data-muted=${!fShowPrice ? 'true' : null}" th:text="${fPrice}"></span>
-                      <s class="sky-hshop-orig" data-hshop-orig th:hidden="${!fHasOrig}" th:text="${fHasOrig ? '¥' + #numbers.formatDecimal(first.minOriginalPrice, 1, 2) : ''}"></s>
+                      <span class="sky-hshop-status" th:if="${pType == 'EXTERNAL'}">外部购买<span class="icon-[heroicons--arrow-top-right-on-square]" aria-hidden="true"></span></span>
+                      <span class="sky-hshop-status" th:if="${pType == 'INQUIRY'}">询价</span>
+                      <span class="sky-hshop-status" th:if="${pType != 'EXTERNAL' and pType != 'INQUIRY' and item.minPrice == null}" aria-hidden="true"><span class="icon-[heroicons--arrow-up-right]"></span></span>
+                      <span class="sky-hshop-price" th:if="${showPrice and free}" data-free="true">免费</span>
+                      <span class="sky-hshop-price" th:if="${showPrice and !free}">
+                        <span th:text="|¥${#numbers.formatDecimal(item.minPrice, 1, 2)}|"></span><span class="sky-hshop-unit" th:if="${priceRange}">&nbsp;起</span>
+                      </span>
+                      <s class="sky-hshop-orig" th:if="${hasOrig}" th:text="|¥${#numbers.formatDecimal(item.minOriginalPrice, 1, 2)}|"></s>
                     </div>
-                    <a th:href="@{${first.permalink}}" class="sky-hshop-go" data-hshop-cta th:attr="aria-label=${fType == 'EXTERNAL' ? '前往外部购买' : '查看商品详情'},title=${fType == 'EXTERNAL' ? '前往外部购买' : '查看商品详情'}">
-                      <span th:class="${fType == 'EXTERNAL' ? 'icon-[heroicons--arrow-top-right-on-square]' : 'icon-[heroicons--arrow-up-right]'}" data-hshop-cta-icon aria-hidden="true"></span>
-                    </a>
+                    <span class="sky-hshop-cue" th:if="${hasGallery}" aria-hidden="true">
+                      <span class="sky-hshop-cue-dot" th:each="gImg, gs : ${galleryImgs}" th:attr="data-first=${gs.first ? 'true' : null}"></span>
+                    </span>
                   </div>
                 </div>
-              </article>
-
-              <!--/* 右侧商品选择轨（2..8 件展示；移动端自动切换为横滑缩略条） */-->
-              <div th:if="${itemCount > 1}" class="sky-hshop-rail" data-hshop-rail role="tablist" aria-label="精选商品切换"
-                th:attr="data-scrollable=${itemCount > 4 ? 'true' : null}">
-                <a th:each="item, stat : ${items}" th:href="@{${item.permalink}}" th:title="${item.title}" role="tab"
-                  th:attr="aria-selected=${stat.first ? 'true' : 'false'},tabindex=${stat.first ? '0' : '-1'}"
-                  data-shop-home-card data-hshop-item class="sky-hshop-item"
-                  th:with="ownCover=${!#strings.isEmpty(item.coverImageUrl) ? #strings.trim(item.coverImageUrl) : ''},
-                           cover=${!#strings.isEmpty(ownCover) ? ownCover : fallbackImg},
-                           altFallback=${!#strings.isEmpty(ownCover) and !#strings.isEmpty(fallbackImg) and !ownCover.equals(fallbackImg) ? fallbackImg : null},
-                           hasCover=${!#strings.isEmpty(cover)},
-                           detail=${!#strings.isEmpty(item.handle) ? productFinder.getByHandle(item.handle) : null},
-                           rawImgs=${detail != null ? detail.images : null},
-                           safeImgs=${rawImgs != null ? rawImgs.?[#this != null and #strings.trim(#this).matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')] : {}},
-                           pType=${item.productType?.toString() ?: ''},
-                           priceRange=${item.minPrice != null and item.maxPrice != null and item.maxPrice > item.minPrice},
-                           free=${item.minPrice != null and item.minPrice == 0 and !priceRange},
-                           showPrice=${pType != 'EXTERNAL' and pType != 'INQUIRY' and item.minPrice != null},
-                           priceText=${pType == 'EXTERNAL' ? '外部购买' : (pType == 'INQUIRY' ? '询价' : (item.minPrice == null ? '' : (free ? '免费' : '¥' + #numbers.formatDecimal(item.minPrice, 1, 2) + (priceRange ? ' 起' : ''))))},
-                           hasOrig=${showPrice and !priceRange and item.minOriginalPrice != null and item.minOriginalPrice > item.minPrice},
-                           origText=${hasOrig ? '¥' + #numbers.formatDecimal(item.minOriginalPrice, 1, 2) : ''}"
-                  th:data-title="${item.title}"
-                  th:data-type="${!#strings.isEmpty(pType) ? pType : null}"
-                  th:data-price="${!#strings.isEmpty(priceText) ? priceText : null}"
-                  th:data-orig="${hasOrig ? origText : null}"
-                  th:data-free="${free ? 'true' : null}"
-                  th:data-muted="${!showPrice ? 'true' : null}"
-                  th:data-own-cover="${!#strings.isEmpty(ownCover) ? 'true' : null}"
-                  th:data-fallback="${altFallback}"
-                  th:data-photos="${#lists.size(safeImgs) > 1 ? #strings.listJoin(safeImgs, ' ') : null}">
-                  <span class="sky-hshop-thumb" data-shop-cover th:attr="data-cover-state=${hasCover ? null : 'missing'}">
-                    <img th:if="${hasCover}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
-                    <span class="sky-hshop-thumb-empty" th:hidden="${hasCover}" aria-hidden="true"><span class="icon-[heroicons--shopping-bag] h-4 w-4"></span></span>
-                  </span>
-                  <span class="sky-hshop-item-body">
-                    <span class="sky-hshop-item-title" th:text="${item.title}"></span>
-                    <span class="sky-hshop-item-price" th:if="${!#strings.isEmpty(priceText)}" th:attr="data-free=${free ? 'true' : null},data-muted=${!showPrice ? 'true' : null}" th:text="${priceText}"></span>
-                  </span>
-                  <span class="sky-hshop-item-go icon-[heroicons--arrow-up-right]" aria-hidden="true"></span>
-                  <span class="sky-hshop-progress" aria-hidden="true"></span>
-                </a>
-              </div>
+              </a>
             </div>
           </div>
         </section>
