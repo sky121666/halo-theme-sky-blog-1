@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
+import vm from "node:vm";
+import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
+import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
+import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
+import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
-import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, walk } from "./lib/test-helpers.mjs";
+import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
 
 const SEED = resolveSeed(0x517e2026);
 const htmlTemplates = () => walk("templates", (p) => p.endsWith(".html") && !p.includes("/assets/"));
@@ -40,24 +45,41 @@ test(`SITE-PBT[seed=0x${SEED.toString(16)}] 1. 全站 CSS backdrop-filter 前缀
   }
 });
 
-test("SITE-PBT 2. 全站 target=_blank 链接强制携带 rel=noopener (120 cases)", () => {
+test("SITE-PBT 2. 全站 target=_blank 与动态 th:target 链接强制携带 rel=noopener (120 cases)", () => {
   const rng = createRng(SEED ^ 0x211);
-  const hasSafeBlankRel = (tag) => /\brel\s*=\s*["'][^"']*\bnoopener\b/i.test(tag) || /\bth:rel\s*=/i.test(tag);
+  const anchorTagRe = /<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  const hasSafeBlankRel = (tag) =>
+    /\brel\s*=\s*["'][^"']*\bnoopener\b/i.test(tag) ||
+    /\bth:rel\s*=\s*(?:"[^"]*\bnoopener\b[^"]*"|'[^']*\bnoopener\b[^']*')/i.test(tag);
 
   for (const file of htmlTemplates()) {
     const html = readFileSync(file, "utf8");
-    for (const m of html.matchAll(/<a\b[^>]*\btarget\s*=\s*["']_blank["'][^>]*>/gi)) {
-      assert.ok(hasSafeBlankRel(m[0]), `${rel(file)}: target="_blank" missing rel="noopener": ${m[0].slice(0, 120)}`);
+    for (const m of html.matchAll(anchorTagRe)) {
+      const tag = m[0];
+      if (!/\btarget\s*=\s*["']_blank["']/i.test(tag) && !/\bth:target\s*=/i.test(tag)) continue;
+      assert.ok(hasSafeBlankRel(tag), `${rel(file)}: external/dynamic target missing rel=noopener: ${tag.slice(0, 140)}`);
     }
   }
 
   const relTokens = ["noopener", "noreferrer", "nofollow", "external", "ugc"];
   for (let i = 0; i < 120; i += 1) {
     const includeNoopener = rng.bool(0.5);
-    const dynamicRel = rng.bool(0.15);
+    const dynamicTarget = rng.bool(0.4);
+    const dynamicRel = rng.bool(0.25);
+    const dynamicRelHasNoopener = dynamicRel && includeNoopener;
     const chosen = relTokens.filter((t) => (t === "noopener" ? includeNoopener : rng.bool(0.35)));
-    const relAttr = dynamicRel ? 'th:rel="${r}"' : chosen.length ? `rel="${chosen.join(" ")}"` : "";
-    assert.equal(hasSafeBlankRel(`<a href="https://example.test/${i}" target="_blank" ${relAttr}>x</a>`), includeNoopener || dynamicRel);
+    const targetAttr = dynamicTarget ? 'th:target="${count > 0 ? \'_blank\' : null}"' : 'target="_blank"';
+    const relAttr = dynamicRel
+      ? dynamicRelHasNoopener
+        ? 'th:rel="${ext ? \'noopener noreferrer\' : null}"'
+        : 'th:rel="${ext ? \'nofollow\' : null}"'
+      : chosen.length
+        ? `rel="${chosen.join(" ")}"`
+        : "";
+    const snippet = `<a href="https://example.test/${i}" ${targetAttr} ${relAttr}>x</a>`;
+    const matched = [...snippet.matchAll(anchorTagRe)].map((m) => m[0]);
+    assert.equal(matched.length, 1);
+    assert.equal(hasSafeBlankRel(matched[0]), includeNoopener);
   }
 });
 
@@ -315,4 +337,193 @@ test("SITE-PBT 13. 发布 .zip 硬准则：严禁打入 scripts/、src/、docs/�
       assert.equal(essential[1].includes(banned), false, `theme-package-cli essentialPaths must not include ${banned}`);
     }
   }
+});
+
+test("SITE-PBT 14. theme.config 键名有效、Iconify ['value'] 类型守卫及 nav.html 菜单查询空安全", () => {
+  const settings = readText("settings.yaml");
+  const groups = new Set([...settings.matchAll(/^ {4}- group:\s*([A-Za-z0-9_]+)/gm)].map((m) => m[1]));
+  const pagesStart = settings.indexOf("    - group: pages");
+  assert.ok(pagesStart >= 0, "settings.yaml missing group: pages");
+  const nextGroup = settings.indexOf("\n    - group:", pagesStart + 10);
+  const pagesBlock = settings.slice(pagesStart, nextGroup > 0 ? nextGroup : undefined);
+  const pageKeys = new Set(
+    [...pagesBlock.matchAll(/^ {8}- \$formkit: group\n {10}name:\s*([A-Za-z0-9_]+)/gm)].map((m) => m[1]),
+  );
+
+  for (const file of htmlTemplates()) {
+    const html = readFileSync(file, "utf8");
+    for (const m of html.matchAll(/theme\.config(?:\.([A-Za-z_][A-Za-z0-9_]*)|\??\['([^']+)'\])/g)) {
+      const key = m[1] || m[2];
+      assert.ok(groups.has(key), `${rel(file)}: unknown theme.config root group "${key}"`);
+    }
+    for (const m of html.matchAll(/theme\.config\.pages(?:\.([A-Za-z_][A-Za-z0-9_]*)|\??\['([^']+)'\])/g)) {
+      const key = m[1] || m[2];
+      assert.ok(pageKeys.has(key), `${rel(file)}: unknown theme.config.pages key "${key}"`);
+    }
+    for (const m of html.matchAll(/([#A-Za-z_][A-Za-z0-9_.]*)\['value'\]/g)) {
+      if (m[1] === "#this") continue;
+      const ctx = html.slice(Math.max(0, m.index - 320), m.index + 40);
+      assert.ok(
+        ctx.includes("instanceof T(java.lang.String)"),
+        `${rel(file)}: unguarded Iconify ['value'] access on ${m[1]}`,
+      );
+    }
+  }
+
+  const navHtml = readText("templates/modules/nav.html");
+  assert.equal((navHtml.match(/menuFinder\.getByName\(/g) ?? []).length, 1, "nav.html should query primary menu once");
+  assert.ok(navHtml.includes("primaryMenu?.menuItems"), "nav.html must null-guard primaryMenu?.menuItems");
+  assert.equal(/\bprimaryMenu\.menuItems\b/.test(navHtml), false, "nav.html must not use unguarded primaryMenu.menuItems");
+});
+
+test("SITE-PBT 15. Swup localQueryKeys 与页面局部状态键一致且保留外部查询参数 (200 cases)", () => {
+  const rng = createRng(SEED ^ 0x515);
+  const origin = "https://example.test";
+  const externalKeys = ["preview-theme", "utm_source", "ref"];
+
+  for (let i = 0; i < 200; i += 1) {
+    const trail = rng.bool(0.3) ? "/" : "";
+    const ext = externalKeys.filter(() => rng.bool(0.4)).map((k) => [k, `v${rng.int(1, 99)}`]);
+    const baseLinks = new URL(`/links${trail}`, origin);
+    const fullLinks = new URL(`/links${trail}`, origin);
+    for (const [k, v] of ext) {
+      baseLinks.searchParams.set(k, v);
+      fullLinks.searchParams.set(k, v);
+    }
+    for (const key of MANAGED_QUERY_KEYS) {
+      if (rng.bool(0.45)) fullLinks.searchParams.set(key, `m${rng.int(0, 50)}`);
+    }
+    assert.equal(resolveThemeUrl(fullLinks.toString(), origin), resolveThemeUrl(baseLinks.toString(), origin));
+    for (const [k, v] of ext) {
+      assert.ok(resolveThemeUrl(fullLinks.toString(), origin).includes(`${k}=${v}`));
+    }
+
+    const eqPath = rng.bool(0.5) ? `/equipments${trail}` : `/equipments/page/${rng.int(1, 20)}${trail}`;
+    const baseEq = new URL(eqPath, origin);
+    const fullEq = new URL(eqPath, origin);
+    for (const [k, v] of ext) {
+      baseEq.searchParams.set(k, v);
+      fullEq.searchParams.set(k, v);
+    }
+    fullEq.searchParams.set("piece", `gear-${i}`);
+    assert.equal(resolveThemeUrl(fullEq.toString(), origin), resolveThemeUrl(baseEq.toString(), origin));
+  }
+});
+
+test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主题语义对比度守卫 (240 cases)", () => {
+  const rng = createRng(SEED ^ 0x616);
+  const origin = "https://example.test";
+  const badSchemes = ["javascript:", " JaVaScRiPt:", "data:text/html,", "vbscript:", "file://", "blob:"];
+  const ctrlChars = ["\u0000", "\u0007", "\t", "\n", "\r", "\u001f", "\u007f"];
+
+  for (let i = 0; i < 240; i += 1) {
+    const kind = rng.int(0, 2);
+    if (kind === 0) {
+      const pad = rng.bool(0.3) ? " " : "";
+      const prefix = rng.pick(["https://cdn.example.test", "http://localhost:8090", ""]);
+      assert.equal(validateMomentUrl(`${pad}${prefix}/upload/m_${i}.webp${pad}`, origin), true);
+    } else if (kind === 1) {
+      assert.equal(validateMomentUrl(`${rng.pick(badSchemes)}alert(${i})`, origin), false);
+    } else {
+      assert.equal(validateMomentUrl(`https://example.test/a${rng.pick(ctrlChars)}b_${i}.png`, origin), false);
+    }
+  }
+  assert.equal(validateMomentUrl("", origin), false);
+  assert.equal(validateMomentUrl("   ", origin), false);
+  assert.equal(validateMomentUrl(null, origin), false);
+
+  const alpine = readText("src/common/js/alpine-modules.js");
+  const applyBody = sliceBetween(alpine, "applyWeatherData(d) {", "},");
+  assert.equal(applyBody.includes("d.weatherIconSvg"), false, "applyWeatherData must not trust cached HTML SVG");
+  assert.ok(applyBody.includes("this.getInlineWeatherIcon("), "applyWeatherData must rebuild SVG from whitelist");
+  const qrHtml = readText("src/static/qrcode/qrcode-share.html");
+  assert.ok(qrHtml.includes("http:") && qrHtml.includes("https:"), "qrcode-share.html must restrict protocol to http/https");
+
+  const docCss = readText("src/pages/doc/doc.css");
+  assert.match(docCss, /\.admonition-icon\s+svg\s*\{[^}]*fill:\s*var\(--admonition-fg/s);
+  for (const [variant, token] of [
+    ["info", "info"],
+    ["note", "primary"],
+    ["tip", "success"],
+    ["warning", "warning"],
+    ["danger", "error"],
+  ]) {
+    assert.match(
+      docCss,
+      new RegExp(`\\.admonition-${variant}\\s*\\{[^}]*--admonition-fg:\\s*var\\(--color-${token}-content\\)`, "s"),
+    );
+  }
+  assert.match(readText("src/static/css/article-content.css"), /--halo-comment-btn-primary-color:\s*var\(--color-primary-content\)/);
+  assert.match(readText("src/pages/steam/steam.css"), /\.steam-pagination-btn:hover\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
+  assert.match(readText("src/pages/auth/themes/split.css"), /\.features-content\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
+});
+
+test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性 (240 cases)", async () => {
+  const rng = createRng(SEED ^ 0x717);
+  const alpine = readText("src/common/js/alpine-modules.js");
+  const degMethod = sliceBetween(alpine, "degToDir(deg) {", "\n    // WMO 标准天气代码映射").replace(/,\s*$/, "");
+  const { degToDir } = vm.runInNewContext(`({ ${degMethod} })`);
+
+  for (let i = 0; i < 240; i += 1) {
+    const angle = (rng.next() - 0.5) * 2880;
+    const out = degToDir(rng.bool(0.25) ? String(angle) : angle);
+    assert.equal(typeof out, "string");
+    assert.ok(out.endsWith("风"), `degToDir(${angle}) returned unexpected "${out}"`);
+  }
+  for (const invalid of [null, undefined, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, "abc"]) {
+    assert.equal(degToDir(invalid), "");
+  }
+
+  const now = new Date("2026-06-15T12:00:00Z");
+  const makePost = (name, visible = "PUBLIC") => ({
+    metadata: { name },
+    spec: { title: name, slug: name, publishTime: "2026-06-10T10:00:00Z", visible, publish: true, deleted: false },
+    status: { hideFromList: false },
+  });
+  const okJson = (body) => Promise.resolve({ ok: true, status: 200, json: async () => body });
+
+  let repeatCalls = 0;
+  await assert.rejects(
+    () =>
+      fetchAnnualPublicPosts({
+        now,
+        fetchImpl: () => {
+          repeatCalls += 1;
+          return okJson({ items: [makePost("p-1")], hasNext: true });
+        },
+      }),
+    /分页状态不一致/,
+  );
+  assert.equal(repeatCalls, 2);
+
+  const mixedPages = [
+    { items: [makePost("pub-1", "PUBLIC")], hasNext: true },
+    { items: [makePost("priv-2", "PRIVATE"), makePost("priv-3", "PRIVATE")], hasNext: true },
+    { items: [makePost("pub-4", "PUBLIC")], hasNext: false },
+  ];
+  const collected = await fetchAnnualPublicPosts({
+    now,
+    fetchImpl: (url) => {
+      const p = Number(new URL(url, "https://example.test").searchParams.get("page"));
+      return okJson(mixedPages[p - 1]);
+    },
+  });
+  assert.deepEqual(
+    collected.map((p) => p.name),
+    ["pub-1", "pub-4"],
+  );
+
+  let maxCalls = 0;
+  await assert.rejects(
+    () =>
+      fetchAnnualPublicPosts({
+        now,
+        fetchImpl: () => {
+          maxCalls += 1;
+          return okJson({ items: [makePost(`uniq-${maxCalls}`)], hasNext: true });
+        },
+      }),
+    /分页状态不一致/,
+  );
+  assert.equal(maxCalls, 100);
 });

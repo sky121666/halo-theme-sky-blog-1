@@ -12,6 +12,7 @@ import {
   computeSingleGalleryRatio,
   INTRINSIC_COVER_MAX_PX,
   isIntrinsicCover,
+  mountHomeShowcase,
   mountShopCovers,
   readSharedGlobalInfo,
   SINGLE_COVER_TOLERANCE,
@@ -557,4 +558,72 @@ test("PBT 11. compactContent 在 HTML 注释、大于号与结构化标题下判
     else if (mode === 2) assert.deepEqual(classify(`${cmt}<p>${"字".repeat(rng.int(180, 260))}</p>`, false), { rich: false, hasContent: true, compact: false });
     else assert.deepEqual(classify(`${cmt}${rng.pick(richTags)}<p>短</p>`, false), { rich: true, hasContent: true, compact: false });
   }
+});
+
+test("PBT 12. 商品卡封面初始防闪烁状态、coverFit 先于 coverState 写入与同源 shopSource 守卫 (200 cases)", async () => {
+  const rng = createRng(SEED ^ 0xd0d);
+  const cardTpl = readText("templates/shop/modules/product-card.html");
+  assert.ok(cardTpl.includes("data-cover-state=${hasCover ? 'loading' : 'missing'}"));
+
+  withGlobals({ MutationObserver: NoopObserver }, () => {
+    for (let i = 0; i < 200; i += 1) {
+      const small = rng.bool(0.5);
+      const nw = small ? rng.int(16, INTRINSIC_COVER_MAX_PX - 1) : rng.int(INTRINSIC_COVER_MAX_PX, 1600);
+      const nh = small ? rng.int(16, INTRINSIC_COVER_MAX_PX - 1) : rng.int(16, 1600);
+      const h = makeCoverHarness({ initialUrl: `https://example.test/c_${i}.webp`, complete: true, nw, nh });
+      const raw = { coverState: "loading", ...(small ? {} : { coverFit: "intrinsic" }) };
+      const ops = [];
+      h.frame.dataset = new Proxy(raw, {
+        set(target, prop, value) {
+          ops.push(`set:${String(prop)}=${value}`);
+          target[prop] = value;
+          return true;
+        },
+        deleteProperty(target, prop) {
+          ops.push(`del:${String(prop)}`);
+          delete target[prop];
+          return true;
+        },
+      });
+      const ac = new AbortController();
+      mountShopCovers({ content: h.content, signal: ac.signal });
+      ac.abort();
+      const readyIdx = ops.indexOf("set:coverState=ready");
+      assert.ok(readyIdx >= 0, `case ${i}: expected coverState=ready`);
+      const fitIdx = small ? ops.indexOf("set:coverFit=intrinsic") : ops.indexOf("del:coverFit");
+      assert.ok(fitIdx >= 0 && fitIdx < readyIdx, `case ${i}: coverFit must update before coverState=ready (${ops.join(", ")})`);
+    }
+  });
+
+  const fetchedUrls = [];
+  const fakeFetch = async (url) => {
+    fetchedUrls.push(String(url));
+    return { ok: true, json: async () => ({ shopDisabled: false }), text: async () => "" };
+  };
+  await withGlobals(
+    {
+      MutationObserver: NoopObserver,
+      IntersectionObserver: undefined,
+      window: { location: { origin: "https://site.example" } },
+      fetch: fakeFetch,
+    },
+    async () => {
+      const showcase = {
+        nodeType: 1,
+        childElementCount: 0,
+        dataset: { shopSource: "https://evil.example/shop?skyShopShowcase=1" },
+        matches: () => false,
+        querySelectorAll: () => [],
+        addEventListener: () => {},
+      };
+      const ac = new AbortController();
+      mountHomeShowcase({
+        content: { querySelector: (sel) => (sel === "[data-shop-home-showcase]" ? showcase : null) },
+        signal: ac.signal,
+      });
+      await new Promise((r) => setTimeout(r, 10));
+      ac.abort();
+    },
+  );
+  assert.deepEqual(fetchedUrls, ["/actuator/globalinfo"]);
 });
