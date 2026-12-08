@@ -18,7 +18,7 @@
   th:href="@{${product.permalink}}"
   th:attr="data-min-price=${product.minPrice},data-max-price=${product.maxPrice},data-shop-card-type=${pType},data-shop-card-gallery=${hasGallery ? #lists.size(galleryImgs) : null}"
 >
-  <div class="sky-shop-card__cover" data-shop-cover th:attr="data-cover-state=${hasCover ? null : 'missing'}">
+  <div class="sky-shop-card__cover" data-shop-cover th:attr="data-cover-state=${hasCover ? 'loading' : 'missing'}">
     <th:block th:replace="~{shop/modules/cover :: placeholder}" />
     <!--/* 多图商品使用 daisyUI 5 .hover-gallery：首图为静息封面，其余 2..9 张按横向等分列随光标切换。 */-->
     <figure class="hover-gallery sky-shop-hg" th:if="${hasGallery}">

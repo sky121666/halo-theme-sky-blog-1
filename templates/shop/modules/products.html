@@ -234,6 +234,7 @@
         </div>
       </aside>
 
+      <th:block th:replace="~{shop/modules/cover :: syncScript}" />
       <script type="module" th:src="@{/assets/js/shop.js?v={version}(version=${theme.spec.version})}"></script>
     </div>
   </th:block>

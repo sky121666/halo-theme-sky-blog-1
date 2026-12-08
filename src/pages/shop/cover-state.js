@@ -111,12 +111,12 @@ export function mountShopCovers({ content, signal }) {
       frame.dataset.coverState = "loading";
       return;
     }
-    if (frame.dataset.coverState !== state) frame.dataset.coverState = state;
     if (state === "ready" && isIntrinsicCover(image.naturalWidth, image.naturalHeight)) {
       frame.dataset.coverFit = "intrinsic";
     } else if (frame.dataset.coverFit) {
       delete frame.dataset.coverFit;
     }
+    if (frame.dataset.coverState !== state) frame.dataset.coverState = state;
   }
 
   function inspect(node) {
