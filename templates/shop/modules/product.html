@@ -14,7 +14,7 @@
            compactContent=${hasContent and !hasSpecs and !richContent and plainContent.length() < 180},
            ringEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_3d_ring_gallery']?.toString() != 'false'}">
   <div class="sky-shop-detail__top">
-    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
+    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '商店')}" />
   </div>
 
   <div class="shop-product-detail sky-shop-detail">

@@ -1,5 +1,5 @@
 <th:block xmlns:th="https://www.thymeleaf.org">
-  <a th:fragment="crumb(url, label)" class="sky-shop-crumb" th:href="${url}">
+  <a th:fragment="crumb(url, label)" class="sky-shop-crumb" th:href="${url}" th:attr="aria-label=|返回${label}|">
     <span class="icon-[heroicons--arrow-left]" aria-hidden="true"></span>
     <span th:text="${label}"></span>
   </a>

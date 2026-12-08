@@ -1,6 +1,6 @@
 <div xmlns:th="https://www.thymeleaf.org" class="shop-entry sky-shop-trade" data-shop-payments>
   <header class="sky-shop-trade__head">
-    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/order/{code}(code=${orderCode})}, '返回订单')}" />
+    <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/order/{code}(code=${orderCode})}, '订单')}" />
     <div class="sky-shop-trade__heading">
       <h1 class="sky-shop-trade__title">收银台</h1>
       <th:block th:replace="~{shop/modules/controls :: tradeSteps('pay')}" />

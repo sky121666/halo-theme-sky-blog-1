@@ -6,7 +6,7 @@
     <a th:class="${mobile ? 'sky-shop-cat' : 'sky-shop-quick-cat'}"
       th:href="@{/shop/products(keyword=${!#strings.isEmpty(keyword) ? keyword : null},sort=${!#strings.isEmpty(sort) ? sort : null},minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null},maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
       th:attr="aria-current=${categoryId == '' ? 'page' : null}"
-      data-category-id="" data-shop-cat-link>全部商品</a>
+      data-category-id="" data-shop-cat-link>全部</a>
     <th:block th:each="category : ${tree}">
       <a th:class="${mobile ? 'sky-shop-cat' : 'sky-shop-quick-cat'}"
         th:href="@{/shop/products(categoryId=${category.id},keyword=${!#strings.isEmpty(keyword) ? keyword : null},sort=${!#strings.isEmpty(sort) ? sort : null},minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null},maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
@@ -31,13 +31,13 @@
     <th:block th:replace="~{:: prices('desktop', ${minPrice}, ${maxPrice})}" />
     <div class="sky-shop-price-panel__actions">
       <button type="button" class="shop-btn shop-btn-ghost shop-btn-sm" data-shop-price-reset>重置</button>
-      <button type="submit" class="shop-btn shop-btn-secondary shop-btn-sm sky-shop-price-apply">应用价格</button>
+      <button type="submit" class="shop-btn shop-btn-secondary shop-btn-sm sky-shop-price-apply">应用</button>
     </div>
   </form>
 
   <th:block th:fragment="prices(scope, minPrice, maxPrice)">
     <div class="sky-shop-side-head">
-      <h2 class="sky-shop-side-label">价格区间</h2>
+      <h2 class="sky-shop-side-label">价格</h2>
       <span class="sky-shop-side-readout" data-shop-price-readout>不限</span>
     </div>
     <div class="sky-shop-range">
@@ -59,7 +59,7 @@
     <p th:id="|shop-${scope}-price-error|" class="sky-shop-price-error" data-shop-price-error role="alert" hidden></p>
     <div class="sky-shop-price-presets sky-shop-price-quick" role="group" aria-label="快捷价格段">
       <button type="button" class="sky-shop-preset" data-shop-price-preset="all">不限</button>
-      <button type="button" class="sky-shop-preset" data-shop-price-preset="0,0">仅免费</button>
+      <button type="button" class="sky-shop-preset" data-shop-price-preset="0,0">免费</button>
     </div>
   </th:block>
 </th:block>

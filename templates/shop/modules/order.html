@@ -40,7 +40,7 @@
         <th:block th:replace="~{shop/modules/controls :: crumb(@{/uc/shop/orders}, '我的订单')}" />
       </th:block>
       <th:block th:unless="${authenticated}">
-        <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '返回商店')}" />
+        <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '商店')}" />
       </th:block>
       <span class="sky-shop-order__date" th:if="${order.createdAt != null}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
     </div>

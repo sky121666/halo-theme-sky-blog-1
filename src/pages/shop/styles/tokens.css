@@ -479,15 +479,16 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: 34px;
-  min-block-size: 34px;
+  inline-size: 32px;
+  min-block-size: 32px;
   padding: 0;
-  border: 1px solid var(--sky-shop-border-strong);
-  border-radius: 999px;
-  background: var(--sky-shop-control-bg);
-  color: var(--shop-color-base-content);
-  box-shadow: var(--sky-shop-shadow-btn-s);
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--shop-color-base-content) 50%, transparent);
+  text-decoration: none;
   cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, transform 120ms ease;
 }
 
 .sky-shop-icon-btn svg,
@@ -498,7 +499,7 @@
 }
 
 .sky-shop-icon-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.92);
 }
 
 @media (hover: hover) {
@@ -507,8 +508,8 @@
   }
 
   .sky-shop-icon-btn:hover {
-    background: var(--sky-shop-surface-elevated);
-    border-color: color-mix(in oklab, var(--shop-color-primary) 38%, var(--sky-shop-border-strong));
+    background: color-mix(in oklab, var(--shop-color-base-content) 6%, transparent);
+    color: var(--shop-color-base-content);
   }
 }
 

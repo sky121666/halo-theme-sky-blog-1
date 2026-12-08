@@ -192,21 +192,36 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   transform: translateY(-50%);
-  border: 1px solid var(--sky-shop-border-strong);
-  border-radius: 99px;
-  background: var(--sky-shop-surface-elevated);
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--sky-shop-surface-elevated) 68%, transparent);
   color: var(--shop-color-base-content);
-  box-shadow: var(--shop-shadow-sm);
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  transition: opacity 180ms ease, background-color 160ms ease, transform 180ms ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  .sky-shop-cf__arrow {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.92);
+  }
+
+  .sky-shop-cf:hover .sky-shop-cf__arrow,
+  .sky-shop-cf:focus-within .sky-shop-cf__arrow {
+    opacity: 0.92;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+  }
+
   .sky-shop-cf__arrow:hover {
     background: var(--sky-shop-surface-solid);
+    opacity: 1;
   }
 }
 
@@ -223,7 +238,7 @@
   right: 12px;
 }
 
-/* 角标悬浮胶囊：缩放与图序 */
+/* 角标悬浮胶囊：无描边轻透缩放与图序 */
 .sky-shop-gallery-overlay {
   position: absolute;
   right: 12px;
@@ -241,17 +256,17 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 30px;
-  padding: 0 11px;
-  border: 1px solid var(--sky-shop-hair);
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--sky-shop-surface-elevated) 82%, transparent);
-  color: var(--shop-color-base-content);
-  font-size: 12px;
+  background: color-mix(in oklab, var(--sky-shop-surface-elevated) 66%, transparent);
+  color: color-mix(in oklab, var(--shop-color-base-content) 82%, transparent);
+  font-size: 11.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  box-shadow: var(--shop-shadow-sm);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .sky-shop-gallery-pill[hidden] {
@@ -261,16 +276,19 @@
 .sky-shop-zoom {
   margin-inline-start: auto;
   justify-content: center;
-  inline-size: 34px;
-  block-size: 34px;
+  inline-size: 32px;
+  block-size: 32px;
   padding: 0;
   cursor: pointer;
-  transition: transform 150ms ease, background-color 150ms ease;
+  opacity: 0.78;
+  transition: opacity 160ms ease, transform 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 @media (hover: hover) {
   .sky-shop-zoom:hover {
     background: var(--sky-shop-surface-solid);
+    color: var(--shop-color-base-content);
+    opacity: 1;
   }
 }
 

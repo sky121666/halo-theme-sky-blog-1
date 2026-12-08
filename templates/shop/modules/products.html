@@ -21,7 +21,7 @@
     >
       <aside class="sky-shop-catalogue__sidebar" data-shop-desktop-filters aria-label="商品分类与筛选" th:if="${filterLayout == 'sidebar'}">
         <section class="sky-shop-side-section" th:if="${!#lists.isEmpty(categoryTree)}">
-          <h2 class="sky-shop-side-label">商品分类</h2>
+          <h2 class="sky-shop-side-label">分类</h2>
           <th:block th:replace="~{shop/modules/catalog-filters :: categories(${categoryTree}, ${categoryId}, ${keyword}, ${sort}, ${minPrice}, ${maxPrice}, false)}" />
         </section>
         <th:block th:replace="~{shop/modules/catalog-filters :: desktopPrice(${keyword}, ${categoryId}, ${sort}, ${minPrice}, ${maxPrice})}" />
@@ -32,14 +32,16 @@
           <div class="sky-shop-hero__titles">
             <div class="sky-shop-hero__line">
               <h1 class="sky-shop-hero__title" th:text="${headerSettings?.['page_title'] != null and !#strings.isEmpty(#strings.trim(#strings.toString(headerSettings['page_title']))) ? #strings.trim(#strings.toString(headerSettings['page_title'])) : '精选商店'}">精选商店</h1>
-              <span class="sky-shop-hero__count" data-shop-hero-count th:if="${headerSettings?.show_catalog_count != false}" th:hidden="${hasFilter}">
-                <strong th:text="${productPage.total}">0</strong> 件商品
+              <span class="sky-shop-hero__count" data-shop-hero-count th:if="${headerSettings?.show_catalog_count != false}" th:hidden="${hasFilter}"
+                th:attr="aria-label=|共 ${productPage.total} 件商品|,title=|共 ${productPage.total} 件商品|">
+                <strong th:text="${productPage.total}">0</strong>
               </span>
             </div>
-            <th:block th:with="rawSub=${headerSettings?.['page_subtitle']}, resolvedSub=${rawSub != null ? #strings.trim(#strings.toString(rawSub)) : '数字主题、插件工具、精选出版物与工作室好物'}">
+            <th:block th:with="rawSub=${headerSettings?.['page_subtitle'] != null ? #strings.trim(#strings.toString(headerSettings['page_subtitle'])) : ''},
+                               resolvedSub=${!#strings.isEmpty(rawSub) and !rawSub.equals('数字主题、插件工具、精选出版物与工作室好物') ? rawSub : ''}">
               <p class="sky-shop-hero__subtitle"
                 th:if="${!#strings.isEmpty(resolvedSub)}"
-                th:text="${resolvedSub}">数字主题、插件工具、精选出版物与工作室好物</p>
+                th:text="${resolvedSub}"></p>
             </th:block>
           </div>
 
@@ -133,8 +135,8 @@
         <!--/* 全宽陈列区 */-->
         <div class="sky-shop-results" data-shop-results>
           <div class="sky-shop-result" th:if="${hasFilter and !productPage.items.isEmpty()}">
-            <span><strong th:text="${productPage.total}">0</strong> 件匹配商品</span>
-            <a th:href="@{/shop/products(sort=${!#strings.isEmpty(sort) ? sort : null})}" class="sky-shop-result__clear" data-shop-clear-filter>清除筛选</a>
+            <span><strong th:text="${productPage.total}">0</strong> 件匹配</span>
+            <a th:href="@{/shop/products(sort=${!#strings.isEmpty(sort) ? sort : null})}" class="sky-shop-result__clear" data-shop-clear-filter aria-label="清除全部筛选">清除</a>
           </div>
 
           <div class="sky-shop-grid" th:if="${!productPage.items.isEmpty()}" data-shop-grid>
@@ -156,20 +158,24 @@
 
           <nav class="shop-pagination" aria-label="分页" th:if="${productPage.totalPages > 1}" data-shop-pagination>
             <a
-              class="shop-btn shop-btn-secondary shop-btn-sm"
+              class="sky-shop-icon-btn sky-shop-page-nav sky-shop-page-nav--prev"
               rel="prev"
+              aria-label="上一页"
+              title="上一页"
               th:if="${productPage.hasPrevious()}"
               th:href="@{/shop/products(page=${productPage.page - 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
-              >上一页</a
-            >
-            <span class="shop-pagination__info" th:text="|第 ${productPage.page} / ${productPage.totalPages} 页|"></span>
+            ><span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span></a>
+            <span class="shop-pagination__info"
+              th:attr="aria-label=|第 ${productPage.page} 页，共 ${productPage.totalPages} 页|"
+              th:text="|${productPage.page} / ${productPage.totalPages}|"></span>
             <a
-              class="shop-btn shop-btn-secondary shop-btn-sm"
+              class="sky-shop-icon-btn sky-shop-page-nav sky-shop-page-nav--next"
               rel="next"
+              aria-label="下一页"
+              title="下一页"
               th:if="${productPage.hasNext()}"
               th:href="@{/shop/products(page=${productPage.page + 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
-              >下一页</a
-            >
+            ><span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span></a>
           </nav>
         </div>
       </section>
@@ -179,7 +185,7 @@
       <aside id="shop-filter-drawer" class="sky-shop-drawer" role="dialog" aria-modal="true"
         aria-labelledby="shop-filter-title" aria-hidden="true" inert>
         <div class="sky-shop-side-drawer-head">
-          <h2 id="shop-filter-title" class="sky-shop-side-drawer-title">分类与筛选</h2>
+          <h2 id="shop-filter-title" class="sky-shop-side-drawer-title">筛选</h2>
           <button
             type="button"
             class="sky-shop-icon-btn"
@@ -190,7 +196,7 @@
         </div>
 
         <section class="sky-shop-side-section" th:if="${!#lists.isEmpty(categoryTree)}">
-          <h2 class="sky-shop-side-label">商品分类</h2>
+          <h2 class="sky-shop-side-label">分类</h2>
           <th:block th:replace="~{shop/modules/catalog-filters :: categories(${categoryTree}, ${categoryId}, ${keyword}, ${sort}, ${minPrice}, ${maxPrice}, true)}" />
         </section>
         <section class="sky-shop-side-section" data-shop-drawer-price>
@@ -201,7 +207,7 @@
           <button type="button" class="shop-btn shop-btn-secondary shop-btn-sm" data-shop-drawer-reset>
             <span class="icon-[heroicons--arrow-path]" aria-hidden="true"></span> 重置
           </button>
-          <button type="button" class="shop-btn shop-btn-primary shop-btn-sm" data-shop-drawer-apply>查看结果</button>
+          <button type="button" class="shop-btn shop-btn-primary shop-btn-sm" data-shop-drawer-apply>应用</button>
         </div>
       </aside>
 

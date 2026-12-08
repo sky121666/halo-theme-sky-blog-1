@@ -4499,7 +4499,7 @@ spec:
             shop_settings:
               enable_shop: false
               shop_title: 商店新上架
-              shop_subtitle: Featured Shop
+              shop_subtitle: ""
               shop_count: 4
           children:
             - $formkit: radio
@@ -5465,7 +5465,7 @@ spec:
                       value:
                         enable_shop: false
                         shop_title: "商店新上架"
-                        shop_subtitle: "Featured Shop"
+                        shop_subtitle: ""
                         shop_count: 4
                       __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
@@ -5526,8 +5526,8 @@ spec:
                                   key: index_shop_settings_shop_subtitle_field
                                   if: $get(enable_shop).value === true && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.shop === ""
                                   label: 模块副标题
-                                  value: "Featured Shop"
-                                  placeholder: "Featured Shop"
+                                  value: ""
+                                  placeholder: "留空则隐藏"
                                   validation: length:0,60
           __raw__sectionsSchema:
             outer:
@@ -7400,7 +7400,7 @@ spec:
           value:
             basic_info:
               page_title: 精选商店
-              page_subtitle: 数字主题、插件工具、精选出版物与工作室好物
+              page_subtitle: ""
               show_catalog_count: true
             display_settings:
               catalog_filter_layout: sidebar
@@ -7430,7 +7430,7 @@ spec:
                 - $formkit: text
                   name: page_subtitle
                   label: 副标题
-                  value: 数字主题、插件工具、精选出版物与工作室好物
+                  value: ""
                   placeholder: 留空则隐藏
                   validation: length:0,120
                 - $formkit: switch

@@ -35,12 +35,9 @@
         <header class="sky-shop-side-head">
           <div class="sky-shop-side-lead">
             <div class="sky-shop-side-badge"><span class="icon-[heroicons--shopping-bag] size-5" aria-hidden="true"></span></div>
-            <div class="min-w-0">
-              <h3 class="sky-shop-side-title" th:text="${cardTitle}">精选好物</h3>
-              <p class="sky-shop-side-sub">Shop</p>
-            </div>
+            <h3 class="sky-shop-side-title" th:text="${cardTitle}">精选好物</h3>
           </div>
-          <a th:href="@{/shop/products}" data-glow-trigger class="sky-shop-side-all">全部<span class="icon-[heroicons--arrow-right] size-3.5" aria-hidden="true"></span></a>
+          <a th:href="@{/shop/products}" data-glow-trigger class="sky-shop-side-all" aria-label="全部商品" title="全部商品"><span class="icon-[heroicons--arrow-right] size-4" aria-hidden="true"></span></a>
         </header>
 
         <ul class="sky-shop-side-list">
@@ -51,19 +48,18 @@
                        altFallback=${!#strings.isEmpty(ownCover) and !#strings.isEmpty(fallbackImg) and !ownCover.equals(fallbackImg) ? fallbackImg : null},
                        hasCover=${!#strings.isEmpty(cover)},
                        pType=${product.productType?.toString() ?: ''},
-                       typeLabel=${pType == 'PHYSICAL' ? '实物商品' : (pType == 'SUBSCRIPTION' ? '会员订阅' : (pType == 'EXTERNAL' ? '外部购买' : (pType == 'INQUIRY' ? '商家询价' : (pType == 'VIRTUAL' ? '数字资源' : '商品'))))},
                        priceRange=${product.minPrice != null and product.maxPrice != null and product.maxPrice > product.minPrice},
                        free=${product.minPrice != null and product.minPrice == 0 and !priceRange}">
               <span class="sky-shop-side-thumb" data-shop-cover th:attr="data-cover-state=${hasCover ? null : 'missing'}">
-                <img th:if="${hasCover}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" loading="lazy" decoding="async" data-shop-cover-image />
-                <span aria-hidden="true" class="sky-shop-side-ph icon-[heroicons--shopping-bag]"></span>
+                <img th:if="${hasCover}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
+                <span aria-hidden="true" th:hidden="${hasCover}" class="sky-shop-side-ph icon-[heroicons--shopping-bag]"></span>
               </span>
               <span class="sky-shop-side-body">
                 <span class="sky-shop-side-name" th:text="${product.title}"></span>
                 <span class="sky-shop-side-meta">
-                  <span class="sky-shop-side-type" th:text="${typeLabel}"></span>
-                  <span class="sky-shop-side-hint" th:if="${pType == 'EXTERNAL'}" aria-hidden="true"><span class="icon-[heroicons--arrow-top-right-on-square] size-3.5"></span></span>
-                  <span class="sky-shop-side-hint" th:if="${pType != 'EXTERNAL' and pType != 'INQUIRY' and product.minPrice == null}">查看详情</span>
+                  <span class="sky-shop-side-hint" th:if="${pType == 'EXTERNAL'}">外部购买<span class="icon-[heroicons--arrow-top-right-on-square] size-3" aria-hidden="true"></span></span>
+                  <span class="sky-shop-side-hint" th:if="${pType == 'INQUIRY'}">询价</span>
+                  <span class="sky-shop-side-hint" th:if="${pType != 'EXTERNAL' and pType != 'INQUIRY' and product.minPrice == null}" aria-hidden="true"><span class="icon-[heroicons--arrow-up-right] size-3.5"></span></span>
                   <span class="sky-shop-side-free" th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL' and product.minPrice != null and free}">免费</span>
                   <span class="sky-shop-side-price" th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL' and product.minPrice != null and !free}"
                     th:text="${priceRange ? '¥' + #numbers.formatDecimal(product.minPrice, 1, 2) + ' 起' : '¥' + #numbers.formatDecimal(product.minPrice, 1, 2)}"></span>

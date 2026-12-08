@@ -3,7 +3,6 @@
   th:fragment="card(product, compact)"
   th:with="hasCover=${!#strings.isEmpty(product.coverImageUrl)},
            pType=${product.productType?.toString() ?: ''},
-           typeLabel=${pType == 'PHYSICAL' ? '实物商品' : (pType == 'SUBSCRIPTION' ? '会员订阅' : (pType == 'EXTERNAL' ? '外部购买' : (pType == 'INQUIRY' ? '商家询价' : (pType == 'VIRTUAL' ? '数字资源' : '商品'))))},
            priceRange=${product.minPrice != null and product.maxPrice != null and product.maxPrice > product.minPrice},
            free=${product.minPrice != null and product.minPrice == 0 and !priceRange}"
   th:classappend="${compact ? 'sky-shop-card--compact' : null}"
@@ -22,11 +21,12 @@
   <div class="sky-shop-card__info">
     <h3 class="sky-shop-card__title" th:if="${compact}" th:text="${product.title}"></h3>
     <h2 class="sky-shop-card__title" th:unless="${compact}" th:text="${product.title}"></h2>
-    <p class="sky-shop-card__desc" th:text="${!compact and !#strings.isEmpty(product.description) ? product.description : typeLabel}"></p>
+    <p class="sky-shop-card__desc" th:if="${!compact and !#strings.isEmpty(product.description)}" th:text="${product.description}"></p>
     <div class="sky-shop-card__bottom">
       <span class="sky-shop-card__status" th:if="${pType == 'INQUIRY' or pType == 'EXTERNAL' or product.minPrice == null}">
-        <span th:text="${pType == 'INQUIRY' ? '询价' : (pType == 'EXTERNAL' ? (compact ? '前往查看' : '外部购买') : '查看购买方式')}"></span>
+        <span th:if="${pType == 'INQUIRY' or pType == 'EXTERNAL'}" th:text="${pType == 'INQUIRY' ? '询价' : '外部购买'}"></span>
         <span class="icon-[heroicons--arrow-top-right-on-square]" th:if="${pType == 'EXTERNAL'}" aria-hidden="true"></span>
+        <span class="icon-[heroicons--arrow-up-right]" th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL'}" aria-hidden="true"></span>
       </span>
       <th:block th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL' and product.minPrice != null}">
         <span class="sky-shop-price sky-shop-price--md" th:classappend="${free ? 'sky-shop-price--free' : null}">

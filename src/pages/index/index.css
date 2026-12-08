@@ -1062,7 +1062,7 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 .sky-hshop-iconbtn:focus-visible,
 .sky-hshop-item:focus-visible,
-.sky-hshop-cta:focus-visible,
+.sky-hshop-go:focus-visible,
 .sky-hshop-pnav:focus-visible,
 .sky-hshop-dot:focus-visible,
 .sky-hshop-media-link:focus-visible {
@@ -1184,42 +1184,7 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   backdrop-filter: blur(10px);
 }
 
-.sky-hshop-tag,
-.sky-hshop-photocount {
-  position: absolute;
-  top: 0.7rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.22rem 0.62rem;
-  border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-base-100) 76%, transparent);
-  color: color-mix(in oklab, var(--color-base-content) 86%, transparent);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.sky-hshop-tag {
-  left: 0.7rem;
-}
-
-.sky-hshop-photocount {
-  right: 0.7rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.sky-hshop-photocount[hidden] {
-  display: none;
-}
-
-/* 单品多图微切换按钮 */
+/* 单品多图微切换按钮（无描边轻透底，桌面悬停显露） */
 .sky-hshop-pnav {
   position: absolute;
   top: 50%;
@@ -1227,19 +1192,18 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
+  inline-size: 32px;
+  block-size: 32px;
   transform: translateY(-50%);
-  border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  border: 0;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--color-base-100) 78%, transparent);
+  background: color-mix(in oklab, var(--color-base-100) 64%, transparent);
   color: var(--color-base-content);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
   cursor: pointer;
-  opacity: 0.85;
-  transition: opacity 200ms ease, background-color 160ms ease, transform 160ms var(--hshop-ease);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  opacity: 0.78;
+  transition: opacity 200ms ease, background-color 160ms ease, transform 180ms var(--hshop-ease);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .sky-hshop-pnav[hidden] {
@@ -1292,14 +1256,14 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   background: rgb(255 255 255 / 0.96);
 }
 
-/* 舞台底部商品文案与价格 CTA */
+/* 舞台底部商品标题与价格（三锚点，无框 ↗ 入口） */
 .sky-hshop-info {
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.35rem;
-  padding: 0.95rem 1.15rem 1.05rem;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.9rem 1.15rem 1rem;
   border-top: 1px solid var(--hshop-hair);
 }
 
@@ -1317,26 +1281,12 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   transition: color 160ms ease;
 }
 
-.sky-hshop-desc {
-  margin: 0;
-  overflow: hidden;
-  color: var(--hshop-muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sky-hshop-desc[hidden] {
-  display: none;
-}
-
 .sky-hshop-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.45rem;
+  min-block-size: 28px;
 }
 
 .sky-hshop-prices {
@@ -1344,7 +1294,7 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   min-inline-size: 0;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .sky-hshop-price {
@@ -1356,14 +1306,18 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   line-height: 1.2;
 }
 
+.sky-hshop-price[hidden] {
+  display: none;
+}
+
 .sky-hshop-price[data-free="true"] {
   color: var(--hshop-free);
 }
 
 .sky-hshop-price[data-muted="true"] {
-  font-size: 0.9375rem;
-  font-weight: 650;
-  color: color-mix(in oklab, var(--color-base-content) 76%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hshop-muted);
 }
 
 .sky-hshop-orig {
@@ -1376,44 +1330,29 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   display: none;
 }
 
-.sky-hshop-off {
-  padding: 0.1rem 0.42rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-primary) 14%, transparent);
-  color: var(--hshop-accent);
-  font-size: 11px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.sky-hshop-off[hidden] {
-  display: none;
-}
-
-.sky-hshop-cta {
+.sky-hshop-go {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.32rem;
-  min-block-size: 32px;
-  padding: 0 0.85rem;
-  border: 1px solid color-mix(in oklab, var(--color-primary) 26%, var(--hshop-hair));
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-primary) 11%, var(--color-base-100));
-  color: var(--hshop-accent);
-  font-size: 0.75rem;
-  font-weight: 650;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: color-mix(in oklab, var(--color-base-content) 44%, transparent);
   text-decoration: none;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+  transition: color 180ms ease, background-color 180ms ease, transform 200ms var(--hshop-ease);
 }
 
-.sky-hshop-cta [class*="icon-"] {
+.sky-hshop-go [class*="icon-"] {
+  inline-size: 15px;
+  block-size: 15px;
   transition: transform 200ms var(--hshop-ease);
 }
 
-.sky-hshop-cta:active {
-  transform: scale(0.96);
+.sky-hshop-go:active {
+  transform: scale(0.9);
 }
 
 /* 右侧选择轨（移动端默认横滑缩略条） */
@@ -1439,9 +1378,9 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   min-inline-size: 0;
   padding: 0.55rem 0.7rem;
   overflow: hidden;
-  border: 1px solid var(--hshop-hair);
+  border: 1px solid transparent;
   border-radius: 0.9rem;
-  background: color-mix(in oklab, var(--color-base-100) 44%, transparent);
+  background: transparent;
   color: var(--color-base-content);
   text-decoration: none;
   scroll-snap-align: start;
@@ -1449,8 +1388,8 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 }
 
 .sky-hshop-item[aria-selected="true"] {
-  border-color: color-mix(in oklab, var(--color-primary) 36%, var(--hshop-hair));
-  background: color-mix(in oklab, var(--color-primary) 9%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-primary) 24%, var(--hshop-hair));
+  background: color-mix(in oklab, var(--color-primary) 7.5%, var(--color-base-100));
 }
 
 .sky-hshop-thumb {
@@ -1522,16 +1461,11 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   color: var(--color-base-content);
 }
 
-.sky-hshop-item-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-}
-
 .sky-hshop-item-price {
+  font-size: 0.72rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
   color: var(--hshop-accent);
 }
 
@@ -1542,17 +1476,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 .sky-hshop-item-price[data-muted="true"] {
   font-weight: 500;
   color: var(--hshop-muted);
-}
-
-.sky-hshop-item-badge {
-  padding: 0.04rem 0.34rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
-  color: var(--hshop-muted);
-  font-size: 10px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
 }
 
 .sky-hshop-item-go {
@@ -1695,16 +1618,21 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 @media (hover: hover) and (pointer: fine) {
   .sky-hshop-pnav {
-    opacity: 0.74;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.92);
   }
 
   .sky-hshop-media:hover .sky-hshop-pnav,
   .sky-hshop-media:focus-within .sky-hshop-pnav {
-    opacity: 1;
+    opacity: 0.92;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
   }
 
   .sky-hshop-pnav:hover {
-    background: var(--color-base-100);
+    background: color-mix(in oklab, var(--color-base-100) 88%, transparent);
+    opacity: 1;
   }
 
   .sky-hshop-iconbtn:hover {
@@ -1736,19 +1664,21 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
     color: var(--color-primary);
   }
 
-  .sky-hshop-cta:hover {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-primary-content);
+  .sky-hshop-stage:hover .sky-hshop-go {
+    color: var(--color-primary);
   }
 
-  .sky-hshop-cta:hover [class*="icon-"] {
-    transform: translateX(2px);
+  .sky-hshop-stage:hover .sky-hshop-go [class*="icon-"] {
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .sky-hshop-go:hover {
+    background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+    color: var(--color-primary);
   }
 
   .sky-hshop-item:not([aria-selected="true"]):hover {
-    border-color: var(--hshop-hair-strong);
-    background: color-mix(in oklab, var(--color-base-200) 64%, var(--color-base-100));
+    background: color-mix(in oklab, var(--color-base-content) 4.5%, transparent);
   }
 
   .sky-hshop-dot:hover {
@@ -1757,14 +1687,11 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 }
 
 @media (pointer: coarse) {
-  .sky-hshop-iconbtn {
-    inline-size: 38px;
-    block-size: 38px;
-  }
-
+  .sky-hshop-iconbtn,
+  .sky-hshop-go,
   .sky-hshop-pnav {
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: 44px;
+    block-size: 44px;
   }
 }
 
@@ -1774,8 +1701,8 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   .sky-hshop-media-link > img,
   .sky-hshop-pnav,
   .sky-hshop-dot,
-  .sky-hshop-cta,
-  .sky-hshop-cta [class*="icon-"],
+  .sky-hshop-go,
+  .sky-hshop-go [class*="icon-"],
   .sky-hshop-item,
   .sky-hshop-item-go {
     transition: none;

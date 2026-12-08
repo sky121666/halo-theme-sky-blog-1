@@ -25,20 +25,14 @@ page.onMount(({ content, signal }) => {
     const mediaLink = root.querySelector("[data-hshop-media-link]");
     const heroImg = root.querySelector("[data-hshop-hero-img]");
     const emptyEl = root.querySelector("[data-hshop-empty]");
-    const tagEl = root.querySelector("[data-hshop-tag]");
-    const photoCountEl = root.querySelector("[data-hshop-photo-count]");
-    const photoTextEl = root.querySelector("[data-hshop-photo-text]");
     const photoPrev = root.querySelector("[data-hshop-photo-prev]");
     const photoNext = root.querySelector("[data-hshop-photo-next]");
     const dotsEl = root.querySelector("[data-hshop-dots]");
     const infoEl = root.querySelector("[data-hshop-info]");
     const titleEl = root.querySelector("[data-hshop-title]");
-    const descEl = root.querySelector("[data-hshop-desc]");
     const priceEl = root.querySelector("[data-hshop-price]");
     const origEl = root.querySelector("[data-hshop-orig]");
-    const offEl = root.querySelector("[data-hshop-off]");
     const ctaEl = root.querySelector("[data-hshop-cta]");
-    const ctaLabel = root.querySelector("[data-hshop-cta-label]");
     const ctaIcon = root.querySelector("[data-hshop-cta-icon]");
     const curEl = root.querySelector("[data-hshop-cur]");
     const prevBtn = root.querySelector("[data-hshop-prev]");
@@ -54,24 +48,13 @@ page.onMount(({ content, signal }) => {
       return thumbSrc ? [thumbSrc] : [];
     };
 
-    const calcOff = (priceRaw, origRaw) => {
-      const p = Number(priceRaw);
-      const o = Number(origRaw);
-      if (!Number.isFinite(p) || !Number.isFinite(o) || !(o > 0) || !(o > p)) return "";
-      const pct = Math.round(((o - p) * 100) / o);
-      return pct >= 5 && pct <= 95 ? `-${pct}%` : "";
-    };
-
     const records = items.map((el) => ({
       el,
       href: el.getAttribute("href") || "/shop/products",
       title: el.dataset.title || "",
-      desc: el.dataset.desc || "",
       type: el.dataset.type || "",
-      typeLabel: el.dataset.typeLabel || "精选商品",
       price: el.dataset.price || "",
       orig: el.dataset.orig || "",
-      off: calcOff(el.dataset.priceNum, el.dataset.origNum),
       free: el.dataset.free === "true",
       muted: el.dataset.muted === "true",
       ownCover: el.dataset.ownCover === "true",
@@ -180,8 +163,6 @@ page.onMount(({ content, signal }) => {
       }
 
       const multiPhoto = total > 1;
-      if (photoCountEl) photoCountEl.hidden = !multiPhoto;
-      if (photoTextEl && multiPhoto) photoTextEl.textContent = `${photoIdx + 1} / ${total}`;
       if (photoPrev) photoPrev.hidden = !multiPhoto;
       if (photoNext) photoNext.hidden = !multiPhoto;
       if (dotsEl) {
@@ -208,7 +189,6 @@ page.onMount(({ content, signal }) => {
       activeIdx = (nextIdx + total) % total;
       const rec = records[activeIdx];
       if (curEl) curEl.textContent = activeIdx + 1 < 10 ? `0${activeIdx + 1}` : String(activeIdx + 1);
-      if (tagEl) tagEl.textContent = rec.typeLabel;
       if (mediaLink) {
         mediaLink.href = rec.href;
         mediaLink.setAttribute("aria-label", `查看 ${rec.title}`);
@@ -217,12 +197,9 @@ page.onMount(({ content, signal }) => {
         titleEl.href = rec.href;
         titleEl.textContent = rec.title;
       }
-      if (descEl) {
-        descEl.textContent = rec.desc;
-        descEl.hidden = !rec.desc;
-      }
       if (priceEl) {
         priceEl.textContent = rec.price;
+        priceEl.hidden = !rec.price;
         if (rec.free) priceEl.dataset.free = "true";
         else delete priceEl.dataset.free;
         if (rec.muted) priceEl.dataset.muted = "true";
@@ -232,16 +209,16 @@ page.onMount(({ content, signal }) => {
         origEl.textContent = rec.orig;
         origEl.hidden = !rec.orig;
       }
-      if (offEl) {
-        offEl.textContent = rec.off;
-        offEl.hidden = !rec.off;
+      if (ctaEl) {
+        const goLabel = rec.type === "EXTERNAL" ? "前往外部购买" : "查看商品详情";
+        ctaEl.href = rec.href;
+        ctaEl.setAttribute("aria-label", goLabel);
+        ctaEl.title = goLabel;
       }
-      if (ctaEl) ctaEl.href = rec.href;
-      if (ctaLabel) ctaLabel.textContent = rec.type === "EXTERNAL" ? "前往购买" : "查看详情";
       if (ctaIcon) {
         ctaIcon.className = rec.type === "EXTERNAL"
-          ? "icon-[heroicons--arrow-top-right-on-square] h-3.5 w-3.5"
-          : "icon-[heroicons--arrow-right] h-3.5 w-3.5";
+          ? "icon-[heroicons--arrow-top-right-on-square]"
+          : "icon-[heroicons--arrow-up-right]";
       }
 
       records.forEach((entry, idx) => {
