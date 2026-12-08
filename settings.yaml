@@ -7408,6 +7408,7 @@ spec:
               desktop_columns: auto
               mobile_columns: "2"
               page_size: 10
+              enable_card_hover_gallery: true
               enable_share: true
               enable_related_products: true
               related_count: 4
@@ -7529,6 +7530,11 @@ spec:
                   step: 1
                   validation: number|between:4,48
                   help: 默认 10 跟随商城插件；设 12 / 24 可整除 2、3、4 列，15 / 20 适配 5 列。
+                - $formkit: switch
+                  name: enable_card_hover_gallery
+                  label: 卡片悬停多图
+                  help: 目录与「同类商品」桌面悬停切换多图；每页商品较多时关闭可减少服务端查询。
+                  value: true
                 - $formkit: switch
                   name: enable_share
                   id: sky_shop_enable_share

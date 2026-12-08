@@ -72,10 +72,10 @@
   --sky-shop-control-well: color-mix(in oklab, var(--color-base-content) 4.5%, transparent);
   --shop-top-highlight: color-mix(in oklab, var(--color-base-100) 45%, transparent);
 
-  /* 语义文本混合色 */
-  --sky-shop-success-text: color-mix(in oklab, var(--color-success) 76%, var(--color-base-content));
-  --sky-shop-danger-text: color-mix(in oklab, var(--color-error) 76%, var(--color-base-content));
-  --sky-shop-warning-text: color-mix(in oklab, var(--color-warning) 74%, var(--color-base-content));
+  /* 语义文本混合色（浅色模式提高 base-content 占比，避免 nord 等柔色主题徽标发淡） */
+  --sky-shop-success-text: color-mix(in oklab, var(--color-success) 38%, var(--color-base-content));
+  --sky-shop-danger-text: color-mix(in oklab, var(--color-error) 46%, var(--color-base-content));
+  --sky-shop-warning-text: color-mix(in oklab, var(--color-warning) 38%, var(--color-base-content));
   --sky-shop-accent-text: color-mix(in oklab, var(--color-primary) 28%, var(--color-base-content));
 
   /* 官方组件间距与字号契约 */
@@ -130,6 +130,9 @@
   --sky-shop-hair: color-mix(in oklab, var(--color-base-content) 6%, transparent);
   --sky-shop-border-strong: color-mix(in oklab, var(--color-base-content) 11%, transparent);
   --shop-top-highlight: transparent;
+  --sky-shop-success-text: color-mix(in oklab, var(--color-success) 76%, var(--color-base-content));
+  --sky-shop-danger-text: color-mix(in oklab, var(--color-error) 76%, var(--color-base-content));
+  --sky-shop-warning-text: color-mix(in oklab, var(--color-warning) 74%, var(--color-base-content));
   --sky-shop-accent-text: color-mix(in oklab, var(--color-primary) 46%, var(--color-base-content));
 
   --shop-shadow-sm: 0 10px 24px -10px rgb(0 0 0 / 0.36), 0 4px 10px -6px rgb(0 0 0 / 0.24);

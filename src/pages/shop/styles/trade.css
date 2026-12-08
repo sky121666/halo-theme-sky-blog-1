@@ -182,9 +182,17 @@
   color: var(--sky-shop-success-text);
 }
 
+.sky-shop-order__total-line--pay {
+  margin-block-start: 4px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--sky-shop-hair);
+  color: var(--shop-color-base-content);
+  font-weight: 550;
+}
+
 .sky-shop-order__total-line--pay strong {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 15.5px;
+  font-weight: 680;
 }
 
 .sky-shop-order__steps {
@@ -298,6 +306,17 @@
   gap: 6px;
   max-inline-size: 100%;
   overflow-wrap: anywhere;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, currentColor 42%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 140ms ease, color 140ms ease;
+}
+
+@media (hover: hover) {
+  .sky-shop-order .shop-order-fulfillment__resource:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .sky-shop-order .shop-order-fulfillment__cdk code {
@@ -708,6 +727,10 @@
 
   .sky-shop-trade .shop-cart-item__inquiry-note {
     grid-area: 3 / 1 / 4 / 4;
+  }
+
+  .sky-shop-order__code-row .sky-shop-icon-btn {
+    margin-inline-start: -8px;
   }
 }
 

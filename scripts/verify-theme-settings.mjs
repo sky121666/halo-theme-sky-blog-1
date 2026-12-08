@@ -240,6 +240,7 @@ test("配置迁移保留商城页面设置并将旧 home_showcase 迁入首页 s
       desktop_columns: "3",
       mobile_columns: "1",
       page_size: 12,
+      enable_card_hover_gallery: false,
       enable_share: false,
       enable_related_products: false,
       related_count: 6,

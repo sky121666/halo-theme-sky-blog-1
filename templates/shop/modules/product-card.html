@@ -1,7 +1,8 @@
 <a
   xmlns:th="https://www.thymeleaf.org"
   th:fragment="card(product, compact)"
-  th:with="pDetail=${#ctx.getVariable('productFinder') != null and !#strings.isEmpty(product.handle) ? productFinder.getByHandle(product.handle) : null},
+  th:with="hoverGalleryEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_card_hover_gallery']?.toString() != 'false'},
+           pDetail=${hoverGalleryEnabled and #ctx.getVariable('productFinder') != null and !#strings.isEmpty(product.handle) ? productFinder.getByHandle(product.handle) : null},
            rawGallery=${pDetail != null ? pDetail.images : null},
            safeGallery=${rawGallery != null ? rawGallery.?[#this != null and #strings.trim(#this).matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')] : {}},
            galleryImgs=${#lists.size(safeGallery) > 9 ? safeGallery.subList(0, 9) : safeGallery},
@@ -57,6 +58,9 @@
           th:text="|¥${#numbers.formatDecimal(product.minOriginalPrice, 1, 2)}|"
         ></s>
       </th:block>
+      <span class="sky-shop-card__cue" th:if="${hasGallery}" aria-hidden="true">
+        <span class="sky-shop-card__cue-dot" th:each="gImg, gs : ${galleryImgs}" th:attr="data-first=${gs.first ? 'true' : null}"></span>
+      </span>
     </div>
   </div>
 </a>
