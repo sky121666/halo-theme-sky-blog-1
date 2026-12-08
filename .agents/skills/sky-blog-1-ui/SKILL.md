@@ -9,14 +9,14 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 
 ## 本地开发
 
-直接在当前主题工程和已有的 `http://localhost:8090` 开发实例验收，沿用现有数据。复用 `pnpm dev` 监听，构建就绪后按需重载主题并刷新实际页面。开发实例的主题和插件一律禁用升级、覆盖安装和卸载重装；开发插件使用已接入该实例的原地重载流程。 [项目开发说明](../../../docs/system/development/dev.md#本地开发实例)
+直接在当前主题工程和已有的 `http://localhost:8090` 开发实例验收，沿用现有数据。复用 `pnpm dev` 监听；每次源码改动验收前按开发期预发布号 **`x.y.z-csN`**（使用连字符 `-csN`，避免 `+` 在 URL 查询串与 chunk 名中被解码为空格）同步更新 `package.json` 与 `theme.yaml`、清理上一版本 `*-x.y.z-cs*.{js,css,webp}` 产物后重新构建，并按顺序执行主题重载、缓存失效与 `page-cache` 清理（正式发布时再去掉 `-csN`）。开发实例的主题和插件一律禁用升级、覆盖安装和卸载重装；若当前激活了其他主题，验收统一加 `?preview-theme=theme-sky-blog-1`，不擅自切换激活主题。 [项目开发说明](../../../docs/system/development/dev.md#本地开发实例) · [资源缓存](../../../docs/system/development/dev.md#资源缓存)
 
 ## 按改动范围查阅
 
 | 改动 | 优先参考 |
 | --- | --- |
 | 公共 Header 与页首 Banner 的衔接、独立页封面 | [公共导航与通栏封面](references/appearance-and-daisyui.md#公共导航与通栏封面) |
-| 视觉系统兼容（光晕/背景/字体/配色）与动效交互细节 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
+| 视觉系统兼容（光晕/背景/字体/配色）、低噪点克制排版与动效交互 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
 | 统一外壳（Nav/Dock/Footer）、侧栏边界、分享与全站列表样式 | [设置与共用组件](references/settings-and-components.md) |
 | Finder、API、权限、功能降级、插件挂载或切页故障 | [插件能力与切页](references/plugins-and-navigation.md) |
 | 商城目录筛选、商品详情、购物车与交易页面 | [商城适配](references/plugins-and-navigation.md#商城适配) |
@@ -35,6 +35,7 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 7. **所有主题界面全量接入视觉系统。** 任何页面与组件（含插件定制页与公共兜底布局）都必须兼容主题四项视觉基线：**统一光晕**（`.sky-glow-card` 与 `visual_glow_catalog` 体系）、**全局背景**（遵循 `global_background` 实色/网格/壁纸与透明层次，禁止隐藏 `.sky-global-grid` 或硬写 `body` 底色）、**字体系统**（继承 `font_settings`/`body_font`，不在页面根覆写 `--font-sans`）、**主题配色**（全量适配 daisyUI `data-theme`/`data-color-scheme` 语义色，禁止硬编码色值或纯白漂白）。
 8. **统一公共外壳并严格区分组件适用边界。** 凡属主题适配的界面都必须接入统一**顶部导航（`modules/nav`）、悬浮 Dock（`modules/floating-dock` 于 `#swup-page-extras`）和页脚（`modules/footer`）**，页面底部浮动控件须协调避让 Dock 与音乐胶囊。页面按职能继承后台能力：具备分享动作的页面须复用 `share` 与 `share-modal`；呈现内容列表或分栏导航的页面须适配 `postList`（`list_style`、`navigation_style`）与 `data-motion-tabs`；内容/分类/个人展示页接入 `sidebar` 小工具系统，但**强独立功能模块（如商城 `/shop/*`、文档中心 `/docs/*`）严禁挂载博客侧边栏小工具**，改用各自领域内导航或筛选栏。
 9. **高质感交互与动效基线。** 筛选、排序、Tab 切换与选项变更加强局部增量更新与就地反馈，禁止微操触发整根重绘或整页重载而丢失焦点与输入态；动效仅驱动 `transform`/`opacity` 合成器属性，顶层弹层与抽屉保留完整进出场与遮罩过渡；遵循 `prefers-reduced-motion` 正向启用而非全局 `* { 0.01ms !important }` 一刀切。
+10. **低噪点视觉优先（Visual-First / Chromeless UI）。** 遵循四条硬约束：**一卡三锚点**（列表/橱窗卡默认仅保留主视觉、标题与单一核心信号，简介/分类词退隐到列表模式、hover 或详情页）、**零旁白文案**（去除 `查看详情`/`全部商品`/`View All` 与装饰性英文副标，后台副标题默认留空仅在站长显式填写时渲染）、**无框优先**（辅助图标按钮默认无圆圈/无描边/无底色，仅 hover 显露约 `6%` 雾面底色与微位移，仅主容器与唯一主 CTA 保留实体边界）、**动作唯一入口且语义不减**（同动作不重复摆放，纯图标必须保留 `aria-label`、`title`、`:focus-visible` 与触屏 `≥ 44×44px`）。交易/结算/支付/订单/认证/错误等高信任界面**严禁**削弱金额、状态、订单号、确认提示与风控文案。 [低噪点视觉优先](references/appearance-and-daisyui.md#低噪点视觉优先visual-first--chromeless-ui)
 
 ## 验收与交付
 

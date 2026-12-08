@@ -161,15 +161,20 @@ Halo 的公共布局仍暴露 `html(head, content)`。内容片段带 `data-them
 
 ## 资源缓存
 
-本地 live mount 开发时，`pnpm dev` 会持续重建 `templates/assets/**`，不需要反复打包或安装主题。模板缓存、`theme.yaml` 或版本元数据变化后，在 Halo Console 执行一次主题“重载”；也可以使用 Console 的同一 Reload API。
+本地 live mount 开发时，`pnpm dev` 会持续重建 `templates/assets/**`，不需要反复打包或安装主题。若需要彻底绕过浏览器与 Halo 静态资源 `?v=` 缓存，开发迭代统一在 `package.json` 与 `theme.yaml` 使用连字符预发布号递增（如 `3.0.6-cs1` → `3.0.6-cs2`，**避免 `+cs1`**，因 `+` 在 URL 查询串中会解码为空格），删除上一版本生成的 `templates/assets/{js/chunks,css,assets}/*-<prev>.*` 后执行 `pnpm run build-only`，正式发布时再去掉 `-csN`。
 
-如果实例启用了 `page-cache`，主题重载不会清除它已经生成的匿名 HTML。验收模板变化前，还要在 Console 仪表盘执行“刷新页面缓存”，或使用插件提供的 Console API：
+模板缓存、`theme.yaml` 或版本元数据变化后，在 Halo Console 执行一次主题“重载”，或按顺序调用 Console 三步重载 API（1. 主题重载 → 2. 缓存失效 → 3. 清空 `page-cache` 匿名 HTML）：
 
 ```bash
-curl -X DELETE \
-  -H "Authorization: Bearer $HALO_PAT" \
+curl -sS -X PUT -H "Authorization: Bearer $HALO_PAT" \
+  "$HALO_BASE_URL/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/reload"
+curl -sS -X PUT -H "Authorization: Bearer $HALO_PAT" \
+  "$HALO_BASE_URL/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/invalidate-cache"
+curl -sS -X DELETE -H "Authorization: Bearer $HALO_PAT" \
   "$HALO_BASE_URL/apis/console.api.cache.halo.run/v1alpha1/caches/page"
 ```
+
+如果实例启用了 `page-cache`，仅重载主题不会清除它已经生成的匿名 HTML，必须同时执行上面的第 3 步（或在 Console 仪表盘点击“刷新页面缓存”）。
 
 最后用普通浏览器新导航确认 DOM；仅看到 Reload API 返回 200，不代表浏览器一定已经离开旧的页面缓存。纯静态资源变化还要核对实际响应字节，必要时禁用浏览器缓存或更新主题版本以刷新 `?v=` 参数。
 

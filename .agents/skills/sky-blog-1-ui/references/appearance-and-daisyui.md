@@ -5,11 +5,30 @@
 所有前台界面（含公共页、多布局专题与插件自定义页）都必须接入并完整尊重 Sky Blog 1 四项视觉基线：
 
 - **组件与交互选型**在 Thymeleaf、Tailwind CSS、daisyUI 5 与项目图标体系中选用语义匹配的组件，沿用页面 Alpine.js 或模块化原生交互，保留表单、导航、焦点环与操作反馈。凡 Iconify Heroicons 已覆盖的图标统一使用 `icon-[heroicons--*]`，禁止手写裸 `<svg>` 图标。
-- **详情页返回与分享控件**详情页顶部「返回」入口沿用无边框轻量 ghost 链接（对照 `photos/detail.html`、`moments/detail.html` 的 `btn-ghost` 语义），禁止另造重描边/强阴影胶囊悬空压在全局网格或壁纸上。正文/页头分享按钮应带 `icon-[heroicons--share]` 与明确文字标签并锚定在标题或元信息行旁（对照 `doc-content.html`），避免在角落空白处放孤立小圆圈（纯图标快捷入口已由悬浮 Dock 承担）。
+- **详情页返回与分享控件**详情页顶部「返回」入口沿用无边框轻量 ghost 链接（对照 `photos/detail.html`、`moments/detail.html` 的 `btn-ghost` 语义，文案直指目标如 `← 商店` / `← 购物车` / `← 订单`，省去冗余「返回」前缀），禁止另造重描边/强阴影胶囊悬空压在全局网格或壁纸上。同一页面**动作保持唯一入口**：悬浮 Dock 已提供分享入口时（如商品详情页），正文/页头不再重复摆放第二个分享按钮；仅在无 Dock 分享的页面才在标题或元信息行旁锚定单处分享按钮（对照 `doc-content.html`）。
 - **主题配色 (`theme_settings`)**全量适配 `data-theme` 与 `data-color-scheme` 下的所有内置明暗主题（包含暖调浅色 `retro`/`cupcake`/`silk`、低彩度 `lofi`/`wireframe` 与各类暗色主题）。一律使用 `base-100`、`base-200`、`base-300`、`base-content`、`primary` 等语义 Token 及其前景色。**禁止**硬编码固定十六进制色或将表面与纯白直接混色（如 `color-mix(in oklch, var(--color-base-100) 58%, white)` 会漂白暖调主题）；派生态表面或边框优先使用 `color-mix(in oklab, var(--color-base-100) ..., var(--color-base-content) ...)`，避免在中性混色时触发无彩度色相偏移，并禁止用固定 `oklch(from ... L c h)` 强改明度破坏低彩度或高对比主题。保留边框对比度、`:focus-visible` 与 `forced-colors` 可用性。 [外观初始化](../../../../templates/modules/theme-script.html) · [Tailwind 入口](../../../../src/common/css/tailwind.css)
 - **全局背景 (`global_background`)**全面遵循全站背景系统（实色、`grid` 网格、`image` 壁纸、`surface` 表面层级）。内容宿主区保持在 `.relative.z-10` 之上，背景层挂载于 `#swup-page-extras`。**禁止**用 `body:has(...) { background-color: ... }` 或 `.sky-global-grid { display: none }` 抹除用户配置的壁纸或网格；存在壁纸时，卡片与面板表面需保留适度通透度以融入全局背景。 [壁纸与背景解析](../../../../templates/modules/global-background.html)
 - **字体系统 (`font_settings`)**沿用 `theme-script.html`、`font-loader.html` 与 `html.font-*` 注入的全站 `body_font`。**禁止**在业务页根容器重新声明 `font-family: var(--font-sans)` 覆盖主题字体；金额、数量与计数等数字对比项开启 `font-variant-numeric: tabular-nums`，等宽字体仅用于代码与明确标牌。 [字体加载](../../../../templates/modules/font-loader.html) · [基础样式](../../../../src/common/css/base.css)
 - **视觉决策**按真实内容长度、信息密度、主要操作路径和阅读顺序决定排版。对照相同数据与视口评估构图和操作效率，不照搬装饰性固定列数或写死高度。
+
+## 低噪点视觉优先（Visual-First / Chromeless UI）
+
+前台展示与浏览界面以**图像、标题、核心信号与留白**为主角，先做减法再调装饰，避免按钮套圈、角标叠角标与解释显而易见操作的旁白文案。
+
+1. **一卡三锚点（One Card, Three Anchors）**：列表/网格/橱窗卡片默认最多呈现 **3 个信息点**——主视觉（图）+ 主标识（标题）+ 单一核心信号（价格 / 日期 / 状态）。说明简介、重复分类词（如每张卡都印 `数字资源`）、张数角标（如 `3 图`）与次级标签退隐到**列表视图**、hover 态或详情页。
+2. **零旁白文案（Zero Narration Copy）**：砍掉 `查看详情`、`全部商品`、`View All`、`点击查看`、`第 X / Y 页` 中的冗余字词及装饰性英文副标（`Featured Shop`、`Shop` 等）。用图标（`→`、`↗`、`‹`、`›`）、位置关系、分段指示条（`━━ ─ ─`）、删除线原价与 hover 微动效直接表达。后台副标题字段默认留空，仅当站长显式填写自定义文案时渲染。
+3. **无框优先（Borderless First）**：先靠留白、字重、字号与透明度建立层级。标题栏与工具区辅助图标按钮（切页 `‹ ›`、更多 `→`、关闭 `×`、复制、分页箭头）默认**无圆圈、无边框、无底色**，仅在 `@media (hover: hover)` 时显露约 `6%` 的 `color-mix(in oklab, var(--color-base-content) 6%, transparent)` 雾面底色与 `1–2.5px` 方向微位移。图面上的切换箭头默认在桌面悬停/聚焦时显露（无重描边，保留轻量通透底以确保明暗图面可读）。只有真正托起内容的主容器与唯一主 CTA 保留实体边界。
+4. **动作唯一入口与语义不减**：整卡/封面/标题本身已可点击时，不再叠加 `查看详情 →` 胶囊按钮；悬浮 Dock 已有分享/购物入口时，页头不重复摆放。所有纯图标控件必须保留准确的 `aria-label`、`title`、独立键盘 `:focus-visible` 环，并在 `@media (pointer: coarse)` 下保持 `≥ 44×44px` 触控热区。
+
+| 常见噪点 | 推荐做法 |
+| --- | --- |
+| 卡片标题栏带 `Featured Shop` / `Shop` 英文副标 | 默认不渲染；仅站长自定义非空副标题时展示 |
+| 右上角 `全部 →` / `View All →` 或带圆框 `‹ › →` | 无框纯图标 `→` / `‹ ›`，hover 6% 雾面底 + 微位移，补 `aria-label` |
+| 主图同时叠分类胶囊 + `1 / 3` 计数 + 常驻圆框箭头 + 指示条 | 仅留底部分段指示条 + 悬停显露的轻透 `‹ ›` 箭头 |
+| 网格卡/推荐卡每张带截断简介与重复 `数字资源` | 网格/紧凑卡仅留图 + 标题 + 价格；简介仅在列表视图或详情页展示 |
+| 详情/交易页 `← 返回商店`、`← 返回订单` | 统一短标签 `← 商店`、`← 订单`（`aria-label` 保留完整语义） |
+
+**高信任边界（严禁过度极简）**：购物车、结算、收银台、订单详情、登录/安全认证、空态引导与错误提示属于高信任交互页，仅去除多余装饰框与重复旁白，**严禁**削弱金额、优惠/退款/支付状态、订单号、确认收货提示、加载等待说明与风控文案。
 
 ## 公共导航与通栏封面
 
