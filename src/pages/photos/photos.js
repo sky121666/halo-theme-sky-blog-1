@@ -351,8 +351,10 @@ export function mount() {
       loadedPages.add(requestedPage);
       const newNextUrlEl = doc.querySelector("#next-page-url");
       if (newNextUrlEl?.href) {
-        nextUrlEl.href = newNextUrlEl.href;
-        if (loadedPages.has(pageKey(nextUrlEl.href))) throw new Error("Repeated photo next-page URL");
+        const candidateUrl = new URL(newNextUrlEl.href, window.location.origin);
+        if (candidateUrl.origin !== window.location.origin) throw new Error("Cross-origin photo next-page URL");
+        if (loadedPages.has(pageKey(candidateUrl.href))) throw new Error("Repeated photo next-page URL");
+        nextUrlEl.href = candidateUrl.href;
         canContinue = true;
       } else {
         nextUrlEl.remove();
@@ -364,7 +366,7 @@ export function mount() {
         }
       }
     } catch (e) {
-      if (disposed || e?.name === "AbortError") return;
+      if (disposed || requestController.signal.aborted) return;
       skyDebug.error("photos", "加载失败", e);
       observer?.disconnect();
       loadError?.classList.remove("hidden");

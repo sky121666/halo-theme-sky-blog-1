@@ -21,7 +21,7 @@
     width: 100%;
     max-width: 560px;
     background: var(--color-base-100);
-    border: 1px solid oklch(from var(--color-base-content) l c h / 0.08);
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
     border-radius: 2rem;
     padding: 2.5rem;
     --sky-card-elevation: 0 25px 50px -12px rgb(0 0 0 / 0.16);
@@ -48,9 +48,9 @@
     position: absolute;
     inset: -2px;
     background: linear-gradient(135deg,
-            oklch(from var(--color-primary) l c h / 0.3),
+            color-mix(in oklab, var(--color-primary) 30%, transparent),
             transparent 50%,
-            oklch(from var(--color-secondary) l c h / 0.3));
+            color-mix(in oklab, var(--color-secondary) 30%, transparent));
     z-index: -1;
     border-radius: 2.1rem;
     opacity: 0;
@@ -72,9 +72,9 @@
     border-radius: 2rem;
     padding: 1px;
     background: linear-gradient(135deg,
-            oklch(from white l c h / 0.4),
+            rgb(255 255 255 / 0.4),
             transparent 50%,
-            oklch(from white l c h / 0.1));
+            rgb(255 255 255 / 0.1));
     -webkit-mask:
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
@@ -86,7 +86,7 @@
 
 /* ============= 聚光灯效果 ============= */
 .auth-card-spotlight {
-    background: oklch(from var(--color-base-100) l c h / 0.85);
+    background: color-mix(in oklab, var(--color-base-100) 85%, transparent);
     backdrop-filter: blur(10px);
     overflow: hidden;
 }
@@ -97,7 +97,7 @@
     width: 600px;
     height: 600px;
     border-radius: 50%;
-    background: radial-gradient(circle, oklch(from var(--color-primary) l c h / 0.15), transparent 70%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 15%, transparent), transparent 70%);
     pointer-events: none;
     transform: translate(-50%, -50%);
     filter: blur(60px);
@@ -120,7 +120,7 @@
     width: 300px;
     height: 300px;
     border-radius: 50%;
-    background: radial-gradient(circle, oklch(from var(--color-primary) l c h / 0.3), transparent 70%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 30%, transparent), transparent 70%);
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, -50%);

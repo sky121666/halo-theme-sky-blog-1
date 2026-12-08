@@ -11,7 +11,9 @@
              visualCfg=${theme.config?.['visual']},
              navRight=${navCfg?.['right_settings']},
              primaryMenu=${menuFinder.getByName(navCfg?.['menu_settings']?.['primary_menu'] ?: 'primary')},
-             currentUser=${contributorFinder.getContributor(#authentication.name)},
+             isSignedIn=${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},
+             currentUser=${isSignedIn ? contributorFinder.getContributor(#authentication.name) : null},
+             isLoggedIn=${isSignedIn and currentUser != null},
              showShopCart=${navRight?.['show_shop_cart']?.toString() != 'false'},
              shopCartIcon=${navRight?.['shop_cart_icon']},
              hasShopCartIcon=${shopCartIcon != null and !#strings.isEmpty(#strings.toString(shopCartIcon))},
@@ -36,6 +38,7 @@
     <div class="drawer-content">
       <nav
         class="navbar"
+        aria-label="顶部导航栏"
         data-glow-owner="nav"
         data-glow-component="nav-bar"
         th:with="profiles=${visualCfg?.['components']},
@@ -54,7 +57,7 @@
 
           <!--/* 主菜单区域（桌面端） */-->
           <div class="hidden flex-1 justify-end lg:flex">
-            <nav class="flex items-center gap-0.5">
+            <div class="flex items-center gap-0.5" role="navigation" aria-label="主导航菜单">
               <th:block>
                 <div th:each="menuItem, iterStat : ${primaryMenu?.menuItems ?: {}}" class="group relative">
                   <!--/* 带子菜单的菜单项 */-->
@@ -145,7 +148,7 @@
                   </th:block>
                 </div>
               </th:block>
-            </nav>
+            </div>
           </div>
 
           <!--/* 功能区域（右侧操作区） */-->
@@ -185,7 +188,7 @@
               th:href="@{/shop/cart}"
               data-shop-cart-link
               hidden
-              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestCartBadge}"
+              th:attr="data-authenticated=${isSignedIn},data-shop-guest-badge=${guestCartBadge}"
               class="shop-cart-entry relative flex h-10 w-10 items-center justify-center rounded-full transition-transform"
               aria-label="购物车"
               title="购物车"
@@ -285,7 +288,7 @@
               <div>
                 <!--/* 已登录用户 */-->
                 <div
-                  th:if="${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')}"
+                  th:if="${isLoggedIn}"
                   class="group/user relative"
                   x-data="{ userMenuOpen: false }"
                   @click.outside="userMenuOpen = false"
@@ -367,40 +370,47 @@
                     </div>
 
                     <div class="divider my-1 opacity-50"></div>
-                    <li>
-                      <a
-                        href="/console"
-                        class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
-                      >
-                        <span class="icon-[heroicons--cog-8-tooth] h-4 w-4"></span>
-                        <span>控制台</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href="/uc"
-                        class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
-                      >
-                        <span class="icon-[heroicons--user] h-4 w-4"></span>
-                        <span>个人中心</span>
-                      </a>
-                    </li>
+                    <ul role="menu" class="flex flex-col">
+                      <li role="none">
+                        <a
+                          role="menuitem"
+                          href="/console"
+                          class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
+                        >
+                          <span class="icon-[heroicons--cog-8-tooth] h-4 w-4" aria-hidden="true"></span>
+                          <span>控制台</span>
+                        </a>
+                      </li>
+                      <li role="none">
+                        <a
+                          role="menuitem"
+                          href="/uc"
+                          class="text-base-content/70 hover:text-base-content hover:bg-primary/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
+                        >
+                          <span class="icon-[heroicons--user] h-4 w-4" aria-hidden="true"></span>
+                          <span>个人中心</span>
+                        </a>
+                      </li>
+                    </ul>
                     <div class="divider my-1 opacity-50"></div>
-                    <li>
-                      <a
-                        th:href="@{/logout}"
-                        class="text-error/70 hover:text-error hover:bg-error/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
-                      >
-                        <span class="icon-[heroicons--arrow-left-on-rectangle] h-4 w-4"></span>
-                        <span>退出登录</span>
-                      </a>
-                    </li>
+                    <ul role="menu" class="flex flex-col">
+                      <li role="none">
+                        <a
+                          role="menuitem"
+                          th:href="@{/logout}"
+                          class="text-error/70 hover:text-error hover:bg-error/10 flex items-center gap-3 rounded-lg text-sm transition-all duration-200"
+                        >
+                          <span class="icon-[heroicons--arrow-left-on-rectangle] h-4 w-4" aria-hidden="true"></span>
+                          <span>退出登录</span>
+                        </a>
+                      </li>
+                    </ul>
                   </div>
                 </div>
 
                 <!--/* 未登录用户 */-->
                 <a
-                  th:unless="${!#strings.equals(currentUser.name, 'anonymousUser')}"
+                  th:unless="${isLoggedIn}"
                   th:href="@{/login}"
                   class="flex h-10 w-10 items-center justify-center rounded-full transition-transform hover:scale-110"
                   title="登录"
@@ -524,8 +534,7 @@
           <!--/* ===== 头部：居中头像/Logo + 名称 + 统计 ===== */-->
           <div
             class="sidebar-header-texture relative isolate overflow-hidden px-6 pt-2 pb-5"
-            th:with="isLoggedIn = ${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')},
-                   navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
+            th:with="navLogoSettings = ${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
                    navLogoType = ${navLogoSettings?.logo_type ?: 'system'},
                    navLogoIcon = ${navLogoSettings != null ? navLogoSettings['logo_icon'] : null},
                    guestTitle = ${navLogoSettings != null and !#strings.isEmpty(#strings.trim(navLogoSettings['custom_logo_title'])) ? navLogoSettings['custom_logo_title'] : site.title},
@@ -590,11 +599,11 @@
               </p>
             </div>
 
-            <!--/* 统计数据行（复用 siteStatsFinder，避免每页拉取文章分页与全量分类树并计入子分类） */-->
+            <!--/* 统计数据行（与侧栏博客统计/关于页共用 siteStatsFinder 口径，标签仅取分页 total 避免全量反序列化） */-->
             <div
               class="mobile-nav-stats divide-base-content/10 mx-auto mt-5 grid max-w-48 grid-cols-3 divide-x text-center"
               th:with="navStats = ${siteStatsFinder.getStats()},
-                     allTags = ${tagFinder.listAll()}"
+                     tagTotal = ${tagFinder.list(1, 1)?.total ?: 0}"
             >
               <a
                 th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
@@ -613,7 +622,7 @@
               >
                 <span
                   class="text-base-content font-mono text-lg font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
-                  th:text="${#lists.size(allTags)}"
+                  th:text="${tagTotal}"
                   >0</span
                 >
                 <span class="text-base-content/90 mt-1 text-xs">标签</span>
@@ -633,7 +642,7 @@
           </div>
 
           <!--/* ===== 菜单区域 ===== */-->
-          <nav id="mobile-nav-items" x-ref="mobileMenuItems" class="space-y-0.5 px-3 pt-4 pb-8">
+          <nav id="mobile-nav-items" x-ref="mobileMenuItems" aria-label="移动端导航菜单" class="space-y-0.5 px-3 pt-4 pb-8">
             <th:block>
               <div th:each="menuItem, iterStat : ${primaryMenu?.menuItems ?: {}}">
                 <!--/* 带子菜单 */-->
@@ -766,7 +775,7 @@
               th:href="@{/shop/cart}"
               data-shop-cart-link
               hidden
-              th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestCartBadge}"
+              th:attr="data-authenticated=${isSignedIn},data-shop-guest-badge=${guestCartBadge}"
               class="shop-cart-entry shop-cart-entry--drawer group text-base-content hover:bg-base-content/5 flex items-center gap-3.5 rounded-xl px-4 py-3 transition-all duration-200"
             >
               <span class="text-base-content/75 group-hover:text-base-content h-5 w-5 flex-shrink-0 transition-colors duration-200">

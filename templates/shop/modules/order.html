@@ -145,10 +145,11 @@
       </div>
 
       <div class="shop-order-fulfillment__labels" th:if="${!#lists.isEmpty(fulfillment.labels)}">
-        <div class="shop-order-fulfillment__label" th:each="label : ${fulfillment.labels}">
+        <div class="shop-order-fulfillment__label" th:each="label : ${fulfillment.labels}"
+          th:with="safeTrackingUrl=${label.trackingUrl != null and #strings.trim(label.trackingUrl).matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? #strings.trim(label.trackingUrl) : null}">
           <span class="shop-order-fulfillment__carrier" th:text="${label.carrier}">承运商</span>
-          <a class="shop-order-fulfillment__tracking" th:if="${label.trackingUrl != null}" th:href="${label.trackingUrl}" target="_blank" rel="noopener noreferrer" th:text="${label.trackingNumber}"></a>
-          <span class="shop-order-fulfillment__tracking" th:if="${label.trackingUrl == null}" th:text="${label.trackingNumber}"></span>
+          <a class="shop-order-fulfillment__tracking" th:if="${safeTrackingUrl != null}" th:href="${safeTrackingUrl}" target="_blank" rel="noopener noreferrer" th:text="${label.trackingNumber}"></a>
+          <span class="shop-order-fulfillment__tracking" th:if="${safeTrackingUrl == null}" th:text="${label.trackingNumber}"></span>
           <th:block th:if="${label.trackingNumber != null}">
             <th:block th:replace="~{shop/modules/controls :: copy(${label.trackingNumber}, '复制运单号')}" />
           </th:block>
@@ -163,8 +164,9 @@
             <a
               class="shop-order-fulfillment__resource"
               th:each="resource : ${item.digitalResources}"
-              th:if="${resource.resourceType?.name() == 'STATIC_URL' and !#strings.isEmpty(resource.resourceUrl)}"
-              th:href="${resource.resourceUrl}"
+              th:with="safeResourceUrl=${resource.resourceUrl != null and #strings.trim(resource.resourceUrl).matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? #strings.trim(resource.resourceUrl) : null}"
+              th:if="${resource.resourceType?.name() == 'STATIC_URL' and safeResourceUrl != null}"
+              th:href="${safeResourceUrl}"
               target="_blank"
               rel="noopener noreferrer"
             ><span class="icon-[heroicons--arrow-up-right]" aria-hidden="true"></span><span th:text="|打开 ${resource.resourceName ?: '资源'}|">打开资源</span></a>

@@ -18,7 +18,10 @@
                rawPageSize=${displaySettings?.['page_size'] != null ? #strings.trim(#strings.toString(displaySettings['page_size'])) : ''},
                parsedPageSize=${rawPageSize.matches('[1-9][0-9]?') ? T(java.lang.Integer).parseInt(rawPageSize) : 10},
                cfgPageSize=${parsedPageSize >= 4 and parsedPageSize <= 48 ? parsedPageSize : 10},
-               hasExplicitSize=${param.size != null and !#lists.isEmpty(param.size) and !#strings.isEmpty(#strings.trim(param.size[0]))},
+               rawExplicitSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+               parsedExplicitSize=${rawExplicitSize.matches('[1-9][0-9]{0,2}') ? T(java.lang.Integer).parseInt(rawExplicitSize) : null},
+               explicitSize=${parsedExplicitSize != null and parsedExplicitSize >= 1 and parsedExplicitSize <= 100 ? parsedExplicitSize : null},
+               hasExplicitSize=${explicitSize != null},
                keyword=${param.keyword != null and !#lists.isEmpty(param.keyword) ? param.keyword[0] : ''},
                categoryId=${param.categoryId != null and !#lists.isEmpty(param.categoryId) ? param.categoryId[0] : ''},
                sortOptions=${({'minPrice,asc': '价格从低到高', 'minPrice,desc': '价格从高到低', 'title,asc': '按名称排序'})},
@@ -32,8 +35,8 @@
                catIdNum=${trimCat.matches('[1-9][0-9]{0,17}') ? T(java.lang.Long).valueOf(trimCat) : null},
                trimMin=${#strings.trim(minPrice)},
                trimMax=${#strings.trim(maxPrice)},
-               minPriceNum=${trimMin.matches('(?:\d+(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMin) : null},
-               maxPriceNum=${trimMax.matches('(?:\d+(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMax) : null},
+               minPriceNum=${trimMin.matches('(?:\d{1,10}(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMin) : null},
+               maxPriceNum=${trimMax.matches('(?:\d{1,10}(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(trimMax) : null},
                useCustomSize=${!hasExplicitSize and cfgPageSize != productPage.size and #ctx.getVariable('productFinder') != null},
                customPage=${useCustomSize ? productFinder.list({page: reqPage, size: cfgPageSize, sort: {!#strings.isEmpty(sort) ? sort : 'id,desc'}, keyword: !#strings.isEmpty(keyword) ? keyword : null, categoryId: catIdNum, minPrice: minPriceNum, maxPrice: maxPriceNum}) : null},
                activePage=${customPage != null ? customPage : productPage},
@@ -186,7 +189,7 @@
               aria-label="上一页"
               title="上一页"
               th:if="${activePage.hasPrevious()}"
-              th:href="@{/shop/products(page=${activePage.page - 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+              th:href="@{/shop/products(page=${activePage.page - 1}, size=${explicitSize}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
             ><span class="icon-[heroicons--chevron-left]" aria-hidden="true"></span></a>
             <span class="shop-pagination__info"
               th:attr="aria-label=|第 ${activePage.page} 页，共 ${activePage.totalPages} 页|"
@@ -197,7 +200,7 @@
               aria-label="下一页"
               title="下一页"
               th:if="${activePage.hasNext()}"
-              th:href="@{/shop/products(page=${activePage.page + 1}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
+              th:href="@{/shop/products(page=${activePage.page + 1}, size=${explicitSize}, keyword=${!#strings.isEmpty(keyword) ? keyword : null}, categoryId=${!#strings.isEmpty(categoryId) ? categoryId : null}, sort=${!#strings.isEmpty(sort) ? sort : null}, minPrice=${!#strings.isEmpty(minPrice) ? minPrice : null}, maxPrice=${!#strings.isEmpty(maxPrice) ? maxPrice : null})}"
             ><span class="icon-[heroicons--chevron-right]" aria-hidden="true"></span></a>
           </nav>
         </div>

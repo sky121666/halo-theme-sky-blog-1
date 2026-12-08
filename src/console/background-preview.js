@@ -1,5 +1,6 @@
 import palettes from "daisyui/theme/object";
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { createTimeoutSignal } from "../common/js/http.js";
 import "../common/css/wallpaper-image.css";
 
 const configUrl = "/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config";
@@ -36,8 +37,8 @@ async function savedPicture(page, signal) {
   const response = await fetch(path, { signal });
   if (!response.ok) return "";
   // Parse only the server's selected banner declaration, excluding page images and widgets.
-  const main = (await response.text()).match(/<main\b[^>]*>/i)?.[0];
-  return main ? pictureUrl(new DOMParser().parseFromString(main, "text/html").querySelector("main")?.dataset.skyBannerImage) : "";
+  const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+  return pictureUrl(doc.querySelector("main")?.dataset.skyBannerImage);
 }
 
 export default defineComponent({
@@ -84,9 +85,11 @@ export default defineComponent({
         onCleanup(() => request.abort());
         for (const key of keys) {
           if (Object.hasOwn(inherited.value, key)) continue;
-          void savedPicture(key, AbortSignal.any([request.signal, AbortSignal.timeout(7000)]))
+          const timeout = createTimeoutSignal(request.signal, 7000);
+          void savedPicture(key, timeout.signal)
             .then((url) => { if (!request.signal.aborted) inherited.value = { ...inherited.value, [key]: url }; })
-            .catch(() => { if (!request.signal.aborted) inherited.value = { ...inherited.value, [key]: "" }; });
+            .catch(() => { if (!request.signal.aborted) inherited.value = { ...inherited.value, [key]: "" }; })
+            .finally(() => timeout.clear());
         }
       }, { immediate: true },
     );

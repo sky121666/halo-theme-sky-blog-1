@@ -1,14 +1,19 @@
 import { bangumiCarousel } from "./bangumi-carousel.js";
+import { fetchWithTimeout } from "./http.js";
 
 const requestTimeout = 6000;
 
 async function fetchCard(url, signal) {
-  const response = await fetch(url, {
-    headers: { Accept: "text/html" },
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeout)]),
-  });
+  const response = await fetchWithTimeout(
+    url,
+    {
+      headers: { Accept: "text/html" },
+      cache: "no-store",
+      redirect: "error",
+      signal,
+    },
+    requestTimeout,
+  );
   if (!response.ok) throw new Error(`Bangumi request failed: ${response.status}`);
 
   const document = new DOMParser().parseFromString(await response.text(), "text/html");

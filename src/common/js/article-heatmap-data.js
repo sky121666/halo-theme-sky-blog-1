@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "./http.js";
+
 const POSTS_API = "/apis/api.content.halo.run/v1alpha1/posts";
 const PAGE_SIZE = 100;
 
@@ -24,11 +26,16 @@ export async function fetchAnnualPublicPosts({ signal, fetchImpl = fetch, now = 
 
   while (page <= MAX_PAGES) {
     const query = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE), sort: "spec.publishTime,desc" });
-    const response = await fetchImpl(`${POSTS_API}?${query}`, {
-      signal,
-      credentials: "omit",
-      headers: { Accept: "application/json" },
-    });
+    const response = await fetchWithTimeout(
+      `${POSTS_API}?${query}`,
+      {
+        signal,
+        credentials: "omit",
+        headers: { Accept: "application/json" },
+      },
+      12000,
+      fetchImpl,
+    );
     if (!response.ok) throw new Error(`文章列表请求失败：HTTP ${response.status}`);
 
     const result = await response.json();

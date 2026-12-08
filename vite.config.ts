@@ -28,11 +28,13 @@ function copyStaticAssets() {
     return;
   }
 
-  function copyRecursive(src: string, dest: string) {
-    if (!existsSync(dest)) {
-      mkdirSync(dest, { recursive: true });
+  function ensureDir(dir: string) {
+    if (!existsSync(dir)) {
+      mkdirSync(dir, { recursive: true });
     }
+  }
 
+  function copyRecursive(src: string, dest: string) {
     const items = readdirSync(src);
     items.forEach((item) => {
       const srcPath = join(src, item);
@@ -46,6 +48,8 @@ function copyStaticAssets() {
         if (item === "README.md" || item.startsWith(".") || bundledStaticAssets.has(relativePath)) {
           return;
         }
+
+        ensureDir(dest);
 
         if (relativePath === qrcodeTemplate) {
           const template = readFileSync(srcPath, "utf-8");

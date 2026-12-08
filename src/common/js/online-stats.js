@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "./http.js";
+
 const API = "/apis/online-user.zyx2012.cn/v1alpha1/stats";
 const refreshInterval = 30_000;
 const requests = new Map();
@@ -39,7 +41,7 @@ function readStats(path) {
 
   entry.pending = (async () => {
     try {
-      const response = await fetch(path, { signal: AbortSignal.timeout(8000) });
+      const response = await fetchWithTimeout(path, {}, 8000);
       if (response.ok) {
         entry.data = await response.json();
         entry.failures = 0;

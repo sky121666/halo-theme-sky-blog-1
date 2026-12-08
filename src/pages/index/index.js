@@ -240,33 +240,42 @@ page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("
 
       if (cached) {
         const data = JSON.parse(cached);
-        const bg = data.weatherBg;
-        WTLogger.info('缓存天气状态', {
-          weatherBg: bg,
-          hasLocation: Boolean(data.location),
-        });
+        if (!data || typeof data !== 'object' || !Number.isFinite(data.timestamp) || Date.now() - data.timestamp > 1800000) {
+          localStorage.removeItem(CACHE_KEY);
+        } else {
+          const bg = data.weatherBg;
+          WTLogger.info('缓存天气状态', {
+            weatherBg: bg,
+            hasLocation: Boolean(data.location),
+          });
 
-        if (bg) {
-          let normalizedBg = bg;
-          if (bg === 'rain') normalizedBg = 'rainy';
-          if (bg === 'snow') normalizedBg = 'snowy';
-          if (bg === 'fog') normalizedBg = 'foggy';
+          if (bg) {
+            let normalizedBg = bg;
+            if (bg === 'rain') normalizedBg = 'rainy';
+            if (bg === 'snow') normalizedBg = 'snowy';
+            if (bg === 'fog') normalizedBg = 'foggy';
 
-          currentState.type = normalizedBg;
-          WTLogger.info('✅ 从缓存加载天气成功，type =', currentState.type);
+            currentState.type = normalizedBg;
+            WTLogger.info('✅ 从缓存加载天气成功，type =', currentState.type);
 
-          if (data.weather) {
-            applyPhysicsVariables(data.weather);
-          } else {
-            // 缺失真实数据时的默认物理表现
-            applyPhysicsVariables({ temp: 20, humidity: 50, wind: '0 km/h' });
+            if (data.weather) {
+              applyPhysicsVariables(data.weather);
+            } else {
+              // 缺失真实数据时的默认物理表现
+              applyPhysicsVariables({ temp: 20, humidity: 50, wind: '0 km/h' });
+            }
+
+            return;
           }
-
-          return;
         }
       }
     } catch (e) {
       WTLogger.warn('localStorage 读取失败:', e);
+      try {
+        localStorage.removeItem(CACHE_KEY);
+      } catch {
+        // 忽略存储不可用
+      }
     }
 
     const hour = new Date().getHours();

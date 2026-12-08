@@ -1,4 +1,5 @@
 import { createHistoryRecord, updateHistoryRecord } from "swup";
+import { combineSignals, fetchWithTimeout } from "../../common/js/http.js";
 import { restoreTriggerFocus } from "../../common/js/modal-focus.js";
 import { readSubscriptionUrls, requestLinkCaptcha, submitLinkApplication } from "./application.js";
 import { fillApplySubscriptions, mountApplyAvatar, mountApplyFields, saveApplyFields } from "./application-fields.js";
@@ -722,7 +723,8 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
   const mountedUrl = window.location.href;
 
   const lifecycle = new AbortController();
-  const signal = AbortSignal.any([pageSignal, lifecycle.signal]);
+  const mergedSignal = combineSignals(pageSignal, lifecycle.signal);
+  const { signal } = mergedSignal;
   const programmaticDialogCloses = new WeakMap();
   const siteCopyTimers = new Map();
   const links = readLinkCatalog(root);
@@ -1335,12 +1337,16 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     if (!capabilities.canReadFeed || root.dataset.linksFeedsEnabled === "false") return;
     const seq = ++unreadSeq;
     try {
-      const response = await fetch(LINK_FEED_UNREAD_SUMMARY_API, {
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-        signal,
-      });
+      const response = await fetchWithTimeout(
+        LINK_FEED_UNREAD_SUMMARY_API,
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal,
+        },
+        10000,
+      );
       if (!response.ok) throw httpError(response, await responseMessage(response));
       const payload = await response.json();
       if (signal.aborted || seq !== unreadSeq) return;
@@ -1362,12 +1368,16 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     if (!status || !capabilities.canManage || state.aiStatusResolved) return;
     state.aiStatusResolved = true;
     try {
-      const response = await fetch(LINK_AI_STATUS_API, {
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-        signal,
-      });
+      const response = await fetchWithTimeout(
+        LINK_AI_STATUS_API,
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal,
+        },
+        10000,
+      );
       if (!response.ok) return;
       if (!safeJsonResponse(response)) return;
       const payload = await response.json();
@@ -2112,12 +2122,16 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     );
     url.searchParams.set(config.query, String(value));
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { Accept: "application/json", ...buildCsrfHeaders() },
-        signal,
-      });
+      const response = await fetchWithTimeout(
+        url,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Accept: "application/json", ...buildCsrfHeaders() },
+          signal,
+        },
+        12000,
+      );
       if (!response.ok) throw httpError(response, await responseMessage(response));
       if (signal.aborted || !capabilities.canReadFeed) return;
       updateValue(value, false);
@@ -2434,17 +2448,21 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     }
     applyStatus("正在添加友链…");
     try {
-      const response = await fetch(LINK_CORE_API, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          ...buildCsrfHeaders(),
+      const response = await fetchWithTimeout(
+        LINK_CORE_API,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            ...buildCsrfHeaders(),
+          },
+          body: JSON.stringify(buildPluginLinkPayload(values)),
+          signal,
         },
-        body: JSON.stringify(buildPluginLinkPayload(values)),
-        signal,
-      });
+        15000,
+      );
       if (!response.ok) throw httpError(response, await responseMessage(response));
       if (!safeJsonResponse(response)) throw httpError(response, "添加友链接口没有返回 JSON");
       const created = await response.json();
@@ -2452,7 +2470,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       if (!created?.metadata?.name) throw new Error("未获得新友链的保存结果，请到后台确认。");
       completeApplication(form, values, "added");
     } catch (error) {
-      if (error?.name === "AbortError") return;
+      if (signal.aborted) return;
       const status = Number(error?.status || 0);
       if (status === 401 || status === 403) {
         capabilities.canManage = false;
@@ -2463,7 +2481,9 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       } else {
         const detail = sanitizePlainText(error?.message);
         applyStatus(
-          status === 409
+          error?.name === "TimeoutError"
+            ? "添加友链超时，记录可能已写入，请先到后台确认后再重试。"
+            : status === 409
               ? "该网址或友链已经存在，请选择「更新已有友链」。"
             : status >= 500
               ? "链接管理服务暂时异常，请稍后重试。"
@@ -2984,6 +3004,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
 
   return () => {
     lifecycle.abort();
+    mergedSignal.clear();
     for (const timer of transientTimers) globalThis.clearTimeout(timer);
     for (const frame of pendingFrames) cancelAnimationFrame(frame);
     for (const dialog of [applyDialog, linkDialog, feedDialog]) {

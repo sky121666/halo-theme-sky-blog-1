@@ -13,8 +13,8 @@ export function collectionCanonical(content, source, publicOrigin) {
   if (!Number.isInteger(current) || current <= 1 || !Number.isInteger(pages) || current > pages) return base.href;
   if (section.dataset.collectionMode === "photos") {
     base.searchParams.set("page", String(current));
-    const size = section.dataset.collectionSize || source.searchParams.get("size");
-    if (size) base.searchParams.set("size", size);
+    const rawSize = (section.dataset.collectionSize || source.searchParams.get("size") || "").trim();
+    if (/^[1-9]\d{0,2}$/.test(rawSize)) base.searchParams.set("size", rawSize);
     return base.href;
   }
   if (section.dataset.collectionMode === "path") {

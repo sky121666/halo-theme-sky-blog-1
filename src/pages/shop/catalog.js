@@ -235,12 +235,22 @@ export function mountCatalog({ content, signal }) {
       const html = await response.text();
       if (pending !== request || signal.aborted) return;
 
-      const nextCatalog = new DOMParser().parseFromString(html, "text/html").querySelector("[data-shop-catalog]");
+      const nextDoc = new DOMParser().parseFromString(html, "text/html");
+      const nextCatalog = nextDoc.querySelector("[data-shop-catalog]");
       const nextResults = nextCatalog?.querySelector("[data-shop-results]");
       if (!nextResults) throw new Error("Missing catalog results");
 
       if (pushState && url.href !== location.href) {
         history.pushState({ ...history.state, shopCatalogUrl: url.href }, "", url.href);
+      }
+      const nextCanonical = nextDoc.querySelector('link[rel~="canonical"][data-theme-seo-canonical]');
+      const currentCanonicals = Array.from(document.head.querySelectorAll('link[rel~="canonical"]'));
+      const currentThemeCanonical =
+        currentCanonicals.length === 1 && currentCanonicals[0].hasAttribute("data-theme-seo-canonical")
+          ? currentCanonicals[0]
+          : null;
+      if (nextCanonical?.getAttribute("href") && currentThemeCanonical) {
+        currentThemeCanonical.setAttribute("href", nextCanonical.getAttribute("href"));
       }
       const incoming = document.importNode(nextResults, true);
       const restoreResultFocus = resultsBox.contains(document.activeElement) || (retryFocused && document.activeElement === document.body);

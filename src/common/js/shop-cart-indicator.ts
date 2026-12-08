@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "./http.js";
 import { readSharedGlobalInfo } from "../../pages/shop/cover-state.js";
 
 const SHOP_CONFIG = "/apis/uc.api.ecommerce.halo.run/v1alpha1/ecommerceconfigs/shop";
@@ -81,12 +82,16 @@ export function startShopCartIndicator(): void {
     }
 
     try {
-      const response = await fetch(productsUrl.href, {
-        credentials: "same-origin",
-        redirect: "manual",
-        cache: "no-store",
-        headers: { Accept: "text/html" },
-      });
+      const response = await fetchWithTimeout(
+        productsUrl.href,
+        {
+          credentials: "same-origin",
+          redirect: "manual",
+          cache: "no-store",
+          headers: { Accept: "text/html" },
+        },
+        8000,
+      );
       return response.status === 200 && (await response.text()).includes("data-shop-catalog");
     } catch {
       return false;
@@ -94,14 +99,21 @@ export function startShopCartIndicator(): void {
   }
 
   async function readGuestCheckout(): Promise<boolean> {
-    try {
-      const response = await fetch(configUrl.href, jsonRequest);
-      if (!response.ok) return false;
-      const config = (await response.json()) as { guestCheckoutEnabled?: unknown } | null;
-      return config?.guestCheckoutEnabled === true;
-    } catch {
-      return false;
+    const response = await fetchWithTimeout(configUrl.href, jsonRequest, 8000);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const config = (await response.json()) as { guestCheckoutEnabled?: unknown } | null;
+    return config?.guestCheckoutEnabled === true;
+  }
+
+  async function resolveGuestCheckout(): Promise<boolean> {
+    if (!guestCheckout) {
+      const pending = readGuestCheckout().catch(() => {
+        if (guestCheckout === pending) guestCheckout = undefined;
+        return false;
+      });
+      guestCheckout = pending;
     }
+    return guestCheckout;
   }
 
   async function loadCount(): Promise<void> {
@@ -109,7 +121,7 @@ export function startShopCartIndicator(): void {
     if (!available || !links.length) return;
     if (!links.some((link) => link.dataset.authenticated === "true")) {
       const guestBadgeEnabled = links.some((link) => link.dataset.shopGuestBadge !== "false");
-      if (!guestBadgeEnabled || !(await (guestCheckout ??= readGuestCheckout()))) {
+      if (!guestBadgeEnabled || !(await resolveGuestCheckout())) {
         count = 0;
         apply();
         return;
@@ -117,7 +129,7 @@ export function startShopCartIndicator(): void {
     }
 
     try {
-      const response = await fetch(itemsUrl.href, jsonRequest);
+      const response = await fetchWithTimeout(itemsUrl.href, jsonRequest, 8000);
       if (response.status === 404 || response.status === 410) available = false;
       const items: unknown = response.ok ? await response.json() : null;
       count = Array.isArray(items)

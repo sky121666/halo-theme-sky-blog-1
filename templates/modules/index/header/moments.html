@@ -76,7 +76,7 @@
             class="grid grid-cols-1 gap-3 transition-all duration-500 ease-out md:grid-cols-2 md:gap-4 lg:grid-cols-3 lg:gap-5"
           >
             <th:block
-              th:each="moment, momentStat : ${momentFinder.list(1, 3).items}"
+              th:each="moment, momentStat : ${momentFinder.list(1, 3)?.items ?: {}}"
               th:with="content=${moment.spec.content}, hasText=${content != null and (not #strings.isEmpty(content.html) or not #strings.isEmpty(content.raw))}, hasMedia=${content?.medium != null and not content.medium.isEmpty()}"
             >
               <!--/* 根据索引动态设置响应式显示类 */-->

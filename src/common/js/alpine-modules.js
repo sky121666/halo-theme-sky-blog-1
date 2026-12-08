@@ -1049,7 +1049,7 @@ function welcomeWeatherCard() {
         const c = localStorage.getItem(CACHE_KEY);
         if (!c) return null;
         const d = JSON.parse(c);
-        if (Date.now() - d.timestamp > CACHE_DURATION) {
+        if (!d || typeof d !== "object" || !Number.isFinite(d.timestamp) || Date.now() - d.timestamp > CACHE_DURATION) {
           localStorage.removeItem(CACHE_KEY);
           return null;
         }
@@ -1059,6 +1059,11 @@ function welcomeWeatherCard() {
         }
         return d;
       } catch {
+        try {
+          localStorage.removeItem(CACHE_KEY);
+        } catch {
+          // 忽略存储不可用
+        }
         return null;
       }
     },
@@ -1113,7 +1118,7 @@ function welcomeWeatherCard() {
         "not-available": `<svg viewBox="0 0 48 48" class="w-full h-full text-slate-400" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="10"></circle><path d="M24 18v7"></path><path d="M24 33h.01"></path></svg>`,
       };
 
-      return icons[iconName] || icons["not-available"];
+      return Object.hasOwn(icons, iconName) ? icons[iconName] : icons["not-available"];
     },
 
     async loadSvgIcon(url) {

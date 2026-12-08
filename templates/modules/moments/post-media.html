@@ -1,10 +1,12 @@
 <th:block th:fragment="post-card(medium, fullWidth)" th:with="
-  hasUrl = ${medium != null and medium.url != null and !#strings.isEmpty(medium.url)},
+  rawUrl = ${medium != null and medium.url != null ? #strings.trim(medium.url) : ''},
+  safeUrl = ${rawUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawUrl : null},
+  hasUrl = ${safeUrl != null},
   origin = ${medium != null and medium.originType != null and !#strings.isEmpty(medium.originType) ? medium.originType : 'POST'}
 ">
   <a
     th:if="${hasUrl}"
-    th:href="${medium.url}"
+    th:href="${safeUrl}"
     class="group flex items-center gap-3 rounded-xl border border-base-content/10 bg-base-100/80 p-3 text-base-content transition-all hover:border-primary/30 hover:bg-primary/5"
     th:classappend="${fullWidth} ? ' col-span-full' : ''"
   >

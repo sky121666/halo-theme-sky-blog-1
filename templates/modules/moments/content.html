@@ -301,7 +301,10 @@
 
     <!--/* 登录用户的发布弹窗；打开和提交前由脚本核对 UC 发布权限 */-->
     <div id="moment-publish-modal" role="dialog" aria-modal="true" aria-label="发布瞬间" tabindex="-1" inert aria-hidden="true" th:if="${showPublish}"
-      th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)}"
+      th:with="isSignedIn = ${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},
+               currentUser = ${isSignedIn ? contributorFinder.getContributor(#authentication.name) : null},
+               currentDisplayName = ${!#strings.isEmpty(currentUser?.displayName) ? currentUser.displayName : (#authentication != null and !#strings.isEmpty(#authentication.name) ? #authentication.name : '用户')},
+               hasCurrentAvatar = ${!#strings.isEmpty(currentUser?.avatar)}"
       class="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 items-center justify-center hidden"
       style="display: none;">
 
@@ -327,20 +330,20 @@
             <div class="flex items-center gap-3 mb-3">
               <div class="avatar">
                 <div class="w-10 h-10 rounded-full ring ring-primary/20 ring-offset-base-100 ring-offset-1">
-                  <img th:if="${currentUser.avatar != null}" th:src="${currentUser.avatar}"
-                    th:alt="|${currentUser.displayName} 头像|" />
-                  <div th:if="${currentUser.avatar == null}"
+                  <img th:if="${hasCurrentAvatar}" th:src="${currentUser.avatar}"
+                    th:alt="|${currentDisplayName} 头像|" />
+                  <div th:unless="${hasCurrentAvatar}"
                     class="w-full h-full bg-primary flex items-center justify-center text-primary-content font-bold"
-                    th:text="${!#strings.isEmpty(currentUser?.displayName) ? #strings.substring(currentUser.displayName, 0, 1) : 'U'}">U</div>
+                    th:text="${#strings.substring(currentDisplayName, 0, 1)}">U</div>
                 </div>
               </div>
               <div>
-                <div class="font-medium text-base-content" th:text="${currentUser.displayName}">用户名</div>
+                <div class="font-medium text-base-content" th:text="${currentDisplayName}">用户名</div>
               </div>
             </div>
 
             <!--/* 输入区 */-->
-            <textarea id="moment-content" aria-describedby="moment-publish-feedback"
+            <textarea id="moment-content" aria-label="瞬间内容" aria-describedby="moment-publish-feedback"
               class="w-full bg-transparent text-base-content placeholder-base-content/40 resize-none border-0 focus:outline-none text-base leading-relaxed min-h-24"
               placeholder="分享新鲜事..." maxlength="1000"></textarea>
             <p id="moment-publish-feedback" class="moment-publish-feedback whitespace-pre-line text-sm"
@@ -398,7 +401,7 @@
             <!--/* 标签输入行（默认隐藏） */-->
             <div id="moment-tags-input-row" class="mt-3 items-center gap-2" style="display: none;">
               <span class="text-primary">#</span>
-              <input type="text" id="moment-tags"
+              <input type="text" id="moment-tags" aria-label="瞬间标签"
                 class="flex-1 bg-transparent border-0 focus:outline-none text-sm placeholder-base-content/40"
                 placeholder="输入标签，回车添加" />
             </div>

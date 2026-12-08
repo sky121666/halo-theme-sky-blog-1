@@ -1,6 +1,7 @@
 import { mountEmojiSelector } from "../../static/emoji/emoji-selector.js";
 import { createModalFocus } from '../../common/js/modal-focus.js';
 import { skyDebug } from '../../common/js/debug.js';
+import { combineSignals, fetchWithTimeout, isAbortOrTimeoutError } from '../../common/js/http.js';
 
 const BLOCKED_EXTENSIONS = ['.svg', '.html', '.htm', '.js', '.exe', '.bat', '.sh', '.php'];
 // Match PluginMoments' official editor limit, including mixed media and earlier batches.
@@ -119,10 +120,14 @@ export function initMomentPublishModal() {
     syncPublishControls();
     try {
       // Halo WebFlux 的 #authorization 仅支持登录状态；UI 权限由当前用户权限接口提供。
-      const response = await fetch('/apis/api.console.halo.run/v1alpha1/users/-/permissions', {
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-        cache: 'no-store',
-      });
+      const response = await fetchWithTimeout(
+        '/apis/api.console.halo.run/v1alpha1/users/-/permissions',
+        {
+          signal,
+          cache: 'no-store',
+        },
+        15000,
+      );
       if (signal.aborted) return;
       if ([401, 403].includes(response.status)) {
         permissionState = 'denied';
@@ -350,23 +355,34 @@ export function initMomentPublishModal() {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await fetch('/apis/uc.api.storage.halo.run/v1alpha1/attachments/-/upload', {
-      method: 'POST',
-      body: formData,
-      signal: AbortSignal.any([signal, uploadSignal, AbortSignal.timeout(UPLOAD_TIMEOUT_MS)]),
-    });
+    const merged = combineSignals(signal, uploadSignal);
+    let response;
+    let attachment;
+    try {
+      response = await fetchWithTimeout(
+        '/apis/uc.api.storage.halo.run/v1alpha1/attachments/-/upload',
+        {
+          method: 'POST',
+          body: formData,
+          signal: merged.signal,
+        },
+        UPLOAD_TIMEOUT_MS,
+      );
 
-    if (!response.ok) {
-      if (response.status === 413) {
-        throw new Error('文件太大');
+      if (!response.ok) {
+        if (response.status === 413) {
+          throw new Error('文件太大');
+        }
+        if (response.status === 401 || response.status === 403) {
+          throw new Error('无权限上传');
+        }
+        throw new Error('上传失败');
       }
-      if (response.status === 401 || response.status === 403) {
-        throw new Error('无权限上传');
-      }
-      throw new Error('上传失败');
+
+      attachment = await response.json();
+    } finally {
+      merged.clear();
     }
-
-    const attachment = await response.json();
     // Halo 2.27's UC handler resolves the permalink before returning the attachment.
     const url = attachment.status?.permalink;
 
@@ -390,7 +406,22 @@ export function initMomentPublishModal() {
     };
   }
 
-  async function publishMoment(content, tags, media) {
+  let pendingDraftKey = '';
+  let pendingMomentName = '';
+
+  function resolveSubmissionName(draftKey) {
+    if (pendingDraftKey === draftKey && pendingMomentName) return pendingMomentName;
+    pendingDraftKey = draftKey;
+    pendingMomentName = `moment-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+    return pendingMomentName;
+  }
+
+  function clearSubmissionName() {
+    pendingDraftKey = '';
+    pendingMomentName = '';
+  }
+
+  async function publishMoment(content, tags, media, submissionName) {
     if (media?.length > MAX_MEDIA_COUNT) {
       throw new Error(`最多允许添加 ${MAX_MEDIA_COUNT} 个附件`);
     }
@@ -411,7 +442,7 @@ export function initMomentPublishModal() {
       apiVersion: 'moment.halo.run/v1alpha1',
       kind: 'Moment',
       metadata: {
-        name: `moment-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+        name: submissionName || `moment-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
       },
       spec: {
         content: {
@@ -434,20 +465,29 @@ export function initMomentPublishModal() {
 
     let response;
     try {
-      response = await fetch('/apis/uc.api.moment.halo.run/v1alpha1/moments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(momentData),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)])
-      });
+      response = await fetchWithTimeout(
+        '/apis/uc.api.moment.halo.run/v1alpha1/moments',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(momentData),
+          signal,
+        },
+        30000,
+      );
     } catch (error) {
-      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-        throw new Error('发布超时，请重试', { cause: error });
+      if (signal.aborted) throw error;
+      if (isAbortOrTimeoutError(error)) {
+        throw new Error('发布超时，内容可能已发布，请先刷新确认后再重试', { cause: error });
       }
-      throw new Error('网络错误', { cause: error });
+      throw new Error('网络错误，若刚已提交请先刷新确认', { cause: error });
     }
 
     if (!response.ok) {
+      if (response.status === 409) {
+        clearSubmissionName();
+        throw new Error('该瞬间已提交过，请刷新页面核对发布结果');
+      }
       if (response.status === 401 || response.status === 403) {
         throw new Error('无权限发布');
       }
@@ -457,6 +497,7 @@ export function initMomentPublishModal() {
       throw new Error('请稍后重试');
     }
 
+    clearSubmissionName();
     // POST 已被接受；响应体异常不能误报为发布失败而诱导用户重复提交。
     try {
       return await response.json();
@@ -474,7 +515,7 @@ export function initMomentPublishModal() {
     }
 
     try {
-      const response = await fetch(window.location.href, { cache: 'no-store', signal });
+      const response = await fetchWithTimeout(window.location.href, { cache: 'no-store', signal }, 15000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const html = await response.text();
       if (signal.aborted || version !== refreshVersion) return;
@@ -746,8 +787,9 @@ export function initMomentPublishModal() {
       publishBtn.innerHTML = '<span class="loading loading-spinner loading-sm" aria-hidden="true"></span> 发布中...';
     }
 
+    const submissionName = resolveSubmissionName(submittedDraft);
     try {
-      const moment = await publishMoment(content, [...selectedTags], [...uploadedMedia]);
+      const moment = await publishMoment(content, [...selectedTags], [...uploadedMedia], submissionName);
       if (signal.aborted) return;
       const isPublic = moment?.spec?.approved === true && moment.spec.visible === 'PUBLIC';
       const resultMessage = isPublic ? '瞬间已公开发布。'

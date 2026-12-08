@@ -89,8 +89,8 @@
       >
         <!--/* 番剧卡片网格 */-->
         <div th:if="${!bangumis.items.isEmpty()}" class="bangumi-grid">
-          <th:block th:each="bangumi : ${bangumis.items}" th:with="cover=${bangumi.spec.cover ?: ''}">
-            <a th:href="${bangumi.spec.url}" th:title="${bangumi.spec.title}" target="_blank" rel="noopener noreferrer" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
+          <th:block th:each="bangumi : ${bangumis.items}" th:with="cover=${bangumi.spec.cover ?: ''}, rawBangumiUrl=${bangumi.spec.url != null ? #strings.trim(bangumi.spec.url) : ''}, safeBangumiUrl=${rawBangumiUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawBangumiUrl : '#'}">
+            <a th:href="${safeBangumiUrl}" th:title="${bangumi.spec.title}" target="_blank" rel="noopener noreferrer" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
               <!--/* 封面 */-->
               <div class="bangumi-cover">
                 <img

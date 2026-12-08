@@ -33,10 +33,12 @@
   noticeAiTool=${usePostNotice and postNoticeAiTool != null and !postNoticeAiTool.isEmpty() ? postNoticeAiTool : defaultNoticeAiTool},
   noticeAiUsage=${usePostNotice and postNoticeAiUsage != null and !postNoticeAiUsage.isEmpty() ? postNoticeAiUsage : defaultNoticeAiUsage},
   noticeNote=${usePostNotice and postNoticeNote != null and !postNoticeNote.isEmpty() ? postNoticeNote : defaultNoticeNote},
-  noticeLinkUrl=${(noticeType == 'repost' or noticeType == 'derivative' or noticeType == 'custom') and noticeSourceUrl != null and !noticeSourceUrl.isEmpty() ? noticeSourceUrl : post.status.permalink},
+  rawNoticeLinkUrl=${(noticeType == 'repost' or noticeType == 'derivative' or noticeType == 'custom') and noticeSourceUrl != null and !noticeSourceUrl.isEmpty() ? #strings.trim(noticeSourceUrl) : post.status.permalink},
+  noticeLinkUrl=${rawNoticeLinkUrl != null and rawNoticeLinkUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawNoticeLinkUrl : post.status.permalink},
   noticeLinkText=${(noticeType == 'repost' or noticeType == 'derivative') and noticeSourceTitle != null and !noticeSourceTitle.isEmpty() ? noticeSourceTitle : noticeTitle},
   noticeLicenseName=${usePostNotice and postNoticeLicenseName != null and !postNoticeLicenseName.isEmpty() ? postNoticeLicenseName : defaultNoticeLicenseName},
-  noticeLicenseUrl=${usePostNotice and postNoticeLicenseUrl != null and !postNoticeLicenseUrl.isEmpty() ? postNoticeLicenseUrl : defaultNoticeLicenseUrl},
+  rawNoticeLicenseUrl=${usePostNotice and postNoticeLicenseUrl != null and !postNoticeLicenseUrl.isEmpty() ? #strings.trim(postNoticeLicenseUrl) : defaultNoticeLicenseUrl},
+  noticeLicenseUrl=${rawNoticeLicenseUrl != null and rawNoticeLicenseUrl.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawNoticeLicenseUrl : 'https://creativecommons.org/licenses/by-nc-sa/4.0/'},
   noticeBadge=${noticeType == 'repost' ? '搬运' : (noticeType == 'ai' ? 'AI' : (noticeType == 'derivative' ? '二创' : (noticeType == 'custom' ? '声明' : '原创')))}"
   >
     <section

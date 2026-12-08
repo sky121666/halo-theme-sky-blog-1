@@ -95,14 +95,16 @@
               </a>
             </header>
 
-            <div class="sky-hshop-bento" data-hshop-bento>
+            <div class="sky-hshop-bento" data-hshop-bento
+              th:with="hoverGalleryEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_card_hover_gallery']?.toString() != 'false'}">
               <a th:each="item : ${items}"
                 th:href="@{${item.permalink}}"
                 th:title="${item.title}"
                 data-shop-home-card
                 class="sky-hshop-card"
                 th:with="ownCover=${!#strings.isEmpty(item.coverImageUrl) ? #strings.trim(item.coverImageUrl) : ''},
-                         detail=${!#strings.isEmpty(item.handle) ? productFinder.getByHandle(item.handle) : null},
+                         needDetail=${(hoverGalleryEnabled or #strings.isEmpty(ownCover)) and #ctx.getVariable('productFinder') != null and !#strings.isEmpty(item.handle)},
+                         detail=${needDetail ? productFinder.getByHandle(item.handle) : null},
                          rawImgs=${detail != null ? detail.images : null},
                          safeImgs=${rawImgs != null ? rawImgs.?[#this != null and #strings.trim(#this).matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+')] : {}},
                          galleryImgs=${#lists.size(safeImgs) > 9 ? safeImgs.subList(0, 9) : safeImgs},

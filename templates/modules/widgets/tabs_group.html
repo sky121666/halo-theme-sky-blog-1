@@ -3,7 +3,7 @@
   <th:block
     th:with="
             postCardGlowOwner = 'home',
-            configuredTabs = ${tabsOrder.![#this instanceof T(java.lang.String) ? #this : #this.tab].?[#this == 'posts' or #this == 'moments']},
+            configuredTabs = ${tabsOrder != null ? tabsOrder.?[#this != null].![#this instanceof T(java.lang.String) ? #this : #this?.tab].?[#this == 'posts' or #this == 'moments'] : {}},
             tabsList = ${!configuredTabs.isEmpty() and configuredTabs[0] == 'moments' ? {'moments', 'posts'} : {'posts', 'moments'}},
             tab0 = ${tabsList[0]},
             tab1 = ${tabsList[1]},
@@ -256,7 +256,7 @@
           x-show="tab === 'moments'"
           x-cloak
           th:with="momentsResult = ${momentFinder.list(1, momentsCount)},
-                          momentsList = ${momentsResult.items}"
+                          momentsList = ${momentsResult?.items ?: {}}"
         >
           <!--/* 两列样式 (瀑布流) */-->
           <div th:if="${momentsListStyle == 'two_columns'}" class="columns-1 gap-6 [column-fill:_balance] md:columns-2">
@@ -522,7 +522,7 @@
 
                   <!--/* 内容 */-->
                   <div
-                    th:if="${content.html != null and !#strings.isEmpty(content.html)}"
+                    th:if="${content?.html != null and !#strings.isEmpty(content.html)}"
                     class="text-base-content/80 mb-2 text-base leading-relaxed [&_a.tag]:hidden"
                     th:utext="${content.html}"
                   >
@@ -544,7 +544,7 @@
                   </div>
 
                   <!--/* 媒体 */-->
-                  <div th:if="${content.medium != null and !content.medium.isEmpty()}" class="mb-4">
+                  <div th:if="${content?.medium != null and !content.medium.isEmpty()}" class="mb-4">
                     <!--/* 单图 */-->
                     <th:block th:if="${#lists.size(content.medium) == 1}">
                       <th:block th:each="medium : ${content.medium}">

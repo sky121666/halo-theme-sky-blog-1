@@ -144,8 +144,18 @@ export function mountArticleContent() {
       script.src = new URL(TEXT_DIAGRAM_MERMAID_SRC, window.location.origin).href;
       script.async = true;
       script.dataset.skyTextDiagramMermaid = 'true';
+      let settled = false;
+      const timer = window.setTimeout(function() {
+        if (settled) return;
+        settled = true;
+        script.remove();
+        reject(new Error(`Timed out loading ${script.src}`));
+      }, 10000);
 
       script.addEventListener('load', function() {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         if (isCompatibleMermaid(window.mermaid)) {
           window.__skyTextDiagramMermaidApi = window.mermaid;
           resolve(window.__skyTextDiagramMermaidApi);
@@ -155,6 +165,9 @@ export function mountArticleContent() {
         reject(new Error('Text Diagram Mermaid resource loaded without a runnable API'));
       }, { once: true });
       script.addEventListener('error', function() {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         script.remove();
         reject(new Error(`Unable to load ${script.src}`));
       }, { once: true });

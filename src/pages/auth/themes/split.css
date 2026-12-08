@@ -21,8 +21,8 @@
     position: relative;
     overflow: hidden;
     background: linear-gradient(135deg,
-            oklch(from var(--color-primary) l c h / 0.12) 0%,
-            oklch(from var(--color-secondary) l c h / 0.08) 100%);
+            color-mix(in oklab, var(--color-primary) 12%, transparent) 0%,
+            color-mix(in oklab, var(--color-secondary) 8%, transparent) 100%);
 }
 
 @media (min-width: 1024px) {
@@ -38,8 +38,8 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 20% 80%, oklch(from var(--color-primary) l c h / 0.2) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, oklch(from var(--color-secondary) l c h / 0.15) 0%, transparent 50%);
+        radial-gradient(circle at 20% 80%, color-mix(in oklab, var(--color-primary) 20%, transparent) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, color-mix(in oklab, var(--color-secondary) 15%, transparent) 0%, transparent 50%);
     animation: gradient-shift 15s ease-in-out infinite;
 }
 
@@ -61,10 +61,10 @@
     position: absolute;
     border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
     background: linear-gradient(135deg,
-            oklch(from var(--color-primary) l c h / 0.4) 0%,
-            oklch(from var(--color-secondary) l c h / 0.2) 100%);
+            color-mix(in oklab, var(--color-primary) 40%, transparent) 0%,
+            color-mix(in oklab, var(--color-secondary) 20%, transparent) 100%);
     backdrop-filter: blur(40px);
-    box-shadow: 0 25px 50px -12px oklch(from var(--color-primary) l c h / 0.2);
+    box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--color-primary) 20%, transparent);
     animation: float 8s ease-in-out infinite;
 }
 
@@ -113,8 +113,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(to right, oklch(from var(--color-base-content) l c h / 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, oklch(from var(--color-base-content) l c h / 0.03) 1px, transparent 1px);
+        linear-gradient(to right, color-mix(in oklab, var(--color-base-content) 3%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in oklab, var(--color-base-content) 3%, transparent) 1px, transparent 1px);
     background-size: 60px 60px;
     mask-image: radial-gradient(circle at center, black 0%, transparent 70%);
 }
@@ -130,7 +130,7 @@
     font-size: 3rem;
     font-weight: 800;
     margin-bottom: 1rem;
-    text-shadow: 0 4px 30px oklch(from var(--color-primary) l c h / 0.3);
+    text-shadow: 0 4px 30px color-mix(in oklab, var(--color-primary) 30%, transparent);
 }
 
 .brand-text p {
@@ -163,9 +163,10 @@
 
 /* ============= 功能特性风格 ============= */
 .auth-brand-features {
-    background: linear-gradient(135deg,
-            oklch(from var(--color-primary) l c h) 0%,
-            oklch(from var(--color-primary) calc(l - 0.1) c h) 100%);
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg,
+            var(--color-primary) 0%,
+            color-mix(in oklab, var(--color-primary) 86%, black) 100%);
     align-items: center;
     justify-content: center;
     background-size: cover;
@@ -182,7 +183,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at top right, oklch(from white l c h / 0.1) 0%, transparent 60%);
+    background: radial-gradient(circle at top right, rgb(255 255 255 / 0.1) 0%, transparent 60%);
     pointer-events: none;
 }
 
@@ -191,8 +192,8 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(to bottom right,
-            oklch(from var(--color-primary) l c h / 0.9) 0%,
-            oklch(from var(--color-secondary) l c h / 0.85) 100%);
+            color-mix(in oklab, var(--color-primary) 90%, transparent) 0%,
+            color-mix(in oklab, var(--color-secondary) 85%, transparent) 100%);
     z-index: 1;
     backdrop-filter: blur(2px);
 }
@@ -217,7 +218,7 @@
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 0.625rem;
-    box-shadow: 0 4px 12px oklch(from black l c h / 0.1);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
 }
 
 .features-logo h2 {
@@ -225,7 +226,7 @@
     font-weight: 700;
     letter-spacing: -0.01em;
     opacity: 0.95;
-    text-shadow: 0 2px 4px oklch(from black l c h / 0.1);
+    text-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 
 .features-title {
@@ -234,7 +235,7 @@
     line-height: 1.15;
     margin-bottom: 1.5rem;
     letter-spacing: -0.02em;
-    text-shadow: 0 4px 12px oklch(from black l c h / 0.1);
+    text-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
 }
 
 .features-slogan {
@@ -244,7 +245,7 @@
     margin-bottom: 4rem;
     font-weight: 400;
     max-width: 420px;
-    text-shadow: 0 2px 4px oklch(from black l c h / 0.1);
+    text-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 
 .features-list {
@@ -273,7 +274,7 @@
     background: color-mix(in oklab, var(--color-primary-content) 14%, transparent);
     border: 1px solid color-mix(in oklab, var(--color-primary-content) 18%, transparent);
     color: var(--color-primary-content);
-    box-shadow: 0 4px 6px -1px oklch(from black l c h / 0.05);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
 }
 
 .feature-text h3 {
@@ -281,12 +282,12 @@
     font-weight: 700;
     margin-bottom: 0.25rem;
     color: var(--color-primary-content);
-    text-shadow: 0 2px 4px oklch(from black l c h / 0.1);
+    text-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 
 .feature-text p {
     font-size: 0.9375rem;
     color: color-mix(in oklab, var(--color-primary-content) 82%, transparent);
     line-height: 1.5;
-    text-shadow: 0 1px 2px oklch(from black l c h / 0.1);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }

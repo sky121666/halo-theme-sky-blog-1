@@ -45,7 +45,10 @@
     secondaryBtnText=${secondarySources.^[#this instanceof T(java.util.Map) ? containsKey('secondary_text') : has('secondary_text')]?.['secondary_text'] ?: '联系我'},
     secondaryBtnLink=${secondarySources.^[#this instanceof T(java.util.Map) ? containsKey('secondary_link') : has('secondary_link')]?.['secondary_link']},
     actionSocialLinks=${socialLinks ?: legacyAbout?.['social_links']},
-    secondaryActionLink=${secondaryBtnLink != null && !secondaryBtnLink.isEmpty() ? secondaryBtnLink : (actionSocialLinks != null && !actionSocialLinks.isEmpty() ? actionSocialLinks[0]?.['url'] : '#')},
+    firstSocialLink=${actionSocialLinks != null ? actionSocialLinks.^[#this != null and #this['url'] != null and #this['url'].toString() != 'null' and !#strings.isEmpty(#strings.trim(#strings.toString(#this['url'])))] : null},
+    rawSecondaryCustom=${secondaryBtnLink != null and secondaryBtnLink.toString() != 'null' ? #strings.trim(#strings.toString(secondaryBtnLink)) : ''},
+    rawSecondarySocial=${firstSocialLink != null ? #strings.trim(#strings.toString(firstSocialLink['url'])) : ''},
+    secondaryActionLink=${!#strings.isEmpty(rawSecondaryCustom) ? rawSecondaryCustom : (!#strings.isEmpty(rawSecondarySocial) ? rawSecondarySocial : '#')},
     ctaCfg=${cfg?.['cta']},
     showCta=${ctaCfg?.['show_cta'] != false},
     ctaTitle=${ctaCfg?.['title'] ?: '让我们一起打造卓越的数字体验'},
@@ -80,9 +83,10 @@
                th:href="${#strings.startsWith(primaryBtnLink, '#')} ? ${primaryBtnLink} : @{${primaryBtnLink}}"
                th:text="${primaryBtnText}"
                class="btn btn-neutral btn-lg">查看作品</a>
-            <a th:if="${showSecondaryBtn}"
-               th:with="secondaryExternal=${(secondaryBtnLink == null or secondaryBtnLink.isEmpty()) and secondaryActionLink != '#'}"
-               th:href="${#strings.startsWith(secondaryActionLink, '#')} ? ${secondaryActionLink} : @{${secondaryActionLink}}"
+            <a th:if="${showSecondaryBtn and !#strings.isEmpty(secondaryActionLink)}"
+               th:with="isMailto=${#strings.startsWith(#strings.toLowerCase(secondaryActionLink), 'mailto:')},
+                        secondaryExternal=${#strings.isEmpty(rawSecondaryCustom) and secondaryActionLink != '#' and !isMailto}"
+               th:href="${#strings.startsWith(secondaryActionLink, '#') or isMailto} ? ${secondaryActionLink} : @{${secondaryActionLink}}"
                th:target="${secondaryExternal ? '_blank' : '_self'}"
                th:rel="${secondaryExternal ? 'noopener noreferrer' : null}"
                th:text="${secondaryBtnText}"

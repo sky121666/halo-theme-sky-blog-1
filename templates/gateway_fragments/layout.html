@@ -1,6 +1,7 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)" th:with="authCfg = ${theme.config?.['pages']?.['auth']?.['auth_settings']},
-               authLayout = ${authCfg?.['auth_layout'] ?: 'default'},
+               rawAuthLayout = ${authCfg?.['auth_layout'] != null ? #strings.trim(#strings.toString(authCfg['auth_layout'])) : ''},
+               authLayout = ${rawAuthLayout == 'split' or rawAuthLayout == 'centered' ? rawAuthLayout : 'default'},
                brandStyle = ${authCfg?.['brand_style'] ?: 'simple'},
                rawCardEffect = ${authCfg?.['card_effect']},
                cardEffect = ${(rawCardEffect == 'none' || rawCardEffect == null) ? '3d' : rawCardEffect},

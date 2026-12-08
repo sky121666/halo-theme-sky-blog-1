@@ -6,7 +6,7 @@
 
     <!--/* 主标题 - 增强特效 */-->
     <h1 id="main-title" th:if="${theme.config.pages.index.title_settings.show_title}"
-        th:class="${'text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-3 sm:mb-4 md:mb-6 text-white animate-in fade-in zoom-in duration-700 effect-base transition-all ' + theme.config.pages.index.title_settings.style_effect + ' ' + theme.config.pages.index.title_settings.title_font}"
+        th:class="${'text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-3 sm:mb-4 md:mb-6 text-white duration-700 effect-base transition-all ' + theme.config.pages.index.title_settings.style_effect + ' ' + theme.config.pages.index.title_settings.title_font}"
         th:style="${!#strings.isEmpty(theme.config.pages.index.title_settings.effect_color) ? '--title-color: ' + theme.config.pages.index.title_settings.effect_color + '; animation-delay: 0.2s;' : 'animation-delay: 0.2s;'}"
         th:data-text="${#strings.isEmpty(theme.config.pages.index.title_settings.custom_title) ? site.title : theme.config.pages.index.title_settings.custom_title}"
         th:data-original-text="${#strings.isEmpty(theme.config.pages.index.title_settings.custom_title) ? site.title : theme.config.pages.index.title_settings.custom_title}"
@@ -18,7 +18,7 @@
 
     <!--/* 副标题 - 增强特效 */-->
     <div th:if="${theme.config.pages.index.subtitle_settings.show_subtitle}"
-        class="index-hero-subtitle text-base sm:text-lg md:text-xl lg:text-2xl mb-4 sm:mb-6 md:mb-8 max-w-xs sm:max-w-md md:max-w-2xl animate-in text-white fade-in slide-in-from-bottom-4 duration-700 transition-all"
+        class="index-hero-subtitle text-base sm:text-lg md:text-xl lg:text-2xl mb-4 sm:mb-6 md:mb-8 max-w-xs sm:max-w-md md:max-w-2xl text-white duration-700 transition-all"
         style="animation-delay: 0.4s;">
         <p id="subtitle"
             th:class="${'transition-all duration-300 ' + theme.config.pages.index.subtitle_settings.subtitle_font + ' ' + theme.config.pages.index.subtitle_settings.subtitle_effect}"

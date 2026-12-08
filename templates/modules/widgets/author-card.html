@@ -5,8 +5,9 @@
 <!--/*   作者卡片组件 - 简约点缀风格               */-->
 <!--/* ========================================== */-->
 
-<th:block th:fragment="card" th:with="currentUser = ${contributorFinder.getContributor(#authentication.name)},
-           isLoggedIn = ${currentUser != null and !#strings.equals(currentUser.name, 'anonymousUser')}">
+<th:block th:fragment="card" th:with="isSignedIn = ${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},
+           currentUser = ${isSignedIn ? contributorFinder.getContributor(#authentication.name) : null},
+           isLoggedIn = ${isSignedIn and currentUser != null}">
 
   <!--/* ========== 已登录用户卡片 ========== */-->
   <a th:if="${isLoggedIn}" href="/uc"

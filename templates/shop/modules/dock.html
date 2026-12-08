@@ -62,7 +62,7 @@
         <a th:href="@{/shop/cart}"
           class="btn btn-circle dock-btn relative"
           data-shop-cart-link hidden
-          th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestBadge}"
+          th:attr="data-authenticated=${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestBadge}"
           data-dock-label="购物车" aria-label="购物车" title="购物车">
           <span class="icon-[heroicons--shopping-cart] dock-icon" aria-hidden="true"></span>
           <span class="shop-cart-badge" data-shop-cart-count aria-hidden="true" hidden></span>
@@ -71,7 +71,7 @@
       <a th:unless="${side}" th:href="@{/shop/cart}"
         class="btn btn-ghost dock-btn relative"
         data-shop-cart-link hidden
-        th:attr="data-authenticated=${!#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestBadge}"
+        th:attr="data-authenticated=${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},data-shop-guest-badge=${guestBadge}"
         data-dock-label="购物车" aria-label="购物车">
         <span class="icon-[heroicons--shopping-cart] dock-icon" aria-hidden="true"></span>
         <span class="shop-cart-badge" data-shop-cart-count aria-hidden="true" hidden></span>

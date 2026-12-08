@@ -109,8 +109,12 @@ document.addEventListener(
 );
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target.closest("[data-sky-action]") : null;
-  if (target?.getAttribute("data-sky-action") === "open-search") {
+  const action = target?.getAttribute("data-sky-action");
+  if (action === "open-search") {
     (window as Window & { SearchWidget?: { open?: () => void } }).SearchWidget?.open?.();
+  } else if (action === "history-back") {
+    if (window.history.length > 1) window.history.back();
+    else document.getElementById("error-home-link")?.click();
   }
 });
 document.addEventListener("swup:page:view", () => syncFallbackImages());

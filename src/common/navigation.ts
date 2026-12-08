@@ -85,15 +85,20 @@ function resolvePageModuleUrl(assetBase: string, { content, page }: PageTarget) 
 function syncCanonical(doc: Document, source: URL) {
   const target = getPage(doc);
   if (!target) return;
-  const href = collectionCanonical(target.content, source, document.documentElement.dataset.siteUrl);
+  const existing = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel~="canonical"]'));
+  const themeOwned = existing.filter(
+    (link) => link.hasAttribute("data-theme-seo-canonical") || link.hasAttribute("data-theme-canonical"),
+  );
+  // 尊重 seo-tools 等插件的 canonical 所有权：仅当当前文档由主题自身输出 canonical 时才更新。
+  if (themeOwned.length === 0 || existing.length !== themeOwned.length) return;
+  const publicOrigin = doc.documentElement.dataset.siteUrl || document.documentElement.dataset.siteUrl;
+  const href = collectionCanonical(target.content, source, publicOrigin);
   if (!href) return;
-  doc.querySelectorAll('link[rel~="canonical"]').forEach((link) => link.remove());
-  const link = doc.createElement("link");
-  link.rel = "canonical";
-  link.href = href;
-  link.dataset.themeCanonical = "";
-  link.dataset.swupHeadMerge = "append";
-  doc.head.append(link);
+  themeOwned.slice(1).forEach((link) => link.remove());
+  const primary = themeOwned[0];
+  primary.href = href;
+  primary.setAttribute("data-theme-seo-canonical", "");
+  primary.dataset.swupHeadMerge = "append";
 }
 
 function syncThemeShell(alpine: Alpine, incoming: Document) {
@@ -135,8 +140,8 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     return pending;
   };
 
-  async function prepare(doc: Document, target: PageTarget, initial: boolean) {
-    syncCanonical(doc, new URL(doc.URL || window.location.href));
+  async function prepare(doc: Document, target: PageTarget, initial: boolean, sourceUrl?: URL) {
+    syncCanonical(doc, sourceUrl ?? new URL(doc.URL && doc.URL !== "about:blank" ? doc.URL : window.location.href));
     const url = resolvePageModuleUrl(assetBase, target);
     const [page, plugins] = await Promise.all([
       url ? loadPage(url) : undefined,
@@ -292,15 +297,15 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     const target = incoming && getPage(incoming);
     if (!incoming || !target) throw new Error("目标响应未提供可替换的主题页面");
     visit.a11y.focus = { selector: containers[0], wait: !visit.to.hash };
-    const cover =
-      target.page === "page"
-        ? stagePageCover(target.content, new URL(visit.to.url, window.location.href), visit.from.url)
-        : undefined;
+    const targetUrl = new URL(visit.to.url, window.location.href);
+    const cover = target.page === "page" ? stagePageCover(target.content, targetUrl, visit.from.url) : undefined;
     if (cover) covers.set(visit, cover);
     try {
-      const prepared = await Promise.all([prepare(incoming, target, false), cover?.ready]).catch((error: unknown) => {
-        if (isCurrentVisit(visit)) throw error;
-      });
+      const prepared = await Promise.all([prepare(incoming, target, false, targetUrl), cover?.ready]).catch(
+        (error: unknown) => {
+          if (isCurrentVisit(visit)) throw error;
+        },
+      );
       if (!prepared || !isCurrentVisit(visit)) return;
       pending.set(visit, prepared[0]);
       await transition?.(visit, args);

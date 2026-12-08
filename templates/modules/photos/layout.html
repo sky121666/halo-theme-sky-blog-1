@@ -9,9 +9,13 @@
   <head
     th:with="isDetail=${_templateId == 'photo'},
              pageNumber=${photos?.page ?: 1},
+             totalPages=${photos?.totalPages ?: 0},
+             rawSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+             validSize=${rawSize.matches('^[1-9][0-9]{0,2}$') ? rawSize : null},
+             isValidPaged=${!isDetail and pageNumber > 1 and pageNumber <= totalPages},
              pageTitle=${isDetail ? (photo?.spec?.displayName ?: '照片详情') : (theme.config?.['plugins']?.['photos']?.['page_title'] ?: (title ?: '图库'))},
-             documentTitle=${pageTitle + (!isDetail and pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
-             pageCanonical=${isDetail ? photo?.permalink : (pageNumber > 1 ? '/photos?page=' + pageNumber : '/photos')},
+             documentTitle=${pageTitle + (isValidPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
+             pageCanonical=${isDetail ? photo?.permalink : (isValidPaged ? ('/photos?page=' + pageNumber + (validSize != null ? '&size=' + validSize : '')) : '/photos')},
              pageDescription=${isDetail ? photo?.spec?.description : theme.config?.['plugins']?.['photos']?.['page_description']},
              pageImage=${isDetail and photo?.spec?.url != null ? photo.spec.url : site.logo}"
   >
@@ -41,7 +45,8 @@
                  bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'},
                  collectionPage = ${photos?.page ?: 1},
                  collectionPages = ${photos?.totalPages ?: 0},
-                 collectionSize = ${param.size != null and !#lists.isEmpty(param.size) ? param.size[0] : null}"
+                 rawCollectionSize = ${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+                 collectionSize = ${rawCollectionSize.matches('^[1-9][0-9]{0,2}$') ? rawCollectionSize : null}"
     th:class="'min-h-screen text-base-content ' + ${bgClass} + ' relative'"
   >
     <div class="relative z-10">

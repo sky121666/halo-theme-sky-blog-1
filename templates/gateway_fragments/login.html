@@ -16,6 +16,7 @@
             <span th:if="${error == 'account-disabled'}">该账户已被禁用</span>
             <span th:if="${error == 'oauth2-flow-expired'}">登录流程已失效，请重新开始</span>
             <span th:if="${error == 'impersonate'}">切换用户身份失败，请稍后再试</span>
+            <span th:unless="${error == 'invalid-credential' or error == 'rate-limit-exceeded' or error == 'account-disabled' or error == 'oauth2-flow-expired' or error == 'impersonate'}">登录失败，请稍后重试</span>
         </div>
     </div>
     <div class="p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3"

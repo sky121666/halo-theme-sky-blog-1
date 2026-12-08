@@ -482,16 +482,22 @@ async function fetchSteamCardEndpoint(endpoint, signal) {
 
 const steamCardCache = {
   get(key) {
+    const storageKey = `${STEAM_CARD_CACHE_KEY}_${key}`;
     try {
-      const data = localStorage.getItem(`${STEAM_CARD_CACHE_KEY}_${key}`);
+      const data = localStorage.getItem(storageKey);
       if (!data) return null;
-      const { value, expiry } = JSON.parse(data);
-      if (Date.now() > expiry) {
-        localStorage.removeItem(`${STEAM_CARD_CACHE_KEY}_${key}`);
+      const parsed = JSON.parse(data);
+      if (!parsed || typeof parsed !== "object" || !Number.isFinite(parsed.expiry) || Date.now() > parsed.expiry) {
+        localStorage.removeItem(storageKey);
         return null;
       }
-      return value;
+      return parsed.value;
     } catch {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // 忽略存储不可用
+      }
       return null;
     }
   },
@@ -625,19 +631,22 @@ export function registerShopCard(Alpine) {
       if (this._loaded || this._abortController || this._destroyed || !root?.isConnected) return;
       const controller = new AbortController();
       this._abortController = controller;
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]);
       try {
         const source = new URL(root.dataset.shopSource || "", window.location.href);
         if (source.origin !== window.location.origin || source.searchParams.get("skyShopShowcase") !== "card") return;
         const info = await readSharedGlobalInfo("/actuator/globalinfo");
         if (controller.signal.aborted || info?.shopDisabled !== false) return;
-        const response = await fetch(source, {
-          headers: { Accept: "text/html" },
-          credentials: "same-origin",
-          cache: "no-store",
-          redirect: "error",
-          signal,
-        });
+        const response = await fetchWithTimeout(
+          source,
+          {
+            headers: { Accept: "text/html" },
+            credentials: "same-origin",
+            cache: "no-store",
+            redirect: "error",
+            signal: controller.signal,
+          },
+          6000,
+        );
         if (!response.ok) return;
         const html = await response.text();
         if (controller.signal.aborted || this._destroyed || !root.isConnected || this._loaded) return;

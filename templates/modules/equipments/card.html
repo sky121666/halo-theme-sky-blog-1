@@ -64,11 +64,11 @@
                 <th:block th:replace="~{modules/equipments/card :: material}" />
                 <div class="exhibit-notes" tabindex="0" role="region" th:aria-label="|${equipment.spec.displayName} 的参数与说明|">
                     <header class="holo-back-identity">
-                        <h3>
-                            <a th:if="${url != ''}" class="holo-source" th:href="${url}" target="_blank" rel="noopener noreferrer"
+                        <h3 th:with="safeEquipUrl=${url != null and #strings.trim(url).matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? #strings.trim(url) : ''}">
+                            <a th:if="${safeEquipUrl != ''}" class="holo-source" th:href="${safeEquipUrl}" target="_blank" rel="noopener noreferrer"
                                 th:aria-label="|打开 ${equipment.spec.displayName} 的装备链接（新窗口）|"><span th:text="${equipment.spec.displayName}">装备名称</span><svg
                                 aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4m-6 0h6v6" /></svg></a>
-                            <th:block th:if="${url == ''}" th:text="${equipment.spec.displayName}" />
+                            <th:block th:if="${safeEquipUrl == ''}" th:text="${equipment.spec.displayName}" />
                         </h3>
                         <p class="exhibit-specification" th:if="${specification != ''}" th:text="${specification}"></p>
                     </header>
@@ -85,7 +85,7 @@
                     <th:block th:replace="~{modules/equipments/card :: equipment-specs}" />
                 </div>
                 <div class="holo-back-foot">
-                    <span class="holo-stock" th:with="sample=@{'/assets/previews/equipment/finish-' + ${finish} + '.webp'}"><i aria-hidden="true" th:style="|background-image:url('${sample}')|"></i><span class="holo-finish" th:text="${finishes[#vars.finish]}"></span></span>
+                    <span class="holo-stock" th:with="sample=@{'/assets/previews/equipment/finish-' + ${finish} + '.webp'(v=${theme.spec.version})}"><i aria-hidden="true" th:style="|background-image:url('${sample}')|"></i><span class="holo-finish" th:text="${finishes[#vars.finish]}"></span></span>
                     <label th:for="${flipId}" class="holo-return">
                         <span class="holo-turn-hint" aria-hidden="true">返回正面</span>
                         <th:block th:replace="~{modules/equipments/card :: turn-glyph}" /><span class="sr-only">返回正面</span>

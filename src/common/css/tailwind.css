@@ -8,10 +8,10 @@
 @source "../../../templates/modules/**/*.html";
 @source "../../../templates/password-reset/**/*.html";
 @source "../../../templates/shop/**/*.html";
-@source "../../apps/**/*.js";
-@source "../../common/**/*.js";
-@source "../../pages/**/*.js";
-@source "../../static/**/*.js";
+@source "../../apps/**/*.{js,ts}";
+@source "../../common/**/*.{js,ts}";
+@source "../../pages/**/*.{js,ts}";
+@source "../../static/**/*.{js,ts}";
 
 /* 屏蔽 JS `!var` 与 Alpine `x-show="!loading"` 触发的 DaisyUI 误编译变体。 */
 @source not inline("!menu !loading !status !link");
@@ -21,5 +21,5 @@
 @plugin "daisyui" {
   themes: all;
   /* 仅排除经全仓 class 扫描确认零引用的 DaisyUI 组件，避免因 HTML 属性/JS 标识符误打包。 */
-  exclude: checkbox, countdown, diff, dock, footer, hero, label, list, radio, range, stack, swap, toggle;
+  exclude: checkbox, countdown, diff, dock, filter, footer, hero, indicator, label, list, radio, range, stack, stat, swap, toggle;
 }

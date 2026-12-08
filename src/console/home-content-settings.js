@@ -1,5 +1,6 @@
 import { getNode } from "@formkit/core";
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, Teleport, watch } from "vue";
+import { fetchWithTimeout } from "../common/js/http.js";
 
 // These minimum versions match the homepage widget templates.
 const homePlugins = {
@@ -23,10 +24,7 @@ function pluginMessage(plugin, minimumVersion) {
 }
 
 async function fetchJson(url, signal) {
-  const response = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
-  });
+  const response = await fetchWithTimeout(url, { cache: "no-store", signal }, 5000);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
@@ -62,9 +60,9 @@ export const SkyBlogHomeContentStatus = defineComponent({
       requestedThemeConfig = true;
       themeConfigInFlight = true;
       void fetchJson("/apis/api.console.halo.run/v1alpha1/themes/theme-sky-blog-1/json-config", controller.signal)
-        .then(({ general }) =>
+        .then((config) =>
           update({
-            githubConfigured: Boolean(general?.github?.username?.trim()),
+            githubConfigured: Boolean(config?.general?.github?.username?.trim()),
           }),
         )
         .catch(() => {})
@@ -80,9 +78,13 @@ export const SkyBlogHomeContentStatus = defineComponent({
           requestedPlugins = true;
           void Promise.all([
             fetchJson("/apis/api.console.halo.run/v1alpha1/plugins?size=0", controller.signal)
-              .then(({ items, last }) => {
+              .then((payload) => {
+                const items = payload?.items;
+                const last = payload?.last;
                 if (!Array.isArray(items) || last !== true) return {};
-                const plugins = new Map(items.map((plugin) => [plugin.metadata.name, plugin]));
+                const plugins = new Map(
+                  items.filter((plugin) => plugin?.metadata?.name).map((plugin) => [plugin.metadata.name, plugin]),
+                );
                 const messages = Object.entries(homePlugins).map(([key, [name, minimumVersion]]) => [
                   key,
                   pluginMessage(plugins.get(name), minimumVersion),

@@ -1,4 +1,4 @@
-import { fetchWithTimeout } from "../../common/js/http.js";
+import { createTimeoutSignal, fetchWithTimeout } from "../../common/js/http.js";
 
 const imageSelector = "img[data-shop-cover-image]";
 const GLOBALINFO_CACHE_KEY = Symbol.for("sky.shop.globalInfoCache");
@@ -62,7 +62,13 @@ export async function readSharedGlobalInfo(url = "/actuator/globalinfo", options
     globalThis[GLOBALINFO_CACHE_KEY] = store;
   }
   const now = Date.now();
-  const cached = store.get(fetchFn);
+  let byUrl = store.get(fetchFn);
+  if (!(byUrl instanceof Map)) {
+    byUrl = new Map();
+    store.set(fetchFn, byUrl);
+  }
+  const cacheKey = String(url);
+  const cached = byUrl.get(cacheKey);
   if (cached && cached.expiresAt > now) {
     return cached.promise;
   }
@@ -70,16 +76,19 @@ export async function readSharedGlobalInfo(url = "/actuator/globalinfo", options
   let nextEntry;
   const evict = () => {
     failed = true;
-    if (nextEntry && store.get(fetchFn) === nextEntry) store.delete(fetchFn);
+    if (nextEntry && byUrl.get(cacheKey) === nextEntry) byUrl.delete(cacheKey);
   };
   const promise = (async () => {
+    const { signal: parentSignal, ...restOptions } = options || {};
+    const timeout = createTimeoutSignal(parentSignal, 8000);
     try {
       const response = await fetchFn(url, {
         credentials: "same-origin",
         cache: "no-store",
         redirect: "error",
         headers: { Accept: "application/json" },
-        ...options,
+        ...restOptions,
+        signal: timeout.signal,
       });
       if (!response?.ok) {
         evict();
@@ -89,10 +98,12 @@ export async function readSharedGlobalInfo(url = "/actuator/globalinfo", options
     } catch {
       evict();
       return null;
+    } finally {
+      timeout.clear();
     }
   })();
   nextEntry = { promise, expiresAt: now + GLOBALINFO_TTL_MS };
-  if (!failed) store.set(fetchFn, nextEntry);
+  if (!failed) byUrl.set(cacheKey, nextEntry);
   return promise;
 }
 

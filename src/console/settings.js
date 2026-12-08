@@ -261,7 +261,8 @@ const SkyBlogSettingsFeedback = defineComponent({
 
         if (field.fallback && (await activate(field.fallback.step)) && mounted) {
           notice.value = "请先在「设置入口管理」中显示对应的插件入口，再定位出错字段。";
-          focusInput(form.querySelector(field.fallback.focus));
+          const focusSelector = typeof field.fallback.focus === "string" ? field.fallback.focus.trim() : "";
+          if (focusSelector) focusInput(form.querySelector(focusSelector));
         }
         return;
       }

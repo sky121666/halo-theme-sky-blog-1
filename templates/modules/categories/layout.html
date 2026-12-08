@@ -53,7 +53,7 @@
 
       <!--/* 主要内容区域（与 post 布局同级） */-->
       <main id="swup" data-page="categories" class="mt-6 flex-1 md:mt-8"
-        th:attr="data-collection-base=${collectionBase},data-collection-mode=${category == null ? 'query' : 'path'},data-collection-page=${category != null ? (posts?.page ?: 1) : collectionPageNumber},data-collection-total-pages=${category != null ? (posts?.totalPages ?: 0) : (firstCollectionPage?.totalPages ?: 0)}">
+        th:attr="data-collection-base=${category != null ? category.status.permalink : collectionBase},data-collection-mode=${category == null ? 'query' : 'path'},data-collection-page=${category != null ? (posts?.page ?: 1) : collectionPageNumber},data-collection-total-pages=${category != null ? (posts?.totalPages ?: 0) : collectionTotalPages}">
         <th:block th:replace="~{modules/component-settings :: sidebar('category', ${content})}" />
       </main>
 

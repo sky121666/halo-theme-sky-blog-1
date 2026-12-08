@@ -2,7 +2,7 @@
 <div th:fragment="content" class="doc-layout">
 
   <!--/* 左侧文档树 - 固定定位 */-->
-  <aside data-glow-owner="reading" class="sky-glow-card doc-sidebar hidden lg:block">
+  <aside data-glow-owner="reading" class="sky-glow-card doc-sidebar hidden lg:block" aria-label="文档目录树">
     <div class="doc-sidebar-inner scrollbar-thin" data-swup-scroll-container>
 
       <th:block th:replace="~{modules/doc/selectors :: selectors}" />
@@ -169,7 +169,7 @@
   </main>
 
   <!--/* 右侧目录 - 固定定位，与文章页目录样式一致 */-->
-  <aside class="doc-toc hidden xl:block">
+  <aside class="doc-toc hidden xl:block" aria-label="本页目录">
     <div id="toc-card" data-glow-owner="reading" class="sky-glow-card doc-toc-card">
       <h3 class="text-xs font-bold text-base-content/40 uppercase tracking-wider mb-4 flex items-center gap-2">
         <span class="icon-[heroicons--list-bullet] w-4 h-4"></span>

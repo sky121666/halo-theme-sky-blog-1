@@ -551,9 +551,9 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   height: 11px;
   border-radius: 2px;
   background: linear-gradient(90deg,
-      oklch(from var(--color-base-content) l c h / 0.05) 25%,
-      oklch(from var(--color-base-content) l c h / 0.1) 50%,
-      oklch(from var(--color-base-content) l c h / 0.05) 75%);
+      color-mix(in oklab, var(--color-base-content) 5%, transparent) 25%,
+      color-mix(in oklab, var(--color-base-content) 10%, transparent) 50%,
+      color-mix(in oklab, var(--color-base-content) 5%, transparent) 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
@@ -578,7 +578,7 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   justify-content: center;
   padding: 2rem;
   text-align: center;
-  color: oklch(from var(--color-base-content) l c h / 0.5);
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
 }
 
 .heatmap-error-icon {
@@ -597,15 +597,15 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   padding: 0.5rem 1rem;
   font-size: 0.75rem;
   border-radius: 9999px;
-  background: oklch(from var(--color-primary) l c h / 0.1);
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
   color: var(--color-primary);
-  border: 1px solid oklch(from var(--color-primary) l c h / 0.2);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .heatmap-retry-btn:hover {
-  background: oklch(from var(--color-primary) l c h / 0.2);
+  background: color-mix(in oklab, var(--color-primary) 20%, transparent);
   transform: translateY(-1px);
 }
 
@@ -660,14 +660,14 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
  */
 .heatmap-label {
   font-size: 9px;
-  fill: oklch(from var(--color-base-content) l c h / 0.4);
+  fill: color-mix(in oklab, var(--color-base-content) 40%, transparent);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   user-select: none;
 }
 
 .heatmap-month-label {
   font-size: 10px;
-  fill: oklch(from var(--color-base-content) l c h / 0.5);
+  fill: color-mix(in oklab, var(--color-base-content) 50%, transparent);
   font-weight: 500;
 }
 
@@ -679,9 +679,9 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   z-index: 9999;
   padding: 0.5rem 0.75rem;
   background: var(--color-base-100);
-  border: 1px solid oklch(from var(--color-base-content) l c h / 0.1);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
   border-radius: 0.5rem;
-  box-shadow: 0 4px 12px oklch(from var(--color-base-content) l c h / 0.1);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--color-base-content) 10%, transparent);
   font-size: 0.75rem;
   color: var(--color-base-content);
   max-width: 250px;
@@ -703,19 +703,19 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 }
 
 .heatmap-tooltip-count {
-  color: oklch(from var(--color-base-content) l c h / 0.7);
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 
 .heatmap-tooltip-posts {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid oklch(from var(--color-base-content) l c h / 0.1);
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
 }
 
 .heatmap-tooltip-post {
   display: block;
   padding: 0.25rem 0;
-  color: oklch(from var(--color-base-content) l c h / 0.8);
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -743,12 +743,12 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   width: 4rem;
   height: 4rem;
   margin-bottom: 1rem;
-  color: oklch(from var(--color-base-content) l c h / 0.2);
+  color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
 }
 
 .heatmap-empty-text {
   font-size: 0.875rem;
-  color: oklch(from var(--color-base-content) l c h / 0.4);
+  color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
 }
 
 /**

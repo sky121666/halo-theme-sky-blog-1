@@ -20,7 +20,7 @@
     border-radius: 1.5rem;
     padding: 2.5rem;
     --sky-card-elevation: 0 10px 40px -10px rgb(0 0 0 / 0.14);
-    border: 1px solid oklch(from var(--color-base-content) l c h / 0.05);
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 5%, transparent);
 }
 
 @media (min-width: 640px) {
@@ -67,7 +67,7 @@
     margin-top: 2rem;
     text-align: center;
     font-size: 0.75rem;
-    color: oklch(from var(--color-base-content) l c h / 0.4);
+    color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
 }
 
 .auth-copyright-default a {

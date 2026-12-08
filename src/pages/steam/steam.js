@@ -30,16 +30,22 @@ const API_BASES = [
  */
 const cache = {
   get(key) {
+    const storageKey = `${CACHE_KEY}_${key}`;
     try {
-      const data = localStorage.getItem(`${CACHE_KEY}_${key}`);
+      const data = localStorage.getItem(storageKey);
       if (!data) return null;
-      const { value, expiry } = JSON.parse(data);
-      if (Date.now() > expiry) {
-        localStorage.removeItem(`${CACHE_KEY}_${key}`);
+      const parsed = JSON.parse(data);
+      if (!parsed || typeof parsed !== 'object' || !Number.isFinite(parsed.expiry) || Date.now() > parsed.expiry) {
+        localStorage.removeItem(storageKey);
         return null;
       }
-      return value;
+      return parsed.value;
     } catch {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // 忽略隐私模式等存储异常
+      }
       return null;
     }
   },
@@ -375,8 +381,9 @@ async function initHeatmap(signal) {
 
     const dateMap = new Map();
     data.items.forEach(item => {
+      if (!item?.spec?.date) return;
       const date = item.spec.date;
-      const minutes = item.spec.playtimeMinutes || 0;
+      const minutes = Number(item.spec.playtimeMinutes) || 0;
       dateMap.set(date, (dateMap.get(date) || 0) + minutes);
     });
 
@@ -432,8 +439,10 @@ async function fetchHeatmapData(baseUrl, days, signal) {
         firstPage ||= data;
         const previousCount = items.length;
         for (const item of data.items) {
+          if (!item || typeof item !== 'object') continue;
           const key = item.metadata?.name
-            || `${item.spec.steamId}:${item.spec.appId}:${item.spec.date}`;
+            || (item.spec ? `${item.spec.steamId ?? ''}:${item.spec.appId ?? ''}:${item.spec.date ?? ''}` : '');
+          if (!key) continue;
           if (!seenRecords.has(key)) {
             seenRecords.add(key);
             items.push(item);
@@ -520,7 +529,7 @@ function renderCustomHeatmap(container, dateMap, days, tooltip) {
     });
 
     cell.addEventListener('mouseleave', () => {
-      tooltip.style.display = 'none';
+      if (tooltip) tooltip.style.display = 'none';
     });
 
     container.appendChild(cell);
