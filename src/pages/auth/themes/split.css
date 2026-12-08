@@ -280,7 +280,8 @@
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
 }
 
-.feature-text h3 {
+.feature-text h3,
+.feature-text .feature-item-title {
     font-size: 1.125rem;
     font-weight: 700;
     margin-bottom: 0.25rem;
@@ -288,7 +289,7 @@
     text-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 
-.feature-text p {
+.feature-text p:not(.feature-item-title) {
     font-size: 0.9375rem;
     color: color-mix(in oklab, var(--color-primary-content) 82%, transparent);
     line-height: 1.5;

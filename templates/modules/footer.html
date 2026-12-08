@@ -109,6 +109,7 @@
 
           <!--/* 快速导航 */-->
           <div
+            th:fragment="navigation-section"
             th:if="${theme.config.components.footer.navigation_settings.show_quick_nav and not #strings.isEmpty(theme.config.components.footer.navigation_settings.nav_menu)}"
           >
             <h2
@@ -117,7 +118,7 @@
             ></h2>
             <th:block
               th:with="footerMenuName=${theme.config.components.footer.navigation_settings.nav_menu},
-                       footerMenu=${sharedPrimaryMenu != null and sharedPrimaryMenuName == footerMenuName ? sharedPrimaryMenu : menuFinder.getByName(footerMenuName)}"
+                       footerMenu=${sharedPrimaryMenuName != null and sharedPrimaryMenuName == footerMenuName ? sharedPrimaryMenu : menuFinder.getByName(footerMenuName)}"
             >
               <nav class="flex flex-wrap gap-x-4 gap-y-2" aria-label="页脚快速导航" th:if="${footerMenu != null}">
                 <a
@@ -135,7 +136,7 @@
           </div>
 
           <!--/* 关注我们 */-->
-          <div th:if="${theme.config.components.footer.social_settings.show_social_links}">
+          <div th:fragment="social-section" th:if="${theme.config.components.footer.social_settings.show_social_links}">
             <h2
               class="text-base-content mb-4 text-sm font-semibold"
               th:text="${theme.config.components.footer.social_settings.social_title}"
@@ -180,32 +181,36 @@
       </div>
 
       <!--/* 底部版权信息 */-->
-      <div class="pb-8">
+      <div class="pb-8" th:fragment="copyright-section">
         <div class="flex flex-col gap-4">
-          <!--/* 法律链接 */-->
-          <div
-            class="text-base-content/65 flex items-center justify-center gap-3 text-xs"
+          <!--/* 法律链接（先过滤有效协议再输出分隔符，避免末项非法时残留尾随 •） */-->
+          <th:block
             th:if="${theme.config.components.footer.copyright_settings.show_legal_links}"
+            th:with="rawLegalLinks=${theme.config.components.footer.copyright_settings.legal_links},
+                     validLegalLinks=${rawLegalLinks != null ? rawLegalLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*)')] : {}}"
           >
-            <th:block
-              th:each="legal, iterStat : ${theme.config.components.footer.copyright_settings.legal_links}"
-              th:with="rawLegalUrl=${legal?.url != null ? #strings.trim(#strings.toString(legal.url)) : ''},
-                       safeLegalUrl=${rawLegalUrl.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*)') ? rawLegalUrl : null}"
+            <div
+              class="text-base-content/65 flex items-center justify-center gap-3 text-xs"
+              th:if="${!#lists.isEmpty(validLegalLinks)}"
             >
-              <a
-                th:if="${safeLegalUrl != null}"
-                th:href="@{${safeLegalUrl}}"
-                class="hover:text-primary group/link relative transition-colors"
+              <th:block
+                th:each="legal, iterStat : ${validLegalLinks}"
+                th:with="safeLegalUrl=${#strings.trim(#strings.toString(legal.url))}"
               >
-                <span th:text="${legal.name}"></span>
-                <span
-                  aria-hidden="true"
-                  class="bg-primary absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform group-hover/link:scale-x-100"
-                ></span>
-              </a>
-              <span th:if="${safeLegalUrl != null and !iterStat.last}" aria-hidden="true" class="text-base-content/25">•</span>
-            </th:block>
-          </div>
+                <a
+                  th:href="@{${safeLegalUrl}}"
+                  class="hover:text-primary group/link relative transition-colors"
+                >
+                  <span th:text="${legal.name}"></span>
+                  <span
+                    aria-hidden="true"
+                    class="bg-primary absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 transition-transform group-hover/link:scale-x-100"
+                  ></span>
+                </a>
+                <span th:if="${!iterStat.last}" aria-hidden="true" class="text-base-content/25">•</span>
+              </th:block>
+            </div>
+          </th:block>
 
           <!--/* 版权文字 */-->
           <div class="text-base-content/60 flex items-center justify-center gap-1 text-center text-xs font-light">
@@ -234,8 +239,8 @@
             <div class="flex flex-wrap items-center justify-center gap-2">
               <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_icp_info}"
-                th:with="rawIcpUrl=${#strings.trim(theme.config.components.footer.copyright_settings.icp_url ?: '')},
-                         safeIcpUrl=${!#strings.isEmpty(rawIcpUrl) and rawIcpUrl.matches('^https?://.*') ? rawIcpUrl : 'https://beian.miit.gov.cn/'}"
+                th:with="rawIcpUrl=${#strings.trim(#strings.toString(theme.config.components.footer.copyright_settings.icp_url ?: ''))},
+                         safeIcpUrl=${rawIcpUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawIcpUrl : 'https://beian.miit.gov.cn/'}"
               >
                 <a
                   th:href="${safeIcpUrl}"
@@ -272,8 +277,8 @@
               >
               <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_police_info}"
-                th:with="rawPoliceUrl=${#strings.trim(theme.config.components.footer.copyright_settings.police_url ?: '')},
-                         safePoliceUrl=${!#strings.isEmpty(rawPoliceUrl) and rawPoliceUrl.matches('^https?://.*') ? rawPoliceUrl : '#'}"
+                th:with="rawPoliceUrl=${#strings.trim(#strings.toString(theme.config.components.footer.copyright_settings.police_url ?: ''))},
+                         safePoliceUrl=${rawPoliceUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawPoliceUrl : '#'}"
               >
                 <a
                   id="policeRecordLink"
@@ -310,14 +315,19 @@
               </th:block>
             </div>
 
-            <!--/* 托管信息 */-->
+            <!--/* 托管信息（协议白名单 + 有效项相邻分隔符） */-->
             <div
               th:if="${theme.config.components.footer.copyright_settings.show_hosting_info}"
+              th:with="rawHostingLinks=${theme.config.components.footer.copyright_settings.hosting_links},
+                       validHostingLinks=${rawHostingLinks != null ? rawHostingLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*)')] : {}}"
               class="flex flex-wrap items-center justify-center gap-2"
             >
-              <th:block th:each="hosting, iterStat : ${theme.config.components.footer.copyright_settings.hosting_links}">
+              <th:block
+                th:each="hosting, iterStat : ${validHostingLinks}"
+                th:with="safeHostingUrl=${#strings.trim(#strings.toString(hosting.url))}"
+              >
                 <a
-                  th:href="${hosting.url}"
+                  th:href="${safeHostingUrl}"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
@@ -325,19 +335,20 @@
                   <!--/* 托管图标（可选） */-->
                   <th:block th:if="${hosting.icon != null}">
                     <th:block th:if="${!(hosting.icon instanceof T(java.lang.String)) and !#strings.isEmpty(hosting.icon['value'])}">
-                      <span th:utext="${hosting.icon['value']}" class="flex h-3 w-3 items-center justify-center"></span>
+                      <span aria-hidden="true" th:utext="${hosting.icon['value']}" class="flex h-3 w-3 items-center justify-center"></span>
                     </th:block>
                     <th:block th:if="${hosting.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(hosting.icon), '<svg')}">
-                      <span th:utext="${hosting.icon}" class="flex h-3 w-3 items-center justify-center"></span>
+                      <span aria-hidden="true" th:utext="${hosting.icon}" class="flex h-3 w-3 items-center justify-center"></span>
                     </th:block>
                   </th:block>
                   <span th:text="${hosting.name}"></span>
                 </a>
-                <span th:if="${!iterStat.last}" class="text-base-content/10">•</span>
+                <span th:if="${!iterStat.last}" aria-hidden="true" class="text-base-content/25">•</span>
               </th:block>
               <span
-                th:if="${not #lists.isEmpty(theme.config.components.footer.copyright_settings.hosting_links)}"
-                class="text-base-content/10"
+                th:if="${not #lists.isEmpty(validHostingLinks)}"
+                aria-hidden="true"
+                class="text-base-content/25"
                 >•</span
               >
               <a
@@ -346,7 +357,7 @@
                 rel="noopener noreferrer"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
-                <span class="icon-[mdi--github] h-3 w-3"></span>
+                <span aria-hidden="true" class="icon-[mdi--github] h-3 w-3"></span>
                 <span>Sky Theme</span>
               </a>
             </div>
@@ -401,8 +412,8 @@
         const policeRecordLink = document.getElementById("policeRecordLink");
         if (!policeRecordLink) return;
 
-        // 如果已配置了自定义 URL（非 # 和非空），则不需要 JS 生成
-        if (policeRecordLink.href && !policeRecordLink.href.endsWith("#")) return;
+        // 仅当服务端属性明确为占位 "#" 时由 JS 生成，避免误覆盖以 "#" 结尾的合法自定义 URL
+        if (policeRecordLink.getAttribute("href") !== "#") return;
 
         const policeNumber = policeRecordLink.dataset.policeNumber;
         if (policeNumber) {

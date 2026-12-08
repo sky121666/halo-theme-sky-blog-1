@@ -587,14 +587,6 @@
   }
 }
 
-/* 减少动画（仅限文档布局交互元素，避免通配符覆盖） */
-@media (prefers-reduced-motion: reduce) {
-  .doc-layout :is(a, button, .doc-sidebar, .doc-toc, .doc-nav-link, .toc-link, .doc-drawer-overlay, .doc-drawer-panel) {
-    animation: none;
-    transition: none;
-  }
-}
-
 /* 高对比度模式 */
 @media (prefers-contrast: high) {
 
@@ -865,5 +857,16 @@
 @media (1024px < width <= 1280px) {
   .dock-page-actions:has(> .doc-sidebar-drawer-trigger):not(:has(> .doc-toc-drawer-trigger:not([hidden]))) {
     display: none;
+  }
+}
+
+/* 减少动态效果（置于文件末尾以覆盖图片懒加载、提示框及全部后代与伪元素） */
+@media (prefers-reduced-motion: reduce) {
+  :is(.doc-layout, #doc-content),
+  :is(.doc-layout, #doc-content) *,
+  :is(.doc-layout, #doc-content) *::before,
+  :is(.doc-layout, #doc-content) *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

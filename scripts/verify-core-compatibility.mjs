@@ -365,6 +365,7 @@ test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份
     "/logout",
     "/signup",
     "/password-reset",
+    "/password-reset/email",
   ]);
   const failures = [];
   for (const file of readdirSync(templateRoot, { recursive: true })) {
@@ -374,13 +375,22 @@ test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份
       const anchor = match[0];
       const plainHref = anchor.match(/\shref="([^"]*)"/)?.[1];
       const dynamicHref = anchor.match(/\sth:href="([^"]*)"/)?.[1];
+      let plainRoute = null;
+      if (plainHref && plainHref.startsWith("/") && !plainHref.startsWith("//")) {
+        try {
+          const parsed = new URL(plainHref, "https://halo.test");
+          if (parsed.origin === "https://halo.test") plainRoute = parsed.pathname.replace(/\/+$/, "") || "/";
+        } catch {
+          plainRoute = null;
+        }
+      }
       const isPageModel =
         dynamicHref &&
         /^\$\{/.test(dynamicHref) &&
         /(?:\.status\.permalink|\.prevUrl|\.nextUrl|photoUrl\.(?:list|detail)\(|^\$\{backUrl \?: '\/photos'|^\$\{language\.link\}|^\$\{linkNavigation\.(?:previous|next)\.link\}|^\$\{(?:legal\.url|primaryBtnLink|secondaryActionLink|ctaBtnLink)\}|^\$\{secondaryBtnLink\b)/.test(
           dynamicHref,
         );
-      if ((pageRoutes.has(plainHref) && !dynamicHref?.startsWith("@{")) || isPageModel) {
+      if ((plainRoute && pageRoutes.has(plainRoute) && !dynamicHref?.startsWith("@{")) || isPageModel) {
         failures.push(`${file}: ${plainHref || dynamicHref}`);
       }
     }

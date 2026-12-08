@@ -1593,12 +1593,17 @@
   }
 }
 
-/* 减少动态效果（仅暂停天气装饰层动画与过渡） */
+/* 减少动态效果（覆盖天气根节点抖动、特效层后代及伪元素闪烁） */
 @media (prefers-reduced-motion: reduce) {
-  .weather-effect,
-  .weather-effect-layer,
-  .weather-effect-layer :is(div, svg) {
-    animation: none;
-    transition: none;
+  #weather-effect-root,
+  #weather-effect-root *,
+  #weather-effect-root *::before,
+  #weather-effect-root *::after,
+  :is(.weather-effect, .weather-effect-layer),
+  :is(.weather-effect, .weather-effect-layer) *,
+  :is(.weather-effect, .weather-effect-layer) *::before,
+  :is(.weather-effect, .weather-effect-layer) *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

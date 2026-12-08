@@ -545,6 +545,11 @@ html[data-color-scheme="dark"] {
     color: var(--color-base-content);
 }
 
+/* 主题密码显隐按钮已带 Tailwind -translate-y-1/2（独立 translate 属性），消除叠加位移 */
+.halo-form .form-input button.toggle-password-button {
+    transform: none;
+}
+
 /* 当前选中的认证方式高亮 */
 .auth-provider-btn.active,
 .pill-items a.active {

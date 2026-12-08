@@ -71,14 +71,17 @@
       </div>
 
       <!--/* 信息 */-->
-      <div class="flex-1 min-w-0">
+      <div
+        class="flex-1 min-w-0"
+        th:with="cleanBio=${profile?.bio != null ? #strings.trim(profile.bio.replaceAll('<[^>]*>', ' ').replaceAll('\s+', ' ')) : ''}"
+      >
         <h3 class="text-sm font-semibold text-base-content truncate"
           th:text="${profile?.nickname != null and !profile.nickname.isEmpty()} ? ${profile.nickname} : ${site.title}">
           昵称</h3>
-        <p th:if="${profile?.bio != null and !profile.bio.isEmpty()}"
+        <p th:if="${!#strings.isEmpty(cleanBio)}"
           class="text-xs text-base-content/60 truncate mt-0.5"
-          th:text="${#strings.trim(profile.bio.replaceAll('<[^>]*>', ' ').replaceAll('\s+', ' '))}">描述</p>
-        <p th:unless="${profile?.bio != null and !profile.bio.isEmpty()}" class="text-xs text-base-content/50 mt-0.5">
+          th:text="${cleanBio}">描述</p>
+        <p th:unless="${!#strings.isEmpty(cleanBio)}" class="text-xs text-base-content/50 mt-0.5">
           了解更多</p>
       </div>
 

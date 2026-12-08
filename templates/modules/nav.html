@@ -11,7 +11,7 @@
              visualCfg=${theme.config?.['visual']},
              navRight=${navCfg?.['right_settings']},
              primaryMenuName=${navCfg?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             primaryMenu=${sharedPrimaryMenu != null and sharedPrimaryMenuName == primaryMenuName ? sharedPrimaryMenu : menuFinder.getByName(primaryMenuName)},
+             primaryMenu=${sharedPrimaryMenuName != null and sharedPrimaryMenuName == primaryMenuName ? sharedPrimaryMenu : menuFinder.getByName(primaryMenuName)},
              isSignedIn=${#authentication != null and !#strings.isEmpty(#authentication.name) and !#strings.equals(#authentication.name, 'anonymousUser')},
              currentUser=${isSignedIn ? contributorFinder.getContributor(#authentication.name) : null},
              isLoggedIn=${isSignedIn and currentUser != null},

@@ -112,6 +112,26 @@
         };
     </script>
     <script type="module" th:src="|/js/main.js?v=${site.version}|"></script>
+    <script>
+        if (!window.__skyPasswordDisplayStateBound) {
+            window.__skyPasswordDisplayStateBound = true;
+            document.addEventListener("DOMContentLoaded", function () {
+                document.querySelectorAll(".toggle-password-display-flag").forEach(function (container) {
+                    const input = container.querySelector("input");
+                    const button = container.querySelector(".toggle-password-button");
+                    if (!input || !button || button.dataset.passwordStateBound) return;
+                    button.dataset.passwordStateBound = "true";
+
+                    // Halo owns the click handler; observe its result for accessible toggle state.
+                    const updateState = function () {
+                        button.setAttribute("aria-pressed", String(input.type === "text"));
+                    };
+                    new MutationObserver(updateState).observe(input, { attributes: true, attributeFilter: ["type"] });
+                    updateState();
+                });
+            });
+        }
+    </script>
     <!--/* Altcha Captcha Scripts (Halo Pro only, guarded for open-source compatibility) */-->
     <th:block th:if="${globalInfo != null and #strings.contains(globalInfo.toString(), 'captchaProvider')}">
     <th:block th:if="${#strings.equalsIgnoreCase(globalInfo.captchaProvider, 'ALTCHA')}">

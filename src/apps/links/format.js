@@ -398,6 +398,19 @@ export function createTaskSignal(timeoutMs, parentSignal) {
   return {
     controller: manual,
     signal: merged.signal,
+    isTimedOut() {
+      if (manual.signal.aborted || parentSignal?.aborted) return false;
+      return merged.signal?.reason?.name === "TimeoutError" || merged.signal?.aborted === true;
+    },
+    timeoutError(cause) {
+      if (merged.signal?.reason?.name === "TimeoutError") return merged.signal.reason;
+      const err =
+        cause !== undefined
+          ? new Error(`Request timed out after ${timeoutMs}ms`, { cause })
+          : new Error(`Request timed out after ${timeoutMs}ms`);
+      err.name = "TimeoutError";
+      return err;
+    },
     dispose() {
       merged.clear();
       timeout.clear();
@@ -405,8 +418,11 @@ export function createTaskSignal(timeoutMs, parentSignal) {
   };
 }
 
-export function resolveTaskError(error, taskSignal) {
-  return taskSignal?.reason?.name === "TimeoutError" ? taskSignal.reason : error;
+export function resolveTaskError(error, taskOrSignal) {
+  if (taskOrSignal && typeof taskOrSignal.isTimedOut === "function") {
+    return taskOrSignal.isTimedOut() ? taskOrSignal.timeoutError(error) : error;
+  }
+  return taskOrSignal?.reason?.name === "TimeoutError" ? taskOrSignal.reason : error;
 }
 
 export function formatDate(value) {

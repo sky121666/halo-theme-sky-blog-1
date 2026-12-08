@@ -223,7 +223,7 @@
                       th:utext="${content.html}"></div>
                     <!--/* 多媒体 */-->
                     <th:block
-                      th:replace="~{modules/moments/media :: gallery(${content.medium}, ${author.spec.displayName + ' 的瞬间图片'}, 'mb-4 mt-1')}"
+                      th:replace="~{modules/moments/media :: galleryStyled(${content.medium}, ${author.spec.displayName + ' 的瞬间图片'}, 'mb-4 mt-1', true)}"
                     />
 
                     <!--/* 底部元信息 */-->

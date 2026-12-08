@@ -5,7 +5,7 @@
     th:fragment="fonts"
     th:with="fontConfig=${theme.config.visual.font_settings},
              rawFontCdn=${fontConfig?.font_cdn != null ? #strings.trim(#strings.toString(fontConfig.font_cdn)).replaceAll('/+$', '') : ''},
-             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
+             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+(?:/[^\s?#\\]*)?|/(?!/)[^\s?#\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
              bodyFont=${fontConfig?.body_font ?: 'font-default'},
              needsBodyFont=${bodyFont == 'font-lxgw-wenkai-bright' or bodyFont == 'font-siyuan-songti'}"
   >
@@ -29,7 +29,7 @@
     th:fragment="index-fonts"
     th:with="fontConfig=${theme.config.visual.font_settings},
              rawFontCdn=${fontConfig?.font_cdn != null ? #strings.trim(#strings.toString(fontConfig.font_cdn)).replaceAll('/+$', '') : ''},
-             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+|/(?!/))[^\s\\]*') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
+             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+(?:/[^\s?#\\]*)?|/(?!/)[^\s?#\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
              bodyFont=${fontConfig?.body_font ?: 'font-default'},
              titleSettings=${theme.config.pages.index.title_settings},
              subtitleSettings=${theme.config.pages.index.subtitle_settings},

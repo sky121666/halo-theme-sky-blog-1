@@ -355,13 +355,18 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
   }
 
   function normalizeStatsHost(rawHost) {
-    const trimmed = String(rawHost || '').trim().replace(/\/+$/, '');
-    if (!trimmed) return '';
+    const trimmed = String(rawHost || '').trim();
+    if (!trimmed || trimmed.startsWith('//') || trimmed.includes('\\')) return null;
     try {
-      const parsed = new URL(trimmed);
-      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href.replace(/\/+$/, '') : '';
+      const isRootRelative = trimmed.startsWith('/');
+      const parsed = isRootRelative ? new URL(trimmed, window.location.origin) : new URL(trimmed);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      if (isRootRelative && parsed.origin !== window.location.origin) return null;
+      if (parsed.search || parsed.hash) return null;
+      const cleanPath = parsed.pathname.replace(/\/+$/, '');
+      return isRootRelative ? cleanPath : parsed.origin + cleanPath;
     } catch {
-      return '';
+      return null;
     }
   }
 
@@ -391,7 +396,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     const host = normalizeStatsHost(cfg.statsHost);
     const heatmapUrl = 'https://ghchart.rshah.org/' + primaryHex + '/' + username;
 
-    if (!host) {
+    if (host === null) {
       return { heatmapUrl, statsUrl: '', langsUrl: '', hasCustomTheme };
     }
 

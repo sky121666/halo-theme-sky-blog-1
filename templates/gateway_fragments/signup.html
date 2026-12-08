@@ -129,7 +129,6 @@
     </div>
 
     <!--/* 密码确认脚本 */-->
-    <th:block th:replace="~{login_local::passwordDisplayState}"></th:block>
     <script th:inline="javascript">
         document.addEventListener("DOMContentLoaded", function () {
             setupPasswordConfirmation("password", "confirmPassword");

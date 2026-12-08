@@ -40,25 +40,7 @@
             </button>
         </div>
     </div>
-    <th:block th:replace="~{login_local::passwordDisplayState}"></th:block>
 </div>
 
-<th:block th:fragment="passwordDisplayState">
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            document.querySelectorAll(".toggle-password-display-flag").forEach(function (container) {
-                const input = container.querySelector("input");
-                const button = container.querySelector(".toggle-password-button");
-                if (!input || !button || button.dataset.passwordStateBound) return;
-                button.dataset.passwordStateBound = "true";
-
-                // Halo owns the click handler; observe its result for accessible toggle state.
-                const updateState = function () {
-                    button.setAttribute("aria-pressed", String(input.type === "text"));
-                };
-                new MutationObserver(updateState).observe(input, { attributes: true, attributeFilter: ["type"] });
-                updateState();
-            });
-        });
-    </script>
-</th:block>
+<!--/* 状态观察器已统一上移至 gateway_fragments/common :: basicScriptResources，此处保留空片段兼容外部引用。 */-->
+<th:block th:fragment="passwordDisplayState"></th:block>

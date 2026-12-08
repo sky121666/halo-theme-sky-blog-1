@@ -712,16 +712,29 @@ body[x-data]:not([x-cloak]) {
  * 字体文件通过 CDN 按需加载
  * ==================================================*/
 
-/* 霞鹜文楷亮 - 推荐中文 */
+/* 霞鹜文楷亮 - 推荐中文（前置 CDN result.css 注册的精确 @font-face 族名，保留旧名作回退） */
 html.font-lxgw-wenkai-bright,
 html.font-lxgw-wenkai-bright body {
-  font-family: "LXGW WenKai Bright", "LXGW WenKai Screen", "LXGW WenKai", system-ui, sans-serif;
+  font-family: "LXGW Bright SemiLight", "LXGW WenKai Bright", "LXGW WenKai Screen", "LXGW WenKai", system-ui, sans-serif;
+}
+
+.font-lxgw-wenkai-bright:not(html) {
+  font-family: "LXGW Bright SemiLight", "LXGW WenKai Bright", "霞鹜文楷", "楷体", "KaiTi", "STKaiti", serif;
 }
 
 /* 思源屏显臻宋 - 优雅阅读 */
 html.font-siyuan-songti,
 html.font-siyuan-songti body {
-  font-family: "思源屏显臻宋", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  font-family: "Source Han Serif CN for Display", "思源屏显臻宋", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+}
+
+.font-siyuan-songti:not(html) {
+  font-family: "Source Han Serif CN for Display", "思源屏显臻宋", "思源宋体", "宋体", "SimSun", "STSong", serif;
+}
+
+/* 标题/副标题默认字体类（与 open-fonts.css 一致，跳过 open-fonts.css 时仍保留楷体栈） */
+.font-default:not(html) {
+  font-family: "楷体", "KaiTi", "STKaiti", serif;
 }
 
 /* ===================================================

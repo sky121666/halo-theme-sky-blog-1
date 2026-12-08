@@ -129,11 +129,18 @@ function readCurrentOrder() {
 function resolveSameOriginAction(form) {
   const attr = typeof form.getAttribute === "function" ? form.getAttribute("action") : null;
   const raw = (attr ?? (typeof form.action === "string" ? form.action : "")).trim();
-  if (!raw || raw.startsWith("//")) return null;
-  if (location.origin) {
+  if (!raw || raw.startsWith("//") || raw.includes("\\")) return null;
+  const base =
+    (typeof form.baseURI === "string" && form.baseURI) ||
+    (typeof location.href === "string" && location.href) ||
+    (typeof location.origin === "string" && location.origin) ||
+    "";
+  if (base) {
     try {
-      const parsed = new URL(raw, location.origin);
-      return parsed.origin === location.origin ? parsed.href : null;
+      const parsed = new URL(raw, base);
+      const expectedOrigin = location.origin || new URL(base).origin;
+      const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+      return isHttp && parsed.origin === expectedOrigin ? parsed.href : null;
     } catch {
       return null;
     }

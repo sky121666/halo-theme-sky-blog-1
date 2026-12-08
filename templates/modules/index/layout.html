@@ -33,9 +33,11 @@
     <th:block
       th:replace="~{modules/seo-head :: meta(${documentTitle}, ${site.seo?.description ?: site.subtitle}, '/', ${site.logo}, 'website')}"
     />
-    <!--/* 字体 - 异步加载，不阻塞渲染 */-->
+    <!--/* 字体 - 按需加载，不阻塞渲染（标题/副标题字体仅在首页头部启用时加载） */-->
     <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <th:block th:replace="~{modules/font-loader :: index-fonts}" />
+    <th:block th:if="${indexHeaderEnabled}">
+      <th:block th:replace="~{modules/font-loader :: index-fonts}" />
+    </th:block>
     <!--/* 主题样式 */-->
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
     <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version})}" />
@@ -72,6 +74,8 @@
 
   <body
     th:with="bgConfig = ${theme.config.visual.global_background},
+             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
+             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
                  enableCustomBg = ${bgConfig?.enable_custom == true},
                  bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
                  bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"

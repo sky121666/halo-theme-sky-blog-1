@@ -4,11 +4,13 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import daisyuiPalettes from "daisyui/theme/object";
 import ts from "typescript";
+import { createTaskSignal, resolveTaskError } from "../src/apps/links/format.js";
 import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
 import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
 import { degToDir } from "../src/common/js/alpine/weather-card.js";
 import { collectionCanonical } from "../src/common/js/collection-canonical.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
+import { createPrefixedTtlCache, readTtlCache, removeCacheKey, writeTtlCache } from "../src/common/js/ttl-cache.js";
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
 import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
@@ -16,20 +18,107 @@ import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween
 const SEED = resolveSeed(0x517e2026);
 const htmlTemplates = () => walk("templates", (p) => p.endsWith(".html") && !p.includes("/assets/"));
 
-const STORAGE_METHODS = new Set(["getItem", "setItem", "removeItem"]);
 const STORAGE_ROOTS = new Set(["localStorage", "sessionStorage"]);
 const GLOBAL_ROOTS = new Set(["window", "globalThis", "self"]);
+const JSON_ROOTS = new Set(["JSON"]);
 
 function scriptKindFor(filePath) {
   return filePath.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.JS;
 }
 
+function unwrapExpr(node) {
+  let current = node;
+  while (
+    current &&
+    (ts.isParenthesizedExpression(current) ||
+      ts.isAsExpression(current) ||
+      ts.isNonNullExpression(current) ||
+      ts.isSatisfiesExpression(current) ||
+      ts.isTypeAssertionExpression(current))
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function staticPropName(expr) {
+  const node = unwrapExpr(expr);
+  if (!node) return null;
+  if (ts.isPropertyAccessExpression(node)) return node.name.text;
+  if (ts.isElementAccessExpression(node)) {
+    const arg = unwrapExpr(node.argumentExpression);
+    if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) {
+      return arg.text;
+    }
+  }
+  return null;
+}
+
+function hasStaticModifier(node) {
+  return Boolean(ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword));
+}
+
 function isGlobalScopedIdent(expr, allowedNames) {
-  if (ts.isIdentifier(expr)) return allowedNames.has(expr.text);
-  if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)) {
-    return GLOBAL_ROOTS.has(expr.expression.text) && allowedNames.has(expr.name.text);
+  const node = unwrapExpr(expr);
+  if (!node) return false;
+  if (ts.isIdentifier(node)) return allowedNames.has(node.text);
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+    const base = unwrapExpr(node.expression);
+    const prop = staticPropName(node);
+    return Boolean(prop && allowedNames.has(prop) && base && ts.isIdentifier(base) && GLOBAL_ROOTS.has(base.text));
   }
   return false;
+}
+
+function isTypeOnlyPosition(node) {
+  let current = node;
+  while (current.parent) {
+    const parent = current.parent;
+    if (ts.isTypeNode(parent) || ts.isTypeAliasDeclaration(parent) || ts.isInterfaceDeclaration(parent)) {
+      return true;
+    }
+    if (ts.isTypeOfExpression(parent) || ts.isExpressionWithTypeArguments(parent)) {
+      return false;
+    }
+    current = parent;
+  }
+  return false;
+}
+
+function isDeclarationOrNonValueIdent(node) {
+  const parent = node.parent;
+  if (!parent) return false;
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true;
+  if (ts.isPropertyAssignment(parent) && parent.name === node) return true;
+  if (ts.isBindingElement(parent) && (parent.propertyName === node || parent.name === node)) return true;
+  if (
+    (ts.isVariableDeclaration(parent) ||
+      ts.isParameter(parent) ||
+      ts.isFunctionDeclaration(parent) ||
+      ts.isFunctionExpression(parent) ||
+      ts.isClassDeclaration(parent) ||
+      ts.isClassExpression(parent) ||
+      ts.isMethodDeclaration(parent) ||
+      ts.isPropertyDeclaration(parent) ||
+      ts.isGetAccessorDeclaration(parent) ||
+      ts.isSetAccessorDeclaration(parent) ||
+      ts.isEnumDeclaration(parent) ||
+      ts.isEnumMember(parent)) &&
+    parent.name === node
+  ) {
+    return true;
+  }
+  if (
+    ts.isImportSpecifier(parent) ||
+    ts.isImportClause(parent) ||
+    ts.isNamespaceImport(parent) ||
+    ts.isExportSpecifier(parent) ||
+    ts.isLabeledStatement(parent) ||
+    ts.isBreakOrContinueStatement(parent)
+  ) {
+    return true;
+  }
+  return isTypeOnlyPosition(node);
 }
 
 function isProtectedByTryCatch(node) {
@@ -40,34 +129,134 @@ function isProtectedByTryCatch(node) {
       return true;
     }
     if (ts.isFunctionLike(parent)) return false;
+    // 实例类字段初始化器在 new C() 时才执行，不受包裹 class 声明的 try/catch 保护；static 字段随 class 同步求值。
+    if (ts.isPropertyDeclaration(parent) && parent.initializer === current && !hasStaticModifier(parent)) {
+      return false;
+    }
     current = parent;
   }
   return false;
 }
 
-function findUnguardedCalls(filePath, text, matcher) {
+function collectDestructuredAliases(pattern, allowedNames, out) {
+  if (!ts.isObjectBindingPattern(pattern)) return;
+  for (const el of pattern.elements) {
+    const key = el.propertyName
+      ? ts.isIdentifier(el.propertyName)
+        ? el.propertyName.text
+        : ts.isStringLiteral(el.propertyName) || ts.isNoSubstitutionTemplateLiteral(el.propertyName)
+          ? el.propertyName.text
+          : null
+      : ts.isIdentifier(el.name)
+        ? el.name.text
+        : null;
+    if (key && allowedNames.has(key) && ts.isIdentifier(el.name)) {
+      out.add(el.name.text);
+    }
+  }
+}
+
+function findUnguardedStorageAccesses(filePath, text) {
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindFor(filePath));
-  const hits = [];
+  const aliases = new Set();
+  const collectAliases = (node) => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      if (ts.isIdentifier(node.name) && isGlobalScopedIdent(node.initializer, STORAGE_ROOTS)) {
+        aliases.add(node.name.text);
+      } else if (ts.isObjectBindingPattern(node.name)) {
+        const init = unwrapExpr(node.initializer);
+        if (init && ts.isIdentifier(init) && GLOBAL_ROOTS.has(init.text)) {
+          collectDestructuredAliases(node.name, STORAGE_ROOTS, aliases);
+        }
+      }
+    } else if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isIdentifier(unwrapExpr(node.left)) &&
+      isGlobalScopedIdent(node.right, STORAGE_ROOTS)
+    ) {
+      aliases.add(unwrapExpr(node.left).text);
+    }
+    ts.forEachChild(node, collectAliases);
+  };
+  collectAliases(sf);
+
+  const lines = new Set();
+  const record = (node) => {
+    if (!isProtectedByTryCatch(node)) {
+      lines.add(sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1);
+    }
+  };
   const visit = (node) => {
-    if (ts.isCallExpression(node) && matcher(node) && !isProtectedByTryCatch(node)) {
-      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-      hits.push(line + 1);
+    if (ts.isIdentifier(node) && STORAGE_ROOTS.has(node.text) && !isDeclarationOrNonValueIdent(node)) {
+      record(node);
+    } else if (
+      (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) &&
+      isGlobalScopedIdent(node, STORAGE_ROOTS)
+    ) {
+      record(node);
+    } else if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
+      const init = unwrapExpr(node.initializer);
+      if (init && ts.isIdentifier(init) && GLOBAL_ROOTS.has(init.text)) {
+        const picked = new Set();
+        collectDestructuredAliases(node.name, STORAGE_ROOTS, picked);
+        if (picked.size > 0) record(node);
+      }
+    } else if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      const base = unwrapExpr(node.expression);
+      if (base && ts.isIdentifier(base) && aliases.has(base.text)) {
+        record(node);
+      }
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  return hits;
+  return [...lines].sort((a, b) => a - b);
 }
 
-const isWebStorageCall = (call) =>
-  ts.isPropertyAccessExpression(call.expression) &&
-  STORAGE_METHODS.has(call.expression.name.text) &&
-  isGlobalScopedIdent(call.expression.expression, STORAGE_ROOTS);
+function isJsonParseExpr(expr) {
+  const node = unwrapExpr(expr);
+  if (!node || (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node))) return false;
+  return staticPropName(node) === "parse" && isGlobalScopedIdent(node.expression, JSON_ROOTS);
+}
 
-const isJsonParseCall = (call) =>
-  ts.isPropertyAccessExpression(call.expression) &&
-  call.expression.name.text === "parse" &&
-  isGlobalScopedIdent(call.expression.expression, new Set(["JSON"]));
+function findUnguardedJsonParse(filePath, text) {
+  const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindFor(filePath));
+  const parseAliases = new Set();
+  const collectAliases = (node) => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      if (ts.isIdentifier(node.name) && isJsonParseExpr(node.initializer)) {
+        parseAliases.add(node.name.text);
+      } else if (ts.isObjectBindingPattern(node.name) && isGlobalScopedIdent(node.initializer, JSON_ROOTS)) {
+        collectDestructuredAliases(node.name, new Set(["parse"]), parseAliases);
+      }
+    } else if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isIdentifier(unwrapExpr(node.left)) &&
+      isJsonParseExpr(node.right)
+    ) {
+      parseAliases.add(unwrapExpr(node.left).text);
+    }
+    ts.forEachChild(node, collectAliases);
+  };
+  collectAliases(sf);
+
+  const lines = new Set();
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      const callee = unwrapExpr(node.expression);
+      const isDirect = isJsonParseExpr(callee);
+      const isAlias = Boolean(callee && ts.isIdentifier(callee) && parseAliases.has(callee.text));
+      if ((isDirect || isAlias) && !isProtectedByTryCatch(node)) {
+        lines.add(sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return [...lines].sort((a, b) => a - b);
+}
 
 test(`SITE-PBT[seed=0x${SEED.toString(16)}] 1. 全站 CSS backdrop-filter 前缀顺序与编译产物 1:1 守恒`, () => {
   for (const file of walk("src", (p) => p.endsWith(".css") && !p.endsWith(".min.css"))) {
@@ -202,24 +391,42 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
     );
   }
 
-  // AST 守卫自检：确保已闭合的前置 try、回调内调用及无 catch 的 try/finally 不会被误放行。
+  // AST 守卫自检：覆盖前置闭合 try、回调、try/finally、参数默认值裸读、实例类字段、括号/方括号访问、别名解构与写属性。
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "try {} catch {} localStorage.getItem('k');"), [1]);
   assert.deepEqual(
-    findUnguardedCalls("selftest.js", "try {} catch {} localStorage.getItem('k');", isWebStorageCall),
+    findUnguardedStorageAccesses("selftest.js", "try { fn(() => sessionStorage.setItem('k','1')); } catch {}"),
+    [1],
+  );
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "try { localStorage.removeItem('k'); } finally {}"), [1]);
+  assert.deepEqual(
+    findUnguardedStorageAccesses("selftest.js", "function f(s = localStorage) { try { s.getItem('k'); } catch {} }"),
     [1],
   );
   assert.deepEqual(
-    findUnguardedCalls("selftest.js", "try { fn(() => sessionStorage.setItem('k','1')); } catch {}", isWebStorageCall),
+    findUnguardedStorageAccesses("selftest.js", "try { class C { x = localStorage.getItem('k'); } } catch {}"),
     [1],
   );
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", 'localStorage["getItem"]("k");'), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", 'window["localStorage"].getItem("k");'), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", '(localStorage).getItem("k");'), [1]);
   assert.deepEqual(
-    findUnguardedCalls("selftest.js", "try { localStorage.removeItem('k'); } finally {}", isWebStorageCall),
-    [1],
+    findUnguardedStorageAccesses("selftest.js", 'let s; try { s = localStorage; } catch {}\ns.getItem("k");'),
+    [2],
   );
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "const { localStorage: s } = window;"), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "localStorage.clear();"), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "localStorage.foo = 1;"), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "typeof localStorage;"), [1]);
+  assert.deepEqual(
+    findUnguardedStorageAccesses("selftest.js", "try { class C { static x = localStorage.getItem('k'); } } catch {}"),
+    [],
+  );
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "const obj = { localStorage: 1 }; obj.localStorage;"), []);
 
   for (const file of jsFiles) {
     const text = readFileSync(file, "utf8");
     assert.equal(/\b(?:eval|document\.write)\s*\(|\bnew\s+Function\s*\(/.test(text), false, `unsafe eval in ${rel(file)}`);
-    for (const line of findUnguardedCalls(file, text, isWebStorageCall)) {
+    for (const line of findUnguardedStorageAccesses(file, text)) {
       assert.fail(`${rel(file)}:${line}: storage access must be directly inside try/catch`);
     }
   }
@@ -352,14 +559,21 @@ test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资�
     }
   }
 
-  // AST 守卫自检：JSON.parse 必须直接位于带 catch 的 try 块内。
-  assert.deepEqual(findUnguardedCalls("selftest.js", "try {} catch {} JSON.parse(x);", isJsonParseCall), [1]);
-  assert.deepEqual(findUnguardedCalls("selftest.js", "try { cb(() => JSON.parse(x)); } catch {}", isJsonParseCall), [1]);
-  assert.deepEqual(findUnguardedCalls("selftest.js", "try { JSON.parse(x); } finally {}", isJsonParseCall), [1]);
+  // AST 守卫自检：JSON.parse（含方括号、括号、全局根、别名与实例类字段）必须直接位于带 catch 的 try 块内。
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "try {} catch {} JSON.parse(x);"), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { cb(() => JSON.parse(x)); } catch {}"), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { JSON.parse(x); } finally {}"), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", 'JSON["parse"](x);'), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", '(JSON).parse(x);'), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", 'globalThis["JSON"]["parse"](x);'), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "window?.JSON?.parse(x);"), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "const { parse } = JSON;\nparse(x);"), [2]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { x = JSON.parse('{}'); } } catch {}"), [1]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { static x = JSON.parse('{}'); } } catch {}"), []);
 
   for (const file of walk("src", (p) => /\.(js|ts)$/.test(p) && !p.endsWith(".min.js"))) {
     const text = readFileSync(file, "utf8");
-    for (const line of findUnguardedCalls(file, text, isJsonParseCall)) {
+    for (const line of findUnguardedJsonParse(file, text)) {
       assert.fail(`${rel(file)}:${line}: JSON.parse must be directly inside try/catch`);
     }
     if (/\bsetInterval\s*\(/.test(text)) {
@@ -688,6 +902,51 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.equal(validateMomentUrl("", origin), false);
   assert.equal(validateMomentUrl("   ", origin), false);
   assert.equal(validateMomentUrl(null, origin), false);
+  assert.equal(validateMomentUrl("https://example.test/a\\b.png", origin), false);
+  assert.equal(validateMomentUrl("\\\\evil.test\\a.png", origin), false);
+
+  // 瞬间多媒体服务端正则回归：兼容空格/相对/协议相对 URL，拒绝危险协议、空主机、反斜杠与控制字符。
+  const momentsMediaHtml = readText("templates/modules/moments/media.html");
+  const mediaRegexMatch = momentsMediaHtml.match(/\.matches\('\(\?i\)([^']+)'\)/);
+  assert.ok(mediaRegexMatch, "moments/media.html must define (?i) URL allowlist regex");
+  const mediaUrlRe = new RegExp(`^(?:${mediaRegexMatch[1]})$`, "i");
+  for (const validUrl of [
+    "/upload/A B.jpg",
+    "upload/a.jpg",
+    "upload/my photo 1.webp",
+    "//cdn.example.com/a.jpg",
+    "https://cdn.example.com/a b.jpg",
+    "HTTP://example.com:8090/v.mp4?t=1#s",
+  ]) {
+    assert.equal(mediaUrlRe.test(validUrl), true, `moments/media.html should accept ${validUrl}`);
+  }
+  for (const badUrl of [
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    "data:text/html,x",
+    "https://",
+    "https:// /a.jpg",
+    "https://a\u0007b.com/a.jpg",
+    "//",
+    "///a.jpg",
+    "\\\\evil.test\\a.jpg",
+    "https://example.com/a\\b.jpg",
+    "/upload/a\u0000b.jpg",
+    "/upload/a\nb.jpg",
+    "/upload/a\u007fb.jpg",
+    "",
+  ]) {
+    assert.equal(mediaUrlRe.test(badUrl), false, `moments/media.html must reject ${JSON.stringify(badUrl)}`);
+  }
+
+  // 页脚外部兼容片段名回归守卫
+  const footerHtml = readText("templates/modules/footer.html");
+  for (const frag of ["footer", "navigation-section", "social-section", "copyright-section"]) {
+    assert.ok(
+      new RegExp(`th:fragment="${frag}"`).test(footerHtml),
+      `footer.html missing backward-compatible th:fragment="${frag}"`,
+    );
+  }
 
   const weatherCard = readText("src/common/js/alpine/weather-card.js");
   const applyBody = sliceBetween(weatherCard, "applyWeatherData(d) {", "},");
@@ -881,4 +1140,108 @@ test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性
     /分页状态不一致/,
   );
   assert.equal(maxCalls, 100);
+});
+
+test("SITE-PBT 18. ttl-cache 隐私模式 SecurityError/边界语义与 links createTaskSignal 超时判别", async () => {
+  const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  try {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+    assert.equal(readTtlCache("k"), null);
+    assert.equal(writeTtlCache("k", { ok: true }, 1000), false);
+    assert.doesNotThrow(() => removeCacheKey("k"));
+    const restricted = createPrefixedTtlCache("sky_test", 1000);
+    assert.equal(restricted.get("a"), null);
+    assert.equal(restricted.set("a", 1), false);
+    assert.doesNotThrow(() => restricted.remove("a"));
+
+    delete globalThis.localStorage;
+    assert.equal(readTtlCache("k"), null);
+    assert.equal(writeTtlCache("k", "v", 1000), false);
+    assert.doesNotThrow(() => removeCacheKey("k"));
+    assert.equal(restricted.get("b"), null);
+    assert.equal(restricted.set("b", "x"), false);
+    assert.doesNotThrow(() => restricted.remove("b"));
+  } finally {
+    if (originalDescriptor) {
+      Object.defineProperty(globalThis, "localStorage", originalDescriptor);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
+
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => {
+      store.set(k, String(v));
+    },
+    removeItem: (k) => {
+      store.delete(k);
+    },
+  };
+
+  for (const falsy of [false, 0, ""]) {
+    assert.equal(writeTtlCache("falsy", falsy, 100, { storage: mockStorage, now: 1000 }), true);
+    assert.equal(readTtlCache("falsy", { storage: mockStorage, now: 1100 }), falsy);
+    assert.equal(readTtlCache("falsy", { storage: mockStorage, now: 1101 }), null);
+    assert.equal(store.has("falsy"), false);
+  }
+
+  assert.equal(
+    writeTtlCache("ts_spread", { temp: 22, ok: true }, 0, {
+      storage: mockStorage,
+      timestamp: true,
+      spread: true,
+      now: 5000,
+    }),
+    true,
+  );
+  assert.deepEqual(readTtlCache("ts_spread", { storage: mockStorage, maxAgeMs: 500, valueKey: null, now: 5500 }), {
+    temp: 22,
+    ok: true,
+    timestamp: 5000,
+  });
+  assert.equal(readTtlCache("ts_spread", { storage: mockStorage, maxAgeMs: 500, valueKey: null, now: 5501 }), null);
+  assert.equal(store.has("ts_spread"), false);
+
+  for (const corrupt of ["{broken", "[]", "null", '"str"']) {
+    store.set("bad", corrupt);
+    assert.equal(readTtlCache("bad", { storage: mockStorage, now: 1000 }), null);
+    assert.equal(store.has("bad"), false);
+  }
+
+  // links createTaskSignal / resolveTaskError: 区分超时、手动取消与父级离页取消
+  const manualTask = createTaskSignal(5000);
+  try {
+    manualTask.controller.abort();
+    assert.equal(manualTask.isTimedOut(), false);
+    const abortErr = new DOMException("Aborted", "AbortError");
+    assert.equal(resolveTaskError(abortErr, manualTask), abortErr);
+  } finally {
+    manualTask.dispose();
+  }
+
+  const parent = new AbortController();
+  const parentTask = createTaskSignal(5000, parent.signal);
+  try {
+    parent.abort();
+    assert.equal(parentTask.isTimedOut(), false);
+  } finally {
+    parentTask.dispose();
+  }
+
+  const timedTask = createTaskSignal(20);
+  try {
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 60));
+    assert.equal(timedTask.isTimedOut(), true);
+    const resolved = resolveTaskError(new DOMException("Late abort", "AbortError"), timedTask);
+    assert.equal(resolved.name, "TimeoutError");
+  } finally {
+    timedTask.dispose();
+  }
 });

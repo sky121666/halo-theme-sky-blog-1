@@ -533,7 +533,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         feedController.ensureFeed(request);
       }
     } catch (error) {
-      const failure = resolveTaskError(error, currentTask?.signal);
+      const failure = resolveTaskError(error, currentTask);
       if (signal.aborted || failure?.name === "AbortError") return;
       Object.assign(capabilities, {
         status: Number(failure?.status || 0) === 403 ? "denied" : "error",

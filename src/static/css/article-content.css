@@ -88,10 +88,12 @@ halo-comment::part(comment-list),
  * 28. 无障碍和性能
  * ==================================================*/
 @media (prefers-reduced-motion: reduce) {
-  :is(#article-content, .sky-rich-content)
-    :is(a, button, img, details, summary, pre, .code-copy-btn, .heading-anchor, .alert) {
-    animation: none;
-    transition: none;
+  :is(#article-content, .sky-rich-content),
+  :is(#article-content, .sky-rich-content) *,
+  :is(#article-content, .sky-rich-content) *::before,
+  :is(#article-content, .sky-rich-content) *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

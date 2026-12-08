@@ -35,7 +35,7 @@ function hasControlChar(value) {
 export function validateUrl(url, baseOrigin = window.location.origin) {
   if (typeof url !== 'string') return false;
   const trimmed = url.trim();
-  if (!trimmed || hasControlChar(trimmed)) return false;
+  if (!trimmed || trimmed.includes('\\') || hasControlChar(trimmed)) return false;
   try {
     const parsed = new URL(trimmed, baseOrigin);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
@@ -441,7 +441,7 @@ export function initMomentPublishModal() {
     });
     const normalizedMedia = safeMedia.map((item) => ({
       type: item.type,
-      url: item.url,
+      url: item.url.trim(),
       originType: item.originType,
     }));
     // 幂等键基于实际提交的归一化载荷；原始 snapshotDraft() 单独保留用于成功后保护并发编辑。

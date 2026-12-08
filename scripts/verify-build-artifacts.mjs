@@ -343,13 +343,34 @@ function verifyBundledAssetDirectory(packageVersion) {
   const files = walk(bundledDir);
   if (!files.length) return;
 
-  const corpus = [
-    ...walk("templates/assets/css").filter((f) => f.endsWith(".css")),
-    ...walk("templates/assets/js").filter((f) => f.endsWith(".js")),
-    ...walk("templates").filter((f) => f.endsWith(".html") && !f.startsWith("templates/assets/")),
-  ]
-    .map((f) => read(f))
-    .join("\n");
+  const referenced = new Set();
+  for (const cssFile of walk("templates/assets/css").filter((f) => f.endsWith(".css"))) {
+    const css = read(cssFile);
+    const dir = path.posix.dirname(cssFile);
+    for (const [, rawUrl] of css.matchAll(/url\(\s*["']?([^"')?#]+)(?:[?#][^"')]+)?["']?\s*\)/g)) {
+      if (rawUrl.startsWith("data:") || /^https?:\/\//i.test(rawUrl)) continue;
+      const resolved = rawUrl.startsWith("/")
+        ? path.posix.normalize(`templates${rawUrl.replace(/^\/themes\/theme-sky-blog-1/, "")}`)
+        : path.posix.normalize(path.posix.join(dir, rawUrl));
+      referenced.add(resolved);
+    }
+  }
+  for (const jsFile of walk("templates/assets/js").filter((f) => f.endsWith(".js"))) {
+    const js = read(jsFile);
+    const dir = path.posix.dirname(jsFile);
+    for (const [, rawRef] of js.matchAll(/["']([^"'?#]*\/assets\/[^"'?#]+)(?:[?#][^"']*)?["']/g)) {
+      const resolved = rawRef.startsWith("/")
+        ? path.posix.normalize(`templates${rawRef.replace(/^\/themes\/theme-sky-blog-1/, "")}`)
+        : path.posix.normalize(path.posix.join(dir, rawRef));
+      referenced.add(resolved);
+    }
+  }
+  for (const tplFile of walk("templates").filter((f) => f.endsWith(".html") && !f.startsWith("templates/assets/"))) {
+    const html = read(tplFile);
+    for (const [, rawRef] of html.matchAll(/(\/assets\/assets\/[A-Za-z0-9_./-]+)/g)) {
+      referenced.add(path.posix.normalize(`templates${rawRef}`));
+    }
+  }
 
   const versionedAssetRe = /-(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)\.[A-Za-z0-9]+$/;
   for (const file of files) {
@@ -358,7 +379,7 @@ function verifyBundledAssetDirectory(packageVersion) {
     if (match && packageVersion && match[1] !== packageVersion) {
       failures.push(`发现过期版本化静态素材：${file}（期望版本 ${packageVersion}）`);
     }
-    if (!corpus.includes(name)) {
+    if (!referenced.has(file)) {
       failures.push(`发现未被引用的打包静态素材：${file}`);
     }
   }

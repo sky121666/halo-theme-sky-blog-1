@@ -229,8 +229,7 @@
           aria-labelledby="home-tab-site"
           tabindex="0"
           x-show="tab === 'site'"
-          th:with="canReuseRoutePosts = ${posts != null and posts.page == 1 and posts.size == postCount},
-                   sitePosts = ${canReuseRoutePosts ? posts : postFinder.list({page: 1, size: postCount})}"
+          th:with="sitePosts = ${postFinder.list({page: 1, size: postCount})}"
         >
           <th:block th:replace="~{modules/categories/post-list :: render('index', ${sitePosts}, null)}" />
           <div class="mt-10 text-center">

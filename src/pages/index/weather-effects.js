@@ -187,7 +187,7 @@ function renderStars(effectLayer, count, isDim = false) {
   }
 }
 
-function renderNightSceneBase(effectLayer) {
+function renderNightSceneBase(effectLayer, reducedMotion = false) {
   const sceneContainer = document.createElement("div");
   sceneContainer.className = "night-scene-container";
   sceneContainer.id = "night-scene";
@@ -222,6 +222,7 @@ function renderNightSceneBase(effectLayer) {
   }
 
   effectLayer.appendChild(sceneContainer);
+  if (reducedMotion) return;
 
   const createEyes = () => {
     if (document.hidden || !sceneContainer.isConnected) return;
@@ -255,9 +256,9 @@ function renderNightSceneBase(effectLayer) {
   };
 }
 
-function renderCloudy(effectLayer, state, isNight) {
+function renderCloudy(effectLayer, state, isNight, reducedMotion = false) {
   if (isNight) {
-    renderNightSceneBase(effectLayer);
+    renderNightSceneBase(effectLayer, reducedMotion);
     renderStars(effectLayer, 30, true);
     renderMoon(effectLayer, true);
   } else {
@@ -270,13 +271,13 @@ function renderCloudy(effectLayer, state, isNight) {
   }
 }
 
-function renderNightClear(effectLayer) {
-  renderNightSceneBase(effectLayer);
+function renderNightClear(effectLayer, reducedMotion = false) {
+  renderNightSceneBase(effectLayer, reducedMotion);
   renderStars(effectLayer, 50, true);
   renderMoon(effectLayer, false);
 }
 
-function renderFoggy(effectLayer) {
+function renderFoggy(effectLayer, reducedMotion = false) {
   const sceneContainer = document.createElement("div");
   sceneContainer.className = "mist-scene-container";
   sceneContainer.id = "mist-scene";
@@ -307,6 +308,7 @@ function renderFoggy(effectLayer) {
   });
 
   effectLayer.appendChild(sceneContainer);
+  if (reducedMotion) return;
 
   const createFogPuff = () => {
     if (document.hidden || !sceneContainer.isConnected) return;
@@ -394,7 +396,7 @@ function buildCartoonMeadowScene(groundProps) {
   groundProps.appendChild(lamp);
 }
 
-function renderRainSystem(container, effectLayer, state, isStormy) {
+function renderRainSystem(container, effectLayer, state, isStormy, reducedMotion = false) {
   for (let i = 0; i < (isStormy ? 8 : 5); i++) {
     createCartoonCloud(effectLayer, state, true);
   }
@@ -544,6 +546,15 @@ function renderRainSystem(container, effectLayer, state, isStormy) {
   }
 
   for (let i = 0; i < config.count; i++) drops.push(new Drop(true));
+
+  if (reducedMotion) {
+    container.classList.remove("weather-shake");
+    flashOverlay.style.opacity = "0";
+    ctxRain.clearRect(0, 0, w, h);
+    drops.forEach((d) => d.draw());
+    window.removeEventListener("resize", handleResize);
+    return;
+  }
 
   function drawLightningBolt() {
     ctxLight.clearRect(0, 0, w, h);
@@ -755,8 +766,13 @@ export function mountWeatherBackground() {
     WTLogger.info("无缓存，使用默认天气", state.type);
   }
 
+  const reducedMotionQuery =
+    typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
   function renderEffect() {
+    const reducedMotion = reducedMotionQuery?.matches === true;
     Array.from(effectLayer.children).forEach((child) => child._cleanup?.());
+    container.classList.remove("weather-shake");
     effectLayer.innerHTML = "";
 
     const weatherEffect = container.querySelector(".weather-effect");
@@ -776,25 +792,25 @@ export function mountWeatherBackground() {
         renderSunny(effectLayer);
         break;
       case "cloudy":
-        renderCloudy(effectLayer, state, false);
+        renderCloudy(effectLayer, state, false, reducedMotion);
         break;
       case "night-clear":
-        renderNightClear(effectLayer);
+        renderNightClear(effectLayer, reducedMotion);
         break;
       case "night-cloudy":
-        renderCloudy(effectLayer, state, true);
+        renderCloudy(effectLayer, state, true, reducedMotion);
         break;
       case "foggy":
-        renderFoggy(effectLayer);
+        renderFoggy(effectLayer, reducedMotion);
         break;
       case "rainy":
-        renderRainSystem(container, effectLayer, state, false);
+        renderRainSystem(container, effectLayer, state, false, reducedMotion);
         break;
       case "snowy":
         renderSnowy(effectLayer, state);
         break;
       case "stormy":
-        renderRainSystem(container, effectLayer, state, true);
+        renderRainSystem(container, effectLayer, state, true, reducedMotion);
         break;
     }
 
@@ -806,6 +822,15 @@ export function mountWeatherBackground() {
   loadInitialWeather();
   renderEffect();
   const cleanupScrollListener = setupScrollListener(container);
+
+  const onMotionChange = () => renderEffect();
+  if (reducedMotionQuery) {
+    if (typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", onMotionChange);
+    } else if (typeof reducedMotionQuery.addListener === "function") {
+      reducedMotionQuery.addListener(onMotionChange);
+    }
+  }
 
   const weatherHandler = (event) => {
     const newBg = event.detail?.weatherBg;
@@ -825,7 +850,15 @@ export function mountWeatherBackground() {
   return () => {
     WTLogger.info("执行 weather-effects cleanup");
     window.removeEventListener("sky-weather-updated", weatherHandler);
+    if (reducedMotionQuery) {
+      if (typeof reducedMotionQuery.removeEventListener === "function") {
+        reducedMotionQuery.removeEventListener("change", onMotionChange);
+      } else if (typeof reducedMotionQuery.removeListener === "function") {
+        reducedMotionQuery.removeListener(onMotionChange);
+      }
+    }
     cleanupScrollListener?.();
+    container.classList.remove("weather-shake");
     Array.from(effectLayer.children).forEach((child) => child._cleanup?.());
   };
 }

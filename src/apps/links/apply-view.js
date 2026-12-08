@@ -363,7 +363,7 @@ export function createLinksApplyController({
       }
     } catch (error) {
       if (!ownsRequest()) return;
-      const failure = resolveTaskError(error, task.signal);
+      const failure = resolveTaskError(error, task);
       if (failure?.name === "AbortError") return;
       applyIdentificationStatus(`${formatMetadataFailure(failure)}，可重试或手动填写。`, "error");
     } finally {
@@ -450,7 +450,7 @@ export function createLinksApplyController({
         completeApplication(form, values, "pending");
       } catch (error) {
         if (signal.aborted) return;
-        const failure = resolveTaskError(error, task.signal);
+        const failure = resolveTaskError(error, task);
         invalidCaptcha = failure?.type === "invalid-link-application-captcha";
         if (invalidCaptcha) {
           applyStatus("");

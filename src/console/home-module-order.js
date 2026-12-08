@@ -1,5 +1,5 @@
-import { getNode } from "@formkit/core";
-import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { getNode, stopWatch, watchRegistry } from "@formkit/core";
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { keepControlVisible } from "./settings-order.js";
 
 export default defineComponent({
@@ -13,38 +13,49 @@ export default defineComponent({
     const options = computed(() => props.options || []);
     let boundNode;
     let disabledReceipt;
+    let registryReceipt;
 
-    function unbindNode() {
+    function readDisabled(node) {
+      return node?.props?.disabled === true || node?.context?.disabled === true;
+    }
+
+    function bindNode(node) {
+      if (boundNode === node) {
+        disabled.value = readDisabled(node);
+        return;
+      }
       if (boundNode && disabledReceipt && typeof boundNode.off === "function") {
         boundNode.off(disabledReceipt);
       }
-      boundNode = undefined;
+      boundNode = node;
       disabledReceipt = undefined;
-    }
-
-    function readDisabled(node) {
-      return node?.context?.disabled === true || node?.props?.disabled === true;
-    }
-
-    function bindFieldNode(fieldId) {
-      unbindNode();
-      const node = fieldId ? getNode(fieldId) : undefined;
       disabled.value = readDisabled(node);
       if (node && typeof node.on === "function") {
-        boundNode = node;
-        disabledReceipt = node.on("prop:disabled", () => {
-          disabled.value = readDisabled(node);
+        disabledReceipt = node.on("prop:disabled", (event) => {
+          disabled.value = typeof event?.payload === "boolean" ? event.payload : readDisabled(node);
         });
       }
     }
 
-    watch(() => props.fieldId, bindFieldNode, { immediate: true });
-    onMounted(() => {
-      if (!boundNode && props.fieldId) {
-        void nextTick(() => bindFieldNode(props.fieldId));
+    function stopWatchingField() {
+      if (registryReceipt !== undefined) {
+        stopWatch(registryReceipt);
+        registryReceipt = undefined;
       }
-    });
-    onBeforeUnmount(unbindNode);
+      bindNode(undefined);
+    }
+
+    watch(
+      () => props.fieldId,
+      (fieldId) => {
+        stopWatchingField();
+        if (!fieldId) return;
+        registryReceipt = watchRegistry(fieldId, (event) => bindNode(event.payload));
+        bindNode(getNode(fieldId));
+      },
+      { immediate: true },
+    );
+    onBeforeUnmount(stopWatchingField);
 
     const labels = computed(() => new Map(options.value.map(({ value, label }) => [value, label])));
     const selected = computed(() => {
@@ -57,7 +68,7 @@ export default defineComponent({
 
     function update(order, index, control) {
       const field = getNode(props.fieldId);
-      if (!boundNode && field) bindFieldNode(props.fieldId);
+      if (boundNode !== field) bindNode(field);
       if (!field || disabled.value || readDisabled(field)) return;
       void field.input(order, false);
       void nextTick(() => {

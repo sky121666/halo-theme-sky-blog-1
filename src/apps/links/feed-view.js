@@ -128,12 +128,12 @@ export function createLinksFeedController({
     feed.controller = controller;
     const generation = ++feed.generation;
     const append = !replace;
-    const isCurrent = () => {
+    const isCurrentRequest = () => {
       const current = activeFeedRequest();
       return (
         generation === feed.generation &&
         !signal.aborted &&
-        !task.signal.aborted &&
+        !controller.signal.aborted &&
         current &&
         feedKey(current) === key
       );
@@ -178,12 +178,14 @@ export function createLinksFeedController({
         headers: { Accept: "application/json" },
         signal: task.signal,
       });
-      if (!isCurrent()) return;
+      if (!isCurrentRequest()) return;
+      if (task.isTimedOut()) throw task.timeoutError();
       if (!response.ok) throw httpError(response, await responseMessage(response));
       if (!safeJsonResponse(response)) throw httpError(response, "动态接口没有返回 JSON");
       const payload = await response.json();
       const page = normalizeLinkFeedPage(payload);
-      if (!isCurrent()) return;
+      if (!isCurrentRequest()) return;
+      if (task.isTimedOut()) throw task.timeoutError();
       if (payload.hasNext === true && !page.hasNext) throw new Error("动态分页游标缺失，请重试。");
       const nextCursor = JSON.stringify([key, page.nextBeforePublishedAt, page.nextBeforeId]);
       if (page.hasNext && cursors.has(nextCursor)) throw new Error("动态分页游标重复，请重试。");
@@ -217,9 +219,9 @@ export function createLinksFeedController({
       feed.status = feed.items.length || feed.hasNext ? "ready" : "empty";
       feed.message = "";
     } catch (error) {
-      const failure = resolveTaskError(error, task.signal);
+      const failure = resolveTaskError(error, task);
       if (failure?.name === "AbortError") return;
-      if (signal.aborted || generation !== feed.generation) return;
+      if (signal.aborted || controller.signal.aborted || generation !== feed.generation) return;
       feed.status = Number(failure?.status || 0) === 404 ? "disabled" : "error";
       feed.message = formatFeedFailure(failure);
       if (request.protectedMode && [401, 403].includes(Number(failure?.status || 0))) {
