@@ -5,7 +5,7 @@
     th:fragment="fonts"
     th:with="fontConfig=${theme.config.visual.font_settings},
              rawFontCdn=${fontConfig?.font_cdn != null ? #strings.trim(#strings.toString(fontConfig.font_cdn)).replaceAll('/+$', '') : ''},
-             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+(?:/[^\s?#\\]*)?|/(?!/)[^\s?#\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
+             fontCdn=${rawFontCdn.matches('(?i)(?:https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:/[^\s?#\x00-\x1f\x7f\\]*)?|/(?!/)[^\s?#\x00-\x1f\x7f\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
              bodyFont=${fontConfig?.body_font ?: 'font-default'},
              needsBodyFont=${bodyFont == 'font-lxgw-wenkai-bright' or bodyFont == 'font-siyuan-songti'}"
   >
@@ -29,7 +29,7 @@
     th:fragment="index-fonts"
     th:with="fontConfig=${theme.config.visual.font_settings},
              rawFontCdn=${fontConfig?.font_cdn != null ? #strings.trim(#strings.toString(fontConfig.font_cdn)).replaceAll('/+$', '') : ''},
-             fontCdn=${rawFontCdn.matches('(?i)(?:https?://[^/\s?#\\]+(?:/[^\s?#\\]*)?|/(?!/)[^\s?#\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
+             fontCdn=${rawFontCdn.matches('(?i)(?:https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:/[^\s?#\x00-\x1f\x7f\\]*)?|/(?!/)[^\s?#\x00-\x1f\x7f\\]*)') ? rawFontCdn : 'https://cdn.5ee.net/fonts'},
              bodyFont=${fontConfig?.body_font ?: 'font-default'},
              titleSettings=${theme.config.pages.index.title_settings},
              subtitleSettings=${theme.config.pages.index.subtitle_settings},

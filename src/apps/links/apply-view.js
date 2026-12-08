@@ -1,4 +1,3 @@
-import { fetchWithTimeout } from "../../common/js/http.js";
 import { readSubscriptionUrls, requestLinkCaptcha, submitLinkApplication } from "./application.js";
 import { fillApplySubscriptions, saveApplyFields } from "./application-fields.js";
 import {
@@ -59,6 +58,8 @@ export function createLinksApplyController({
     state.captchaId = "";
     const task = createTaskSignal(10000, signal);
     state.captchaController = task.controller;
+    const ownsRequest = () =>
+      !signal.aborted && !task.controller.signal.aborted && state.captchaController === task.controller;
     const image = root.querySelector("[data-apply-captcha-image]");
     const status = root.querySelector("[data-apply-captcha-status]");
     const input = root.querySelector('[name="captchaCode"]');
@@ -71,7 +72,8 @@ export function createLinksApplyController({
     if (status) status.textContent = "正在加载验证码…";
     try {
       const captcha = await requestLinkCaptcha({ signal: task.signal });
-      if (task.signal.aborted) return;
+      if (!ownsRequest()) return;
+      if (task.isTimedOut()) throw task.timeoutError();
       state.captchaId = captcha.challengeId;
       if (image) {
         image.src = captcha.image;
@@ -79,11 +81,17 @@ export function createLinksApplyController({
       }
       if (status) status.textContent = "";
     } catch (error) {
-      if (!signal.aborted && state.captchaController === task.controller) {
-        if (error?.type === "link-application-disabled" || error?.status === 404) {
-          root.dataset.linkApplicationEnabled = "false";
-          renderApplyCapability();
-        } else if (status) status.textContent = "验证码加载失败，请点击换一张重试。";
+      if (!ownsRequest()) return;
+      const failure = resolveTaskError(error, task);
+      if (failure?.name === "AbortError") return;
+      if (failure?.type === "link-application-disabled" || failure?.status === 404) {
+        root.dataset.linkApplicationEnabled = "false";
+        renderApplyCapability();
+      } else if (status) {
+        status.textContent =
+          failure?.name === "TimeoutError"
+            ? "验证码加载超时，请点击换一张重试。"
+            : "验证码加载失败，请点击换一张重试。";
       }
     } finally {
       task.dispose();
@@ -315,17 +323,19 @@ export function createLinksApplyController({
     applyIdentificationStatus("正在识别…", "info", { busy: true });
     const ownsRequest = () =>
       !signal.aborted &&
+      !task.controller.signal.aborted &&
       state.identifyController === task.controller &&
       normalizeHttpUrl(form.elements.url?.value) === url;
     try {
       // A capability lookup failure leaves public/manual identification available.
       if (state.capabilityPromise) await state.capabilityPromise.catch(() => {});
       if (!ownsRequest()) return;
-      if (task.signal.aborted) throw task.signal.reason;
+      if (task.isTimedOut()) throw task.timeoutError();
       let metadata = null;
       if (capabilities.canManage) {
         metadata = await fetchOfficialSiteMetadata(url, task.signal);
         if (!ownsRequest()) return;
+        if (task.isTimedOut()) throw task.timeoutError();
         const status = Number(metadata.detailError?.status || 0);
         if (status === 401 || status === 403) {
           capabilities.canManage = false;
@@ -335,14 +345,16 @@ export function createLinksApplyController({
         }
       }
       if (!hasSiteMetadata(metadata) && !metadata?.rssUrl) {
-        if (task.signal.aborted) throw task.signal.reason;
+        if (task.isTimedOut()) throw task.timeoutError();
         if (metadata && capabilities.canManage && new URL(url).origin !== window.location.origin) {
           throw metadata.detailError || metadata.discoveryError || new Error("未找到站点资料");
         }
         metadata = await fetchPublicSiteMetadata(url, task.signal);
-        if (task.signal.aborted) throw task.signal.reason;
+        if (!ownsRequest()) return;
+        if (task.isTimedOut()) throw task.timeoutError();
       }
       if (!ownsRequest()) return;
+      if (task.isTimedOut()) throw task.timeoutError();
       const assignments = {
         displayName: metadata.title,
         description: metadata.description,
@@ -446,11 +458,13 @@ export function createLinksApplyController({
       let invalidCaptcha = false;
       try {
         await submitLinkApplication(values, state.captchaId, { signal: task.signal });
-        if (signal.aborted) return;
+        if (signal.aborted || task.controller.signal.aborted) return;
+        if (task.isTimedOut()) throw task.timeoutError();
         completeApplication(form, values, "pending");
       } catch (error) {
-        if (signal.aborted) return;
+        if (signal.aborted || task.controller.signal.aborted) return;
         const failure = resolveTaskError(error, task);
+        if (failure?.name === "AbortError") return;
         invalidCaptcha = failure?.type === "invalid-link-application-captcha";
         if (invalidCaptcha) {
           applyStatus("");
@@ -461,7 +475,9 @@ export function createLinksApplyController({
           revealApplyDraft(values);
         } else {
           applyStatus(
-            failure?.name === "TimeoutError" ? "提交超时，请稍后重试。" : failure?.message || "提交失败，请稍后重试。",
+            failure?.name === "TimeoutError"
+              ? "提交超时，申请可能已送达，请先确认申请结果后再重试。"
+              : failure?.message || "提交失败，请稍后重试。",
             "error",
           );
         }
@@ -480,31 +496,33 @@ export function createLinksApplyController({
       return;
     }
     applyStatus("正在添加友链…");
+    const adminTask = createTaskSignal(15000, signal);
     try {
-      const response = await fetchWithTimeout(
-        LINK_CORE_API,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            ...buildCsrfHeaders(),
-          },
-          body: JSON.stringify(buildPluginLinkPayload(values)),
-          signal,
+      const response = await fetch(LINK_CORE_API, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          ...buildCsrfHeaders(),
         },
-        15000,
-      );
+        body: JSON.stringify(buildPluginLinkPayload(values)),
+        signal: adminTask.signal,
+      });
+      if (signal.aborted || adminTask.controller.signal.aborted) return;
+      if (adminTask.isTimedOut()) throw adminTask.timeoutError();
       if (!response.ok) throw httpError(response, await responseMessage(response));
       if (!safeJsonResponse(response)) throw httpError(response, "添加友链接口没有返回 JSON");
       const created = await response.json();
-      if (signal.aborted) return;
+      if (signal.aborted || adminTask.controller.signal.aborted) return;
+      if (adminTask.isTimedOut()) throw adminTask.timeoutError();
       if (!created?.metadata?.name) throw new Error("未获得新友链的保存结果，请到后台确认。");
       completeApplication(form, values, "added");
     } catch (error) {
-      if (signal.aborted) return;
-      const status = Number(error?.status || 0);
+      if (signal.aborted || adminTask.controller.signal.aborted) return;
+      const failure = resolveTaskError(error, adminTask);
+      if (failure?.name === "AbortError") return;
+      const status = Number(failure?.status || 0);
       if (status === 401 || status === 403) {
         capabilities.canManage = false;
         capabilities.canReadFeed = false;
@@ -512,9 +530,9 @@ export function createLinksApplyController({
         if (canSubmitGuestApplication(values.type)) applyStatus("权限已变化，请完成验证码后提交申请。");
         else revealApplyDraft(values);
       } else {
-        const detail = sanitizePlainText(error?.message);
+        const detail = sanitizePlainText(failure?.message);
         applyStatus(
-          error?.name === "TimeoutError"
+          failure?.name === "TimeoutError"
             ? "添加友链超时，记录可能已写入，请先到后台确认后再重试。"
             : status === 409
               ? "该网址或友链已经存在，请选择「更新已有友链」。"
@@ -525,6 +543,7 @@ export function createLinksApplyController({
         );
       }
     } finally {
+      adminTask.dispose();
       state.applyBusy = false;
       if (button) button.disabled = false;
       if (!signal.aborted) renderApplyCapability();

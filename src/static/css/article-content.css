@@ -89,6 +89,8 @@ halo-comment::part(comment-list),
  * ==================================================*/
 @media (prefers-reduced-motion: reduce) {
   :is(#article-content, .sky-rich-content),
+  :is(#article-content, .sky-rich-content)::before,
+  :is(#article-content, .sky-rich-content)::after,
   :is(#article-content, .sky-rich-content) *,
   :is(#article-content, .sky-rich-content) *::before,
   :is(#article-content, .sky-rich-content) *::after {

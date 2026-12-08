@@ -35,10 +35,30 @@ function hasControlChar(value) {
 export function validateUrl(url, baseOrigin = window.location.origin) {
   if (typeof url !== 'string') return false;
   const trimmed = url.trim();
-  if (!trimmed || trimmed.includes('\\') || hasControlChar(trimmed)) return false;
+  if (!trimmed || trimmed.includes('\\') || hasControlChar(trimmed) || trimmed.startsWith('///')) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return false;
+  if (/^[:?#]/.test(trimmed)) return false;
+  if (/^(?:https?:)?\/\//i.test(trimmed)) {
+    const afterSlashes = trimmed.replace(/^(?:https?:)?\/\//i, '');
+    const authority = afterSlashes.split(/[/?#]/, 1)[0];
+    if (
+      !authority ||
+      authority.includes('@') ||
+      !/^(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?$/i.test(
+        authority,
+      )
+    ) {
+      return false;
+    }
+  }
   try {
     const parsed = new URL(trimmed, baseOrigin);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      Boolean(parsed.hostname) &&
+      !parsed.username &&
+      !parsed.password
+    );
   } catch {
     return false;
   }

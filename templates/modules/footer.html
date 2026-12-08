@@ -145,7 +145,7 @@
               <th:block
                 th:each="social : ${theme.config.components.footer.social_settings.social_links}"
                 th:with="rawSocialUrl=${social?.url != null ? #strings.trim(#strings.toString(social.url)) : ''},
-                         safeSocialUrl=${rawSocialUrl.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|mailto:[^\s\\]+)') ? rawSocialUrl : null}"
+                         safeSocialUrl=${rawSocialUrl.matches('(?i)(?:https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\x00-\x1f\x7f\\]*)?|/(?!/)[^\s\x00-\x1f\x7f\\]*|mailto:[^\s\x00-\x1f\x7f\\]+)') ? rawSocialUrl : null}"
               >
                 <a
                   th:if="${safeSocialUrl != null}"
@@ -187,7 +187,7 @@
           <th:block
             th:if="${theme.config.components.footer.copyright_settings.show_legal_links}"
             th:with="rawLegalLinks=${theme.config.components.footer.copyright_settings.legal_links},
-                     validLegalLinks=${rawLegalLinks != null ? rawLegalLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]*)')] : {}}"
+                     validLegalLinks=${rawLegalLinks != null ? rawLegalLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\x00-\x1f\x7f\\]*)?|/(?!/)[^\s\x00-\x1f\x7f\\]*|#[^\s\x00-\x1f\x7f\\]*)')] : {}}"
           >
             <div
               class="text-base-content/65 flex items-center justify-center gap-3 text-xs"
@@ -240,7 +240,7 @@
               <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_icp_info}"
                 th:with="rawIcpUrl=${#strings.trim(#strings.toString(theme.config.components.footer.copyright_settings.icp_url ?: ''))},
-                         safeIcpUrl=${rawIcpUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawIcpUrl : 'https://beian.miit.gov.cn/'}"
+                         safeIcpUrl=${rawIcpUrl.matches('(?i)https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\x00-\x1f\x7f\\]*)?') ? rawIcpUrl : 'https://beian.miit.gov.cn/'}"
               >
                 <a
                   th:href="${safeIcpUrl}"
@@ -278,7 +278,7 @@
               <th:block
                 th:if="${theme.config.components.footer.copyright_settings.show_police_info}"
                 th:with="rawPoliceUrl=${#strings.trim(#strings.toString(theme.config.components.footer.copyright_settings.police_url ?: ''))},
-                         safePoliceUrl=${rawPoliceUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawPoliceUrl : '#'}"
+                         safePoliceUrl=${rawPoliceUrl.matches('(?i)https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\x00-\x1f\x7f\\]*)?') ? rawPoliceUrl : '#'}"
               >
                 <a
                   id="policeRecordLink"
@@ -319,7 +319,7 @@
             <div
               th:if="${theme.config.components.footer.copyright_settings.show_hosting_info}"
               th:with="rawHostingLinks=${theme.config.components.footer.copyright_settings.hosting_links},
-                       validHostingLinks=${rawHostingLinks != null ? rawHostingLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*)')] : {}}"
+                       validHostingLinks=${rawHostingLinks != null ? rawHostingLinks.?[#this != null and url != null and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(?:\.[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)*\.?|\[[0-9a-f:]*:[0-9a-f:.]+\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\x00-\x1f\x7f\\]*)?|/(?!/)[^\s\x00-\x1f\x7f\\]*)')] : {}}"
               class="flex flex-wrap items-center justify-center gap-2"
             >
               <th:block

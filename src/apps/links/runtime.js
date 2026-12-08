@@ -4,7 +4,7 @@
  */
 
 import { createHistoryRecord, updateHistoryRecord } from "swup";
-import { combineSignals, fetchWithTimeout } from "../../common/js/http.js";
+import { combineSignals } from "../../common/js/http.js";
 import { mountApplyAvatar, mountApplyFields } from "./application-fields.js";
 import { createLinksApplyController } from "./apply-view.js";
 import { gatherRouteContext, readFeedSources, readLinkCatalog, readPrefetchedFeed } from "./catalog.js";
@@ -445,20 +445,21 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     const status = root.querySelector("[data-links-ai-status]");
     if (!status || !capabilities.canManage || state.aiStatusResolved) return;
     state.aiStatusResolved = true;
+    const task = createTaskSignal(10000, signal);
     try {
-      const response = await fetchWithTimeout(
-        LINK_AI_STATUS_API,
-        {
-          credentials: "same-origin",
-          cache: "no-store",
-          headers: { Accept: "application/json" },
-          signal,
-        },
-        10000,
-      );
+      const response = await fetch(LINK_AI_STATUS_API, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: task.signal,
+      });
+      if (signal.aborted || task.controller.signal.aborted) return;
+      if (task.isTimedOut()) throw task.timeoutError();
       if (!response.ok || !safeJsonResponse(response)) return;
       const payload = await response.json();
-      if (signal.aborted || !capabilities.canManage || !payload?.commentApplicationRecognitionEnabled) return;
+      if (signal.aborted || task.controller.signal.aborted) return;
+      if (task.isTimedOut()) throw task.timeoutError();
+      if (!capabilities.canManage || !payload?.commentApplicationRecognitionEnabled) return;
       const copy = root.querySelector("[data-links-ai-status-copy]");
       if (copy) {
         copy.textContent = payload.commentApplicationRecognitionOperational
@@ -467,14 +468,17 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       }
       status.hidden = false;
     } catch (error) {
-      if (error?.name !== "AbortError") state.aiStatusResolved = false;
+      const failure = resolveTaskError(error, task);
+      if (failure?.name !== "AbortError") state.aiStatusResolved = false;
+    } finally {
+      task.dispose();
     }
   }
 
   async function resolveCapabilities() {
     if (state.capabilityPromise) return state.capabilityPromise;
     let currentTask;
-    state.capabilityPromise = (async () => {
+    const promise = (async () => {
       const task = createTaskSignal(6000, signal);
       currentTask = task;
       try {
@@ -484,10 +488,14 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
           headers: { Accept: "application/json" },
           signal: task.signal,
         });
+        if (signal.aborted) return null;
+        if (task.isTimedOut()) throw task.timeoutError();
         if (userResponse.status === 401 || userResponse.status === 403 || userResponse.redirected) return null;
         if (!userResponse.ok) throw httpError(userResponse, await responseMessage(userResponse));
         if (!safeJsonResponse(userResponse)) throw httpError(userResponse, "当前用户接口没有返回 JSON");
         const payload = await userResponse.json();
+        if (signal.aborted) return null;
+        if (task.isTimedOut()) throw task.timeoutError();
         const user = payload?.user || payload;
         const username = stringValue(user?.metadata?.name);
         if (!username || username === "anonymousUser" || user?.spec?.disabled === true) return null;
@@ -501,16 +509,23 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
           headers: { Accept: "application/json" },
           signal: task.signal,
         });
+        if (signal.aborted) return null;
+        if (task.isTimedOut()) throw task.timeoutError();
         if (!permissionResponse.ok) throw httpError(permissionResponse, await responseMessage(permissionResponse));
         if (!safeJsonResponse(permissionResponse)) throw httpError(permissionResponse, "权限接口没有返回 JSON");
-        return normalizeLinkCapabilities(await permissionResponse.json(), user);
+        const permissions = await permissionResponse.json();
+        if (signal.aborted) return null;
+        if (task.isTimedOut()) throw task.timeoutError();
+        return normalizeLinkCapabilities(permissions, user);
       } finally {
         task.dispose();
       }
     })();
+    state.capabilityPromise = promise;
     try {
-      const result = await state.capabilityPromise;
-      if (signal.aborted) return;
+      const result = await promise;
+      if (signal.aborted || state.capabilityPromise !== promise) return;
+      if (currentTask?.isTimedOut()) throw currentTask.timeoutError();
       if (!result?.canReadFeed || result.username !== capabilities.username) {
         state.feedDetails.clear();
         state.autoMarked.clear();

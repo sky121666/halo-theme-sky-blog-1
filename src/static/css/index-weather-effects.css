@@ -1596,10 +1596,14 @@
 /* 减少动态效果（覆盖天气根节点抖动、特效层后代及伪元素闪烁） */
 @media (prefers-reduced-motion: reduce) {
   #weather-effect-root,
+  #weather-effect-root::before,
+  #weather-effect-root::after,
   #weather-effect-root *,
   #weather-effect-root *::before,
   #weather-effect-root *::after,
   :is(.weather-effect, .weather-effect-layer),
+  :is(.weather-effect, .weather-effect-layer)::before,
+  :is(.weather-effect, .weather-effect-layer)::after,
   :is(.weather-effect, .weather-effect-layer) *,
   :is(.weather-effect, .weather-effect-layer) *::before,
   :is(.weather-effect, .weather-effect-layer) *::after {

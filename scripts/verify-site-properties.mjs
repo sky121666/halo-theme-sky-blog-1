@@ -58,16 +58,15 @@ function hasStaticModifier(node) {
   return Boolean(ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword));
 }
 
-function isGlobalScopedIdent(expr, allowedNames) {
-  const node = unwrapExpr(expr);
-  if (!node) return false;
-  if (ts.isIdentifier(node)) return allowedNames.has(node.text);
-  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-    const base = unwrapExpr(node.expression);
-    const prop = staticPropName(node);
-    return Boolean(prop && allowedNames.has(prop) && base && ts.isIdentifier(base) && GLOBAL_ROOTS.has(base.text));
+function propertyKeyText(nameNode) {
+  if (!nameNode) return null;
+  if (ts.isIdentifier(nameNode)) return nameNode.text;
+  if (ts.isStringLiteral(nameNode) || ts.isNoSubstitutionTemplateLiteral(nameNode)) return nameNode.text;
+  if (ts.isComputedPropertyName(nameNode)) {
+    const inner = unwrapExpr(nameNode.expression);
+    if (inner && (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner))) return inner.text;
   }
-  return false;
+  return null;
 }
 
 function isTypeOnlyPosition(node) {
@@ -138,48 +137,263 @@ function isProtectedByTryCatch(node) {
   return false;
 }
 
-function collectDestructuredAliases(pattern, allowedNames, out) {
-  if (!ts.isObjectBindingPattern(pattern)) return;
-  for (const el of pattern.elements) {
-    const key = el.propertyName
-      ? ts.isIdentifier(el.propertyName)
-        ? el.propertyName.text
-        : ts.isStringLiteral(el.propertyName) || ts.isNoSubstitutionTemplateLiteral(el.propertyName)
-          ? el.propertyName.text
-          : null
-      : ts.isIdentifier(el.name)
-        ? el.name.text
-        : null;
-    if (key && allowedNames.has(key) && ts.isIdentifier(el.name)) {
-      out.add(el.name.text);
+function analyzeLexicalAliases(sf) {
+  let nextSym = 1;
+  const nodeScope = new WeakMap();
+  const declSym = new WeakMap();
+  const refSym = new WeakMap();
+  const makeScope = (parent, isFn) => ({ parent, isFn, bindings: new Map() });
+  const nearestFn = (scope) => {
+    let cur = scope;
+    while (cur && !cur.isFn) cur = cur.parent;
+    return cur || scope;
+  };
+  const declare = (scope, name, isVar) => {
+    const target = isVar ? nearestFn(scope) : scope;
+    if (target.bindings.has(name)) return target.bindings.get(name);
+    const id = nextSym++;
+    target.bindings.set(name, id);
+    return id;
+  };
+  const declareBinding = (scope, nameNode, isVar) => {
+    if (!nameNode) return;
+    if (ts.isIdentifier(nameNode)) {
+      declSym.set(nameNode, declare(scope, nameNode.text, isVar));
+    } else if (ts.isObjectBindingPattern(nameNode) || ts.isArrayBindingPattern(nameNode)) {
+      for (const el of nameNode.elements) {
+        if (!ts.isOmittedExpression(el)) declareBinding(scope, el.name, isVar);
+      }
+    }
+  };
+  const rootScope = makeScope(null, true);
+  nodeScope.set(sf, rootScope);
+
+  const buildScopes = (node, scope) => {
+    let inner = scope;
+    if (ts.isFunctionLike(node)) {
+      if (ts.isFunctionDeclaration(node) && node.name) {
+        declSym.set(node.name, declare(scope, node.name.text, false));
+      }
+      inner = makeScope(scope, true);
+      nodeScope.set(node, inner);
+      if (ts.isFunctionExpression(node) && node.name) {
+        declSym.set(node.name, declare(inner, node.name.text, false));
+      }
+      for (const param of node.parameters) declareBinding(inner, param.name, false);
+    } else if (ts.isClassDeclaration(node) && node.name) {
+      declSym.set(node.name, declare(scope, node.name.text, false));
+    } else if (ts.isClassExpression(node) && node.name) {
+      inner = makeScope(scope, false);
+      nodeScope.set(node, inner);
+      declSym.set(node.name, declare(inner, node.name.text, false));
+    } else if (ts.isCatchClause(node)) {
+      inner = makeScope(scope, false);
+      nodeScope.set(node, inner);
+      if (node.variableDeclaration) declareBinding(inner, node.variableDeclaration.name, false);
+    } else if (
+      ts.isBlock(node) ||
+      ts.isModuleBlock(node) ||
+      ts.isCaseBlock(node) ||
+      ts.isForStatement(node) ||
+      ts.isForInStatement(node) ||
+      ts.isForOfStatement(node) ||
+      ts.isClassStaticBlockDeclaration(node)
+    ) {
+      inner = makeScope(scope, ts.isClassStaticBlockDeclaration(node));
+      nodeScope.set(node, inner);
+    } else if (ts.isVariableDeclarationList(node)) {
+      const blockFlags =
+        ts.NodeFlags.Let | ts.NodeFlags.Const | ts.NodeFlags.Using | ts.NodeFlags.AwaitUsing;
+      const isVar = (node.flags & blockFlags) === 0;
+      for (const decl of node.declarations) declareBinding(scope, decl.name, isVar);
+    } else if (ts.isImportClause(node)) {
+      if (node.name) declSym.set(node.name, declare(scope, node.name.text, false));
+      if (node.namedBindings) {
+        if (ts.isNamespaceImport(node.namedBindings)) {
+          declSym.set(node.namedBindings.name, declare(scope, node.namedBindings.name.text, false));
+        } else if (ts.isNamedImports(node.namedBindings)) {
+          for (const spec of node.namedBindings.elements) {
+            declSym.set(spec.name, declare(scope, spec.name.text, false));
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, (child) => buildScopes(child, inner));
+  };
+  buildScopes(sf, rootScope);
+
+  const lookup = (scope, name) => {
+    let cur = scope;
+    while (cur) {
+      if (cur.bindings.has(name)) return cur.bindings.get(name);
+      cur = cur.parent;
+    }
+    return null;
+  };
+  const resolveRefs = (node, scope) => {
+    const active = nodeScope.get(node) || scope;
+    if (ts.isIdentifier(node)) refSym.set(node, lookup(active, node.text));
+    ts.forEachChild(node, (child) => resolveRefs(child, active));
+  };
+  resolveRefs(sf, rootScope);
+
+  const tainted = {
+    global: new Set(),
+    storage: new Set(),
+    json: new Set(),
+    jsonParse: new Set(),
+  };
+  const addTaint = (sym, kind) => {
+    if (sym == null || tainted[kind].has(sym)) return false;
+    tainted[kind].add(sym);
+    return true;
+  };
+  const classifyProp = (baseKinds, prop) => {
+    const out = new Set();
+    if (!prop) return out;
+    if (baseKinds.has("global")) {
+      if (GLOBAL_ROOTS.has(prop)) out.add("global");
+      if (STORAGE_ROOTS.has(prop)) out.add("storage");
+      if (JSON_ROOTS.has(prop)) out.add("json");
+    }
+    if (baseKinds.has("json") && prop === "parse") out.add("jsonParse");
+    return out;
+  };
+  const classifyExpr = (expr) => {
+    const out = new Set();
+    const node = unwrapExpr(expr);
+    if (!node) return out;
+    if (ts.isIdentifier(node)) {
+      const sym = refSym.get(node) ?? null;
+      if (sym == null) {
+        if (GLOBAL_ROOTS.has(node.text)) out.add("global");
+        if (STORAGE_ROOTS.has(node.text)) out.add("storage");
+        if (JSON_ROOTS.has(node.text)) out.add("json");
+      } else {
+        for (const kind of Object.keys(tainted)) {
+          if (tainted[kind].has(sym)) out.add(kind);
+        }
+      }
+      return out;
+    }
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      return classifyProp(classifyExpr(node.expression), staticPropName(node));
+    }
+    if (ts.isConditionalExpression(node)) {
+      for (const k of classifyExpr(node.whenTrue)) out.add(k);
+      for (const k of classifyExpr(node.whenFalse)) out.add(k);
+      return out;
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken) {
+        for (const k of classifyExpr(node.left)) out.add(k);
+        for (const k of classifyExpr(node.right)) out.add(k);
+      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken || op === ts.SyntaxKind.CommaToken) {
+        for (const k of classifyExpr(node.right)) out.add(k);
+      } else if (op === ts.SyntaxKind.EqualsToken) {
+        for (const k of classifyExpr(node.right)) out.add(k);
+      }
+      return out;
+    }
+    return out;
+  };
+
+  const assignments = [];
+  const collectAssignments = (node) => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      assignments.push({ target: node.name, source: node.initializer, isDecl: true });
+    } else if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      assignments.push({ target: unwrapExpr(node.left), source: node.right, isDecl: false });
+    }
+    ts.forEachChild(node, collectAssignments);
+  };
+  collectAssignments(sf);
+
+  const propagatePattern = (target, kinds, isDecl) => {
+    let changed = false;
+    if (!target || kinds.size === 0) return false;
+    const node = isDecl ? target : unwrapExpr(target);
+    if (!node) return false;
+    if (ts.isIdentifier(node)) {
+      const sym = isDecl ? (declSym.get(node) ?? null) : (refSym.get(node) ?? null);
+      for (const k of kinds) {
+        if (addTaint(sym, k)) changed = true;
+      }
+      return changed;
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && !isDecl) {
+      if (propagatePattern(node.left, kinds, false)) changed = true;
+      if (propagatePattern(node.left, classifyExpr(node.right), false)) changed = true;
+      return changed;
+    }
+    if (ts.isObjectBindingPattern(node)) {
+      for (const el of node.elements) {
+        const key = el.propertyName ? propertyKeyText(el.propertyName) : ts.isIdentifier(el.name) ? el.name.text : null;
+        const propKinds = classifyProp(kinds, key);
+        if (propagatePattern(el.name, propKinds, true)) changed = true;
+        if (el.initializer && propagatePattern(el.name, classifyExpr(el.initializer), true)) changed = true;
+      }
+      return changed;
+    }
+    if (ts.isObjectLiteralExpression(node) && !isDecl) {
+      for (const prop of node.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          const key = propertyKeyText(prop.name);
+          if (propagatePattern(prop.initializer, classifyProp(kinds, key), false)) changed = true;
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          const key = prop.name.text;
+          if (propagatePattern(prop.name, classifyProp(kinds, key), false)) changed = true;
+          if (
+            prop.objectAssignmentInitializer &&
+            propagatePattern(prop.name, classifyExpr(prop.objectAssignmentInitializer), false)
+          ) {
+            changed = true;
+          }
+        }
+      }
+    }
+    return changed;
+  };
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const { target, source, isDecl } of assignments) {
+      if (propagatePattern(target, classifyExpr(source), isDecl)) changed = true;
     }
   }
+
+  return { refSym, classifyExpr, classifyProp };
+}
+
+function destructuresStorage(pattern, sourceKinds, classifyProp) {
+  if (!pattern || sourceKinds.size === 0) return false;
+  if (ts.isObjectBindingPattern(pattern)) {
+    for (const el of pattern.elements) {
+      const key = el.propertyName ? propertyKeyText(el.propertyName) : ts.isIdentifier(el.name) ? el.name.text : null;
+      const next = classifyProp(sourceKinds, key);
+      if (next.has("storage") || destructuresStorage(el.name, next, classifyProp)) return true;
+    }
+  } else if (ts.isObjectLiteralExpression(pattern)) {
+    for (const prop of pattern.properties) {
+      if (ts.isPropertyAssignment(prop)) {
+        const next = classifyProp(sourceKinds, propertyKeyText(prop.name));
+        const sub = unwrapExpr(prop.initializer);
+        const inner =
+          sub && ts.isBinaryExpression(sub) && sub.operatorToken.kind === ts.SyntaxKind.EqualsToken ? sub.left : sub;
+        if (next.has("storage") || destructuresStorage(inner, next, classifyProp)) return true;
+      } else if (ts.isShorthandPropertyAssignment(prop)) {
+        if (classifyProp(sourceKinds, prop.name.text).has("storage")) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function findUnguardedStorageAccesses(filePath, text) {
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindFor(filePath));
-  const aliases = new Set();
-  const collectAliases = (node) => {
-    if (ts.isVariableDeclaration(node) && node.initializer) {
-      if (ts.isIdentifier(node.name) && isGlobalScopedIdent(node.initializer, STORAGE_ROOTS)) {
-        aliases.add(node.name.text);
-      } else if (ts.isObjectBindingPattern(node.name)) {
-        const init = unwrapExpr(node.initializer);
-        if (init && ts.isIdentifier(init) && GLOBAL_ROOTS.has(init.text)) {
-          collectDestructuredAliases(node.name, STORAGE_ROOTS, aliases);
-        }
-      }
-    } else if (
-      ts.isBinaryExpression(node) &&
-      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-      ts.isIdentifier(unwrapExpr(node.left)) &&
-      isGlobalScopedIdent(node.right, STORAGE_ROOTS)
-    ) {
-      aliases.add(unwrapExpr(node.left).text);
-    }
-    ts.forEachChild(node, collectAliases);
-  };
-  collectAliases(sf);
+  const { refSym, classifyExpr, classifyProp } = analyzeLexicalAliases(sf);
 
   const lines = new Set();
   const record = (node) => {
@@ -188,24 +402,31 @@ function findUnguardedStorageAccesses(filePath, text) {
     }
   };
   const visit = (node) => {
-    if (ts.isIdentifier(node) && STORAGE_ROOTS.has(node.text) && !isDeclarationOrNonValueIdent(node)) {
-      record(node);
-    } else if (
-      (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) &&
-      isGlobalScopedIdent(node, STORAGE_ROOTS)
+    if (
+      ts.isIdentifier(node) &&
+      STORAGE_ROOTS.has(node.text) &&
+      !isDeclarationOrNonValueIdent(node) &&
+      (refSym.get(node) ?? null) === null
     ) {
       record(node);
-    } else if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
-      const init = unwrapExpr(node.initializer);
-      if (init && ts.isIdentifier(init) && GLOBAL_ROOTS.has(init.text)) {
-        const picked = new Set();
-        collectDestructuredAliases(node.name, STORAGE_ROOTS, picked);
-        if (picked.size > 0) record(node);
-      }
     } else if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      const base = unwrapExpr(node.expression);
-      if (base && ts.isIdentifier(base) && aliases.has(base.text)) {
+      const baseKinds = classifyExpr(node.expression);
+      const prop = staticPropName(node);
+      if (baseKinds.has("storage") || (baseKinds.has("global") && prop && STORAGE_ROOTS.has(prop))) {
         record(node);
+      }
+    } else if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
+      const srcKinds = classifyExpr(node.initializer);
+      if (srcKinds.has("storage") || destructuresStorage(node.name, srcKinds, classifyProp)) {
+        record(node);
+      }
+    } else if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const lhs = unwrapExpr(node.left);
+      if (lhs && ts.isObjectLiteralExpression(lhs)) {
+        const srcKinds = classifyExpr(node.right);
+        if (srcKinds.has("storage") || destructuresStorage(lhs, srcKinds, classifyProp)) {
+          record(node);
+        }
       }
     }
     ts.forEachChild(node, visit);
@@ -214,43 +435,14 @@ function findUnguardedStorageAccesses(filePath, text) {
   return [...lines].sort((a, b) => a - b);
 }
 
-function isJsonParseExpr(expr) {
-  const node = unwrapExpr(expr);
-  if (!node || (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node))) return false;
-  return staticPropName(node) === "parse" && isGlobalScopedIdent(node.expression, JSON_ROOTS);
-}
-
 function findUnguardedJsonParse(filePath, text) {
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindFor(filePath));
-  const parseAliases = new Set();
-  const collectAliases = (node) => {
-    if (ts.isVariableDeclaration(node) && node.initializer) {
-      if (ts.isIdentifier(node.name) && isJsonParseExpr(node.initializer)) {
-        parseAliases.add(node.name.text);
-      } else if (ts.isObjectBindingPattern(node.name) && isGlobalScopedIdent(node.initializer, JSON_ROOTS)) {
-        collectDestructuredAliases(node.name, new Set(["parse"]), parseAliases);
-      }
-    } else if (
-      ts.isBinaryExpression(node) &&
-      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-      ts.isIdentifier(unwrapExpr(node.left)) &&
-      isJsonParseExpr(node.right)
-    ) {
-      parseAliases.add(unwrapExpr(node.left).text);
-    }
-    ts.forEachChild(node, collectAliases);
-  };
-  collectAliases(sf);
+  const { classifyExpr } = analyzeLexicalAliases(sf);
 
   const lines = new Set();
   const visit = (node) => {
-    if (ts.isCallExpression(node)) {
-      const callee = unwrapExpr(node.expression);
-      const isDirect = isJsonParseExpr(callee);
-      const isAlias = Boolean(callee && ts.isIdentifier(callee) && parseAliases.has(callee.text));
-      if ((isDirect || isAlias) && !isProtectedByTryCatch(node)) {
-        lines.add(sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1);
-      }
+    if (ts.isCallExpression(node) && classifyExpr(node.expression).has("jsonParse") && !isProtectedByTryCatch(node)) {
+      lines.add(sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1);
     }
     ts.forEachChild(node, visit);
   };
@@ -414,6 +606,16 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
     [2],
   );
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "const { localStorage: s } = window;"), [1]);
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "let s; ({ localStorage: s } = window);"), [1]);
+  assert.deepEqual(
+    findUnguardedStorageAccesses("selftest.js", 'let s; try { ({ localStorage: s } = window); } catch {}\ns.getItem("k");'),
+    [2],
+  );
+  assert.deepEqual(
+    findUnguardedStorageAccesses("selftest.js", 'let a, b; try { a = localStorage; } catch {}\nb = a;\nb.getItem("k");'),
+    [3],
+  );
+  assert.deepEqual(findUnguardedStorageAccesses("selftest.js", 'const w = window; w.localStorage.getItem("k");'), [1]);
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "localStorage.clear();"), [1]);
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "localStorage.foo = 1;"), [1]);
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "typeof localStorage;"), [1]);
@@ -422,6 +624,21 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
     [],
   );
   assert.deepEqual(findUnguardedStorageAccesses("selftest.js", "const obj = { localStorage: 1 }; obj.localStorage;"), []);
+  // 跨函数/内层遮蔽的同名参数不得误报
+  assert.deepEqual(
+    findUnguardedStorageAccesses(
+      "selftest.js",
+      "function a() { try { const s = localStorage; s.getItem('k'); } catch {} }\nfunction b(s) { s.getItem('k'); }",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    findUnguardedStorageAccesses(
+      "selftest.js",
+      "let s; try { s = localStorage; } catch {}\n{ const s = obj; s.getItem('k'); }",
+    ),
+    [],
+  );
 
   for (const file of jsFiles) {
     const text = readFileSync(file, "utf8");
@@ -568,8 +785,19 @@ test("SITE-PBT 10. 无障碍 (img alt / button type)、JSON.parse 容错、资�
   assert.deepEqual(findUnguardedJsonParse("selftest.js", 'globalThis["JSON"]["parse"](x);'), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "window?.JSON?.parse(x);"), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "const { parse } = JSON;\nparse(x);"), [2]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "let parse; ({ parse } = JSON);\nparse(x);"), [2]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", "const p1 = JSON.parse; const p2 = p1;\np2(x);"), [2]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", 'const { JSON: { parse: p } } = window;\np(x);'), [2]);
+  assert.deepEqual(findUnguardedJsonParse("selftest.js", 'const J = window.JSON; J["parse"](x);'), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { x = JSON.parse('{}'); } } catch {}"), [1]);
   assert.deepEqual(findUnguardedJsonParse("selftest.js", "try { class C { static x = JSON.parse('{}'); } } catch {}"), []);
+  assert.deepEqual(
+    findUnguardedJsonParse(
+      "selftest.js",
+      "function a() { const { parse } = JSON; try { return parse('{}'); } catch { return null; } }\nfunction b(parse) { return parse('{}'); }",
+    ),
+    [],
+  );
 
   for (const file of walk("src", (p) => /\.(js|ts)$/.test(p) && !p.endsWith(".min.js"))) {
     const text = readFileSync(file, "utf8");
@@ -905,7 +1133,7 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.equal(validateMomentUrl("https://example.test/a\\b.png", origin), false);
   assert.equal(validateMomentUrl("\\\\evil.test\\a.png", origin), false);
 
-  // 瞬间多媒体服务端正则回归：兼容空格/相对/协议相对 URL，拒绝危险协议、空主机、反斜杠与控制字符。
+  // 瞬间多媒体服务端与发布端同组验收样例：兼容空格路径/相对/协议相对/IPv6/IDN，拒绝空主机、仅端口、主机空格、/// 与危险协议。
   const momentsMediaHtml = readText("templates/modules/moments/media.html");
   const mediaRegexMatch = momentsMediaHtml.match(/\.matches\('\(\?i\)([^']+)'\)/);
   assert.ok(mediaRegexMatch, "moments/media.html must define (?i) URL allowlist regex");
@@ -915,20 +1143,38 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "upload/a.jpg",
     "upload/my photo 1.webp",
     "//cdn.example.com/a.jpg",
+    "//cdn.example.com:8443/a b.jpg",
     "https://cdn.example.com/a b.jpg",
     "HTTP://example.com:8090/v.mp4?t=1#s",
+    "https://localhost:8090/a.png",
+    "https://[::1]:8090/a.png",
+    "https://例子.测试/图 片.webp",
   ]) {
     assert.equal(mediaUrlRe.test(validUrl), true, `moments/media.html should accept ${validUrl}`);
+    assert.equal(validateMomentUrl(validUrl, origin), true, `validateMomentUrl should accept ${validUrl}`);
   }
   for (const badUrl of [
     "javascript:alert(1)",
     "JaVaScRiPt:alert(1)",
     "data:text/html,x",
+    "https:example.com/a.jpg",
     "https://",
+    "https://:443/a.jpg",
+    "https://example.com:/a.jpg",
+    "https://example.com:99999/a.jpg",
+    "https://a b/a.jpg",
     "https:// /a.jpg",
+    "https://user:pass@example.com/a.jpg",
     "https://a\u0007b.com/a.jpg",
+    "https://-bad.example/a.jpg",
+    "https://a..b/a.jpg",
     "//",
+    "//:443/a.jpg",
+    "//a b/a.jpg",
     "///a.jpg",
+    ":foo",
+    "?q=1",
+    "#hash",
     "\\\\evil.test\\a.jpg",
     "https://example.com/a\\b.jpg",
     "/upload/a\u0000b.jpg",
@@ -937,10 +1183,33 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
     "",
   ]) {
     assert.equal(mediaUrlRe.test(badUrl), false, `moments/media.html must reject ${JSON.stringify(badUrl)}`);
+    assert.equal(validateMomentUrl(badUrl, origin), false, `validateMomentUrl must reject ${JSON.stringify(badUrl)}`);
+  }
+
+  // 页脚与字体 CDN 服务端正则回归：拒绝仅含端口/空格/空主机
+  const footerHtml = readText("templates/modules/footer.html");
+  for (const m of footerHtml.matchAll(/\.matches\('\(\?i\)([^']+)'\)/g)) {
+    const re = new RegExp(`^(?:${m[1]})$`, "i");
+    assert.equal(re.test("https://beian.miit.gov.cn/"), true);
+    assert.equal(re.test("https://example.com:443/p"), true);
+    assert.equal(re.test("https://:443/p"), false, `footer regex accepted port-only host: ${m[1]}`);
+    assert.equal(re.test("https://a b/p"), false, `footer regex accepted space in host: ${m[1]}`);
+    assert.equal(re.test("https://"), false);
+  }
+  const fontLoaderHtml = readText("templates/modules/font-loader.html");
+  const fontMatches = [...fontLoaderHtml.matchAll(/\.matches\('\(\?i\)([^']+)'\)/g)];
+  assert.equal(fontMatches.length, 2, "font-loader.html should declare 2 fontCdn allowlists");
+  for (const m of fontMatches) {
+    const re = new RegExp(`^(?:${m[1]})$`, "i");
+    assert.equal(re.test("https://cdn.5ee.net/fonts"), true);
+    assert.equal(re.test("/fonts"), true);
+    assert.equal(re.test("https://:443/fonts"), false);
+    assert.equal(re.test("https://cdn.5ee.net/fonts?v=1"), false);
+    assert.equal(re.test("https://cdn.5ee.net/fonts#x"), false);
+    assert.equal(re.test("///fonts"), false);
   }
 
   // 页脚外部兼容片段名回归守卫
-  const footerHtml = readText("templates/modules/footer.html");
   for (const frag of ["footer", "navigation-section", "social-section", "copyright-section"]) {
     assert.ok(
       new RegExp(`th:fragment="${frag}"`).test(footerHtml),

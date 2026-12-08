@@ -338,37 +338,75 @@ function verifyLinksLayoutResources() {
   }
 }
 
+function stripJsComments(source) {
+  return source.replace(/(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (token, quote) =>
+    quote ? token : " ",
+  );
+}
+
+function isExternalAssetUrl(raw) {
+  return /^(?:data:|blob:|https?:\/\/|\/\/|#)/i.test(raw);
+}
+
+function resolveLocalAssetPath(raw, baseDir) {
+  const cleaned = raw.trim();
+  if (!cleaned || isExternalAssetUrl(cleaned)) return null;
+  if (cleaned.startsWith("/")) {
+    const stripped = cleaned.replace(/^\/themes\/theme-sky-blog-1(?=\/)/, "");
+    if (!stripped.startsWith("/assets/")) return null;
+    return path.posix.normalize(`templates${stripped}`);
+  }
+  return path.posix.normalize(path.posix.join(baseDir, cleaned));
+}
+
 function verifyBundledAssetDirectory(packageVersion) {
   const bundledDir = "templates/assets/assets";
-  const files = walk(bundledDir);
-  if (!files.length) return;
+  const files = exists(bundledDir) ? walk(bundledDir) : [];
 
   const referenced = new Set();
+  const refSources = new Map();
+  const recordRef = (resolved, sourceFile) => {
+    if (!resolved || resolved.endsWith("/")) return;
+    referenced.add(resolved);
+    if (!refSources.has(resolved)) refSources.set(resolved, new Set());
+    refSources.get(resolved).add(sourceFile);
+  };
+
   for (const cssFile of walk("templates/assets/css").filter((f) => f.endsWith(".css"))) {
-    const css = read(cssFile);
+    const css = read(cssFile).replace(/\/\*[\s\S]*?\*\//g, " ");
     const dir = path.posix.dirname(cssFile);
-    for (const [, rawUrl] of css.matchAll(/url\(\s*["']?([^"')?#]+)(?:[?#][^"')]+)?["']?\s*\)/g)) {
-      if (rawUrl.startsWith("data:") || /^https?:\/\//i.test(rawUrl)) continue;
-      const resolved = rawUrl.startsWith("/")
-        ? path.posix.normalize(`templates${rawUrl.replace(/^\/themes\/theme-sky-blog-1/, "")}`)
-        : path.posix.normalize(path.posix.join(dir, rawUrl));
-      referenced.add(resolved);
+    for (const m of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]+))\s*\)/gi)) {
+      const rawToken = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+      if (!rawToken || isExternalAssetUrl(rawToken)) continue;
+      const rawUrl = rawToken.replace(/[?#][\s\S]*$/, "");
+      const resolved = resolveLocalAssetPath(rawUrl, dir);
+      if (resolved) recordRef(resolved, cssFile);
     }
   }
   for (const jsFile of walk("templates/assets/js").filter((f) => f.endsWith(".js"))) {
-    const js = read(jsFile);
+    const js = stripJsComments(read(jsFile));
     const dir = path.posix.dirname(jsFile);
-    for (const [, rawRef] of js.matchAll(/["']([^"'?#]*\/assets\/[^"'?#]+)(?:[?#][^"']*)?["']/g)) {
-      const resolved = rawRef.startsWith("/")
-        ? path.posix.normalize(`templates${rawRef.replace(/^\/themes\/theme-sky-blog-1/, "")}`)
-        : path.posix.normalize(path.posix.join(dir, rawRef));
-      referenced.add(resolved);
+    for (const [, rawRef] of js.matchAll(/["']([^"'?#\s]+)(?:[?#][^"']*)?["']/g)) {
+      if (!rawRef.includes("/assets/") && !rawRef.startsWith("../assets/") && !rawRef.startsWith("./assets/")) continue;
+      const resolved = resolveLocalAssetPath(rawRef, dir);
+      if (resolved && resolved.startsWith(`${bundledDir}/`)) recordRef(resolved, jsFile);
     }
   }
   for (const tplFile of walk("templates").filter((f) => f.endsWith(".html") && !f.startsWith("templates/assets/"))) {
-    const html = read(tplFile);
-    for (const [, rawRef] of html.matchAll(/(\/assets\/assets\/[A-Za-z0-9_./-]+)/g)) {
-      referenced.add(path.posix.normalize(`templates${rawRef}`));
+    const html = read(tplFile).replace(/<!--[\s\S]*?-->/g, " ");
+    for (const [, rawRef] of html.matchAll(
+      /(?:(?:th:)?(?:src|href|poster|content|data-[a-z0-9-]+)\s*=\s*["']|@\{\s*|url\(\s*['"]?)((?:\/themes\/theme-sky-blog-1)?\/assets\/assets\/[A-Za-z0-9_./-]+)(?=[?#"'}\s)])/gi,
+    )) {
+      const resolved = resolveLocalAssetPath(rawRef, "templates");
+      if (resolved) recordRef(resolved, tplFile);
+    }
+  }
+
+  // 反向校验：CSS/JS/模板中引用的本地打包素材必须实际存在，防止误删素材仍退出 0。
+  for (const [target, sources] of refSources) {
+    if (!target.startsWith("templates/assets/")) continue;
+    if (!exists(target)) {
+      failures.push(`引用了不存在的本地静态素材：${target}（来源：${[...sources].sort().join(", ")}）`);
     }
   }
 

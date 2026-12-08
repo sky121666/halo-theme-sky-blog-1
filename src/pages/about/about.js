@@ -356,15 +356,23 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
 
   function normalizeStatsHost(rawHost) {
     const trimmed = String(rawHost || '').trim();
-    if (!trimmed || trimmed.startsWith('//') || trimmed.includes('\\')) return null;
+    if (!trimmed || trimmed.includes('\\')) return null;
+    for (let i = 0; i < trimmed.length; i += 1) {
+      const code = trimmed.charCodeAt(i);
+      if (code < 0x20 || code === 0x7f) return null;
+    }
+    const isRootRelative = /^\/(?!\/)/.test(trimmed);
+    const isAbsoluteHttp = /^https?:\/\//i.test(trimmed);
+    if (!isRootRelative && !isAbsoluteHttp) return null;
     try {
-      const isRootRelative = trimmed.startsWith('/');
       const parsed = isRootRelative ? new URL(trimmed, window.location.origin) : new URL(trimmed);
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      if (!parsed.hostname || parsed.username || parsed.password) return null;
       if (isRootRelative && parsed.origin !== window.location.origin) return null;
       if (parsed.search || parsed.hash) return null;
       const cleanPath = parsed.pathname.replace(/\/+$/, '');
-      return isRootRelative ? cleanPath : parsed.origin + cleanPath;
+      if (cleanPath.startsWith('//')) return null;
+      return parsed.origin + cleanPath;
     } catch {
       return null;
     }

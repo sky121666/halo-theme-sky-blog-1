@@ -863,6 +863,8 @@
 /* 减少动态效果（置于文件末尾以覆盖图片懒加载、提示框及全部后代与伪元素） */
 @media (prefers-reduced-motion: reduce) {
   :is(.doc-layout, #doc-content),
+  :is(.doc-layout, #doc-content)::before,
+  :is(.doc-layout, #doc-content)::after,
   :is(.doc-layout, #doc-content) *,
   :is(.doc-layout, #doc-content) *::before,
   :is(.doc-layout, #doc-content) *::after {

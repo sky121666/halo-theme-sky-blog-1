@@ -387,7 +387,7 @@ test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份
       const isPageModel =
         dynamicHref &&
         /^\$\{/.test(dynamicHref) &&
-        /(?:\.status\.permalink|\.prevUrl|\.nextUrl|photoUrl\.(?:list|detail)\(|^\$\{backUrl \?: '\/photos'|^\$\{language\.link\}|^\$\{linkNavigation\.(?:previous|next)\.link\}|^\$\{(?:legal\.url|primaryBtnLink|secondaryActionLink|ctaBtnLink)\}|^\$\{secondaryBtnLink\b)/.test(
+        /(?:\.status\.permalink|\.prevUrl|\.nextUrl|photoUrl\.(?:list|detail)\(|^\$\{backUrl \?: '\/photos'|^\$\{language\.link\}|^\$\{linkNavigation\.(?:previous|next)\.link\}|^\$\{(?:legal\.url|safeLegalUrl|primaryBtnLink|secondaryActionLink|ctaBtnLink)\}|^\$\{secondaryBtnLink\b)/.test(
           dynamicHref,
         );
       if ((plainRoute && pageRoutes.has(plainRoute) && !dynamicHref?.startsWith("@{")) || isPageModel) {

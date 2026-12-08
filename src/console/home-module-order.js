@@ -9,14 +9,14 @@ export default defineComponent({
     const picker = ref(null);
     const preview = ref(null);
     const announcement = ref("");
-    const disabled = ref(false);
+    const disabled = ref(true);
     const options = computed(() => props.options || []);
     let boundNode;
     let disabledReceipt;
     let registryReceipt;
 
     function readDisabled(node) {
-      return node?.props?.disabled === true || node?.context?.disabled === true;
+      return !node || node.props?.disabled === true || node.context?.disabled === true;
     }
 
     function bindNode(node) {
