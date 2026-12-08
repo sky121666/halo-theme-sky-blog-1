@@ -18,11 +18,12 @@ description: Sky Blog 1 专用 UI 与前端工程技能。用于 theme-sky-blog-
 | 公共 Header 与页首 Banner 的衔接、独立页封面 | [公共导航与通栏封面](references/appearance-and-daisyui.md#公共导航与通栏封面) |
 | 视觉系统兼容（光晕/背景/字体/配色）、低噪点克制排版与动效交互 | [视觉效果与 daisyUI](references/appearance-and-daisyui.md)，涉及后台字段时再查设置 |
 | 统一外壳（Nav/Dock/Footer）、侧栏边界、分享与全站列表样式 | [设置与共用组件](references/settings-and-components.md) |
+| **新插件瞬间适配 / 复用分析 / 结合边界**（配合 `halo-plugin-*`） | [插件瞬间适配与资产复用手册](references/plugin-reuse-playbook.md) |
 | Finder、API、权限、功能降级、插件挂载或切页故障 | [插件能力与切页](references/plugins-and-navigation.md) |
 | 商城目录筛选、商品详情、购物车与交易页面 | [商城适配](references/plugins-and-navigation.md#商城适配) |
 | 后台选布局、调整布局与共享层的边界、拆分资源入口或改布局切页生命周期 | [多布局架构与验收](references/layout-architecture.md)，需要完整接入实例时查[六套友链案例](references/links-layout-case.md) |
 
-常规排版、样式和组件修复查受影响的组件及其直接调用处。触及上表的布局边界时再加载多布局参考。Halo 开发和插件契约相关技能用于核对官方或版本契约，设计技能用于视觉探索，Blueprint 等工具用于按需查组件。这里负责把结果接回 Sky Blog 1 的设置、模板、构建和生命周期。
+常规排版、样式和组件修复查受影响的组件及其直接调用处。触及上表的布局边界时再加载多布局参考。**接入或升级任意 Halo 插件时，执行双技能联动**：先由 `halo-plugin-adaptation-contract` / 对应 `halo-plugin-*`（及 `halo-theme-plugin-contract`）提供官方插件契约（ID、路由、Finder、API、Web Component、CSS 变量、权限与 `@halo-contract` 印章），再直接对照 [插件瞬间适配与资产复用手册](references/plugin-reuse-playbook.md) 判定适配模式（`M1–M5`）、复用主题资产、划清与插件原生能力的结合边界并先产出「10 秒适配分析表」再动代码。设计技能用于视觉探索，Blueprint 等工具用于按需查组件。这里负责把结果接回 Sky Blog 1 的设置、模板、构建和生命周期。
 
 ## 核心架构
 

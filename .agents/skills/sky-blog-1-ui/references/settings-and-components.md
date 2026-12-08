@@ -25,12 +25,12 @@
   - `页面 (pages)`：首页、文章、归档、作者、关于、登录等主题页配置。**所有可在首页展示的插件模块**（开关、标题、副标题、数量）一律放在 **`页面 → 首页 → 内容模块 → 插件模块`**（`pages.index.<module>_settings`，复用 `<details class="sky-settings-details sky-home-content-card">` 折叠卡与 `sky_home_content_status` 实时状态），与 `页面 → 首页 → 模块布局` 同表单联动，**禁止**放进 `插件 → <插件名>`。
   - `插件 (plugins)`：**仅放该插件独立页面自身的配置**（如目录页头、详情交互、封面回退）及 `visible_modules` 入口开关。
 - **首页模块与栏目**按放置位置确认数据来源与入口。「文章与瞬间」是一个模块，内部可切换文章与瞬间两个栏目。独立插件页走相应插件契约。 [首页栏目](../../../../templates/modules/widgets/tabs_group.html) · [首页模块布局](../../../../src/console/home-module-order.js) · [插件能力与切页](plugins-and-navigation.md)
-- **后台设置表单、文案与 YAML 上限**从设置声明和 Console 扩展复用开关、分组、带预览的选项、紧凑数字行（`*sky_settings_number_*`）和已有规则编辑组件。条件挂载的同类 FormKit 字段使用稳定的 `key`。**文字去噪**：自明字段（标签或 `placeholder` 已说明用途/默认值）不写 `help`；仅在存在非显性条件、副作用或跨分组路径时写单行短句 `help`（约 ≤ 20 字），不写实现细节、营销词或 Halo 通用控件操作说明；引用其他分组路径须与 `settings.yaml` 实际 `label` 一致。调整保存结构时在迁移脚本与模板保留旧键读取兼容。`settings.yaml` 的**非标量 YAML 别名展开总数必须 ≤ 50**（Halo 2.27 / SnakeYAML 2.6 默认 `maxAliasesForCollections=50`），短映射直接内联。 [Console 扩展](../../../../src/console/settings.js) · [配置迁移](../../../../scripts/migrate-theme-settings.mjs) · [设置校验](../../../../scripts/verify-theme-settings.mjs)
+- **后台设置表单、文案与 YAML 上限**从设置声明和 Console 扩展复用开关、分组、带预览的选项、紧凑数字行（`*sky_settings_number_*`）和已有规则编辑组件。条件挂载的同类 FormKit 字段使用稳定的 `key`。**文字去噪**：自明字段（标签或 `placeholder` 已说明用途/默认值）不写 `help`；仅在存在非显性条件、副作用或跨分组路径时写单行短句 `help`（约 ≤ 20 字），不写实现细节、营销词或 Halo 通用控件操作说明；引用其他分组路径须与 `settings.yaml` 实际 `label` 一致。调整保存结构时在迁移脚本与模板保留旧键读取兼容。`settings.yaml` 的**非标量 YAML 别名展开总数必须 ≤ 50**（Halo 2.27 / SnakeYAML 2.6 默认 `maxAliasesForCollections=50`，当前基线 `17 / 50`），短映射直接内联，且禁止 `&id0*` 机器生成锚点名。 [Console 扩展](../../../../src/console/settings.js) · [配置迁移](../../../../scripts/migrate-theme-settings.mjs) · [设置校验](../../../../scripts/verify-theme-settings.mjs)
 - **认证与错误页**沿用项目的认证提交入口与错误页恢复操作。 [认证布局](../../../../templates/gateway_fragments/layout.html) · [错误模板](../../../../templates/error/error.html)
 
 ## 适配实例与验收
 
 - **外壳与侧栏核对**验收任意主题适配页面时，确认顶栏、悬浮 Dock 与页脚完整存在且主题切换/背景设置生效；常规内容页确认侧栏开关与空栏回退正常，独立功能页（商城/文档）确认未误挂载博客侧栏小工具。
 - **友链横幅**由 `display_settings.cover_source` 选图。默认使用所选布局的场景图，「跟随首页横幅」读取已启用的首页静态图片，「自定义」读取支持上传和输入 URL 的 `cover_image`。「跟随首页横幅」遇到横幅关闭、非图片模式或空地址时回退布局场景。「自定义」地址为空时也使用布局场景。 [主题设置](../../../../settings.yaml) · [友链布局](../../../../templates/modules/links/layout.html) · [横幅来源与回退](../../../../templates/modules/global-background.html)
-- **模板数据**涉及配置读取时用 `pnpm run verify:template-data` 核对 Map 与 Jackson 表示的渲染。缺少整个分组与缺少单个键都可能出现。以脚本输出为准记录实际运行或跳过。
+- **模板数据与契约**涉及配置读取与键名校验时用 `pnpm run verify:theme-settings` 与 `pnpm run verify:site`（检查 `theme.config` 键名有效性、禁用 `theme.config?.ident`、Iconify `['value']` 守卫与 YAML 别名上限）。缺少整个分组与缺少单个键都可能出现。以脚本输出为准记录实际运行或跳过。
 - **真实设置**涉及保存时，在本轮指定的开发实例验证保存、重开和实际页面。带可配置侧栏的页面检查开关两态，并用窄内容栏核对长标题、筛选和主要动作。

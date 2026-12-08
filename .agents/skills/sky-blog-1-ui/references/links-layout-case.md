@@ -60,7 +60,7 @@
 - 对每个实际接入的布局请求 `/links`，先核对完整 HTML 的 Head、目录根、入口和素材，再查冷缓存首访和 Swup 的 Network 及发起方。选一个确实采用的专属产物作为对照，例如风物志章节素材或图谱绘制模块。确认它进入自己的依赖链及实际请求，从公共产物及其他布局的传递依赖中查找泄漏。
 - 后台切换布局后重新请求同一地址，核对默认、非法和兼容旧值的组合及缓存。首页进入友链、离开、前进后退、重复进入和快速切页，检查取消导航时的控制权、旧样式清理与挂载次数。
 - 按功能影响测试单站点组、大分组、过滤无结果、打开资料再返回、动态与申请的主要可用和降级分支。检查晚到任务和旧样式已清理，覆盖代表性手机和桌面视口、实际浅深主题及键盘。
-- 整页布局及 Head 需用真实 Halo 完整响应核验。`verify:build-artifacts` 检查产物与 chunk 引用，`verify:site` 校验全站不变量（`backdrop-filter`、SpEL 下标、外链安全、解析期注释与产物零注释），专属代码或 CSS 的实际归属仍要追踪依赖和产物内容。使用 `verify:links-runtime` 及相关接口夹具建立回归基线，再核对真实操作、Network 与视觉。 [全站不变量检查](../../../../scripts/verify-site-properties.mjs) · [构建产物检查](../../../../scripts/verify-build-artifacts.mjs) · [多布局验收清单](layout-architecture.md#后续业务实施验收)
+- 整页布局及 Head 需用真实 Halo 完整响应核验。`verify:build-artifacts` 检查产物与 chunk 引用，`verify:site` 校验全站不变量（`backdrop-filter`、SpEL 下标、外链安全、解析期注释与产物零注释），专属代码或 CSS 的实际归属仍要追踪依赖和产物内容。结合 `verify:plugins`（或 `verify:plugins:deep`）及 `verify:core-compatibility` 建立回归基线，再核对真实操作、Network 与视觉。 [全站不变量检查](../../../../scripts/verify-site-properties.mjs) · [构建产物检查](../../../../scripts/verify-build-artifacts.mjs) · [多布局验收清单](layout-architecture.md#后续业务实施验收)
 
 ## 推广到其他页面
 

@@ -2,6 +2,8 @@
 
 ## 接入插件功能
 
+> 新增适配或版本升级前的**模式判定（M1–M5）、主题可复用资产清单、与插件结合边界、8 处登记点与 PBT 硬红线**，先看 [插件瞬间适配与资产复用手册](plugin-reuse-playbook.md)（配合 `halo-plugin-*` 与 `halo-theme-plugin-contract` 双技能联动）。
+
 1. **查真实契约。** 从项目清单和功能文档定位实际模板、Finder、API 与运行时。对应功能的最低版本查源码门控。`contractVersion` 记录接口基线，`testedVersion` 对应实际回归证据。涉及新版本时核对官方发布、目标实例的安装与启用状态。需要检查实装版本时使用 `verify:plugin-versions`。 [插件契约清单](../../../../scripts/plugin-contracts.mjs) · [功能文档](../../../../docs/plugins/README.md)
 2. **核对谁能做什么。** 分开查主题设置入口、前台显示开关、插件功能开关、登录或管理权限，以及后端最终判定。`plugins.visible_modules` 控制主题后台设置入口。页面和操作沿用各自的门控，例如 Finder 调用前检查对应的 `pluginFinder.available(...)`。公开浏览、个人状态和管理写入分别确认资源范围。 [主题设置](../../../../settings.yaml)
 3. **按真实结果反馈。** 核对查询和提交的对象、保存位置、结果与错误分支。比如跨设备收藏要查到账号维度的后端保存及重新读取。插件关闭、没有权限或请求失败时，按现有交互提供可行的回退。
@@ -40,4 +42,4 @@
 
 - 插件资源与实例沿页面的 `prepare`、`mount`、`signal` 与清理函数接入。首访和切页各自核对初始化；动态追加后检查宿主、实例数和已离开页面的晚到请求。修改后台布局分发、页级入口或 Head 样式时，走多布局的构建与生命周期检查。 [Swup 导航](../../../../src/common/navigation.ts) · [多布局架构](layout-architecture.md)
 - 弹层沿用原生对话框行为或共用焦点模块，验证关闭、返回与重复进入。 [共用焦点模块](../../../../src/common/js/modal-focus.js)
-- 选择相关检查。友链可用 `verify:links-runtime`，评论可用 `verify:plugin-script-lifecycle` 和 `verify:comment-contracts`，图库可用 `verify:photos-lifecycle`。按用户指定的开发实例或 `HALO_BASE_URL` 核验，确认打开的是新资源。以实际操作与夹具结果记录覆盖范围。 [项目脚本](../../../../package.json) · [本地重载与缓存说明](../../../../docs/system/development/dev.md#资源缓存)
+- 选择相关检查：静态与属性守卫统一用 `pnpm run lint && pnpm run format:check && pnpm run build-only`（内置 `typecheck`、`verify:core-compatibility`、`verify:theme-settings`、`verify:shop`、`verify:seo`、`verify:build-artifacts` 与 `verify:site`）；实机路由与接口用 `pnpm run verify:plugins` / `pnpm run verify:plugins:deep`；版本对照用 `pnpm run verify:plugin-versions`。按用户指定的开发实例或 `HALO_BASE_URL` 核验，确认打开的是新资源。以实际操作与夹具结果记录覆盖范围。 [项目脚本](../../../../package.json) · [本地重载与缓存说明](../../../../docs/system/development/dev.md#资源缓存)

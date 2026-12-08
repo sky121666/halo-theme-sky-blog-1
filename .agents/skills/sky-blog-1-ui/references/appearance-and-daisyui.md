@@ -43,7 +43,7 @@
 ## 样式范围与布局隔离
 
 - 全站层只放主题共用能力。页面公共样式以页面根限定作用域，布局样式在相应根节点内使用语义类、主题变量和组件状态。局部冲突优先收紧选择器与样式归属，避免用全局覆盖、尾部重复覆写同文件旧变量，或累加 `!important` 掩盖冲突。作用域属性负责限定样式，布局资源由服务端选定。 [多布局架构](layout-architecture.md)
-- 保持现有全局 Tailwind 入口。当前通过 `source(none)` 与显式 `@source` 扫描模板和源码，在 `main.css` 共用工具类和 daisyUI 主题。若新界面模板不在 `templates/modules/**`（例如 `templates/shop/**`），须核对 `@source` 扫描范围或明确使用自包含语义样式，避免类名未编译失效；同时将生成目录与静态原型留在扫描范围外。各布局共用同一套 Tailwind、daisyUI、Preflight 与主题变量。 [Tailwind 入口](../../../../src/common/css/tailwind.css) · [全局入口](../../../../src/common/main.ts)
+- 保持现有全局 Tailwind 入口与共享 CSS 去重架构。当前通过 `source(none)` 与显式 `@source` 扫描模板和源码，在 `main.css` 共用工具类和 daisyUI 主题；`rich-content.css`、`article-content.css` 与 `auth-common.css` 为独立共享入口，布局按顺序通过 `<link>` 加载，禁止在页级 CSS `@import` 造成跨包重复打包。`tailwind.css` 当前排除 13 个零引用 DaisyUI 组件（`checkbox/countdown/diff/dock/footer/hero/label/list/radio/range/stack/swap/toggle`）并屏蔽 `!menu/!loading/!status/!link` 误编译；若新界面模板不在 `templates/modules/**` 或 `templates/shop/**`，或实际用到了被排除的组件，须同步更新 `tailwind.css`。各布局共用同一套 Tailwind、daisyUI、Preflight 与主题变量。 [Tailwind 入口](../../../../src/common/css/tailwind.css) · [全局入口](../../../../src/common/main.ts)
 
 ## 接入主题效果
 
