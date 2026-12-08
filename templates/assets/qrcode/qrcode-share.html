@@ -28,7 +28,7 @@
     </div>
   </div>
 
-  <script src="./qrcode.min.js?v=3.0.6-cs5"></script>
+  <script src="./qrcode.min.js?v=3.0.6-cs6"></script>
   
   <script>(function(){window.addEventListener("DOMContentLoaded",function(){try{const e=new URLSearchParams(window.location.search).get("url");if(!e||e==="undefined"||e==="null"||e.trim()==="")throw new Error("\u65E0\u6548\u7684\u5206\u4EAB\u94FE\u63A5");const n=e;if(typeof QRCode>"u")throw new Error("QRCode \u5E93\u672A\u52A0\u8F7D\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5");const o=document.getElementById("loading"),t=document.getElementById("qrcode");o&&(o.style.display="none"),t&&(t.style.display="block");const r=new QRCode(t,{text:n,width:200,height:200,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(c){const e=document.getElementById("qrcode-wrapper");if(e){const n=document.createElement("div");n.className="error";const o=document.createElement("h2");o.textContent="\u26A0\uFE0F \u751F\u6210\u5931\u8D25";const t=document.createElement("p");t.textContent=String(c?.message||"\u672A\u77E5\u9519\u8BEF");const r=document.createElement("button");r.type="button",r.textContent="\u5173\u95ED\u7A97\u53E3",r.addEventListener("click",()=>window.close()),n.append(o,t,r),e.replaceChildren(n)}}})})();</script>
 </body>
