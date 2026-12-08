@@ -33,7 +33,7 @@ export default [
     },
   },
   {
-    files: ["*.config.{js,cjs}", "vite.config.ts", "scripts/**/*.{js,mjs,ts}"],
+    files: ["*.config.{js,cjs}", "vite.config.ts", "ui-plugin/vite.config.ts", "scripts/**/*.{js,mjs,ts}"],
     languageOptions: {
       globals: globals.node,
     },
@@ -42,12 +42,6 @@ export default [
     files: ["vite.config.ts"],
     rules: {
       "no-useless-escape": ["error", { allowRegexCharacters: ["/"] }],
-    },
-  },
-  {
-    files: ["src/common/js/debug.js"],
-    rules: {
-      "no-console": "off",
     },
   },
   prettierConfig,

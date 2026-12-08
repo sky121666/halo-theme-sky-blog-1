@@ -358,13 +358,6 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     const cfg = document.querySelector("[data-about-github]")?.dataset;
     if (!cfg || !cfg.username) return;
     
-    // 检查是否使用自定义主题
-    var themeValue = cfg.theme ? String(cfg.theme).trim() : '';
-    var hasCustomTheme = themeValue && themeValue !== 'null' && themeValue !== 'undefined';
-    
-    // 如果使用自定义主题，不需要更新颜色
-    if (hasCustomTheme) return;
-    
     // 获取当前主题颜色
     const probe = document.getElementById('about-color-probe');
     let primaryHex = '1f2937';
@@ -374,15 +367,20 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
       primaryHex = colorToHex(getComputedStyle(probe).backgroundColor, primaryHex);
       textHex = colorToHex(getComputedStyle(probe).color, textHex);
     }
-    
-    var localeValue = cfg.locale ? String(cfg.locale).trim() : '';
-    var locale = (localeValue && localeValue !== 'null' && localeValue !== 'undefined') ? '&locale=' + localeValue : '';
-    
-    // 更新热力图
+
+    // 热力图始终跟随站点主色（与 initGitHub 保持一致）
     const heatmapImg = document.querySelector('.github-heatmap-img');
     if (heatmapImg) {
       heatmapImg.src = 'https://ghchart.rshah.org/' + primaryHex + '/' + cfg.username;
     }
+
+    // 检查 Stats/Langs 卡片是否使用自定义主题
+    var themeValue = cfg.theme ? String(cfg.theme).trim() : '';
+    var hasCustomTheme = themeValue && themeValue !== 'null' && themeValue !== 'undefined';
+    if (hasCustomTheme) return;
+    
+    var localeValue = cfg.locale ? String(cfg.locale).trim() : '';
+    var locale = (localeValue && localeValue !== 'null' && localeValue !== 'undefined') ? '&locale=' + localeValue : '';
     
     // 更新 Stats 卡片
     const statsImg = document.getElementById('github-stats-img');

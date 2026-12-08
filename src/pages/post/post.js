@@ -234,9 +234,7 @@ export const { mount, registerAlpine } = page;
             this.initWordCount();
             const revealCurrentToc = this.initTOC();
             this.initHeadingAnchors();
-            this.initReadingProgress();
             this.initCodeCopy();
-            this.initScrollToTop();
             this.initTocDrawer(revealCurrentToc);
         },
 
@@ -518,32 +516,6 @@ export const { mount, registerAlpine } = page;
         },
 
         /**
-         * 初始化阅读进度条
-         */
-        initReadingProgress() {
-            const progressBar = document.getElementById('reading-progress');
-            if (!progressBar) return;
-
-            let isUpdatingProgress = false;
-
-            const updateProgress = () => {
-                const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const scrollProgress = (window.scrollY / documentHeight) * 100;
-                progressBar.style.width = `${Math.min(scrollProgress, 100)}%`;
-                isUpdatingProgress = false;
-            };
-
-            const handleProgressScroll = () => {
-                if (!isUpdatingProgress) {
-                    requestAnimationFrame(updateProgress);
-                    isUpdatingProgress = true;
-                }
-            };
-
-            window.addEventListener('scroll', handleProgressScroll, { passive: true, signal: this._signal });
-        },
-
-        /**
          * 初始化代码复制功能
          */
         initCodeCopy() {
@@ -634,40 +606,6 @@ export const { mount, registerAlpine } = page;
             // 更新显示
             wordCountEl.textContent = totalWords.toLocaleString();
             readingTimeEl.textContent = Math.max(1, readingTimeMinutes);
-        },
-
-        /**
-         * 初始化回到顶部功能
-         */
-        initScrollToTop() {
-            const scrollTopButton = document.getElementById('scroll-to-top');
-            if (!scrollTopButton) return;
-
-            let isCheckingScroll = false;
-
-            const toggleButtonVisibility = () => {
-                if (window.scrollY > 300) {
-                    scrollTopButton.classList.remove('opacity-0', 'pointer-events-none');
-                    scrollTopButton.classList.add('opacity-100');
-                } else {
-                    scrollTopButton.classList.add('opacity-0', 'pointer-events-none');
-                    scrollTopButton.classList.remove('opacity-100');
-                }
-                isCheckingScroll = false;
-            };
-
-            const handleScrollCheck = () => {
-                if (!isCheckingScroll) {
-                    requestAnimationFrame(toggleButtonVisibility);
-                    isCheckingScroll = true;
-                }
-            };
-
-            window.addEventListener('scroll', handleScrollCheck, { passive: true, signal: this._signal });
-
-            scrollTopButton.addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }, { signal: this._signal });
         }
     };
 

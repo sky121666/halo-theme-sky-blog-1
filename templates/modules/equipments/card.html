@@ -65,7 +65,7 @@
                 <div class="exhibit-notes" tabindex="0" role="region" th:aria-label="|${equipment.spec.displayName} 的参数与说明|">
                     <header class="holo-back-identity">
                         <h3>
-                            <a th:if="${url != ''}" class="holo-source" th:href="${url}" target="_blank" rel="noopener"
+                            <a th:if="${url != ''}" class="holo-source" th:href="${url}" target="_blank" rel="noopener noreferrer"
                                 th:aria-label="|打开 ${equipment.spec.displayName} 的装备链接（新窗口）|"><span th:text="${equipment.spec.displayName}">装备名称</span><svg
                                 aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4m-6 0h6v6" /></svg></a>
                             <th:block th:if="${url == ''}" th:text="${equipment.spec.displayName}" />

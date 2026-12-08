@@ -349,48 +349,6 @@ function createShareModal() {
 }
 
 /**
- * 评论抽屉控制器
- * 模板使用：templates/modules/post/floating-dock.html
- */
-function createCommentDrawer() {
-  return {
-    isOpen: false,
-    _closeHandler: null,
-
-    init() {
-      // 监听抽屉状态
-      const checkbox = document.getElementById("comment-drawer");
-      if (checkbox) {
-        checkbox.addEventListener("change", (e) => {
-          this.isOpen = e.target.checked;
-        });
-      }
-
-      // 监听关闭抽屉事件
-      this._closeHandler = () => {
-        this.closeDrawer();
-      };
-      window.addEventListener("close-comment-drawer", this._closeHandler);
-    },
-
-    destroy() {
-      if (this._closeHandler) {
-        window.removeEventListener("close-comment-drawer", this._closeHandler);
-        this._closeHandler = null;
-      }
-    },
-
-    closeDrawer() {
-      this.isOpen = false;
-      const checkbox = document.getElementById("comment-drawer");
-      if (checkbox) {
-        checkbox.checked = false;
-      }
-    },
-  };
-}
-
-/**
  * 首页头部控制器
  * 模板使用：templates/modules/index/header.html
  */
@@ -1168,7 +1126,6 @@ function initializeAll() {
   // 注册模板中使用的组件
   Alpine.data("floatingDock", createFloatingDock);
   Alpine.data("shareModal", createShareModal);
-  Alpine.data("commentDrawer", createCommentDrawer);
   Alpine.data("headerController", createHeaderController);
   Alpine.data("navbarController", createNavbarController);
   Alpine.data("desktopMenu", createDesktopMenu);
@@ -1186,7 +1143,6 @@ export {
   initializeAll,
   createFloatingDock,
   createShareModal,
-  createCommentDrawer,
   createHeaderController,
   createNavbarController,
   createThemeToggle,

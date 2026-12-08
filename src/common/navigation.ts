@@ -191,6 +191,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     await prepareWidgets(document, alpine);
     alpine.start();
     mountPageEffects();
+    mountWidgets(document, new AbortController().signal);
     mountArticleContent();
     return;
   }

@@ -8,29 +8,10 @@ import { createPage } from "../../common/js/page.js";
 const page = createPage();
 export const { mount, registerAlpine } = page;
 
-function publishVisibleCategoryItems(root) {
-  const items = Array.from(root.querySelectorAll('#category-posts article')).map((article) => {
-    const title = article.querySelector('h2, h3');
-    const link = title?.querySelector('a') || article.querySelector('a');
-    const permalink = link?.getAttribute('href') || '#';
-    return {
-      spec: { title: title?.textContent?.trim() || '' },
-      status: { permalink },
-      stats: {},
-      metadata: { name: permalink },
-    };
-  });
-  document.dispatchEvent(new CustomEvent('category-items', { detail: items }));
-}
-
 function registerCategoryComponents() {
-  const page = () => ({
-    init() {
-      publishVisibleCategoryItems(this.$root);
-    },
-  });
-  Alpine.data('categoriesPage', page);
-  Alpine.data('categoryArchive', page);
+  const emptyPage = () => ({});
+  Alpine.data('categoriesPage', emptyPage);
+  Alpine.data('categoryArchive', emptyPage);
 }
 
 page.useAlpine(registerCategoryComponents);

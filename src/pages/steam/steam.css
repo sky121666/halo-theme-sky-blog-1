@@ -207,27 +207,6 @@
   line-height: 1.2;
 }
 
-
-
-/* New Header Layout */
-.steam-profile-title-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.steam-level-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  color: var(--color-primary);
-  padding: 2px 8px;
-  border-radius: 999px;
-  line-height: 1;
-}
-
 .steam-status-subtitle {
   display: flex;
   align-items: center;
@@ -238,26 +217,11 @@
   margin-top: 0.25rem;
 }
 
-/* 模块标签 */
-.steam-section-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-base-content);
-  opacity: 0.4;
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-base-content) 5%, transparent);
-}
-
 /* 最新动态 / 热力图部分 */
 .steam-activity-section {
   display: flex;
   flex-direction: column;
 }
-
-
 
 /* 热力图容器 - 采用深度透明玻璃感 */
 .steam-heatmap-inline {
@@ -269,16 +233,9 @@
   max-width: 100%;
 }
 
-
 .heatmap-container {
   position: relative;
   width: 100%;
-}
-
-.steam-heatmap-chart {
-  width: 100%;
-  height: auto;
-  min-height: 120px;
 }
 
 /* 状态叠加层 */
@@ -301,129 +258,9 @@
   border-top: 1px dashed color-mix(in srgb, var(--color-base-content) 5%, transparent);
 }
 
-.heatmap-legend__colors {
-  display: flex;
-  gap: 3px;
-}
-
-.heatmap-legend__color {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--color-base-content) 5%, transparent);
-}
-
-
-
 /* ========================================== */
 /*     最近游玩 - 大封面卡片布局              */
 /* ========================================== */
-
-.steam-recent-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.steam-recent-card {
-  display: flex;
-  gap: 1.25rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--color-base-content) 3%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-base-content) 5%, transparent);
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.steam-recent-card:hover {
-  background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-  border-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  transform: translateX(4px);
-}
-
-/* 正在玩 - 特殊样式 */
-.steam-recent-card.playing {
-  border: 2px solid color-mix(in srgb, var(--color-success) 60%, transparent);
-  background: color-mix(in srgb, var(--color-success) 12%, var(--color-base-100));
-  box-shadow: 0 0 20px color-mix(in srgb, var(--color-success) 20%, transparent);
-}
-
-.steam-recent-card.playing::before {
-  content: '正在玩';
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 10;
-  font-size: 0.625rem;
-  font-weight: 600;
-  color: white;
-  background: var(--color-success);
-  padding: 0.125rem 0.5rem;
-  border-radius: 9999px;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-success) 40%, transparent);
-}
-
-.steam-recent-cover {
-  width: 180px;
-  height: 84px;
-  border-radius: 0.5rem;
-  object-fit: cover;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
-  transition: transform 0.3s ease;
-}
-
-.steam-recent-card:hover .steam-recent-cover {
-  transform: scale(1.02);
-}
-
-.steam-recent-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.steam-recent-name {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-base-content);
-  line-height: 1.3;
-  transition: color 0.2s ease;
-}
-
-.steam-recent-card:hover .steam-recent-name {
-  color: var(--color-primary);
-}
-
-.steam-recent-stats {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.steam-recent-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.steam-recent-stat-label {
-  font-size: 0.6875rem;
-  opacity: 0.5;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.steam-recent-stat-value {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-base-content);
-}
 
 /* 成就进度条 */
 .steam-achievement-bar {
@@ -471,71 +308,6 @@
   opacity: 0.7;
 }
 
-/* 等级圆形徽章 */
-.steam-level-circle {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  border: 4px solid var(--color-primary);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 0.75rem;
-}
-
-.steam-level-number {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.steam-level-label {
-  font-size: 0.625rem;
-  opacity: 0.6;
-}
-
-.steam-level-xp {
-  font-size: 0.75rem;
-  text-align: center;
-  opacity: 0.5;
-}
-
-/* 状态行 */
-.steam-status-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.steam-status-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-}
-
-.steam-status-dot.online {
-  background-color: var(--color-info);
-}
-
-.steam-status-dot.playing {
-  background-color: var(--color-success);
-}
-
-.steam-status-dot.offline {
-  background-color: var(--color-base-content);
-  opacity: 0.3;
-}
-
-.steam-playing-game {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--color-success);
-  font-weight: 500;
-}
-
 /* 徽章网格 */
 .steam-badges-grid {
   display: grid;
@@ -580,112 +352,6 @@
   color: var(--color-base-content);
 }
 
-/* 快捷链接 */
-.steam-quick-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-}
-
-.steam-quick-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-base-content);
-  transition: all 0.2s ease;
-}
-
-.steam-quick-link:hover {
-  background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
-  color: var(--color-primary);
-  padding-left: 1rem;
-}
-
-
-
-/* 统计卡片 - 夏日浪漫风格 */
-.steam-stat-card {
-  position: relative;
-  background: var(--steam-card-bg);
-  backdrop-filter: blur(16px);
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--art-shadow-md);
-  /* 渐变边框效果 */
-  border: 1px solid transparent;
-  background-clip: padding-box;
-}
-
-/* 渐变边框伪元素 */
-.steam-stat-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(245, 169, 184, 0.3), rgba(184, 169, 222, 0.3), rgba(169, 212, 245, 0.3));
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  transition: all 0.4s ease;
-}
-
-.steam-stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    var(--art-shadow-lg),
-    0 0 30px rgba(184, 169, 222, 0.15);
-}
-
-.steam-stat-card:hover::before {
-  background: linear-gradient(135deg, rgba(245, 169, 184, 0.6), rgba(184, 169, 222, 0.6), rgba(169, 212, 245, 0.6));
-}
-
-/* 第一个统计卡片占两列 */
-.steam-stat-card.featured {
-  grid-column: span 2;
-  flex-direction: row;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1.75rem;
-}
-
-/* 统计数字 - 夏日浪漫弥散渐变 + 发光 */
-.steam-stat-number {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  background: linear-gradient(135deg, #F5A9B8 0%, #B8A9DE 50%, #A9D4F5 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 0 8px rgba(184, 169, 222, 0.3));
-  transition: filter 0.3s ease;
-}
-
-.steam-stat-card:hover .steam-stat-number {
-  filter: drop-shadow(0 0 12px rgba(184, 169, 222, 0.5));
-}
-
-.steam-stat-card.featured .steam-stat-number {
-  font-size: 2.5rem;
-}
-
 .steam-stat-label {
   font-size: 0.8125rem;
   color: var(--color-base-content);
@@ -693,38 +359,6 @@
   margin-top: 0.375rem;
   font-weight: 500;
   letter-spacing: 0.025em;
-}
-
-/* 统计卡片装饰图标 - 使用渐变背景 */
-.steam-stat-icon {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, rgba(245, 169, 184, 0.1), rgba(184, 169, 222, 0.1), rgba(169, 212, 245, 0.1));
-  color: #B8A9DE;
-  opacity: 0.6;
-  transition: all 0.3s ease;
-}
-
-.steam-stat-card:hover .steam-stat-icon {
-  opacity: 1;
-  transform: scale(1.1);
-  background: linear-gradient(135deg, rgba(245, 169, 184, 0.2), rgba(184, 169, 222, 0.2), rgba(169, 212, 245, 0.2));
-}
-
-.steam-stat-card.featured .steam-stat-icon {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  width: 3.5rem;
-  height: 3.5rem;
-  opacity: 0.8;
-  background: linear-gradient(135deg, rgba(245, 169, 184, 0.15), rgba(184, 169, 222, 0.15), rgba(169, 212, 245, 0.15));
-  padding: 0.625rem;
 }
 
 /* ========================================== */
@@ -785,28 +419,6 @@
 
 .steam-heatmap-cell.invisible {
   visibility: hidden;
-}
-
-/* 颜色等级 - 使用 color-mix 保持与主题一致 */
-.steam-heatmap-cell.level-0 {
-  background-color: color-mix(in oklch, var(--color-base-content) 15%, var(--color-base-100));
-}
-
-.steam-heatmap-cell.level-1 {
-  background-color: color-mix(in oklch, var(--color-primary) 40%, var(--color-base-100));
-}
-
-.steam-heatmap-cell.level-2 {
-  background-color: color-mix(in oklch, var(--color-primary) 70%, var(--color-base-100));
-}
-
-.steam-heatmap-cell.level-3 {
-  background-color: var(--color-primary);
-}
-
-.steam-heatmap-cell.level-4 {
-  background-color: var(--color-primary);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--color-primary) 50%, transparent);
 }
 
 /* Hover 效果 */
@@ -933,40 +545,6 @@
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-base-content);
-}
-
-.steam-section-badge {
-  font-size: 0.75rem;
-  color: var(--color-base-content);
-  opacity: 0.5;
-  background: color-mix(in oklch, var(--color-base-200) 60%, transparent);
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-}
-
-/* 横向滚动容器 */
-.steam-scroll-container {
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
-  margin: 0 -1rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-/* 隐藏滚动条 */
-.steam-scroll-container::-webkit-scrollbar {
-  display: none;
-}
-
-.steam-scroll-container {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 /* ========================================== */
@@ -1171,102 +749,6 @@
 /*     Game Library - 横向列表布局            */
 /* ========================================== */
 
-.steam-library-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.steam-library-row {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--color-base-content) 3%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-base-content) 5%, transparent);
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.steam-library-row:hover {
-  background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-  border-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  transform: translateX(4px);
-}
-
-.steam-library-cover {
-  width: 160px;
-  height: 75px;
-  border-radius: 0.5rem;
-  object-fit: cover;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s ease;
-}
-
-.steam-library-row:hover .steam-library-cover {
-  transform: scale(1.02);
-}
-
-.steam-library-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.steam-library-name {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--color-base-content);
-  transition: color 0.2s ease;
-}
-
-.steam-library-row:hover .steam-library-name {
-  color: var(--color-primary);
-}
-
-.steam-library-meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.steam-library-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.steam-library-stat-label {
-  font-size: 0.6875rem;
-  opacity: 0.5;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.steam-library-stat-value {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-base-content);
-}
-
-.steam-library-achievement {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 120px;
-}
-
-.steam-library-achievement-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
 /* ========================================== */
 /*     Empty & Error States                   */
 /* ========================================== */
@@ -1409,22 +891,6 @@
   animation-delay: 0.15s;
 }
 
-.steam-stagger-3 {
-  animation-delay: 0.2s;
-}
-
-.steam-stagger-4 {
-  animation-delay: 0.25s;
-}
-
-.steam-stagger-5 {
-  animation-delay: 0.3s;
-}
-
-.steam-stagger-6 {
-  animation-delay: 0.35s;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .steam-animate-in {
     animation: none;
@@ -1446,41 +912,10 @@
 /* ========================================== */
 
 @media (max-width: 640px) {
-  .steam-profile-card {
-    padding: 1.5rem;
-  }
 
   .steam-avatar {
     width: 5rem;
     height: 5rem;
-  }
-
-  .steam-stat-number {
-    font-size: 1.5rem;
-  }
-
-  .steam-stat-card.featured .steam-stat-number {
-    font-size: 2rem;
-  }
-
-  .steam-recent-card {
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.75rem;
-  }
-
-  .steam-recent-cover {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 460 / 215;
-  }
-
-  .steam-recent-stats {
-    gap: 1rem;
-  }
-
-  .steam-recent-name {
-    font-size: 0.9375rem;
   }
 
   /* 侧边栏卡片在手机端横向排列 */
@@ -1492,20 +927,6 @@
 
   .steam-sidebar-card {
     padding: 1rem;
-  }
-
-  /* 快捷链接在手机端占满宽度 */
-  .steam-quick-links {
-    grid-column: span 2;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .steam-quick-link {
-    flex: 1;
-    min-width: 100px;
-    justify-content: center;
   }
 
   /* 分页按钮缩小 */
@@ -1524,10 +945,6 @@
   /* 超小屏幕：侧边栏单栏 */
   .steam-sidebar {
     grid-template-columns: 1fr;
-  }
-
-  .steam-quick-links {
-    grid-column: span 1;
   }
 
   /* 游戏卡片信息区域紧凑 */

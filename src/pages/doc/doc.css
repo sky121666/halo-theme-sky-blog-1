@@ -587,12 +587,12 @@
   }
 }
 
-/* 减少动画 */
+/* 减少动画（仅限文档布局容器，避免覆盖全局过渡） */
 @media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
+  .doc-layout,
+  .doc-layout *,
+  .doc-layout *::before,
+  .doc-layout *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

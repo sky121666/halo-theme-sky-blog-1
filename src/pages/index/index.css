@@ -139,28 +139,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   #index-links-grid { --home-links-columns: 6; }
 }
 
-/**
- * 1.1 简约按钮效果
- * 简约优雅的交互按钮，减少过度发光效果
- */
-.sky-btn {
-  position: relative;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
-  transition: all 0.2s ease;
-  backdrop-filter: blur(10px);
-}
-
-.sky-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(59, 130, 246, 0.3);
-  color: rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-
 /* ===================================================
  * 2. 首页标题样式
  * 背景特效样式已移至 index-effects.css
@@ -272,23 +250,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 .moment-card-content {
   position: relative;
-}
-
-.moment-floating-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-
-.moment-floating-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow:
-    0 20px 40px color-mix(in srgb, var(--color-primary) 30%, transparent),
-    /* 外层阴影：30% 主色浓度 */
-    0 0 20px color-mix(in srgb, var(--color-primary) 20%, transparent);
-  /* 内层发光：20% 主色浓度 */
 }
 
 /* ===================================================
@@ -530,118 +491,9 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   }
 }
 
-
 /* ===================================================
  * 6. 首页扩展模块样式
  * ==================================================*/
-
-/**
- * 6.1 3D 卡片翻转效果 - 图库
- */
-.gallery-card-3d {
-  perspective: 1000px;
-}
-
-.gallery-card-3d .gallery-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-}
-
-.gallery-card-3d:hover .gallery-card-inner {
-  transform: rotateY(180deg);
-}
-
-.gallery-card-3d .gallery-card-front,
-.gallery-card-3d .gallery-card-back {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.gallery-card-3d .gallery-card-back {
-  transform: rotateY(180deg);
-}
-
-/**
- * 6.2 文档卡片 - 3D 倾斜 + 光斑跟随
- */
-.doc-tilt-card {
-  perspective: 1000px;
-}
-
-.doc-tilt-inner {
-  transition: transform 0.1s ease-out, box-shadow 0.3s ease;
-  transform-style: preserve-3d;
-}
-
-.doc-tilt-card:hover .doc-tilt-inner {
-  box-shadow:
-    0 20px 40px -10px color-mix(in oklch, var(--color-primary) 20%, transparent),
-    0 0 20px color-mix(in oklch, var(--color-primary) 10%, transparent);
-}
-
-/* 光斑跟随效果 */
-.doc-glow-spot {
-  position: absolute;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(circle,
-      color-mix(in oklch, var(--color-primary) 40%, transparent) 0%,
-      color-mix(in oklch, var(--color-primary) 20%, transparent) 30%,
-      transparent 70%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  transform: translate(-50%, -50%);
-  filter: blur(20px);
-  z-index: 1;
-}
-
-.doc-tilt-card:hover .doc-glow-spot {
-  opacity: 1;
-}
-
-/**
- * 6.3 友链卡片 - 旋转 + 光环 + 波纹
- */
-.friend-avatar-wrap {
-  perspective: 500px;
-}
-
-.friend-avatar {
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-}
-
-.friend-card:hover .friend-avatar {
-  transform: rotateY(360deg) scale(1.1);
-}
-
-/* 光环效果 */
-.friend-halo {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg,
-      var(--color-primary),
-      var(--color-secondary),
-      var(--color-accent),
-      var(--color-primary));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-  animation: halo-spin 3s linear infinite paused;
-}
-
-.friend-card:hover .friend-halo {
-  opacity: 1;
-  animation-play-state: running;
-}
 
 @keyframes halo-spin {
   from {
@@ -651,26 +503,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   to {
     transform: rotate(360deg);
   }
-}
-
-/* 波纹扩散效果 */
-.friend-ripple {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--color-primary);
-  opacity: 0;
-  transform: scale(1);
-  pointer-events: none;
-  z-index: -2;
-}
-
-.friend-card:hover .friend-ripple {
-  animation: ripple-expand 1.5s ease-out infinite;
-}
-
-.friend-card:hover .friend-ripple.delay-1 {
-  animation-delay: 0.5s;
 }
 
 @keyframes ripple-expand {
@@ -684,7 +516,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
     opacity: 0;
   }
 }
-
 
 /* ===================================================
  * 7. 热力图样式
@@ -713,12 +544,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   justify-content: center;
   background: var(--color-base-100);
   border-radius: 0.5rem;
-}
-
-.heatmap-skeleton-row {
-  display: flex;
-  gap: 3px;
-  margin-bottom: 3px;
 }
 
 .heatmap-skeleton-cell {

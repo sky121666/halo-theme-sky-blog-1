@@ -7,7 +7,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "友链目录布局、RSS、验证码申请与后台审核、留言和 AI 状态",
     evidence:
-      "templates/links.html; templates/modules/links; src/apps/links/runtime.js; templates/modules/index/content.html; templates/modules/widgets/links.html; settings.yaml; scripts/verify-plugin-pages.mjs; scripts/verify-links-runtime.mjs; docs/system/adaptation/main-halo-runtime-audit.md; src/apps/links/application.js; scripts/verify-plugin-upgrades.mjs",
+      "templates/links.html; templates/modules/links; src/apps/links/runtime.js; templates/modules/index/content.html; templates/modules/widgets/links.html; settings.yaml; scripts/verify-plugin-pages.mjs; src/apps/links/application.js",
   },
   {
     plugin: "PluginPhotos",
@@ -26,7 +26,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "瞬间列表/详情、媒体与作者降级；前台发布按官方UC权限/审核契约，真实发布待验",
     evidence:
-      "templates/moments.html; templates/moment.html; templates/modules/moments; src/pages/moments/moment-publish.js; scripts/verify-moments-post-actions.mjs; docs/system/adaptation/main-halo-runtime-audit.md",
+      "templates/moments.html; templates/moment.html; templates/modules/moments; src/pages/moments/moment-publish.js",
     testedVersion: "1.19.0",
   },
   {
@@ -35,8 +35,7 @@ export const pluginContracts = [
     contractVersion: "1.9.5",
     status: "compatible-tested",
     surface: "Head 单一所有权、canonical、社交元数据、结构化数据和主题 SSR 降级",
-    evidence:
-      "templates/modules/seo-head.html; scripts/verify-seo-contracts.mjs; docs/system/adaptation/main-halo-runtime-audit.md",
+    evidence: "templates/modules/seo-head.html; scripts/verify-seo-contracts.mjs",
     testedVersion: "1.10.1",
   },
   {
@@ -46,8 +45,7 @@ export const pluginContracts = [
     testedVersion: "1.5.0",
     status: "compatible-tested",
     surface: "Head 中的 RSS 自动发现链接与 /feed.xml 路由",
-    evidence:
-      "templates/modules/seo-head.html; scripts/verify-plugin-pages.mjs; docs/system/adaptation/main-halo-runtime-audit.md",
+    evidence: "templates/modules/seo-head.html; scripts/verify-plugin-pages.mjs",
   },
   {
     plugin: "plugin-docsme",
@@ -55,8 +53,7 @@ export const pluginContracts = [
     contractVersion: "1.7.0",
     status: "compatible-tested",
     surface: "文档中心、目录、正文、DocTree 评论 subject",
-    evidence:
-      "templates/docs.html; templates/doc.html; templates/modules/doc-content.html; docs/system/adaptation/main-halo-runtime-audit.md",
+    evidence: "templates/docs.html; templates/doc.html; templates/modules/doc-content.html",
     testedVersion: "1.10.0",
   },
   {
@@ -91,8 +88,7 @@ export const pluginContracts = [
     contractVersion: "1.2.6",
     status: "compatible-tested",
     surface: "豆瓣扁平 DTO 与旧格式兼容、海报网格、类型/题材筛选及历史恢复",
-    evidence:
-      "templates/douban.html; src/pages/douban/douban.js; docs/system/adaptation/main-halo-runtime-audit.md; src/apps/douban/model.js; scripts/verify-plugin-upgrades.mjs",
+    evidence: "templates/douban.html; src/pages/douban/douban.js; src/apps/douban/model.js",
     testedVersion: "1.2.6",
   },
   {
@@ -110,7 +106,7 @@ export const pluginContracts = [
     status: "confirmed",
     surface: "halo:comment 宿主、3.4 公开配色变量、懒挂载与评论主体；发布和私密回复未验",
     evidence:
-      "templates/modules/post/article-footer.html; templates/modules/moments; templates/modules/doc-content.html; docs/system/adaptation/main-halo-runtime-audit.md",
+      "templates/modules/post/article-footer.html; templates/modules/moments; templates/modules/doc-content.html",
   },
   {
     plugin: "shiki",
@@ -119,8 +115,7 @@ export const pluginContracts = [
     testedVersion: "1.5.1",
     status: "compatible-tested",
     surface: "文章与文档高亮、原生代码换行、明暗及 PJAX 归一化",
-    evidence:
-      "src/static/css/article-content.css; docs/system/adaptation/plugin-adaptation.md; docs/system/adaptation/main-halo-runtime-audit.md",
+    evidence: "src/static/css/article-content.css; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "PluginLightGallery",
@@ -182,7 +177,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "真实文章自动注入摘要宿主、既有一致快照读取、打字效果、颜色变量及 Swup 离页清理",
     evidence:
-      "src/pages/post/post.css; src/common/js/plugin-page.js; docs/system/adaptation/main-halo-runtime-audit.md; docs/system/adaptation/plugin-adaptation.md",
+      "src/pages/post/post.css; src/common/js/plugin-page.js; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "editor-hyperlink-card",
@@ -216,7 +211,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "文章/单页受限宿主、answer 弹窗暗色与 Swup 离页关闭清理；mp/pay 和解锁流程未验",
     evidence:
-      "src/static/css/article-content.css; templates/modules/post/article-footer.html; templates/modules/page/content.html; src/common/js/plugin-page.js; scripts/verify-restricted-reading-lifecycle.mjs; docs/system/adaptation/plugin-coverage-followup-2026-11-01.md; docs/system/adaptation/evidence/2026-11-01/plugin-coverage-followup.json",
+      "src/static/css/article-content.css; templates/modules/post/article-footer.html; templates/modules/page/content.html; src/common/js/plugin-page.js",
   },
   {
     plugin: "dishes",
@@ -251,6 +246,6 @@ export const pluginContracts = [
     surface:
       "商品列表、商品详情、购物车、结算、支付、订单六个内容模块与页面外壳覆盖；主题 SEO/noindex、导航购物车入口与实时角标、商城设置、商品推荐、订单进度；购买、购物车、结算及支付由 Halo 内置组件处理",
     evidence:
-      "templates/shop/modules/custom-styles.html; templates/shop/modules/products.html; templates/shop/modules/product.html; templates/shop/modules/cart.html; templates/shop/modules/checkout.html; templates/shop/modules/payments.html; templates/shop/modules/order.html; templates/shop/checkout-success.html; templates/shop/products.html; templates/shop/product.html; templates/shop/cart.html; templates/shop/checkout.html; templates/shop/payments.html; templates/shop/order.html; settings.yaml; src/pages/shop/shop.js; src/pages/shop/shop.css; src/pages/shop/catalog.js; src/pages/shop/gallery.js; src/pages/shop/detail.js; src/pages/shop/trade-bridge.js; templates/shop/modules/recommendations.html; templates/shop/modules/product-card.html; src/common/js/navigation-policy.js; src/common/js/shop-cart-indicator.ts; src/pages/shop-cart/shop-cart.js; src/pages/shop-cart/shop-cart.css; templates/modules/nav.html; scripts/verify-shop-templates.mjs",
+      "templates/shop/modules/custom-styles.html; templates/shop/modules/products.html; templates/shop/modules/product.html; templates/shop/modules/cart.html; templates/shop/modules/checkout.html; templates/shop/modules/payments.html; templates/shop/modules/order.html; templates/shop/checkout-success.html; templates/shop/products.html; templates/shop/product.html; templates/shop/cart.html; templates/shop/checkout.html; templates/shop/payments.html; templates/shop/order.html; settings.yaml; src/pages/shop/shop.js; src/pages/shop/shop.css; src/pages/shop/catalog.js; src/pages/shop/gallery.js; src/pages/shop/detail.js; src/pages/shop/trade-bridge.js; templates/shop/modules/recommendations.html; templates/shop/modules/product-card.html; src/common/js/navigation-policy.js; src/common/js/shop-cart-indicator.ts; src/pages/shop-cart/shop-cart.js; src/pages/shop-cart/shop-cart.css; templates/modules/nav.html; scripts/verify-shop-properties.mjs",
   },
 ];

@@ -142,7 +142,7 @@
                 th:title="${social.name}"
                 th:aria-label="${social.name}"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="bg-base-200/50 text-base-content/60 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 hover:-translate-y-1"
               >
                 <th:block
@@ -217,7 +217,7 @@
                 th:if="${theme.config.components.footer.copyright_settings.show_icp_info}"
                 th:href="${not #strings.isEmpty(theme.config.components.footer.copyright_settings.icp_url) ? theme.config.components.footer.copyright_settings.icp_url : 'https://beian.miit.gov.cn/'}"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
                 <!--/* ICP 图标：自定义或默认 */-->
@@ -249,7 +249,7 @@
                 th:data-police-number="${theme.config.components.footer.copyright_settings.police_number}"
                 th:href="${not #strings.isEmpty(theme.config.components.footer.copyright_settings.police_url) ? theme.config.components.footer.copyright_settings.police_url : '#'}"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
                 <!--/* 公安图标：自定义或默认 */-->
@@ -288,7 +288,7 @@
                 <a
                   th:href="${hosting.url}"
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
                   class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
                 >
                   <!--/* 托管图标（可选） */-->
@@ -312,7 +312,7 @@
               <a
                 href="https://github.com/sky121666/halo-theme-sky-blog-1"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
                 <span class="icon-[mdi--github] h-3 w-3"></span>
@@ -325,7 +325,7 @@
               <a
                 href="https://github.com/sky121666/halo-theme-sky-blog-1"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="hover:text-primary inline-flex items-center gap-1 transition-all hover:scale-105"
               >
                 <span class="icon-[mdi--github] h-3 w-3"></span>

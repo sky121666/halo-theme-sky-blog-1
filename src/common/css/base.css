@@ -247,7 +247,6 @@ halo-contact-form-trigger {
 
 /* 深色模式覆盖 - 使用高优先级选择器 */
 html[data-color-scheme="dark"],
-.dark,
 .color-scheme-dark {
   /* 暗色模式阴影 - 微光边缘效果 */
   --shadow-color: rgba(255, 255, 255, 0.04);
@@ -346,19 +345,6 @@ html.theme-transitioning * {
   .tablet-optimized:hover {
     transform: scale(1);
   }
-
-  /* 平板端减少动画强度 */
-  .animate-smooth-fade-in {
-    animation-duration: 0.3s;
-  }
-
-  .animate-gentle-scale {
-    animation-duration: 0.25s;
-  }
-
-  .animate-natural-slide-up {
-    animation-duration: 0.4s;
-  }
 }
 
 /* 流畅的淡入动画 - 更柔和的进入 */
@@ -403,19 +389,6 @@ html.theme-transitioning * {
   }
 }
 
-/* 动画工具类 - 使用优雅的缓动曲线 */
-.animate-smooth-fade-in {
-  animation: smooth-fade-in 0.5s var(--ease-elegant) forwards;
-}
-
-.animate-gentle-scale {
-  animation: gentle-scale 0.4s var(--ease-elegant) forwards;
-}
-
-.animate-natural-slide-up {
-  animation: natural-slide-up 0.6s var(--ease-elegant) forwards;
-}
-
 /* 悬停效果增强 - 仅桌面端 */
 @media (hover: hover) {
   .hover-lift {
@@ -444,18 +417,6 @@ html.theme-transitioning * {
 
 .stagger-2 {
   animation-delay: 0.2s;
-}
-
-.stagger-3 {
-  animation-delay: 0.3s;
-}
-
-.stagger-4 {
-  animation-delay: 0.4s;
-}
-
-.stagger-5 {
-  animation-delay: 0.5s;
 }
 
 /* 修复模态框打开时滚动条消失导致的页面跳动 */
@@ -536,45 +497,7 @@ html.theme-transitioning * {
  * 颜色：使用文案颜色 --color-base-content
  * ==================================================*/
 
-.tag-aurora {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.125rem;
-
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.5;
-  text-decoration: none;
-
-  /* 使用文案颜色 */
-  background: none;
-  color: var(--color-base-content);
-  border: none;
-  padding: 0;
-
-  transition: opacity 0.15s ease;
-  cursor: pointer;
-}
-
-.tag-aurora:hover {
-  opacity: 0.7;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
-
-.tag-aurora:active {
-  opacity: 0.5;
-}
-
-.tag-aurora-prefix {
-  opacity: 0.5;
-  font-weight: 400;
-}
-
 /* 加载动画 GIF 尺寸 */
-
 
 /* 滚动容器细滚动条 */
 .scrollbar-thin {
@@ -732,35 +655,6 @@ body[x-data]:not([x-cloak]) {
   transform: translateY(0);
 }
 
-/* 交错延迟 - 35ms 步长，封顶 210ms */
-.lazy-anim-stagger > *:nth-child(1) {
-  transition-delay: 0ms;
-}
-
-.lazy-anim-stagger > *:nth-child(2) {
-  transition-delay: 35ms;
-}
-
-.lazy-anim-stagger > *:nth-child(3) {
-  transition-delay: 70ms;
-}
-
-.lazy-anim-stagger > *:nth-child(4) {
-  transition-delay: 105ms;
-}
-
-.lazy-anim-stagger > *:nth-child(5) {
-  transition-delay: 140ms;
-}
-
-.lazy-anim-stagger > *:nth-child(6) {
-  transition-delay: 175ms;
-}
-
-.lazy-anim-stagger > *:nth-child(n + 7) {
-  transition-delay: 210ms;
-}
-
 /* Alpine 缩放淡入（热力图等大块内容） */
 @keyframes alpine-scale-in {
   from {
@@ -833,31 +727,6 @@ html.font-siyuan-songti body {
 /* ===================================================
  * 图片懒加载优化 - 骨架屏 + 淡入效果
  * ==================================================*/
-
-/* 图片容器 - 防止布局抖动（中性 oklab 混色适配 35 主题，加载完成后自动停播） */
-.img-lazy-container {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--color-base-content) 4%, transparent) 25%,
-    color-mix(in oklab, var(--color-base-content) 9%, transparent) 50%,
-    color-mix(in oklab, var(--color-base-content) 4%, transparent) 75%
-  );
-  background-size: 200% 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .img-lazy-container {
-    animation: img-skeleton-shimmer 1.6s ease-in-out infinite;
-  }
-}
-
-.img-lazy-container:has(> img.loaded),
-.img-lazy-container.is-loaded {
-  animation: none;
-  background: transparent;
-}
 
 @keyframes img-skeleton-shimmer {
   0% {

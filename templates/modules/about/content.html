@@ -95,7 +95,7 @@
                th:if="${social.url != null && !social.url.isEmpty()}"
                th:href="${social.url}" 
                target="_blank" 
-               rel="noopener"
+               rel="noopener noreferrer"
                class="sf-social-icon tooltip"
                th:attr="data-tip=${social.name},aria-label=${social.name}">
               <span th:if="${social.icon != null and !(social.icon instanceof T(java.lang.String)) and !#strings.isEmpty(social.icon['value'])}"

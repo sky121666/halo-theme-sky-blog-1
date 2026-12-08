@@ -168,21 +168,7 @@ html[data-color-scheme="dark"] ai-summary-widget {
 }
 
 /* ===================================================
- * 8. 阅读进度条
- * ==================================================*/
-#reading-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 0%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-  z-index: 9999;
-  transition: width 0.1s ease-out;
-}
-
-/* ===================================================
- * 9. 响应式优化
+ * 8. 响应式优化
  * ==================================================*/
 @media (max-width: 1023px) {
   article.flex-1 {

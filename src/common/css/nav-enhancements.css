@@ -216,16 +216,6 @@ body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-ow
   }
 }
 
-/* 移动端抽屉渐变背景 - 简化为 5 点渐变 */
-.drawer-gradient-bg {
-  background: linear-gradient(to right,
-      var(--color-base-100) 0%,
-      var(--color-base-100) 30%,
-      color-mix(in srgb, var(--color-base-100) 70%, transparent) 55%,
-      color-mix(in srgb, var(--color-base-100) 30%, transparent) 80%,
-      transparent 100%);
-}
-
 /* 移动端抽屉滑入动画 - 父容器负责滑入 */
 .drawer-slide-in {
   animation: drawerSlideIn 0.25s ease-out;
@@ -241,58 +231,6 @@ body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-ow
     opacity: 1;
     transform: translateX(0);
   }
-}
-
-/* 移动端菜单项 - 仅淡入，不做位移（避免与父容器 transform 叠加） */
-.drawer-menu-item {
-  opacity: 0;
-  animation: menuItemFadeIn 0.2s ease-out forwards;
-  animation-delay: calc(var(--item-index, 0) * 0.03s + 0.1s);
-}
-
-@keyframes menuItemFadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* 移动端菜单项触摸交互优化 */
-.mobile-menu-link {
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* 移动端二级菜单折叠展开效果 */
-.mobile-menu-item .collapse {
-  border-radius: 0.75rem;
-  overflow: hidden;
-}
-
-.mobile-menu-item .collapse-title {
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mobile-menu-item .collapse-content {
-  transition: max-height 0.2s ease;
-}
-
-/* 移动端菜单项激活状态样式 */
-.mobile-menu-item .collapse[open] .collapse-title {
-  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
-  border-left-color: var(--color-primary);
-}
-
-/* 移动端触摸反馈效果 - 简化为背景色变化 */
-.mobile-menu-item .collapse-title:active,
-.mobile-menu-item .menu-item a:active,
-.mobile-menu-link:active {
-  background-color: color-mix(in srgb, var(--color-base-content) 8%, transparent);
 }
 
 /**

@@ -175,6 +175,16 @@ test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、�
   for (const sym of ["LINK_FEED_UNREAD_SUMMARY_API", "LINK_AI_STATUS_API", "parseLinksState", "historyPath", "parseSiteMetadata"]) {
     assert.equal(new RegExp(`^export\\s+(?:const|function)\\s+${sym}\\b`, "m").test(linksRuntime), false, `re-exported ${sym}`);
   }
+  assert.equal(/\bwindow\.SkyUtils\b/.test(readText("src/common/js/base.js")), false, "dead window.SkyUtils resurrected");
+  assert.equal(/\bcreateCommentDrawer\b|\bcommentDrawer\b/.test(readText("src/common/js/alpine-modules.js")), false, "dead commentDrawer resurrected");
+  assert.equal(/\binitReadingProgress\b|\binitScrollToTop\b/.test(readText("src/pages/post/post.js")), false, "dead post progress/scrollTop resurrected");
+  assert.equal(/\bcategory-items\b/.test(readText("src/pages/categories/categories.js")), false, "dead category-items event resurrected");
+  const contractsText = readText("scripts/plugin-contracts.mjs");
+  for (const m of contractsText.matchAll(/evidence:\s*"([^"]+)"/g)) {
+    for (const part of m[1].split(";").map((s) => s.trim()).filter(Boolean)) {
+      assert.ok(existsSync(join(ROOT, part)), `scripts/plugin-contracts.mjs: broken evidence path -> ${part}`);
+    }
+  }
 });
 
 test("SITE-PBT 6. 全站所有 templates/**/*.html 禁用 theme.config?.ident 可选点号 (防 SpEL EL1008E)", () => {
@@ -203,7 +213,7 @@ test("SITE-PBT 7. 全站模板开发注释统一使用 Thymeleaf 解析期注释
       if (inner.includes("/*") || inner.includes("*/")) continue;
       assert.match(
         inner,
-        /^\s*(?:plugin-contract:|prettier-ignore|统计数据行|\[if\b|\/th:)/i,
+        /^\s*(?:plugin-contract:|prettier-ignore|\[if\b|\/th:)/i,
         `${rel(file)}: wire-emitted HTML comment found (use <!--/* ... */-->): ${tok.slice(0, 80)}`,
       );
     }
