@@ -4553,6 +4553,10 @@ spec:
               enable_header: true
               background_type: effect
               effect_style: starry-sky
+              weather_source: widget
+              weather_preset: cloudy
+              weather_world: daily
+              weather_style: qclay
               light_scheme: black
               light_custom_color: "#000000"
               dark_scheme: black
@@ -4692,6 +4696,10 @@ spec:
                 background_type: effect
                 background_image: ""
                 effect_style: starry-sky
+                weather_source: widget
+                weather_preset: cloudy
+                weather_world: daily
+                weather_style: qclay
                 light_scheme: black
                 light_custom_color: "#000000"
                 dark_scheme: black
@@ -4711,7 +4719,7 @@ spec:
                   key: index_background_settings_background_type_field
                   if: $get(index_enable_header).value
                   label: 背景类型
-                  help: 无独立背景时使用精简页首，可显示已配置的页面背景。天气联动使用侧边栏小工具「欢迎卡片（天气）」。
+                  help: 无独立背景时使用精简页首，可显示已配置的页面背景。天气场景支持跟随侧边栏「欢迎卡片（天气）」或手动指定固定天气。
                   value: effect
                   options:
                     - label: 无独立背景
@@ -4720,7 +4728,7 @@ spec:
                       value: image
                     - label: CSS 特效
                       value: effect
-                    - label: 天气联动
+                    - label: 天气场景
                       value: weather
                 - $formkit: attachment
                   preserve: true
@@ -4753,6 +4761,89 @@ spec:
                       value: neon-lines
                     - label: 深邃星空
                       value: starry-sky
+                - $formkit: radio
+                  outer-class: sky-setting-segments
+                  preserve: true
+                  id: index_weather_source
+                  name: weather_source
+                  key: index_background_settings_weather_source_field
+                  if: $get(index_enable_header).value && $get(index_header_background_type).value === 'weather'
+                  label: 天气来源
+                  help: 跟随天气小工具时同步侧边栏「欢迎卡片（天气）」；未开启小工具或无定位时，自动按本地时钟、月相与四季运行。
+                  value: widget
+                  options:
+                    - label: 跟随天气小工具
+                      value: widget
+                    - label: 手动指定
+                      value: manual
+                - $formkit: radio
+                  outer-class: sky-setting-segments
+                  preserve: true
+                  name: weather_preset
+                  key: index_background_settings_weather_preset_field
+                  if: $get(index_enable_header).value && $get(index_header_background_type).value === 'weather' && $get(index_weather_source).value === 'manual'
+                  label: 固定天气场景
+                  help: 天气配色独立于界面明暗主题；夜晚、黄昏、雨雪与阴雾天会自动点亮小屋与风车灯光。
+                  value: cloudy
+                  options:
+                    - label: 晴天
+                      value: sunny
+                    - label: 多云
+                      value: cloudy
+                    - label: 阴天
+                      value: overcast
+                    - label: 黄昏
+                      value: dusk
+                    - label: 雾天
+                      value: foggy
+                    - label: 雨天
+                      value: rainy
+                    - label: 雷暴
+                      value: stormy
+                    - label: 雪天
+                      value: snowy
+                    - label: 晴夜
+                      value: night-clear
+                    - label: 多云夜
+                      value: night-cloudy
+                - $formkit: radio
+                  outer-class: sky-setting-segments
+                  preserve: true
+                  name: weather_world
+                  key: index_background_settings_weather_world_field
+                  if: $get(index_enable_header).value && $get(index_header_background_type).value === 'weather'
+                  label: 场景世界
+                  help: 每日轮换会结合站点域名与当天日期生成不对称山海轮廓；也可锁定站点专属或单一世界。
+                  value: daily
+                  options:
+                    - label: 每日轮换
+                      value: daily
+                    - label: 站点专属
+                      value: site
+                    - label: 海岸灯塔
+                      value: coast
+                    - label: 层叠云谷
+                      value: alpine
+                    - label: 原野风车
+                      value: meadow
+                    - label: 屋檐晚风
+                      value: rooftop
+                    - label: 纯净天空
+                      value: sky
+                - $formkit: radio
+                  outer-class: sky-setting-segments
+                  preserve: true
+                  name: weather_style
+                  key: index_background_settings_weather_style_field
+                  if: $get(index_enable_header).value && $get(index_header_background_type).value === 'weather'
+                  label: 画风气质
+                  help: 软萌云泥为 Q 版带腮红小表情，治愈绘本为克制无表情插画风。
+                  value: qclay
+                  options:
+                    - label: 软萌云泥
+                      value: qclay
+                    - label: 治愈绘本
+                      value: storybook
                 # 蒙版渐变设置 - 扁平化到 background_settings 中
                 - $formkit: radio
                   outer-class: sky-setting-segments sky-settings-swatches

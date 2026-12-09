@@ -7,7 +7,6 @@ import "./index.css";
 import { createPage } from "../../common/js/page.js";
 import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
 import { mountHomeShowcase } from "../shop/cover-state.js";
-import { mountWeatherBackground } from "./weather-effects.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
@@ -124,7 +123,23 @@ page.onMount(({ content, signal }) => {
 });
 
 page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("[data-index-sidebar]"), signal));
-page.onMount(mountWeatherBackground);
+page.onMount(({ content, signal }) => {
+  const root = content.querySelector("#weather-effect-root");
+  if (!root) return undefined;
+  let disposed = false;
+  let cleanupWeather;
+  import("./weather-effects.js")
+    .then(({ mountWeatherBackground }) => {
+      if (disposed || signal.aborted || !root.isConnected) return;
+      cleanupWeather = mountWeatherBackground(root);
+    })
+    .catch(() => {});
+  return () => {
+    disposed = true;
+    cleanupWeather?.();
+    cleanupWeather = undefined;
+  };
+});
 
 // 首页标题特效控制器
 function mountTitleEffects() {

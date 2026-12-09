@@ -4,18 +4,22 @@
 
 <th:block th:if="${indexHasScene}">
 
-    <!--/* 背景层：天气联动特效 */-->
+    <!--/* 背景层：天气场景特效（单 Canvas 懒加载，支持跟随天气小工具 / 手动指定） */-->
     <div class="absolute inset-0 z-0 overflow-hidden weather-effect-container"
-        th:if="${indexBackgroundType == 'weather'}" id="weather-effect-root">
+        th:if="${indexBackgroundType == 'weather'}" id="weather-effect-root"
+        th:data-weather-source="${indexWeatherSource}"
+        th:data-weather-preset="${indexWeatherPreset}"
+        th:data-weather-world="${indexWeatherWorld}"
+        th:data-weather-style="${indexWeatherStyle}">
 
-        <!--/* 天气效果容器 - JS 会动态更新 class */-->
-        <div class="weather-effect">
-            <!--/* 效果层 - JS 动态生成内容 */-->
+        <!--/* 天气效果容器 - 手动模式下服务端先输出初始天气类名减少首帧闪跳 */-->
+        <div th:class="${indexWeatherSource == 'manual' ? 'weather-effect weather-' + indexWeatherPreset : 'weather-effect'}">
+            <!--/* 效果层 - JS 按需挂载单层 Canvas 渲染微世界与天气 */-->
             <div class="weather-effect-layer"></div>
         </div>
 
         <!--/* 滚动蒙版 */-->
-        <div class="scroll-mask absolute inset-0 bg-black/5 transition-opacity duration-700" style="opacity: 0;"></div>
+        <div class="scroll-mask absolute inset-0 bg-black/10 transition-opacity duration-700" style="opacity: 0;"></div>
     </div>
 
     <!--/* 背景层：图片/视频背景 */-->

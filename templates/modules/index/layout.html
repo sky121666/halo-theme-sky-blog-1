@@ -5,6 +5,14 @@
            indexMedia = ${#strings.trim(indexCover?.['background_image'])},
            indexBackgroundType = ${indexCover?.['background_type']},
            indexEffect = ${indexCover?.['effect_style']},
+           indexWeatherSourceRaw = ${indexCover?.['weather_source']},
+           indexWeatherSource = ${indexWeatherSourceRaw == 'manual' ? 'manual' : 'widget'},
+           indexWeatherPresetRaw = ${indexCover?.['weather_preset']},
+           indexWeatherPreset = ${(indexWeatherPresetRaw == 'sunny' or indexWeatherPresetRaw == 'cloudy' or indexWeatherPresetRaw == 'overcast' or indexWeatherPresetRaw == 'dusk' or indexWeatherPresetRaw == 'foggy' or indexWeatherPresetRaw == 'rainy' or indexWeatherPresetRaw == 'stormy' or indexWeatherPresetRaw == 'snowy' or indexWeatherPresetRaw == 'night-clear' or indexWeatherPresetRaw == 'night-cloudy') ? indexWeatherPresetRaw : 'cloudy'},
+           indexWeatherWorldRaw = ${indexCover?.['weather_world']},
+           indexWeatherWorld = ${(indexWeatherWorldRaw == 'daily' or indexWeatherWorldRaw == 'site' or indexWeatherWorldRaw == 'coast' or indexWeatherWorldRaw == 'alpine' or indexWeatherWorldRaw == 'meadow' or indexWeatherWorldRaw == 'rooftop' or indexWeatherWorldRaw == 'sky') ? indexWeatherWorldRaw : 'daily'},
+           indexWeatherStyleRaw = ${indexCover?.['weather_style']},
+           indexWeatherStyle = ${indexWeatherStyleRaw == 'storybook' ? 'storybook' : 'qclay'},
            indexHasScene = ${indexHeaderEnabled and (
              (indexBackgroundType == 'image' and !#strings.isEmpty(indexMedia)) or
              (indexBackgroundType == 'effect' and

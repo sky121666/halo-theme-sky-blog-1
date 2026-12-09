@@ -11,6 +11,28 @@ import { degToDir } from "../src/common/js/alpine/weather-card.js";
 import { collectionCanonical } from "../src/common/js/collection-canonical.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
 import { createPrefixedTtlCache, readTtlCache, removeCacheKey, writeTtlCache } from "../src/common/js/ttl-cache.js";
+import {
+  WEATHER_STYLES,
+  WEATHER_TYPES,
+  WEATHER_WORLD_MODES,
+  computeMoonPhase,
+  computeSeasonState,
+  computeSolarWindow,
+  defaultWeatherType,
+  estimateLatitudeFromTimezone,
+  isValidWeatherType,
+  normalizeWeatherBg,
+  parseAtmosphereTarget,
+  resolveEffectiveHour,
+  resolveInitialWeatherState,
+  resolveWeatherDebugParams,
+  resolveWeatherPreviewParam,
+  resolveWeatherSource,
+  resolveWeatherStyle,
+  resolveWeatherWorldMode,
+  resolveWidgetWeatherType,
+  resolveWorldDna,
+} from "../src/pages/index/weather-state.js";
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
 import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
@@ -1846,4 +1868,175 @@ test("SITE-PBT 18. ttl-cache 隐私模式 SecurityError/边界语义与 links cr
   } finally {
     timedTask.dispose();
   }
+});
+
+test("SITE-PBT 19. 首页天气背景 V5 离线天文推演、微世界 DNA、调试守卫与背景严格边界", () => {
+  assert.equal(resolveWeatherSource("manual"), "manual");
+  assert.equal(resolveWeatherSource("widget"), "widget");
+  assert.equal(resolveWeatherSource(undefined), "widget");
+  assert.equal(resolveWeatherSource("invalid"), "widget");
+
+  assert.equal(resolveWeatherWorldMode("daily"), "daily");
+  assert.equal(resolveWeatherWorldMode("COAST"), "coast");
+  assert.equal(resolveWeatherWorldMode("unknown"), "daily");
+  assert.equal(resolveWeatherStyle("storybook"), "storybook");
+  assert.equal(resolveWeatherStyle("qclay"), "qclay");
+  assert.equal(resolveWeatherStyle("other"), "qclay");
+
+  for (const type of WEATHER_TYPES) {
+    assert.equal(isValidWeatherType(type), true);
+    assert.equal(normalizeWeatherBg(type), type);
+  }
+  assert.equal(normalizeWeatherBg("rain"), "rainy");
+  assert.equal(normalizeWeatherBg("snow"), "snowy");
+  assert.equal(normalizeWeatherBg("fog"), "foggy");
+  assert.equal(normalizeWeatherBg("sunset"), "dusk");
+  assert.equal(normalizeWeatherBg("sunny injected", "cloudy"), "cloudy");
+  assert.equal(isValidWeatherType("<script>"), false);
+  assert.equal(isValidWeatherType(""), false);
+
+  // 微世界 DNA：纯域名+日期确定性计算，不依赖任何地理位置字段
+  const dayA = new Date(2026, 5, 10, 14, 0, 0);
+  const dna1 = resolveWorldDna({ worldMode: "daily", host: "blog.example.com", now: dayA });
+  const dna2 = resolveWorldDna({ worldMode: "daily", host: "blog.example.com", now: dayA });
+  assert.deepEqual(dna1, dna2);
+  assert.ok(["left", "right"].includes(dna1.side));
+  const explicitCoast = resolveWorldDna({ worldMode: "coast", host: "blog.example.com", now: dayA });
+  assert.equal(explicitCoast.world, "coast");
+  const siteStable = resolveWorldDna({ worldMode: "site", host: "blog.example.com", now: dayA });
+  const siteNextDay = resolveWorldDna({ worldMode: "site", host: "blog.example.com", now: new Date(2026, 5, 11) });
+  assert.equal(siteStable.world, siteNextDay.world);
+  assert.equal(siteStable.seed, siteNextDay.seed);
+
+  // Intl 时区纬度估算 + 日出日落窗口 + 月相 + 季节霜冻
+  assert.ok(estimateLatitudeFromTimezone("Australia/Sydney") < 0);
+  assert.ok(estimateLatitudeFromTimezone("Europe/Stockholm") > 50);
+  assert.equal(estimateLatitudeFromTimezone("Asia/Shanghai"), 32);
+
+  const winterSolar = computeSolarWindow(new Date(2026, 11, 21), 40);
+  const summerSolar = computeSolarWindow(new Date(2026, 5, 21), 40);
+  assert.ok(summerSolar.sunset - summerSolar.sunrise > winterSolar.sunset - winterSolar.sunrise + 3);
+  assert.deepEqual(
+    computeSolarWindow(new Date(2026, 5, 21), 40, { sunrise: "2026-06-21T05:15", sunset: "2026-06-21T19:45" }),
+    { sunrise: 5.25, sunset: 19.75 },
+  );
+
+  const moon = computeMoonPhase(new Date(2026, 5, 15));
+  assert.ok(moon.cycle >= 0 && moon.cycle < 1);
+  assert.ok(moon.illumination >= 0 && moon.illumination <= 1);
+
+  assert.equal(computeSeasonState(new Date(2026, 11, 15), -35, null, "sunny").season, "summer");
+  assert.equal(computeSeasonState(new Date(2026, 11, 15), 32, 22, "sunny").season, "spring");
+  assert.equal(computeSeasonState(new Date(2026, 11, 15), 32, -2, "snowy").frost, 1);
+
+  const noon = new Date(2026, 11, 9, 12, 0, 0);
+  const dusk = new Date(2026, 11, 9, 17, 30, 0);
+  const night = new Date(2026, 11, 9, 22, 0, 0);
+  assert.equal(defaultWeatherType(noon), "sunny");
+  assert.equal(defaultWeatherType(dusk), "dusk");
+  assert.equal(defaultWeatherType(night), "night-clear");
+
+  assert.equal(resolveWidgetWeatherType("cloudy", { description: "阴天" }, noon), "overcast");
+  assert.equal(resolveWidgetWeatherType("cloudy", { description: "Overcast" }, noon), "overcast");
+  assert.equal(resolveWidgetWeatherType("cloudy", { weather_code: 3, description: "多云" }, noon), "overcast");
+  assert.equal(resolveWidgetWeatherType("cloudy", { description: "多云" }, noon), "cloudy");
+  assert.equal(resolveWidgetWeatherType("sunny", null, dusk), "dusk");
+  assert.equal(resolveWidgetWeatherType("sunny", null, noon), "sunny");
+
+  // 有效小时映射：widget 走真实时钟，manual 跨昼夜预览锁定代表时刻
+  const stdSolar = { sunrise: 6, sunset: 18 };
+  assert.equal(resolveEffectiveHour({ source: "widget", type: "sunny", now: night, solar: stdSolar }), 22);
+  assert.equal(resolveEffectiveHour({ source: "manual", type: "night-clear", now: noon, solar: stdSolar }), 22.2);
+  assert.ok(resolveEffectiveHour({ source: "manual", type: "sunny", now: night, solar: stdSolar }) > 12);
+  assert.ok(resolveEffectiveHour({ source: "manual", type: "dusk", now: noon, solar: stdSolar }) > 17);
+  assert.equal(
+    resolveEffectiveHour({ source: "widget", type: "sunny", now: noon, solar: stdSolar, debugHour: 7.5 }),
+    7.5,
+  );
+
+  // 气象解析：null 安全守卫、WMO 分级、中文雨雪强度与东风/西风风向解析
+  const lightRain = parseAtmosphereTarget("rainy", { weather_code: null, description: "小雨", wind: "东风 12km/h" });
+  const heavyRain = parseAtmosphereTarget("rainy", { weather_code: 65, description: "暴雨", wind: "西风 25km/h" });
+  assert.ok(heavyRain.precipIntensity > lightRain.precipIntensity);
+  assert.equal(lightRain.windDirX, -1);
+  assert.equal(heavyRain.windDirX, 1);
+  assert.equal(parseAtmosphereTarget("cloudy", { cloud_cover: 100 }).cloudCount, 6);
+
+  // 调试预览仅在显式开启 debugEnabled 时生效
+  assert.deepEqual(
+    resolveWeatherDebugParams("?weather_preview=snowy&weather_world=coast&weather_style=storybook&weather_hour=8", false),
+    { type: null, world: null, style: null, hour: null },
+  );
+  assert.deepEqual(
+    resolveWeatherDebugParams("?weather_preview=snow&weather_world=coast&weather_style=storybook&weather_hour=8", true),
+    { type: "snowy", world: "coast", style: "storybook", hour: 8 },
+  );
+  assert.equal(resolveWeatherPreviewParam("?weather_preview=snowy", false), null);
+  assert.equal(resolveWeatherPreviewParam("?weather_preview=snow", true), "snowy");
+  assert.equal(resolveWeatherPreviewParam("?weather_preview=unknown", true), null);
+
+  // 手动模式优先于天气卡缓存；无缓存时零请求进入离线天文默认
+  const cached = { weatherBg: "rainy", weather: { temp: 11, wind: "北风 12km/h" } };
+  assert.deepEqual(
+    resolveInitialWeatherState({ source: "manual", preset: "snowy", cachedRecord: cached, now: noon }),
+    { source: "manual", type: "snowy", rawData: null, reason: "manual-preset" },
+  );
+  assert.equal(
+    resolveInitialWeatherState({ source: "manual", preset: "sunny", cachedRecord: cached, now: dusk }).type,
+    "sunny",
+  );
+  assert.equal(
+    resolveInitialWeatherState({ source: "widget", preset: "snowy", cachedRecord: cached, now: noon }).type,
+    "rainy",
+  );
+  assert.deepEqual(
+    resolveInitialWeatherState({ source: "widget", preset: "snowy", cachedRecord: null, now: night }),
+    { source: "widget", type: "night-clear", rawData: null, reason: "astronomy-default" },
+  );
+  assert.equal(
+    resolveInitialWeatherState({ source: "manual", preset: "snowy", debugPreview: "stormy", now: noon }).type,
+    "stormy",
+  );
+
+  // settings.yaml 与 index/layout.html 覆盖全部 WEATHER_TYPES / WEATHER_WORLD_MODES / WEATHER_STYLES
+  const settingsRaw = readText("settings.yaml");
+  const presetBlock = sliceBetween(settingsRaw, "index_background_settings_weather_preset_field", "# 蒙版渐变设置");
+  for (const type of WEATHER_TYPES) {
+    assert.ok(presetBlock.includes(`value: ${type}`), `settings.yaml weather_preset missing option: ${type}`);
+  }
+  const worldBlock = sliceBetween(settingsRaw, "index_background_settings_weather_world_field", "# 蒙版渐变设置");
+  for (const worldMode of WEATHER_WORLD_MODES) {
+    assert.ok(worldBlock.includes(`value: ${worldMode}`), `settings.yaml weather_world missing option: ${worldMode}`);
+  }
+  for (const style of WEATHER_STYLES) {
+    assert.ok(worldBlock.includes(`value: ${style}`), `settings.yaml weather_style missing option: ${style}`);
+  }
+
+  const layoutRaw = readText("templates/modules/index/layout.html");
+  for (const type of WEATHER_TYPES) {
+    assert.ok(
+      layoutRaw.includes(`indexWeatherPresetRaw == '${type}'`),
+      `index/layout.html whitelist missing weather type: ${type}`,
+    );
+  }
+  for (const worldMode of WEATHER_WORLD_MODES) {
+    assert.ok(
+      layoutRaw.includes(`indexWeatherWorldRaw == '${worldMode}'`),
+      `index/layout.html whitelist missing weather world: ${worldMode}`,
+    );
+  }
+  const styleLine = layoutRaw.split("\n").find((line) => line.includes("indexWeatherStyle =")) || "";
+  for (const style of WEATHER_STYLES) {
+    assert.ok(styleLine.includes(`'${style}'`), `index/layout.html whitelist missing weather style: ${style}`);
+  }
+
+  // 严格背景边界：不跟暗亮色、不覆写前景 .moment-card / #subtitle、非天气站零首屏加载 weather-effects
+  const weatherCss = readText("src/static/css/index-weather-effects.css");
+  assert.equal(weatherCss.includes("data-color-scheme"), false);
+  assert.equal(weatherCss.includes(".moment-card"), false);
+  assert.equal(weatherCss.includes("#subtitle"), false);
+
+  const indexEntryJs = readText("src/pages/index/index.js");
+  assert.equal(indexEntryJs.includes('from "./weather-effects.js"'), false);
+  assert.ok(indexEntryJs.includes('import("./weather-effects.js")'));
 });

@@ -52,6 +52,8 @@ const logicalChunks = [
   "ncm-sidebar-player",
   "ncm-lyrics-capsule",
   "ncm-theme-player",
+  "preload-helper",
+  "weather-effects",
 ];
 
 const copiedTopLevelCss = [
