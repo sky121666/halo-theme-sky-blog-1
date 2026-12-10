@@ -17,8 +17,8 @@
       <span class="icon-[heroicons--folder] w-5 h-5 text-secondary"></span>
     </div>
     <div>
-      <span class="font-bold text-base-content">分类目录</span>
-      <p class="text-xs text-base-content/40 font-medium mt-0.5">Explore Topics</p>
+      <h3 class="font-bold text-base-content text-base leading-normal">分类目录</h3>
+      <p class="text-xs text-base-content/70 font-medium mt-0.5">Explore Topics</p>
     </div>
   </div>
 
@@ -45,7 +45,7 @@
             th:text="${category.spec.displayName}">分类名</span>
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-base-content/30 bg-base-200/60 px-2 py-0.5 rounded-full"
+          <span class="text-xs text-base-content/70 bg-base-200/60 px-2 py-0.5 rounded-full"
             th:text="${category.postCount ?: 0}">0</span>
           <span
             class="icon-[heroicons--chevron-right] w-4 h-4 text-base-content/20 group-hover:text-secondary group-hover:translate-x-0.5 transition-all"></span>
@@ -71,7 +71,7 @@
               <span class="text-sm text-base-content/70 group-hover:text-secondary transition-colors"
                 th:text="${child.spec.displayName}">子分类</span>
             </div>
-            <span class="text-xs text-base-content/30" th:text="${child.postCount ?: 0}">0</span>
+            <span class="text-xs text-base-content/70" th:text="${child.postCount ?: 0}">0</span>
           </a>
         </th:block>
       </th:block>

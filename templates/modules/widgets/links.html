@@ -20,7 +20,7 @@
               友情链接
             </h2>
             <p
-              class="text-base-content/40 mt-0.5 text-xs font-medium"
+              class="text-base-content/70 mt-0.5 text-xs font-medium"
               th:text="${linksSettings?.links_subtitle} ?: 'Friends & Partners'"
             >
               Friends & Partners
@@ -29,7 +29,8 @@
         </div>
         <a
           th:href="@{/links}"
-          class="group text-base-content/50 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
+          aria-label="查看全部友情链接"
+          class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
         >
           View All
           <span
@@ -106,13 +107,15 @@
                       th:if="${safeLinkLogo}"
                       th:src="${link.spec.logo}"
                       th:alt="${link.spec.displayName}"
+                      width="64"
+                      height="64"
                       class="bg-base-200 h-full w-full object-cover"
                       loading="lazy" decoding="async"
                       data-sky-img-fallback="next"
                     />
                     <div
                       th:hidden="${safeLinkLogo}"
-                      class="from-base-200 to-base-300 text-base-content/40 flex h-full w-full items-center justify-center bg-gradient-to-br"
+                      class="from-base-200 to-base-300 text-base-content/70 flex h-full w-full items-center justify-center bg-gradient-to-br"
                     >
                       <span class="text-xl font-bold" th:text="${!#strings.isEmpty(safeDisplayName) ? safeDisplayName.substring(0, safeDisplayName.offsetByCodePoints(0, 1)) : 'L'}"
                         >L</span
@@ -128,7 +131,7 @@
                     >链接名</span
                   >
                   <span
-                    class="text-base-content/40 w-full truncate text-[10px]"
+                    class="text-base-content/70 w-full truncate text-[10px]"
                     th:text="${description ?: 'No description'}"
                     >描述</span
                   >
@@ -141,7 +144,7 @@
             <div class="bg-base-200/50 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl">
               <span class="icon-[heroicons--link] text-base-content/30 h-8 w-8"></span>
             </div>
-            <p class="text-base-content/40 font-medium">暂无友情链接</p>
+            <p class="text-base-content/70 font-medium">暂无友情链接</p>
           </div>
         </th:block>
       </th:block>

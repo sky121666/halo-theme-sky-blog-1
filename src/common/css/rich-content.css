@@ -290,6 +290,7 @@
   text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
   text-underline-offset: 2px;
   text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
   transition: var(--art-transition);
 }
 
@@ -451,7 +452,17 @@
   font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
   color: var(--color-primary);
   font-weight: 500;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 裸代码块（无高亮插件时）全视口支持横向滚动 */
+:is(#article-content, .sky-rich-content) pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* 代码块内的 code 不继承样式 */
@@ -463,6 +474,10 @@
   color: inherit;
   font-weight: normal;
   white-space: inherit;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
 }
 
 /* ===================================================
@@ -648,6 +663,7 @@
 /* 任务文字 */
 :is(#article-content, .sky-rich-content) li[data-type="taskItem"] > div {
   flex: 1;
+  min-width: 0;
   line-height: 1.7;
   padding-top: 0.05em;
 }
@@ -708,6 +724,7 @@
  * ==================================================*/
 /* 表格容器 - 添加水平滚动支持 */
 :is(#article-content, .sky-rich-content) table {
+  display: table;
   width: 100%;
   max-width: 100%;
   margin: var(--art-gap-xl) 0;
@@ -780,18 +797,42 @@
   margin: 0;
 }
 
-/* 响应式表格 - 小屏幕自动横向滚动 */
-@media (max-width: 768px) {
-  :is(#article-content, .sky-rich-content) table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+/* 响应式表格滚动容器 - 保持内部 display: table 满宽渲染 */
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--art-gap-xl) 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--color-base-100);
+  border: var(--art-border);
+  border-radius: var(--art-radius);
+  box-shadow: var(--art-shadow);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-base-content) 22%, transparent) transparent;
+}
 
-  :is(#article-content, .sky-rich-content) table th,
-  :is(#article-content, .sky-rich-content) table td {
-    white-space: nowrap;
-  }
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) > table {
+  display: table;
+  width: 100%;
+  min-width: 100%;
+  max-width: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) > table thead tr:first-child th:first-child,
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) > table thead tr:first-child th:last-child,
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) > table tbody tr:last-child td:first-child,
+:is(#article-content, .sky-rich-content) :is(.sky-table-wrap, .tableWrapper) > table tbody tr:last-child td:last-child {
+  border-radius: 0;
+}
+
+:is(#article-content, .sky-rich-content) table :is(th, td) :is(a, code) {
+  overflow-wrap: break-word;
 }
 
 /* ===================================================
@@ -1178,15 +1219,6 @@
 :is(#article-content, .sky-rich-content) .footnotes li,
 :is(#article-content, .sky-rich-content) .footnote-list li {
   margin-top: 0.5em;
-}
-
-@media (max-width: 1023px) {
-  :is(#article-content, .sky-rich-content) img,
-  :is(#article-content, .sky-rich-content) pre,
-  :is(#article-content, .sky-rich-content) table {
-    max-width: 100%;
-    overflow-x: auto;
-  }
 }
 
 @media (max-width: 640px) {

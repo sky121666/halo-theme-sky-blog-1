@@ -9,6 +9,7 @@ declare global {
     Alpine: Alpine;
     SkyThemePreference?: {
       sync(settings: DOMStringMap): void;
+      activateFonts?(): void;
     };
   }
 }

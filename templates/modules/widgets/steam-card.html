@@ -100,7 +100,7 @@
               class="truncate text-sm font-bold"
               :class="profile?.playing ? 'text-white' : 'text-base-content'"
               x-text="profile?.summary?.personaname || profile?.summary?.personaName || 'Steam User'"
-            ></h3>
+            >Steam User</h3>
             <div class="mt-0.5 truncate text-xs">
               <span x-show="profile?.playing" class="text-accent inline-flex items-center gap-1 font-medium">
                 <span class="bg-accent h-1.5 w-1.5 shrink-0 animate-pulse rounded-full"></span>
@@ -109,7 +109,7 @@
               <span x-show="!profile?.playing && profile?.summary?.personaState == 1" class="text-success">在线</span>
               <span
                 x-show="!profile?.playing && profile?.summary?.personaState != 1"
-                class="text-base-content/50"
+                class="text-base-content/70"
                 x-text="profile?.statusText"
                 >离线</span
               >
@@ -124,7 +124,7 @@
             :class="profile?.playing ? 'border-white/20' : 'border-base-content/5'"
           >
             <div class="flex-1 text-center">
-              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/60' : 'text-base-content/40'">
+              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/80' : 'text-base-content/70'">
                 Lv
               </div>
               <div
@@ -135,7 +135,7 @@
             </div>
             <div class="h-4 w-px" :class="profile?.playing ? 'bg-white/20' : 'bg-base-content/10'"></div>
             <div class="flex-1 text-center">
-              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/60' : 'text-base-content/40'">
+              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/80' : 'text-base-content/70'">
                 游戏
               </div>
               <div
@@ -146,7 +146,7 @@
             </div>
             <div class="h-4 w-px" :class="profile?.playing ? 'bg-white/20' : 'bg-base-content/10'"></div>
             <div class="flex-1 text-center">
-              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/60' : 'text-base-content/40'">
+              <div class="text-[10px] font-medium" :class="profile?.playing ? 'text-white/80' : 'text-base-content/70'">
                 时长
               </div>
               <div

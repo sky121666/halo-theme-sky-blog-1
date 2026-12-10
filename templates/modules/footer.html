@@ -71,7 +71,7 @@
                 />
               </div>
               <div>
-                <h3
+                <h2
                   class="text-base-content text-lg font-bold"
                   th:if="${theme.config.components.footer.brand_settings.show_brand_title}"
                 >
@@ -83,9 +83,9 @@
                     th:if="${#strings.isEmpty(theme.config.components.footer.brand_settings.custom_brand_title)}"
                     th:text="${site.title}"
                   ></th:block>
-                </h3>
+                </h2>
                 <p
-                  class="text-base-content/50 mt-0.5 text-xs"
+                  class="text-base-content/70 mt-0.5 text-xs"
                   th:if="${theme.config.components.footer.brand_settings.show_brand_subtitle and not #strings.isEmpty(theme.config.components.footer.brand_settings.brand_subtitle)}"
                   th:text="${theme.config.components.footer.brand_settings.brand_subtitle}"
                 ></p>
@@ -97,7 +97,7 @@
               id="site-days"
               th:data-site-start-date="${theme.config.components.footer.brand_settings.site_start_date}"
               style="display: none"
-              class="text-base-content/60 mt-4 flex items-center gap-2 text-sm"
+              class="text-base-content/70 mt-4 flex items-center gap-2 text-sm"
               th:if="${theme.config.components.footer.brand_settings.show_site_days}"
             >
               <span class="icon-[heroicons--signal] text-success h-4 w-4"></span>

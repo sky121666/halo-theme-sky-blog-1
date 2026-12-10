@@ -34,6 +34,7 @@
       <figure class="relative w-full md:basis-[25%] md:max-w-[25%] shrink-0 overflow-hidden rounded-xl">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="block w-full aspect-4/3">
           <img th:if="${coverUrl != null}" th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
+            sizes="(max-width: 768px) 92vw, 240px"
             class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
           <!--/* 无封面占位：与有图片时尺寸完全一致 */-->
           <div th:if="${coverUrl == null}"
@@ -78,7 +79,7 @@
           </span>
 
           <!--/* 标签文字 */-->
-          <div class="flex items-center gap-2 text-xs text-base-content/50 truncate">
+          <div class="flex items-center gap-2 text-xs text-base-content/70 truncate">
             <th:block th:each="tag : ${limited}">
               <a th:href="@{${tag.status.permalink}}" class="hover:text-primary transition-colors">#<span
                   th:text="${tag.spec.displayName}">标签</span></a>
@@ -89,7 +90,7 @@
         <!--/* 行2（右）：元信息胶囊组 */-->
         <div class="flex items-center gap-2">
           <!--/* 时间 */-->
-          <span class="text-xs text-base-content/40 mr-1"
+          <span class="text-xs text-base-content/70 mr-1"
             th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}">2025-01-01</span>
 
           <div

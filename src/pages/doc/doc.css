@@ -6,14 +6,6 @@
 /* 导入公共文章内容样式 */
 /* rich-content.css 与 article-content.css 由布局 <link> 共享加载。 */
 
-/* Docsme 1.10.2：桌面端宽表格也在正文内滚动，避免撑开三栏布局。 */
-.doc-article #article-content table {
-  display: block;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-
 /* ==================== 变量与基础 ==================== */
 /* TOC 相关变量已在 main.css (toc.css) 中定义 */
 
@@ -378,6 +370,7 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
   color: var(--color-base-content);
 }
 
@@ -723,6 +716,8 @@
 }
 
 #article-content .admonition-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-base-content);

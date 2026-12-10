@@ -36,6 +36,7 @@
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|"
           class="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary">
           <img th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         </a>
 

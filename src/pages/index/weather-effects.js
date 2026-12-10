@@ -409,6 +409,8 @@ export function mountWeatherBackground(providedRoot = null) {
 
   const weatherEffect = /** @type {HTMLElement | null} */ (container.querySelector(".weather-effect"));
   const heroHost = /** @type {HTMLElement} */ (container.closest(".index-hero") || container);
+  // 先读取容器几何尺寸再插入 canvas，避免写入后立即触发强制同步重排。
+  const initialRect = effectLayer.getBoundingClientRect();
 
   const canvas = document.createElement("canvas");
   canvas.className = "weather-v5-canvas";
@@ -2418,9 +2420,10 @@ export function mountWeatherBackground(providedRoot = null) {
     pointerNormX = 0.5;
   };
 
-  function resize() {
+  /** @param {{ width: number, height: number }} [measured] */
+  function resize(measured) {
     if (disposed || !ctx || !effectLayer) return;
-    const rect = effectLayer.getBoundingClientRect();
+    const rect = measured || effectLayer.getBoundingClientRect();
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
     const needReinit = clouds.length === 0 || Math.abs(nextW - w) > 24 || Math.abs(nextH - h) > 64;
@@ -2485,7 +2488,10 @@ export function mountWeatherBackground(providedRoot = null) {
   let resizeObserver = null;
   const onWindowResize = () => resize();
   if (typeof ResizeObserver === "function") {
-    resizeObserver = new ResizeObserver(onWindowResize);
+    resizeObserver = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect;
+      resize(box ? { width: box.width, height: box.height } : undefined);
+    });
     resizeObserver.observe(effectLayer);
   } else {
     window.addEventListener("resize", onWindowResize, { passive: true });
@@ -2553,7 +2559,7 @@ export function mountWeatherBackground(providedRoot = null) {
   }
 
   const cleanupScroll = setupScrollListener(container);
-  resize();
+  resize(initialRect.width > 0 && initialRect.height > 0 ? initialRect : undefined);
   startLoop();
 
   return () => {

@@ -139,8 +139,8 @@
     <!--/* 问候语 */-->
     <div class="flex items-center justify-between">
       <div>
-        <p class="text-xs text-base-content/50" x-text="currentDate"></p>
-        <h3 class="text-lg font-semibold text-base-content" x-text="greeting"></h3>
+        <p class="text-xs text-base-content/70" x-text="currentDate"></p>
+        <h3 class="text-lg font-semibold text-base-content" x-text="greeting">你好</h3>
       </div>
       <!--/* 天气图标（Meteocons 动态 SVG 内联） */-->
       <div x-show="weather && weatherIconSvg" class="flex-shrink-0 w-12 h-12" x-html="weatherIconSvg"></div>
@@ -151,11 +151,11 @@
       <!--/* 温度 */-->
       <div class="flex items-baseline gap-1">
         <span class="text-3xl font-bold text-base-content" x-text="formatWeatherMetric(weather?.temp)"></span>
-        <span class="text-base-content/50">°C</span>
+        <span class="text-base-content/70">°C</span>
       </div>
 
       <!--/* 详情 */-->
-      <div class="flex-1 text-xs text-base-content/60 space-y-0.5">
+      <div class="flex-1 text-xs text-base-content/70 space-y-0.5">
         <p class="flex items-center gap-1">
           <!--/* 位置图标（动画） */-->
           <svg class="w-4 h-4 " viewBox="0 0 24 24">

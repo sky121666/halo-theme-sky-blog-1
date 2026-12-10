@@ -1,4 +1,5 @@
 <th:block th:fragment="dynamic(widgets)">
+  <h2 th:if="${!#lists.isEmpty(widgets)}" class="sr-only">侧边栏</h2>
   <link th:if="${#lists.contains(widgets, 'ncm_card')}"
     rel="stylesheet" th:href="@{/assets/css/sidebar-glass.css?v={version}(version=${theme.spec.version})}" />
   <th:block th:each="widgetType : ${widgets}">

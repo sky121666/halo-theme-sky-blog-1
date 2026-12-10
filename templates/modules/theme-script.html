@@ -60,7 +60,30 @@
           }
         },
         sync: syncAppearance,
+        activateFonts: activateAsyncFonts,
       };
+
+      // 非阻塞外链字体表激活（CSP 友好，无内联 onload 属性，并兼容 Swup 切页动态插入）
+      function activateAsyncFonts() {
+        document.querySelectorAll('link[data-sky-font][media="print"]').forEach(function (link) {
+          if (link.sheet) link.media = "all";
+        });
+      }
+      document.addEventListener(
+        "load",
+        function (event) {
+          const target = event.target;
+          if (target && target.tagName === "LINK" && target.hasAttribute("data-sky-font") && target.media === "print") {
+            target.media = "all";
+          }
+        },
+        true,
+      );
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", activateAsyncFonts, { once: true });
+      } else {
+        activateAsyncFonts();
+      }
 
       // 主题统一诊断出口。关闭开发者模式时全部为 no-op；开启时过滤敏感键、原始 DOM 和深层对象。
       const sensitiveKeyPattern = /(authorization|cookie|password|secret|token|csrf|pat|session|city|location|address|email|phone|content|body|html|payload|file|query|search|hash|rawdata)/i;

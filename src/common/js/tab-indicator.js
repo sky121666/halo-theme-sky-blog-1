@@ -13,8 +13,9 @@ export function mountTabIndicator(group, signal) {
   const scrollFade = group.hasAttribute("data-motion-scroll-fade");
   function updateEdges() {
     const start = Math.abs(group.scrollLeft);
+    const hasEnd = start + group.clientWidth < group.scrollWidth - 1;
     group.toggleAttribute("data-more-start", start > 1);
-    group.toggleAttribute("data-more-end", start + group.clientWidth < group.scrollWidth - 1);
+    group.toggleAttribute("data-more-end", hasEnd);
   }
   if (scrollFade) group.addEventListener("scroll", updateEdges, { passive: true, signal });
 
@@ -25,16 +26,18 @@ export function mountTabIndicator(group, signal) {
       observed = tab;
       if (tab) resize.observe(tab);
     }
-    if (!tab?.offsetWidth) {
+    // 批量读取几何属性后再写入样式，避免交替读写触发强制同步重排（forced reflow）。
+    const tabWidth = tab?.offsetWidth || 0;
+    if (!tab || !tabWidth) {
       group.removeAttribute("data-motion-ready");
       return;
     }
-    // The group is the offset parent, including inside a scrolling or sticky rail.
-    const next = { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth };
+    const next = { x: tab.offsetLeft, y: tab.offsetTop, width: tabWidth };
+    const tabHeight = tab.offsetHeight;
     group.style.setProperty("--tab-x", next.x + "px");
     group.style.setProperty("--tab-y", next.y + "px");
     group.style.setProperty("--tab-w", next.width + "px");
-    group.style.setProperty("--tab-h", tab.offsetHeight + "px");
+    group.style.setProperty("--tab-h", tabHeight + "px");
     group.setAttribute("data-motion-ready", "");
     if (motion?.matches && geometry && geometry.x !== next.x && group.animate) {
       stretch?.cancel();

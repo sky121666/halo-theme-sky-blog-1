@@ -20,7 +20,7 @@
               图库
             </h2>
             <p
-              class="text-base-content/40 mt-0.5 text-xs font-medium"
+              class="text-base-content/70 mt-0.5 text-xs font-medium"
               th:text="${gallerySettings?.gallery_subtitle} ?: 'Focus Moments'"
             >
               Focus Moments
@@ -29,7 +29,8 @@
         </div>
         <a
           th:href="@{/photos}"
-          class="group text-base-content/50 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
+          aria-label="查看全部图库"
+          class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
         >
           View All
           <span
@@ -74,7 +75,9 @@
                   th:src="${group.photos[0].spec.url}"
                   th:alt="${group.spec.displayName}"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  loading="lazy" decoding="async"
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 640px) 92vw, (max-width: 768px) 46vw, (max-width: 1024px) 30vw, 22vw"
                 />
                 <div
                   th:if="${group.photos == null || group.photos.isEmpty()}"
@@ -117,7 +120,7 @@
             class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-16 text-center"
           >
             <span class="icon-[heroicons--photo] text-base-content/20 mx-auto mb-3 h-12 w-12"></span>
-            <p class="text-base-content/40 font-medium">暂无图库分组</p>
+            <p class="text-base-content/70 font-medium">暂无图库分组</p>
           </div>
         </th:block>
       </th:block>

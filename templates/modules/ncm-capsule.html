@@ -10,7 +10,7 @@
         <div class="nc-artwork" aria-hidden="true">
           <span class="nc-cover-mask">
             <span class="nc-sleeve" x-ref="disc"><i class="icon-[heroicons--musical-note-solid]"></i>
-              <template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" referrerpolicy="no-referrer" @error="failedCover = cover" /></template>
+              <template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" decoding="async" referrerpolicy="no-referrer" @error="failedCover = cover" /></template>
             </span>
           </span>
           <span class="nc-meter"><b></b><b></b><b></b></span>
@@ -45,7 +45,7 @@
           </div>
         </div>
         <section class="nc-panel" :inert="shape !== 'expanded'" aria-label="播放面板">
-          <div class="nc-aura" aria-hidden="true"><template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" referrerpolicy="no-referrer" /></template></div>
+          <div class="nc-aura" aria-hidden="true"><template x-if="cover &amp;&amp; cover !== failedCover"><img alt="" :src="cover" decoding="async" referrerpolicy="no-referrer" /></template></div>
           <header class="nc-tools">
             <div class="nc-tabs" aria-label="面板内容">
               <button type="button" x-ref="lyricsTab" :aria-pressed="tab === 'lyrics'" @click="selectTab('lyrics')">歌词</button>

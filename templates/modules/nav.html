@@ -549,12 +549,20 @@
                     th:if="${!#strings.isEmpty(currentUser.avatar)}"
                     th:src="${currentUser.avatar}"
                     th:alt="${currentUser.displayName}"
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
                     class="h-full w-full object-cover"
                   />
                   <img
                     th:unless="${!#strings.isEmpty(currentUser.avatar)}"
                     th:src="@{/assets/images/heihei.webp?v={version}(version=${theme.spec.version})}"
                     th:alt="${currentUser.displayName}"
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
                     class="h-full w-full object-cover"
                   />
                 </div>

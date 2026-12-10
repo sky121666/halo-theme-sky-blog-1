@@ -20,7 +20,7 @@
               文档中心
             </h2>
             <p
-              class="text-base-content/40 mt-0.5 text-xs font-medium"
+              class="text-base-content/70 mt-0.5 text-xs font-medium"
               th:text="${docsSettings?.docs_subtitle} ?: 'Documentation'"
             >
               Documentation
@@ -29,7 +29,8 @@
         </div>
         <a
           th:href="@{/docs}"
-          class="group text-base-content/50 hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-300"
+          aria-label="查看全部文档"
+          class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-300"
         >
           View All
           <span
@@ -41,7 +42,7 @@
       <th:block th:unless="${pluginFinder.available('plugin-docsme', '>=1.4.0')}">
         <div class="bg-base-100/50 border-base-content/5 rounded-2xl border border-dashed py-8 text-center">
           <p class="text-base-content/60 mb-1 text-sm">需要安装或升级 Docsme 插件 (≥1.4.0)</p>
-          <p class="text-base-content/40 mb-3 text-xs">当前主题按 Docsme 1.7.0 适配；首页模块最低需要 Finder >=1.4.0</p>
+          <p class="text-base-content/70 mb-3 text-xs">当前主题按 Docsme 1.7.0 适配；首页模块最低需要 Finder >=1.4.0</p>
           <a
             href="https://www.halo.run/store/apps/app-yffxw"
             target="_blank"
@@ -74,6 +75,8 @@
                       th:if="${project.spec.icon != null and !project.spec.icon.isEmpty()}"
                       th:src="${project.spec.icon}"
                       th:alt="${project.spec.displayName}"
+                      width="20"
+                      height="20"
                       class="h-4 w-4 object-contain sm:h-5 sm:w-5"
                       loading="lazy" decoding="async"
                     />
@@ -98,7 +101,7 @@
                       >项目名</span
                     >
                     <span
-                      class="text-base-content/40 hidden max-w-[200px] truncate text-[11px] sm:block sm:text-xs lg:max-w-xs xl:max-w-md"
+                      class="text-base-content/70 hidden max-w-[200px] truncate text-[11px] sm:block sm:text-xs lg:max-w-xs xl:max-w-md"
                       th:text="${project.spec.description ?: '暂无相关描述'}"
                       >描述</span
                     >
@@ -108,7 +111,7 @@
                 <!--/* 尾部状态与动作 */-->
                 <div class="flex flex-shrink-0 items-center gap-4">
                   <span
-                    class="text-base-content/40 bg-base-content/5 hidden items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] sm:flex"
+                    class="text-base-content/70 bg-base-content/5 hidden items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] sm:flex"
                   >
                     <span class="icon-[heroicons--document-text] h-3 w-3"></span>
                     <span th:text="${docCount}">0</span>
@@ -132,6 +135,8 @@
                       th:if="${project.spec.icon != null and !project.spec.icon.isEmpty()}"
                       th:src="${project.spec.icon}"
                       th:alt="${project.spec.displayName}"
+                      width="20"
+                      height="20"
                       class="h-4 w-4 object-contain grayscale sm:h-5 sm:w-5"
                       loading="lazy" decoding="async"
                     />
@@ -145,7 +150,7 @@
                     <span class="text-base-content truncate text-sm font-semibold" th:text="${project.spec.displayName}"
                       >项目名</span
                     >
-                    <span class="text-base-content/40 hidden max-w-[200px] truncate text-[11px] sm:block sm:text-xs"
+                    <span class="text-base-content/70 hidden max-w-[200px] truncate text-[11px] sm:block sm:text-xs"
                       >暂无文档</span
                     >
                   </div>
@@ -153,7 +158,7 @@
 
                 <div class="flex flex-shrink-0 items-center gap-4">
                   <span
-                    class="text-base-content/40 bg-base-content/5 hidden items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] sm:flex"
+                    class="text-base-content/70 bg-base-content/5 hidden items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] sm:flex"
                   >
                     <span class="icon-[heroicons--document-text] h-3 w-3"></span>
                     <span>0</span>
@@ -167,7 +172,7 @@
           <!--/* 空状态 */-->
           <div th:if="${result == null or result.items == null or result.items.isEmpty()}" class="py-10 text-center">
             <span class="icon-[heroicons--book-open] text-base-content/20 mx-auto mb-3 block h-8 w-8"></span>
-            <p class="text-base-content/40 text-xs font-medium">暂无文档项目，准备大作中</p>
+            <p class="text-base-content/70 text-xs font-medium">暂无文档项目，准备大作中</p>
           </div>
         </th:block>
       </th:block>

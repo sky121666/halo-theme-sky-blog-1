@@ -11,22 +11,21 @@ body { margin: 0; min-height: 100vh; }
 /* 导航栏骨架 */
 .navbar { position: sticky; top: 0; z-index: 50; height: 4rem; }
 
-/* 图片懒加载占位 */
-img[loading="lazy"] { opacity: 0; transition: opacity 0.4s ease; }
-img[loading="lazy"].loaded { opacity: 1; }
+/* 图片懒加载占位：仅隐藏已由脚本标记为待加载的图片，避免屏外/页脚动态图片永久透明 */
+img[loading="lazy"][data-sky-img="pending"]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) { opacity: 0; transition: opacity 0.28s ease; }
+img[loading="lazy"][data-sky-img="ready"], img[loading="lazy"].loaded { opacity: 1; }
 
 /* Alpine 隐藏未初始化内容 */
 [x-cloak] { display: none !important; }
 
-/* 骨架屏动画 */
+/* 骨架屏动画（仅合成层 opacity 脉冲） */
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  background: #e5e7eb;
+  animation: shimmer 1.5s ease-in-out infinite;
 }
 </style>
 </th:block>

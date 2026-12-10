@@ -53,12 +53,12 @@
               <span
                 class="icon-[material-symbols--chat-rounded] text-primary h-5 w-5 transition-all duration-300 md:h-6 md:w-6"
               ></span>
-              <h3
+              <h2
                 class="moment-title text-base leading-5 font-medium text-white transition-all duration-200 md:text-lg md:leading-6"
                 th:text="${theme.config.pages.index.moment_settings.moment_title ?: '瞬间'}"
               >
                 瞬间
-              </h3>
+              </h2>
             </div>
             <!--/* 查看全部瞬间 */-->
             <a
@@ -106,7 +106,7 @@
                   <a
                     th:each="tag : ${moment.spec.tags}"
                     th:href="@{/moments(tag=${tag})}"
-                    class="badge badge-sm hover:text-primary border-white/20 bg-white/10 text-white/70 transition-colors"
+                    class="badge badge-sm hover:text-primary border-white/20 bg-white/10 text-white/85 transition-colors"
                     th:text="'#' + ${tag}"
                     >#标签</a
                   >
@@ -117,10 +117,10 @@
                   <div class="flex items-center space-x-1.5 md:space-x-2">
                     <!--/* 对齐优化：时间图标与文本使用紧凑行高与居中 */-->
                     <span
-                      class="icon-[material-symbols--schedule] h-3 w-3 text-white/60 transition-colors duration-200 md:h-3.5 md:w-3.5"
+                      class="icon-[material-symbols--schedule] h-3 w-3 text-white/80 transition-colors duration-200 md:h-3.5 md:w-3.5"
                     ></span>
                     <span
-                      class="text-xs leading-none text-white/60 transition-colors duration-200"
+                      class="text-xs leading-none text-white/80 transition-colors duration-200"
                       th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}"
                     ></span>
                   </div>
@@ -133,7 +133,7 @@
                       aria-label="查看瞬间详情"
                     >
                       <span
-                        class="icon-[material-symbols--link] group-hover:text-primary h-3 w-3 text-white/60 transition-all duration-200 md:h-3.5 md:w-3.5"
+                        class="icon-[material-symbols--link] group-hover:text-primary h-3 w-3 text-white/80 transition-all duration-200 md:h-3.5 md:w-3.5"
                       ></span>
                     </a>
                   </div>

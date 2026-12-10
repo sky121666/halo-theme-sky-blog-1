@@ -21,11 +21,17 @@
 <span th:fragment="icon(sizeClass)"
   th:with="logo=${theme.config?.get('components')?.get('nav')?.get('logo_settings')},
            logoType=${logo?.logo_type ?: 'system'},
-           logoTitle=${#strings.isEmpty(logo?.custom_logo_title) ? site.title : logo.custom_logo_title}">
+           logoTitle=${#strings.isEmpty(logo?.custom_logo_title) ? site.title : logo.custom_logo_title},
+           logoPx=${#strings.contains(sizeClass ?: '', 'w-10') ? 40 : (#strings.contains(sizeClass ?: '', 'w-6') ? 24 : 32)},
+           logoLazy=${#strings.contains(sizeClass ?: '', 'w-10') ? 'lazy' : null}">
   <!--/* 系统设置类型 */-->
   <img th:if="${logoType == 'system' && !#strings.isEmpty(site.logo)}"
     th:src="${site.logo}"
     th:alt="${logoTitle}"
+    th:width="${logoPx}"
+    th:height="${logoPx}"
+    th:loading="${logoLazy}"
+    decoding="async"
     th:class="${sizeClass} + ' object-contain'" />
 
   <!--/* Iconify 图标选择器类型 - 兼容对象与字符串格式 */-->
@@ -51,6 +57,10 @@
     th:if="${logoType == 'image' && !#strings.isEmpty(logo.logo_image)}"
     th:src="${logo.logo_image}"
     th:alt="${logoTitle}"
+    th:width="${logoPx}"
+    th:height="${logoPx}"
+    th:loading="${logoLazy}"
+    decoding="async"
     th:class="${sizeClass} + ' object-contain'" />
 </span>
 

@@ -550,21 +550,24 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   width: 11px;
   height: 11px;
   border-radius: 2px;
-  background: linear-gradient(90deg,
-      color-mix(in oklab, var(--color-base-content) 5%, transparent) 25%,
-      color-mix(in oklab, var(--color-base-content) 10%, transparent) 50%,
-      color-mix(in oklab, var(--color-base-content) 5%, transparent) 75%);
-  background-size: 200% 100%;
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
 @keyframes skeleton-shimmer {
-  0% {
-    background-position: 200% 0;
+  0%,
+  100% {
+    opacity: 0.42;
   }
 
-  100% {
-    background-position: -200% 0;
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heatmap-skeleton-cell {
+    animation: none;
   }
 }
 

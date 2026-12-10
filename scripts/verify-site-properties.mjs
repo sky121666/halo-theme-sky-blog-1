@@ -1697,6 +1697,60 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login.html")), false, "login.html links should use .auth-link");
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/login_local.html")), false, "login_local.html links should use .auth-link");
   assert.equal(/class="[^"]*\btext-primary\b/.test(readText("templates/signup.html")), false, "signup.html links should use .auth-link");
+
+  const baseCssNoComments = readText("src/common/css/base.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(
+    /footer\[data-sky-footer\][^}]*content-visibility/.test(baseCssNoComments),
+    false,
+    "footer[data-sky-footer] 禁止启用 content-visibility，否则会截断 .ncm-capsule 与 <halo:footer /> 的 fixed 定位",
+  );
+  const criticalCssNoComments = readText("templates/modules/critical-css.html").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(
+    /img\[loading="lazy"\]\s*\{/.test(criticalCssNoComments),
+    false,
+    "critical-css.html 禁止对未标记 data-sky-img=pending 的 img[loading=lazy] 设置全局 opacity:0",
+  );
+
+  // Issue #46 回归守卫：表格必须保持 display: table 并由滚动容器承载，行内 code 禁止 white-space: nowrap
+  const docCssNoComments = docCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const richContentNoComments = readText("src/common/css/rich-content.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(
+    /\btable\s*\{[^}]*display\s*:\s*block/i.test(docCssNoComments),
+    false,
+    "doc.css 禁止将 table 设为 display: block，以免破坏表格满宽布局导致右侧留白",
+  );
+  assert.equal(
+    /\btable\s*\{[^}]*display\s*:\s*block/i.test(richContentNoComments),
+    false,
+    "rich-content.css 禁止将 table 设为 display: block，以免破坏表格满宽布局导致右侧留白",
+  );
+  assert.match(
+    richContentNoComments,
+    /:is\(\.sky-table-wrap,\s*\.tableWrapper\)\s*\{[^}]*overflow-x:\s*auto/s,
+    "rich-content.css 必须为 .sky-table-wrap / .tableWrapper 容器启用 overflow-x: auto",
+  );
+  assert.match(
+    richContentNoComments,
+    /:is\(\.sky-table-wrap,\s*\.tableWrapper\)\s*>\s*table\s*\{[^}]*display:\s*table;[^}]*width:\s*100%;[^}]*min-width:\s*100%;[^}]*max-width:\s*none;/s,
+    "rich-content.css 容器内 table 必须保持 display: table; width: 100%; min-width: 100%; max-width: none;",
+  );
+
+  const inlineCodeRule = richContentNoComments.match(/:is\(#article-content,\s*\.sky-rich-content\)\s+code\s*\{([^}]*)\}/);
+  assert.ok(inlineCodeRule, "rich-content.css 必须定义行内 code 样式块");
+  assert.equal(/white-space\s*:\s*nowrap/.test(inlineCodeRule[1]), false, "rich-content.css 行内 code 禁止 white-space: nowrap");
+  assert.match(inlineCodeRule[1], /white-space\s*:\s*normal/, "rich-content.css 行内 code 必须使用 white-space: normal");
+  assert.match(inlineCodeRule[1], /overflow-wrap\s*:\s*anywhere/, "rich-content.css 行内 code 必须使用 overflow-wrap: anywhere");
+
+  const preCodeRule = richContentNoComments.match(/:is\(#article-content,\s*\.sky-rich-content\)\s+pre\s+code\s*\{([^}]*)\}/);
+  assert.ok(preCodeRule, "rich-content.css 必须定义 pre code 样式块");
+  assert.match(preCodeRule[1], /white-space\s*:\s*inherit/, "rich-content.css pre code 必须重置 white-space: inherit");
+  assert.match(preCodeRule[1], /overflow-wrap\s*:\s*normal/, "rich-content.css pre code 必须重置 overflow-wrap: normal");
+  assert.match(preCodeRule[1], /word-break\s*:\s*normal/, "rich-content.css pre code 必须重置 word-break: normal");
+
+  const articleContentJs = readText("src/static/js/article-content.js");
+  for (const token of ["wrapResponsiveTables", "sky-table-wrap", "tableWrapper", "shop-product-content__specs"]) {
+    assert.ok(articleContentJs.includes(token), `article-content.js 缺少表格容器适配逻辑: ${token}`);
+  }
 });
 
 test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性 (240 cases)", async () => {

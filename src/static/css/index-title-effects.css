@@ -273,44 +273,29 @@
  * 文字白色，多层柔和光晕，带丝滑呼吸动画
  */
 .text-glow {
+  position: relative;
   color: var(--index-hero-ink, rgba(255, 255, 255, 0.98));
   text-shadow:
     0 0 18px var(--title-color, var(--color-primary)),
-    0 0 35px var(--title-color, var(--color-primary)),
-    0 0 52px color-mix(in srgb, var(--title-color, var(--color-primary)) 50%, transparent),
+    0 0 36px color-mix(in srgb, var(--title-color, var(--color-primary)) 75%, transparent),
     0 2px 4px rgba(0, 0, 0, 0.3);
-  animation: text-glow-breath 5s ease-in-out infinite;
 }
 
-@keyframes text-glow-breath {
-  0% {
-    text-shadow:
-      0 0 18px var(--title-color, var(--color-primary)),
-      0 0 35px var(--title-color, var(--color-primary)),
-      0 0 52px color-mix(in srgb, var(--title-color, var(--color-primary)) 50%, transparent),
-      0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-  25% {
-    text-shadow:
-      0 0 20px var(--title-color, var(--color-primary)),
-      0 0 38px var(--title-color, var(--color-primary)),
-      0 0 56px color-mix(in srgb, var(--title-color, var(--color-primary)) 50%, transparent),
-      0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-  50% {
-    text-shadow:
-      0 0 22px var(--title-color, var(--color-primary)),
-      0 0 42px var(--title-color, var(--color-primary)),
-      0 0 62px color-mix(in srgb, var(--title-color, var(--color-primary)) 50%, transparent),
-      0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-  75% {
-    text-shadow:
-      0 0 20px var(--title-color, var(--color-primary)),
-      0 0 38px var(--title-color, var(--color-primary)),
-      0 0 56px color-mix(in srgb, var(--title-color, var(--color-primary)) 50%, transparent),
-      0 2px 4px rgba(0, 0, 0, 0.3);
-  }
+/* 使用伪元素承载呼吸光晕（opacity + transform 走 GPU 合成层，避免每帧重绘 text-shadow） */
+.text-glow:not(.effect-particles):not(.effect-starlight)::before {
+  content: '';
+  position: absolute;
+  inset: -24px -32px;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    color-mix(in srgb, var(--title-color, var(--color-primary)) 55%, transparent),
+    transparent 72%
+  );
+  filter: blur(22px);
+  opacity: 0.35;
+  z-index: -1;
+  pointer-events: none;
+  animation: glow-breath 5s ease-in-out infinite;
 }
 
 /**
@@ -334,13 +319,21 @@
 @media (prefers-reduced-motion: reduce) {
   .gradient-flow,
   .stroke-glow,
+  .stroke-glow::before,
   .text-glow,
+  .text-glow::before,
   .effect-particles::before,
   .effect-particles::after,
   .effect-particles span::before,
   .effect-particles span::after,
   .effect-particles span span::before,
-  .effect-particles span span::after {
+  .effect-particles span span::after,
+  .effect-starlight::before,
+  .effect-starlight::after,
+  .effect-starlight span::before,
+  .effect-starlight span::after,
+  .effect-starlight span span::before,
+  .effect-starlight span span::after {
     animation: none !important;
   }
 }

@@ -21,7 +21,7 @@
         </template>
       </div>
       <div class="music-label">
-        <h3 x-text="title || '站点歌单'"></h3>
+        <h3 x-text="title || '站点歌单'">站点歌单</h3>
         <p x-show="playbackNotice || bindingRequired || artist" x-text="playbackNotice || (bindingRequired ? '绑定网易云' : artist)"></p>
         <small x-show="trial">试听</small>
       </div>

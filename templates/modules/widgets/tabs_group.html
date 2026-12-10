@@ -235,7 +235,8 @@
           <div class="mt-10 text-center">
             <a
               th:href="@{${site.routes?.archivesUri ?: '/archives'}}"
-              class="group text-base-content/50 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
+              aria-label="查看全部文章"
+              class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
             >
               View All
               <span
@@ -278,6 +279,8 @@
                           th:if="${moment.owner.avatar != null}"
                           th:src="${moment.owner.avatar}"
                           th:alt="|${moment.owner.displayName} 头像|"
+                          width="40"
+                          height="40"
                           class="ring-base-content/10 group-hover/avatar:ring-primary/50 h-10 w-10 rounded-xl object-cover ring-2 transition-all"
                           loading="lazy" decoding="async"
                         />
@@ -315,7 +318,7 @@
                         >匿名用户</span
                       >
                       <time
-                        class="text-base-content/40 text-xs"
+                        class="text-base-content/70 text-xs"
                         th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}"
                         >01-01 12:00</time
                       >
@@ -356,7 +359,9 @@
                           th:src="${medium.url}"
                           alt="瞬间图片"
                           class="bg-base-200 max-h-72 object-cover"
-                          loading="lazy" decoding="async"
+                          loading="lazy"
+                          decoding="async"
+                          sizes="(max-width: 768px) 90vw, 380px"
                         />
                       </div>
                       <!--/* 视频播放器 (只有单视频为主) */-->
@@ -414,7 +419,7 @@
                           #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                         }"
                         >
-                          <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" />
+                          <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" sizes="(max-width: 640px) 44vw, 180px" />
                           <div
                             th:if="${mStat.index == 8 && #lists.size(nonPostMedia) > 9}"
                             class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
@@ -449,7 +454,7 @@
 
                 <!--/* 互动信息 */-->
                 <div
-                  class="border-base-content/5 text-base-content/40 flex items-center justify-between border-t px-5 py-3 text-xs"
+                  class="border-base-content/5 text-base-content/70 flex items-center justify-between border-t px-5 py-3 text-xs"
                 >
                   <div class="flex items-center gap-4">
                     <span class="flex items-center gap-1.5">
@@ -488,6 +493,8 @@
                         th:if="${moment.owner?.avatar != null}"
                         th:src="${moment.owner.avatar}"
                         th:alt="|${moment.owner.displayName} 头像|"
+                        width="48"
+                        height="48"
                         class="ring-base-content/10 group-hover:ring-primary/50 h-12 w-12 rounded-xl object-cover ring-2 transition-all"
                         loading="lazy" decoding="async"
                       />
@@ -513,7 +520,7 @@
                         >
                       </div>
                       <time
-                        class="text-base-content/40 text-xs"
+                        class="text-base-content/70 text-xs"
                         th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
                         >2024-01-01</time
                       >
@@ -553,7 +560,9 @@
                             th:src="${medium.url}"
                             alt="瞬间图片"
                             class="bg-base-200 max-h-72 object-cover"
-                            loading="lazy" decoding="async"
+                            loading="lazy"
+                            decoding="async"
+                            sizes="(max-width: 768px) 92vw, 560px"
                           />
                         </div>
                         <video
@@ -609,7 +618,7 @@
                             #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
                           }"
                           >
-                            <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" />
+                            <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" sizes="(max-width: 640px) 44vw, 240px" />
                             <div
                               th:if="${mStat.index == 8 && #lists.size(nonPostMedia) > 9}"
                               class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
@@ -641,7 +650,7 @@
                   </div>
 
                   <!--/* 互动 */-->
-                  <div class="text-base-content/50 flex items-center justify-between text-sm">
+                  <div class="text-base-content/70 flex items-center justify-between text-sm">
                     <div class="flex items-center gap-4">
                       <span class="flex items-center gap-1.5">
                         <span class="icon-[heroicons--heart] h-4 w-4"></span>
@@ -663,14 +672,15 @@
 
           <div
             th:if="${momentsList == null or momentsList.isEmpty()}"
-            class="text-base-content/40 py-16 text-center text-sm"
+            class="text-base-content/70 py-16 text-center text-sm"
           >
             暂无瞬间说说
           </div>
           <div th:if="${momentsList != null and !momentsList.isEmpty()}" class="mt-10 text-center">
             <a
               th:href="@{/moments}"
-              class="group text-base-content/50 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
+              aria-label="查看全部瞬间"
+              class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
             >
               View All
               <span

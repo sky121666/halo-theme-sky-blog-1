@@ -2,7 +2,9 @@ import { skyDebug } from '../../common/js/debug.js';
 import { decorateExternalLinks } from '../../common/js/external-links.js';
 
 export function mountArticleContent() {
-  if (!document.getElementById('article-content')) return;
+  const richContainers = Array.from(document.querySelectorAll('#article-content, .sky-rich-content'));
+  const articleContent = document.getElementById('article-content');
+  if (!articleContent && richContainers.length === 0) return;
 
   const TEXT_DIAGRAM_MERMAID_SRC = '/plugins/text-diagram/assets/static/mermaid.min.js';
   const TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram[data-type="mermaid"]';
@@ -12,6 +14,40 @@ export function mountArticleContent() {
   let textDiagramThemeRequest = 0;
   let shikiStructureObserver = null;
   let shikiNormalizeQueued = false;
+
+  /**
+   * 为正文表格包裹独立横向滚动容器，保持 table 自身为 display: table，
+   * 兼顾窄表 100% 满宽与宽表溢出滚动。
+   */
+  function wrapResponsiveTables(containers) {
+    containers.forEach(function(container) {
+      if (!container) return;
+      const tables = container.querySelectorAll('table');
+      tables.forEach(function(table) {
+        if (table.classList.contains('shop-product-content__specs')) return;
+        const parent = table.parentElement;
+        if (!parent || parent.matches('.sky-table-wrap, .tableWrapper')) return;
+        if (parent.closest('table')) return;
+        if (
+          parent !== container &&
+          !parent.matches('#article-content, .sky-rich-content') &&
+          parent.tagName === 'DIV' &&
+          parent.childElementCount === 1 &&
+          parent.firstElementChild === table &&
+          /(?:^|;)\s*overflow(?:-x)?\s*:\s*auto\b/i.test(parent.getAttribute('style') || '')
+        ) {
+          parent.classList.add('sky-table-wrap');
+          return;
+        }
+        if (!table.parentNode) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'sky-table-wrap';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+    });
+  }
 
   /**
    * 图片懒加载设置
@@ -115,7 +151,10 @@ export function mountArticleContent() {
       shikiNormalizeQueued = true;
       queueMicrotask(function() {
         shikiNormalizeQueued = false;
-        if (content.isConnected) normalizeNestedShikiBlocks();
+        if (content.isConnected) {
+          normalizeNestedShikiBlocks();
+          wrapResponsiveTables([content]);
+        }
       });
     });
     shikiStructureObserver.observe(content, { childList: true, subtree: true });
@@ -285,21 +324,22 @@ export function mountArticleContent() {
    */
   function initArticleContent() {
     const generation = ++articleContentGeneration;
+    wrapResponsiveTables(richContainers);
+    if (!articleContent) return;
     observeShikiStructure();
     setupContentLazyLoad();
-    const content = document.getElementById('article-content');
-    if (content) decorateExternalLinks(content, window.location);
+    decorateExternalLinks(articleContent, window.location);
     initAdmonitionGlow();
     void renderTextDiagrams(generation);
   }
 
-  const themeObserver = observeTextDiagramTheme();
+  const themeObserver = articleContent ? observeTextDiagramTheme() : null;
   initArticleContent();
   return () => {
     articleContentGeneration += 1;
     textDiagramRenderRequest += 1;
     textDiagramThemeRequest += 1;
     shikiStructureObserver?.disconnect();
-    themeObserver.disconnect();
+    themeObserver?.disconnect();
   };
 }

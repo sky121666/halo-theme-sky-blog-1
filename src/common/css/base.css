@@ -544,7 +544,7 @@ html.theme-transitioning * {
 }
 
 /* Navigation and the server-rendered page frame are visible on first paint. */
-#swup[x-data], .nav-wrapper[x-data], .nav-wrapper [x-data]:not([x-cloak]) {
+#swup[x-data], .nav-wrapper[x-data], .nav-wrapper [x-data]:not([x-cloak]), .ncm-capsule[x-data] {
   animation-name: none;
 }
 
@@ -740,16 +740,6 @@ html.font-siyuan-songti body {
 /* ===================================================
  * 图片懒加载优化 - 骨架屏 + 淡入效果
  * ==================================================*/
-
-@keyframes img-skeleton-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
-}
 
 /* 图片懒加载淡入：仅对 JS 确认尚未加载完成的图片隐藏，已缓存图零闪烁且无 JS 环境可读 */
 img[loading="lazy"][data-sky-img="pending"]:not([data-shop-cover-image]):not([data-sky-img-fallback="logo-card"]) {
@@ -977,10 +967,7 @@ article img[loading="lazy"]:not(.loaded) {
 
 /* 长列表与屏下独立区块跳过屏外布局与绘制（带 auto 记忆真实高度，回滚不抖动） */
 @supports (content-visibility: auto) {
-  footer[data-sky-footer] {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
-  }
+  /* footer[data-sky-footer] 宿主了 position: fixed 的 .ncm-capsule 与 <halo:footer /> 插件浮层，禁止启用 content-visibility: auto 以免截断 fixed 定位 */
 
   #swup[data-page="moments"] article.card {
     content-visibility: auto;
