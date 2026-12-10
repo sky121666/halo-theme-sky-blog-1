@@ -2,7 +2,7 @@
 
 适用 **Sky Blog Theme 3.x**（Halo 2.27.0+）。设置入口统一在 **外观 → 主题 → Sky Blog Theme → 主题设置**。
 
-[最新 v3.0.7](./releases/v3.0.7.md) · [2.x 升级指南](./releases/upgrade-to-3.md) · [3.x 架构](./releases/v3.0.2-details.md) · [界面截图](./releases/v3.0.2-gallery.md)
+[最新 v3.0.8](./releases/v3.0.8.md) · [2.x 升级指南](./releases/upgrade-to-3.md) · [3.x 架构](./releases/v3.0.2-details.md) · [界面截图](./releases/v3.0.2-gallery.md)
 
 ## 功能索引
 
@@ -25,4 +25,4 @@
 
 ## 历史版本
 
-[v3.0.6](./releases/v3.0.6.md) · [v3.0.5](./releases/v3.0.5.md) · [v3.0.4](./releases/v3.0.4.md) · [v3.0.3](./releases/v3.0.3.md) · [v3.0.2](./releases/v3.0.2.md) · [v2.2.41](./releases/v2.2.41.md) · [v2.2.40](./releases/v2.2.40.md) · [v2.2.39](./releases/v2.2.39.md)
+[v3.0.7](./releases/v3.0.7.md) · [v3.0.6](./releases/v3.0.6.md) · [v3.0.5](./releases/v3.0.5.md) · [v3.0.4](./releases/v3.0.4.md) · [v3.0.3](./releases/v3.0.3.md) · [v3.0.2](./releases/v3.0.2.md) · [v2.2.41](./releases/v2.2.41.md) · [v2.2.40](./releases/v2.2.40.md) · [v2.2.39](./releases/v2.2.39.md)

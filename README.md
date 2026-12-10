@@ -13,7 +13,7 @@
 | --- | --- |
 | ![友链目录](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/links-desktop.webp) | ![豆瓣展馆](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/douban-exhibit.webp) |
 
-[v3.0.7 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.7.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
+[v3.0.8 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.8.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
 
 ## 安装
 
@@ -29,7 +29,7 @@
 
 - **首页与天气微世界**：模块按需开关与拖拽排序，首页/分类/标签共用 4 套列表与导航规则；单画布懒加载 V5 天气微世界支持多场景每日轮换、双画风与零外链离线天文推演。
 - **视觉与无障碍**：35 套明暗主题全量校准 WCAG AA 对比度，支持全站/分页面壁纸、统一光晕、柔焦/波浪横幅过渡与按需异步字体加载。
-- **公共组件**：顶部导航、侧边栏、悬浮 Dock、分享与页脚支持按页面类型继承或覆盖，悬浮音乐胶囊与主题外壳随 Swup 无缝联动。
+- **公共组件**　顶部导航、侧边栏、悬浮 Dock、分享与页脚支持按页面类型继承或覆盖。桌面小工具侧边栏随整页双向滚动，悬浮音乐胶囊随 Swup 切页联动。
 - **阅读、文档与认证**：通栏封面、自适应滚动表格与移动端折行排版；Docsme 独立按钮折叠文档树与目录页；Swup 4 按页分包、归档/作者页及分屏/居中登录与 Passkey。
 
 ## 插件与扩展
