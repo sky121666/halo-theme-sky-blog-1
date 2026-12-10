@@ -210,48 +210,105 @@
 }
 
 .doc-nav-tree>li>a,
-.doc-nav-tree>li>details>summary {
+.doc-nav-folder-row {
   display: flex;
   align-items: center;
-  padding: 0.5rem 0.875rem;
   margin: 2px 0;
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--color-base-content);
   border-radius: var(--radius-field, 0.5rem);
-  cursor: pointer;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
+.doc-nav-tree>li>a {
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .doc-nav-tree>li>a:hover,
-.doc-nav-tree>li>details>summary:hover {
+.doc-nav-folder-row:hover {
   color: var(--color-primary);
   background: var(--doc-hover-bg);
 }
 
-.doc-nav-tree>li>a.active {
+.doc-nav-tree>li>a.active,
+.doc-nav-folder-row.active {
   color: var(--color-primary);
   background: var(--doc-active-bg);
   font-weight: 600;
 }
 
-/* 目录链接样式 (summary 内的 a 标签) */
-.doc-nav-tree details summary a.doc-nav-folder-link {
+/* 目录链接与独立折叠按钮（并列布局，避免 <summary> 内嵌交互元素） */
+.doc-nav-folder-link {
   flex: 1;
   min-width: 0;
+  display: block;
+  padding: 0.5rem 0.375rem 0.5rem 0.875rem;
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.doc-nav-tree details summary a.doc-nav-folder-link:hover {
+.doc-nav-folder-link:hover {
   color: var(--color-primary);
 }
 
-.doc-nav-tree details summary a.doc-nav-folder-link.active {
+.doc-nav-folder-link.active {
   color: var(--color-primary);
   font-weight: 600;
+}
+
+.doc-nav-folder-link:focus-visible,
+.doc-nav-folder-toggle:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--color-primary) 70%, transparent);
+  outline-offset: -2px;
+  border-radius: var(--radius-field, 0.375rem);
+}
+
+.doc-nav-folder-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.25rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-field, 0.375rem);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.doc-nav-folder-toggle:hover {
+  background: var(--doc-hover-bg);
+  color: var(--color-primary);
+}
+
+.doc-nav-folder-chevron {
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0.45;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+
+.doc-nav-folder-toggle:hover .doc-nav-folder-chevron {
+  opacity: 0.8;
+}
+
+.doc-nav-folder-toggle[aria-expanded="true"] .doc-nav-folder-chevron {
+  transform: rotate(90deg);
+  opacity: 0.7;
 }
 
 /* 嵌套层级 */
@@ -262,7 +319,11 @@
   border-left: 1px solid var(--color-base-200);
 }
 
-.doc-nav-tree ul li a {
+.doc-nav-tree ul[hidden] {
+  display: none;
+}
+
+.doc-nav-tree ul li > a {
   display: block;
   padding: 0.375rem 0.75rem;
   margin: 2px 0 2px 0.625rem;
@@ -276,13 +337,13 @@
   transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.doc-nav-tree ul li a:hover {
+.doc-nav-tree ul li > a:hover {
   color: var(--color-primary);
   opacity: 1;
   background: var(--doc-hover-bg);
 }
 
-.doc-nav-tree ul li a.active {
+.doc-nav-tree ul li > a.active {
   color: var(--color-primary);
   opacity: 1;
   font-weight: 600;
@@ -290,35 +351,26 @@
   margin-left: calc(0.625rem - 2px);
 }
 
-/* Details 展开箭头 */
-.doc-nav-tree details summary {
-  list-style: none;
+.doc-nav-tree ul .doc-nav-folder-row {
+  margin: 2px 0 2px 0.625rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-field, 0.375rem);
 }
 
-.doc-nav-tree details summary::-webkit-details-marker {
-  display: none;
+.doc-nav-tree ul .doc-nav-folder-row.active {
+  margin-left: calc(0.625rem - 2px);
 }
 
-.doc-nav-tree details summary::after {
-  content: '';
-  width: 1.125rem;
-  height: 1.125rem;
-  margin-left: auto;
-  flex-shrink: 0;
-  opacity: 0.4;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
-  transition: transform 0.2s ease, opacity 0.15s ease;
-}
-
-.doc-nav-tree details summary:hover::after {
+.doc-nav-tree ul .doc-nav-folder-link {
+  padding: 0.375rem 0.25rem 0.375rem 0.75rem;
   opacity: 0.8;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
-.doc-nav-tree details[open] summary::after {
-  transform: rotate(90deg);
-  opacity: 0.6;
+.doc-nav-tree ul .doc-nav-folder-link:hover,
+.doc-nav-tree ul .doc-nav-folder-link.active,
+.doc-nav-tree ul .doc-nav-folder-row.active .doc-nav-folder-link {
+  opacity: 1;
 }
 
 /* ==================== 主内容区域 ==================== */
@@ -554,15 +606,33 @@
 /* 触摸设备增大点击区域 */
 @media (pointer: coarse) {
 
-  .doc-nav-tree>li>a,
-  .doc-nav-tree>li>details>summary {
+  .doc-nav-tree>li>a {
     padding: 0.625rem 0.875rem;
     min-height: 44px;
   }
 
-  .doc-nav-tree ul li a {
+  .doc-nav-tree>li>.doc-nav-folder>.doc-nav-folder-row>.doc-nav-folder-link {
+    display: flex;
+    align-items: center;
+    padding: 0.625rem 0.375rem 0.625rem 0.875rem;
+    min-height: 44px;
+  }
+
+  .doc-nav-tree ul li > a {
     padding: 0.5rem 0.75rem;
     min-height: 40px;
+  }
+
+  .doc-nav-tree ul .doc-nav-folder-link {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+    min-height: 40px;
+  }
+
+  .doc-nav-folder-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .doc-version-btn {
@@ -624,8 +694,7 @@
 }
 
 /* GPU 加速提示 */
-.doc-version-dropdown,
-.doc-nav-tree details summary::after {
+.doc-version-dropdown {
   will-change: transform, opacity;
 }
 

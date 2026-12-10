@@ -14,7 +14,7 @@
       </a>
 
       <!--/* 文档树导航 */-->
-      <ul class="doc-nav-tree">
+      <ul class="doc-nav-tree" th:with="docTreeScope='sidebar'">
         <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${docTrees})}" />
       </ul>
     </div>
@@ -195,26 +195,41 @@
 
 </div>
 
-<!--/* 递归渲染文档树 - 参考 Docsme 官方模板 */-->
+<!--/* 递归渲染文档树 - 链接与折叠按钮并列，避免 <summary> 嵌套交互元素 */-->
 <th:block th:fragment="tree-item(docTrees)">
   <li th:each="currentDocTree : ${docTrees}">
     <!--/* 文档链接 */-->
     <a th:if="${currentDocTree.spec.type == 'DOC'}" th:href="@{${currentDocTree.status.permalink}}"
       th:title="${currentDocTree.spec.title}"
+      class="doc-nav-doc-link"
       th:classappend="${currentDocTree.metadata.name == docTree.metadata.name} ? 'active' : ''">
       <span th:text="${currentDocTree.spec.title}" class="truncate">标题</span>
     </a>
-    <!--/* 目录（可展开 + 可点击导航至目录页） */-->
-    <details th:if="${currentDocTree.spec.type == 'TREE'}" th:id="${currentDocTree.metadata.name}"
-      th:open="${#arrays.contains(crumbs, currentDocTree) || currentDocTree.metadata.name == docTree.metadata.name}">
-      <summary th:title="${currentDocTree.spec.title}">
-        <a th:href="@{${currentDocTree.status.permalink}}" th:text="${currentDocTree.spec.title}"
-          th:classappend="${currentDocTree.metadata.name == docTree.metadata.name} ? 'active' : ''"
-          class="truncate doc-nav-folder-link">分类标题</a>
-      </summary>
-      <ul th:if="${currentDocTree.children != null && !currentDocTree.children.isEmpty()}">
-        <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${currentDocTree.children})}" />
-      </ul>
-    </details>
+    <!--/* 目录（左侧链接导航至目录页 + 右侧独立折叠按钮） */-->
+    <th:block th:if="${currentDocTree.spec.type == 'TREE'}"
+      th:with="crumbPermalinks=${crumbs != null ? crumbs.![#this?.status?.permalink] : null},
+               isFolderOpen=${currentDocTree.metadata.name == docTree.metadata.name || (crumbPermalinks != null && currentDocTree.status?.permalink != null && #lists.contains(crumbPermalinks, currentDocTree.status.permalink))},
+               hasChildren=${currentDocTree.children != null && !currentDocTree.children.isEmpty()},
+               subtreeId=${(docTreeScope ?: 'sidebar') + '-tree-' + currentDocTree.metadata.name}">
+      <div class="doc-nav-folder"
+        th:attr="data-doc-folder=${currentDocTree.metadata.name},data-open=${hasChildren ? isFolderOpen : null}">
+        <div class="doc-nav-folder-row"
+          th:classappend="${currentDocTree.metadata.name == docTree.metadata.name} ? 'active' : ''">
+          <a th:href="@{${currentDocTree.status.permalink}}"
+            th:title="${currentDocTree.spec.title}"
+            th:text="${currentDocTree.spec.title}"
+            th:classappend="${currentDocTree.metadata.name == docTree.metadata.name} ? 'active' : ''"
+            class="truncate doc-nav-folder-link">分类标题</a>
+          <button th:if="${hasChildren}" type="button"
+            class="doc-nav-folder-toggle"
+            th:attr="aria-expanded=${isFolderOpen},aria-controls=${subtreeId},aria-label=${'展开或收起 ' + currentDocTree.spec.title}">
+            <span class="doc-nav-folder-chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+        <ul th:if="${hasChildren}" th:id="${subtreeId}" th:hidden="${!isFolderOpen}">
+          <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${currentDocTree.children})}" />
+        </ul>
+      </div>
+    </th:block>
   </li>
 </th:block>

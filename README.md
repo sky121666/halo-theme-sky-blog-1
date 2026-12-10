@@ -3,7 +3,7 @@
 面向 Halo 2.27+ 的现代化博客主题。低噪点视觉、Swup 4 局部切页、daisyUI 35 套明暗配色，适配主流内容/收藏插件与 Halo 商城版。
 
 [![Halo](https://img.shields.io/badge/Halo-2.27.0+-blue)](https://halo.run)
-[![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--3.0-green)](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/LICENSE)
 
 [在线演示](https://5ee.net) · [Halo 应用市场](https://www.halo.run/store/apps/app-squauk4h) · [Releases](https://github.com/sky121666/halo-theme-sky-blog-1/releases) · [文档](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/README.md) · [在线手册](https://5ee.net/docs/halo-theme-sky-blog-1/jianjie)
 
@@ -13,7 +13,7 @@
 | --- | --- |
 | ![友链目录](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/links-desktop.webp) | ![豆瓣展馆](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/douban-exhibit.webp) |
 
-[v3.0.6 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.6.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
+[v3.0.7 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.7.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
 
 ## 安装
 
@@ -27,10 +27,10 @@
 
 ## 特性
 
-- **首页与列表**：模块按需开关与拖拽排序；首页、分类、标签共用 4 套列表样式与导航规则。
-- **视觉系统**：35 套明暗主题、全站/分页面壁纸、统一光晕与柔焦/波浪横幅过渡。
-- **公共组件**：顶部导航、侧边栏、悬浮 Dock、分享与页脚支持按页面类型继承或覆盖。
-- **阅读与认证**：文章目录、通栏封面、归档/作者页、Swup 4 按页分包加载；默认/分屏/居中登录页与 Passkey。
+- **首页与天气微世界**：模块按需开关与拖拽排序，首页/分类/标签共用 4 套列表与导航规则；单画布懒加载 V5 天气微世界支持多场景每日轮换、双画风与零外链离线天文推演。
+- **视觉与无障碍**：35 套明暗主题全量校准 WCAG AA 对比度，支持全站/分页面壁纸、统一光晕、柔焦/波浪横幅过渡与按需异步字体加载。
+- **公共组件**：顶部导航、侧边栏、悬浮 Dock、分享与页脚支持按页面类型继承或覆盖，悬浮音乐胶囊与主题外壳随 Swup 无缝联动。
+- **阅读、文档与认证**：通栏封面、自适应滚动表格与移动端折行排版；Docsme 独立按钮折叠文档树与目录页；Swup 4 按页分包、归档/作者页及分屏/居中登录与 Passkey。
 
 ## 插件与扩展
 
@@ -65,4 +65,4 @@ pnpm build        # 完整构建并打包 dist/*.zip
 | --- | --- |
 | <img alt="企业微信" width="180" src="https://api.minio.yyds.pink/kunkunyu/files/2025/02/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20250212142105-pbceif.jpg" /> | <img alt="QQ 群" width="180" src="https://api.minio.yyds.pink/kunkunyu/files/2025/05/qq-708998089-iqowsh.webp" /> |
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/LICENSE)

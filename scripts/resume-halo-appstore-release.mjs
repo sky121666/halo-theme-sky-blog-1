@@ -10,6 +10,7 @@ const retryDelays = [0, 1000, 4000, 12000];
 export class RequestFailure extends Error {
   constructor(method, status, retryAfter = 0) {
     super(`${method} 请求失败（${status ?? "网络中断或超时"}）`);
+    this.status = status;
     this.retryable = status === undefined || [408, 409, 429].includes(status) || status >= 500;
     this.retryAfter = retryAfter;
   }
@@ -135,6 +136,29 @@ async function ensureAsset({ halo, theme, current, afterAttempt, wait }) {
   await observe(read, (value) => value === "ready", wait, `Halo 附件 ${theme.filename} 未确认上传完成`, uploadError);
 }
 
+export async function syncApplicationReadme({ halo, appId, wait = sleep, log = console.log }) {
+  const endpoint = `/applications/${encodeURIComponent(appId)}/sync-readme-from-github`;
+  let lastError;
+  for (const delay of retryDelays) {
+    await wait(Math.max(delay, lastError?.retryAfter ?? 0));
+    try {
+      await halo("POST", endpoint, undefined, false);
+      log(`已同步 ${appId} 的 GitHub README 到 Halo 应用市场`);
+      return true;
+    } catch (error) {
+      if (error?.status === 401 || error?.status === 403) {
+        throw new Error(
+          `Halo README 同步鉴权失败（${error.status}）：请确认 HALO_PAT 包含 app-store-developer-sync-github-readme-role 权限，且应用已关联公开 GitHub 仓库`,
+          { cause: error },
+        );
+      }
+      if (!error.retryable) throw error;
+      lastError = error;
+    }
+  }
+  throw new Error(`Halo ${appId} README 同步未确认成功，可重跑工作流恢复`, { cause: lastError });
+}
+
 export async function resumeAppStoreRelease({
   halo,
   appId,
@@ -142,6 +166,7 @@ export async function resumeAppStoreRelease({
   githubRelease,
   isLatest,
   afterAttempt = false,
+  syncReadme = false,
   wait = sleep,
   log = console.log,
 }) {
@@ -187,53 +212,63 @@ export async function resumeAppStoreRelease({
   const current = await observe(read, Boolean, wait, `无法读取 Halo 版本 ${releaseName}`);
   await readNotes(current);
   await ensureAsset({ halo, theme, current, afterAttempt, wait });
-  if (published(current)) return true;
 
-  let publishError;
-  for (const delay of retryDelays) {
-    await wait(Math.max(delay, publishError?.retryAfter ?? 0));
-    const record = await observe(read, Boolean, wait, `无法读取 Halo 版本 ${releaseName}`);
-    if (published(record)) return true;
-    if (!record.spec.draft) break;
+  const ensurePublished = async () => {
+    if (published(current)) return;
 
-    try {
-      const notes = await readNotes(record);
-      await halo("PUT", endpoint, {
-        release: { ...record, spec: { ...record.spec, draft: false } },
-        notes: {
-          apiVersion: notes.apiVersion,
-          kind: notes.kind,
-          metadata: { name: record.spec.notesName },
-          rawType: notes.rawType,
-          raw: notes.raw,
-          html: notes.html,
-        },
-        makeLatest: await isLatest(),
-      });
-      publishError = undefined;
-      break;
-    } catch (error) {
-      if (!error.retryable) throw error;
-      publishError = error;
-      log(`Halo ${theme.version} 发布响应未确认：${error.message}。将读取同一版本的状态`);
+    let publishError;
+    for (const delay of retryDelays) {
+      await wait(Math.max(delay, publishError?.retryAfter ?? 0));
+      const record = await observe(read, Boolean, wait, `无法读取 Halo 版本 ${releaseName}`);
+      if (published(record)) return;
+      if (!record.spec.draft) break;
+
+      try {
+        const notes = await readNotes(record);
+        await halo("PUT", endpoint, {
+          release: { ...record, spec: { ...record.spec, draft: false } },
+          notes: {
+            apiVersion: notes.apiVersion,
+            kind: notes.kind,
+            metadata: { name: record.spec.notesName },
+            rawType: notes.rawType,
+            raw: notes.raw,
+            html: notes.html,
+          },
+          makeLatest: await isLatest(),
+        });
+        publishError = undefined;
+        break;
+      } catch (error) {
+        if (!error.retryable) throw error;
+        publishError = error;
+        log(`Halo ${theme.version} 发布响应未确认：${error.message}。将读取同一版本的状态`);
+      }
     }
+    await observe(read, published, wait, `Halo 版本 ${releaseName} 发布状态未确认，可重跑失败任务`, publishError);
+  };
+
+  await ensurePublished();
+  if (syncReadme) {
+    await syncApplicationReadme({ halo, appId, wait, log });
   }
-  await observe(read, published, wait, `Halo 版本 ${releaseName} 发布状态未确认，可重跑失败任务`, publishError);
   return true;
 }
 
 async function run() {
-  const [filename, flag] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const flags = args.filter((arg) => arg.startsWith("-"));
+  const positional = args.filter((arg) => !arg.startsWith("-"));
+  const allowedFlags = new Set(["--after-attempt", "--sync-readme"]);
+  if (positional.length !== 1 || flags.some((flag) => !allowedFlags.has(flag))) {
+    throw new Error("缺少或包含无效的发布工作流参数");
+  }
+  const [filename] = positional;
+  const afterAttempt = flags.includes("--after-attempt");
+  const syncReadme = flags.includes("--sync-readme") || process.env.SYNC_GITHUB_README === "true";
   const { GITHUB_EVENT_PATH, GITHUB_OUTPUT, GITHUB_REPOSITORY, GH_TOKEN, HALO_PAT, HALO_APP_ID, RELEASE_TAG } =
     process.env;
-  if (
-    !filename ||
-    (flag && flag !== "--after-attempt") ||
-    !GITHUB_EVENT_PATH ||
-    !GITHUB_OUTPUT ||
-    !GH_TOKEN ||
-    !HALO_PAT
-  ) {
+  if (!filename || !GITHUB_EVENT_PATH || !GITHUB_OUTPUT || !GH_TOKEN || !HALO_PAT) {
     throw new Error("缺少发布工作流参数或凭证");
   }
   const { action, release } = JSON.parse(await readFile(GITHUB_EVENT_PATH, "utf8"));
@@ -270,7 +305,8 @@ async function run() {
     appId,
     theme: { name, version, requires, filename: path.basename(filename), file: new Blob([await readFile(filename)]) },
     githubRelease: release,
-    afterAttempt: flag === "--after-attempt",
+    afterAttempt,
+    syncReadme,
     async isLatest() {
       if (release.prerelease) return false;
       const latest = await request(
@@ -283,7 +319,11 @@ async function run() {
     },
   });
   await appendFile(GITHUB_OUTPUT, `found=${found}\n`);
-  console.log(found ? `Halo ${version} 已发布，附件已核对` : `Halo ${version} 没有现有版本，允许创建`);
+  console.log(
+    found
+      ? `Halo ${version} 已发布，附件${syncReadme ? "与 README " : ""}已核对`
+      : `Halo ${version} 没有现有版本，允许创建`,
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

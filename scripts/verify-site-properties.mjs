@@ -1751,6 +1751,26 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
   for (const token of ["wrapResponsiveTables", "sky-table-wrap", "tableWrapper", "shop-product-content__specs"]) {
     assert.ok(articleContentJs.includes(token), `article-content.js 缺少表格容器适配逻辑: ${token}`);
   }
+
+  // <summary> 禁止嵌套交互元素（避免键盘/读屏可访问性与 DevTools Issues 告警），Docsme 目录树链接与折叠按钮须并列
+  const interactiveInsideSummaryRe = /<(?:a|button|input|select|textarea)\b/i;
+  for (const file of htmlTemplates()) {
+    const html = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    for (const m of html.matchAll(/<summary\b(?:"[^"]*"|'[^']*'|[^>"'])*>([\s\S]*?)<\/summary>/gi)) {
+      assert.equal(
+        interactiveInsideSummaryRe.test(m[1]),
+        false,
+        `${rel(file)}: <summary> 内禁止嵌套交互元素 (a/button/input/select/textarea)`,
+      );
+    }
+  }
+  const docContentHtml = readText("templates/modules/doc-content.html").replace(/<!--[\s\S]*?-->/g, "");
+  assert.ok(docContentHtml.includes("doc-nav-folder-toggle"), "doc-content.html 必须使用独立 .doc-nav-folder-toggle 折叠按钮");
+  assert.equal(
+    /<summary\b(?:"[^"]*"|'[^']*'|[^>"'])*>[\s\S]*?doc-nav-folder-link[\s\S]*?<\/summary>/i.test(docContentHtml),
+    false,
+    "doc-content.html 禁止在 <summary> 内嵌套 .doc-nav-folder-link",
+  );
 });
 
 test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性 (240 cases)", async () => {

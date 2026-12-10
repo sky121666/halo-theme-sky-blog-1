@@ -268,6 +268,40 @@ function bindTocDrawerEvents(container, close) {
   });
 }
 
+// 文档树目录折叠/展开（独立按钮托管，避免 <summary> 内嵌链接冲突）
+function setFolderOpen(folder, toggle, list, open) {
+  toggle.setAttribute('aria-expanded', String(open));
+  list.hidden = !open;
+  if (folder) folder.dataset.open = String(open);
+}
+
+function initDocNavTree() {
+  document.querySelectorAll('.doc-nav-tree').forEach((tree) => {
+    tree.querySelectorAll('.active').forEach((activeEl) => {
+      let folder = activeEl.closest('.doc-nav-folder');
+      while (folder && tree.contains(folder)) {
+        const toggle = folder.querySelector(':scope > .doc-nav-folder-row > .doc-nav-folder-toggle');
+        const controlsId = toggle?.getAttribute('aria-controls');
+        const list = (controlsId && document.getElementById(controlsId)) || folder.querySelector(':scope > ul');
+        if (toggle && list && toggle.getAttribute('aria-expanded') !== 'true') {
+          setFolderOpen(folder, toggle, list, true);
+        }
+        folder = folder.parentElement?.closest('.doc-nav-folder') || null;
+      }
+    });
+
+    on(tree, 'click', (event) => {
+      const toggle = event.target instanceof Element ? event.target.closest('.doc-nav-folder-toggle') : null;
+      if (!toggle || !tree.contains(toggle)) return;
+      const folder = toggle.closest('.doc-nav-folder');
+      const controlsId = toggle.getAttribute('aria-controls');
+      const list = (controlsId && document.getElementById(controlsId)) || folder?.querySelector(':scope > ul');
+      if (!list) return;
+      setFolderOpen(folder, toggle, list, toggle.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+}
+
 // 初始化
 function init() {
   cleanupDocPage();
@@ -275,6 +309,7 @@ function init() {
   // initLazyLoad(); - 已由 article-content.js 统一处理
   const revealCurrentToc = initTOC();
   initDropdowns();
+  initDocNavTree();
   initSidebarFooterCollision();
   initDrawers(revealCurrentToc);
 }

@@ -14,7 +14,7 @@
       </a>
 
       <!--/* 文档树导航 */-->
-      <ul class="doc-nav-tree">
+      <ul class="doc-nav-tree" th:with="docTreeScope='sidebar'">
         <!--/* 复用 doc-content 中的 tree-item 片段 */-->
         <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${docTrees})}" />
       </ul>

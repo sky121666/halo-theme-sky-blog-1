@@ -95,4 +95,4 @@ node scripts/verify-plugin-pages.mjs --cache-fresh-since=2026-12-08T00:00:00Z
 1. 新增 `docs/releases/v<version>.md` 并更新文档发布入口；同步 `package.json` 与 `theme.yaml` 版本，清理旧 `-csN` 分包。
 2. 执行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm format:check`、`pnpm audit` 与 `pnpm build`，确认 `dist/theme-sky-blog-1-<version>.zip` 校验通过且工作区无未提交构建产物。
 3. 提交并推送 `main` 与附注标签 `v<version>`，等待 **Quality Gate**（`.github/workflows/ci.yaml`）通过。
-4. 发布同名 GitHub Release，触发 **CD**（`.github/workflows/cd.yaml`）自动构建上传 ZIP 并同步 Halo 应用市场（`app-squauk4h`）；若市场接口遇临时错误（如 `522`），可在同一 CD 运行点击 **Re-run failed jobs** 自动续传恢复。
+4. 发布同名 GitHub Release，触发 **CD**（`.github/workflows/cd.yaml`）通过官方 `halo-sigs/reusable-workflows/app-store-release-action@v5.0.1` 自动构建上传 ZIP、同步 Halo 应用市场（`app-squauk4h`）并把仓库 `README.md` 同步至应用介绍（需 `HALO_PAT` 具备 `app-store-developer-sync-github-readme-role` 权限）；若市场接口遇临时错误（如 `522`），可在同一 CD 运行点击 **Re-run failed jobs** 自动续传恢复。

@@ -120,19 +120,20 @@ jobs:
           HALO_PAT: ${{ secrets.HALO_PAT }}
           HALO_APP_ID: app-squauk4h
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: node scripts/resume-halo-appstore-release.mjs "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip"
+        run: node scripts/resume-halo-appstore-release.mjs "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip" --sync-readme
 
       - name: Create App Store release
         if: steps.existing-release.outputs.found == 'false'
         id: create-release
         continue-on-error: true
-        uses: halo-sigs/app-store-release-action@0b0b351312114a42a544471c1ee0b78d3f635e51 # v4 branch, 2026-06-01
+        uses: halo-sigs/reusable-workflows/app-store-release-action@045a5dd72c61775ea923c0a3a58576f680143430 # v5.0.1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           app-id: app-squauk4h
           release-id: ${{ github.event.release.id }}
           assets-dir: dist
           halo-pat: ${{ secrets.HALO_PAT }}
+          sync-github-readme: true
 
       - name: Confirm or finish the App Store release
         if: steps.create-release.outcome == 'success' || steps.create-release.outcome == 'failure'
@@ -141,4 +142,5 @@ jobs:
           HALO_PAT: ${{ secrets.HALO_PAT }}
           HALO_APP_ID: app-squauk4h
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          SYNC_GITHUB_README: ${{ steps.create-release.outcome == 'failure' }}
         run: node scripts/resume-halo-appstore-release.mjs "dist/theme-sky-blog-1-${RELEASE_TAG#v}.zip" --after-attempt

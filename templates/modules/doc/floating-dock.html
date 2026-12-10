@@ -87,7 +87,7 @@
       <!--/* 文档树内容 */-->
       <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-5 scrollbar-thin">
         <th:block th:replace="~{modules/doc/selectors :: selectors}" />
-        <ul class="doc-nav-tree">
+        <ul class="doc-nav-tree" th:with="docTreeScope='drawer'">
           <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${docTrees})}" />
         </ul>
       </div>
