@@ -198,6 +198,7 @@
         <aside
           th:if="${showSidebar}"
           class="links-sidebar"
+          data-sky-sticky-sidebar
         >
           <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}" />
         </aside>

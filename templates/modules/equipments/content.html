@@ -51,7 +51,7 @@
             </section>
 
             <!--/* 侧边栏 */-->
-            <aside th:if="${showSidebar}" class="right-sidebar equipment-sidebar">
+            <aside th:if="${showSidebar}" class="right-sidebar equipment-sidebar" data-sky-sticky-sidebar>
                 <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${sidebarWidgets})}"></th:block>
             </aside>
         </div>

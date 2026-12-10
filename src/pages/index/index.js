@@ -5,7 +5,6 @@
 
 import "./index.css";
 import { createPage } from "../../common/js/page.js";
-import { mountStickySidebar } from "../../common/js/sticky-sidebar.js";
 import { mountHomeShowcase } from "../shop/cover-state.js";
 
 const page = createPage();
@@ -122,7 +121,6 @@ page.onMount(({ content, signal }) => {
   );
 });
 
-page.onMount(({ content, signal }) => mountStickySidebar(content.querySelector("[data-index-sidebar]"), signal));
 page.onMount(({ content, signal }) => {
   const root = content.querySelector("#weather-effect-root");
   if (!root) return undefined;

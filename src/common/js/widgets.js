@@ -1,5 +1,6 @@
 import { mountTabIndicator } from "./tab-indicator.js";
 import { mountArchiveSidebar } from "./archive-sidebar.js";
+import { mountStickySidebar } from "./sticky-sidebar.js";
 
 const widgetRegistrations = new Set();
 
@@ -72,5 +73,8 @@ export function mountWidgets(root, signal) {
   for (const group of root.querySelectorAll("[data-motion-tabs]")) mountTabIndicator(group, signal);
   for (const widget of root.querySelectorAll(".archive-sidebar-widget")) {
     mountArchiveSidebar(widget, signal);
+  }
+  for (const sidebar of root.querySelectorAll("[data-sky-sticky-sidebar]")) {
+    mountStickySidebar(sidebar, signal);
   }
 }

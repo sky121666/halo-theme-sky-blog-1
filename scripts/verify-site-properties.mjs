@@ -10,6 +10,7 @@ import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js
 import { degToDir } from "../src/common/js/alpine/weather-card.js";
 import { collectionCanonical } from "../src/common/js/collection-canonical.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
+import { stepStickySidebar } from "../src/common/js/sticky-sidebar.js";
 import { createPrefixedTtlCache, readTtlCache, removeCacheKey, writeTtlCache } from "../src/common/js/ttl-cache.js";
 import {
   WEATHER_STYLES,
@@ -2113,4 +2114,123 @@ test("SITE-PBT 19. 首页天气背景 V5 离线天文推演、微世界 DNA、�
   const indexEntryJs = readText("src/pages/index/index.js");
   assert.equal(indexEntryJs.includes('from "./weather-effects.js"'), false);
   assert.ok(indexEntryJs.includes('import("./weather-effects.js")'));
+});
+
+test("SITE-PBT 20. 全站侧边栏双向粘滞状态机不变量与共享外壳统一守卫 (200 cases)", () => {
+  // 1. 七个标准博客双栏模板统一复用 modules/widgets/sidebar :: rail，且容器断点页已接入 data-sky-sticky-sidebar
+  const unifiedTemplates = [
+    "templates/modules/index/content.html",
+    "templates/modules/post/content.html",
+    "templates/modules/archives/content.html",
+    "templates/modules/categories/content.html",
+    "templates/modules/tags/content.html",
+    "templates/modules/author/content.html",
+    "templates/modules/moments/content.html",
+  ];
+  for (const tpl of unifiedTemplates) {
+    const html = readText(tpl);
+    assert.ok(html.includes("modules/widgets/sidebar :: rail("), `${tpl} must reuse sidebar :: rail`);
+  }
+  for (const containerTpl of ["templates/modules/links/content.html", "templates/modules/equipments/content.html"]) {
+    assert.ok(readText(containerTpl).includes("data-sky-sticky-sidebar"), `${containerTpl} missing data-sky-sticky-sidebar`);
+  }
+  assert.ok(readText("src/common/js/widgets.js").includes("[data-sky-sticky-sidebar]"));
+
+  // 旧首页孤立门禁选择器严禁复活
+  for (const file of [...walk("src", (p) => /\.(?:js|ts|css)$/.test(p)), ...htmlTemplates()]) {
+    const content = readFileSync(file, "utf8");
+    assert.equal(
+      /\bdata-index-sidebar\b|\bdata-sticky-fit\b/.test(content),
+      false,
+      `legacy sidebar gate resurrected in ${rel(file)}`,
+    );
+  }
+
+  // Helper: compute resolved sticky/relative offset inside track [0, maxOffset]
+  const resolvedOffset = (state, metrics) => {
+    const maxOffset = Math.max(0, metrics.trackHeight - metrics.sidebarHeight);
+    if (state.mode === "inactive") return 0;
+    if (state.mode === "top") return Math.min(maxOffset, Math.max(0, metrics.scrollY + metrics.topGap - metrics.trackTop));
+    if (state.mode === "bottom") return Math.min(maxOffset, Math.max(0, metrics.scrollY + state.stickyTop - metrics.trackTop));
+    return state.freeOffset;
+  };
+
+  // 2. 非激活与短栏/满高行边界确定性校验
+  const inactive = stepStickySidebar(
+    { mode: "bottom", stickyTop: -400, freeOffset: 200, prevScrollY: 500 },
+    { enabled: false, viewportHeight: 900, sidebarHeight: 1576, trackTop: 796, trackHeight: 2585, topGap: 80, scrollY: 500 },
+  );
+  assert.deepEqual(inactive, { mode: "inactive", stickyTop: null, freeOffset: 0, prevScrollY: 500 });
+
+  const shortBar = stepStickySidebar(
+    { mode: "inactive", freeOffset: 0, prevScrollY: 0 },
+    { enabled: true, viewportHeight: 900, sidebarHeight: 600, trackTop: 796, trackHeight: 2585, topGap: 80, scrollY: 1200 },
+  );
+  assert.equal(shortBar.mode, "top");
+  assert.equal(shortBar.stickyTop, null);
+
+  const fullTrack = stepStickySidebar(
+    { mode: "inactive", freeOffset: 0, prevScrollY: 0 },
+    { enabled: true, viewportHeight: 900, sidebarHeight: 3638, trackTop: 796, trackHeight: 3638, topGap: 80, scrollY: 1800 },
+  );
+  assert.equal(fullTrack.mode, "top");
+  assert.equal(fullTrack.stickyTop, null);
+
+  // 3. 长栏下滚 -> 贴底 -> 反向释放 -> 贴顶连续性扫描 + 200 组随机压力验证
+  const tallBase = { enabled: true, viewportHeight: 900, sidebarHeight: 1576, trackTop: 796, trackHeight: 2585, topGap: 80, bottomGap: 24 };
+  let sim = { mode: "inactive", stickyTop: null, freeOffset: 0, prevScrollY: 0 };
+  const modesSeen = new Set();
+  let prevOffset = 0;
+
+  for (let y = 0; y <= 2700; y += 40) {
+    const metrics = { ...tallBase, scrollY: y };
+    sim = stepStickySidebar(sim, metrics);
+    modesSeen.add(sim.mode);
+    const off = resolvedOffset(sim, metrics);
+    assert.ok(off >= -0.5 && off <= 1009.5, `down offset out of track bounds at y=${y}: ${off}`);
+    assert.ok(Math.abs(off - prevOffset) <= 41.5, `down discontinuity at y=${y}: ${prevOffset} -> ${off}`);
+    prevOffset = off;
+  }
+  assert.ok(modesSeen.has("bottom"), "tall down-scroll must engage bottom sticky");
+
+  for (let y = 2700; y >= 0; y -= 40) {
+    const metrics = { ...tallBase, scrollY: y };
+    sim = stepStickySidebar(sim, metrics);
+    modesSeen.add(sim.mode);
+    const off = resolvedOffset(sim, metrics);
+    assert.ok(off >= -0.5 && off <= 1009.5, `up offset out of track bounds at y=${y}: ${off}`);
+    assert.ok(Math.abs(off - prevOffset) <= 41.5, `up discontinuity at y=${y}: ${prevOffset} -> ${off}`);
+    prevOffset = off;
+  }
+  assert.ok(modesSeen.has("free") && modesSeen.has("top"), "tall reverse-scroll must pass through free and top modes");
+
+  // 200 cases seeded random jumps & dynamic sidebar height expansions/shrinks
+  const rng = createRng(SEED ^ 0x517e5b);
+  let randState = { mode: "inactive", stickyTop: null, freeOffset: 0, prevScrollY: 0 };
+  for (let i = 0; i < 200; i++) {
+    const vh = rng.int(650, 1100);
+    const sh = rng.int(500, 2400);
+    const trackHeight = sh + rng.int(0, 1800);
+    const trackTop = rng.int(80, 820);
+    const scrollY = rng.int(0, trackTop + trackHeight + 400);
+    const metrics = {
+      enabled: rng.bool(0.92),
+      viewportHeight: vh,
+      sidebarHeight: sh,
+      trackTop,
+      trackHeight,
+      topGap: 80,
+      bottomGap: 24,
+      scrollY,
+      forceReset: rng.bool(0.1),
+    };
+    randState = stepStickySidebar(randState, metrics);
+    assert.ok(["inactive", "top", "bottom", "free"].includes(randState.mode));
+    assert.ok(Number.isFinite(randState.freeOffset) && Number.isFinite(randState.prevScrollY));
+    const maxOffset = Math.max(0, trackHeight - sh);
+    assert.ok(randState.freeOffset >= 0 && randState.freeOffset <= maxOffset + 0.5);
+    const off = resolvedOffset(randState, metrics);
+    assert.ok(off >= -0.5 && off <= maxOffset + 0.5);
+    assert.ok(trackTop + off + sh <= trackTop + trackHeight + 0.5);
+  }
 });

@@ -15,8 +15,86 @@
       th:aria-label="${typeNum == 1 ? '追番' : '追剧'}"
       th:data-bangumi-layout="${layout}"
       class="sky-glow-card overflow-hidden rounded-2xl bg-base-100/90 text-base-content shadow-lg">
-      <div x-ref="card" x-show="loaded" x-cloak></div>
-      <div x-show="!loaded" class="px-4 py-3">
+      <div x-ref="card" x-show="loaded" x-cloak x-transition.opacity.duration.200ms></div>
+      <div x-show="!loaded && !failed">
+        <p x-show="loading" x-cloak role="status" class="sr-only"
+          th:text="${typeNum == 1 ? '正在加载追番数据…' : '正在加载追剧数据…'}">正在加载追番数据…</p>
+        <th:block th:if="${layout != 'shelf'}">
+          <div class="relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-b-2xl bg-base-200/70 p-4 motion-safe:animate-pulse" aria-hidden="true">
+            <div class="flex items-center justify-between gap-2">
+              <span class="h-4 w-20 rounded bg-base-content/[0.08]"></span>
+              <span class="h-5 w-12 rounded-full bg-base-content/[0.08]"></span>
+            </div>
+            <div class="space-y-2">
+              <span class="block h-5 w-3/4 rounded bg-base-content/[0.08]"></span>
+              <span class="block h-3.5 w-1/2 rounded bg-base-content/[0.06]"></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 divide-x divide-base-content/10 px-2 py-5 motion-safe:animate-pulse" aria-hidden="true">
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-10 rounded bg-base-content/[0.08]"></span>
+            </div>
+          </div>
+        </th:block>
+        <th:block th:if="${layout == 'shelf'}">
+          <div class="px-4 pt-4 pb-1">
+            <header class="mb-2 flex items-center justify-between gap-3">
+              <h3 class="text-base font-bold" th:text="${typeNum == 1 ? '我的追番' : '我的追剧'}">我的追番</h3>
+              <a th:href="${collectionUrl}" data-glow-trigger
+                class="inline-flex min-h-8 items-center gap-1 rounded text-xs text-base-content/65 hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                查看列表<span aria-hidden="true" class="icon-[heroicons--arrow-right] size-3.5"></span>
+              </a>
+            </header>
+            <div class="divide-y divide-base-content/10 motion-safe:animate-pulse" aria-hidden="true">
+              <div class="flex items-center gap-3 py-2">
+                <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
+                <span class="flex-1 space-y-2">
+                  <span class="block h-4 w-4/5 rounded bg-base-content/[0.08]"></span>
+                  <span class="block h-3 w-1/2 rounded bg-base-content/[0.06]"></span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 py-2">
+                <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
+                <span class="flex-1 space-y-2">
+                  <span class="block h-4 w-3/4 rounded bg-base-content/[0.08]"></span>
+                  <span class="block h-3 w-2/5 rounded bg-base-content/[0.06]"></span>
+                </span>
+              </div>
+              <div class="flex items-center gap-3 py-2">
+                <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
+                <span class="flex-1 space-y-2">
+                  <span class="block h-4 w-2/3 rounded bg-base-content/[0.08]"></span>
+                  <span class="block h-3 w-1/2 rounded bg-base-content/[0.06]"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 divide-x divide-base-content/10 border-t border-base-content/10 px-2 py-3 motion-safe:animate-pulse" aria-hidden="true">
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 px-2">
+              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+              <span class="h-5 w-10 rounded bg-base-content/[0.08]"></span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div x-show="!loaded && failed" x-cloak class="px-4 py-3">
         <header class="flex items-center justify-between gap-3">
           <h3 class="text-base font-bold" th:text="${typeNum == 1 ? '我的追番' : '我的追剧'}">我的追番</h3>
           <a th:href="${collectionUrl}" data-glow-trigger
@@ -24,9 +102,9 @@
             查看列表<span aria-hidden="true" class="icon-[heroicons--arrow-right] size-3.5"></span>
           </a>
         </header>
-        <div x-show="loading || failed" x-cloak class="mt-1 flex items-center justify-between gap-3">
-          <p role="status" class="text-xs text-base-content/65" x-text="loading ? '正在加载…' : '追番数据暂时无法加载'"></p>
-          <button x-show="failed" type="button" class="btn btn-ghost btn-xs" @click="load()">重试</button>
+        <div class="mt-1 flex items-center justify-between gap-3">
+          <p role="status" class="text-xs text-base-content/65">追番数据暂时无法加载</p>
+          <button type="button" class="btn btn-ghost btn-xs" @click="load()">重试</button>
         </div>
       </div>
     </section>

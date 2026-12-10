@@ -111,7 +111,7 @@ export function onlineStats() {
           this._observer = null;
           start();
         },
-        { rootMargin: "240px 0px" },
+        { rootMargin: "480px 0px" },
       );
       this._observer.observe(this.$el);
     },

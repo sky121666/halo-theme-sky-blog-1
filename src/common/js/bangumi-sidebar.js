@@ -40,7 +40,7 @@ function bangumiSidebar() {
         if (!entries.some(entry => entry.isIntersecting)) return;
         observer.disconnect();
         void this.load();
-      }, { rootMargin: "160px 0px" });
+      }, { rootMargin: "480px 0px" });
       observer.observe(this.$root);
     },
 

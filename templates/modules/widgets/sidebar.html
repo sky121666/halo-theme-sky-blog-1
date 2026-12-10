@@ -1,3 +1,8 @@
+<aside th:fragment="rail(widgets)" data-sky-sticky-sidebar
+  class="right-sidebar sky-sidebar-rail hidden w-80 shrink-0 space-y-6 self-start lg:block">
+  <th:block th:replace="~{modules/widgets/sidebar :: dynamic(${widgets})}" />
+</aside>
+
 <th:block th:fragment="dynamic(widgets)">
   <h2 th:if="${!#lists.isEmpty(widgets)}" class="sr-only">侧边栏</h2>
   <link th:if="${#lists.contains(widgets, 'ncm_card')}"

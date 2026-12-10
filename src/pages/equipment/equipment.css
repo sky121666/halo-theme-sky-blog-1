@@ -50,7 +50,9 @@
     }
 
     .equipment-sidebar {
+        --sky-sticky-enabled: 1;
+        --sky-sidebar-base-top: 5rem;
         position: sticky;
-        top: 5rem;
+        top: var(--sky-sidebar-top, var(--sky-sidebar-base-top));
     }
 }

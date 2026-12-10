@@ -965,6 +965,33 @@ article img[loading="lazy"]:not(.loaded) {
   .sky-shop-side-all [class*="icon-"] { transition: none; }
 }
 
+/* ========================================== */
+/* 全站通用侧边栏双向粘滞外壳                  */
+/* ========================================== */
+@property --sky-sidebar-base-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 80px;
+}
+
+[data-sky-sticky-sidebar] {
+  --sky-sticky-enabled: 0;
+  --sky-sidebar-base-top: 5rem;
+}
+
+@media (width >= 64rem) {
+  .sky-sidebar-rail {
+    --sky-sticky-enabled: 1;
+    position: sticky;
+    top: var(--sky-sidebar-top, var(--sky-sidebar-base-top));
+  }
+}
+
+[data-sky-sticky-sidebar][data-sticky-mode="free"] {
+  position: relative;
+  top: var(--sky-sidebar-offset, 0px);
+}
+
 /* 长列表与屏下独立区块跳过屏外布局与绘制（带 auto 记忆真实高度，回滚不抖动） */
 @supports (content-visibility: auto) {
   /* footer[data-sky-footer] 宿主了 position: fixed 的 .ncm-capsule 与 <halo:footer /> 插件浮层，禁止启用 content-visibility: auto 以免截断 fixed 定位 */
