@@ -8,6 +8,8 @@ main:
       stages:
         - name: install
           script: |
+            apt-get update
+            apt-get install -y --no-install-recommends zip unzip
             npm install --global pnpm@12.25.1
             node --version
             pnpm --version
