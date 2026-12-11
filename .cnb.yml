@@ -1,0 +1,24 @@
+main:
+  push:
+    - name: quality-gate
+      docker:
+        image: node:24.23.0
+      env:
+        CI: "true"
+      stages:
+        - name: install
+          script: |
+            npm install --global pnpm@12.25.1
+            node --version
+            pnpm --version
+            pnpm install --frozen-lockfile
+        - name: verify
+          script: |
+            pnpm run lint
+            pnpm run format:check
+            pnpm audit
+            pnpm run build
+        - name: check-worktree
+          script: |
+            git diff --exit-code
+            test -z "$(git status --porcelain --untracked-files=all)"
