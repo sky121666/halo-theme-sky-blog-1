@@ -20,8 +20,8 @@ if (!fs.existsSync(zipPath)) {
   process.exit(1);
 }
 
-// @halo-dev/theme-package-cli 会自动打入根目录 *.yaml，这里剔除 pnpm 开发元数据文件。
-const disallowedEntries = ["pnpm-lock.yaml", "pnpm-workspace.yaml"];
+// @halo-dev/theme-package-cli 会自动打入根目录 *.yaml，这里剔除开发元数据。
+const disallowedEntries = [".cnb.yml", "pnpm-lock.yaml", "pnpm-workspace.yaml"];
 
 try {
   execFileSync("zip", ["-qd", zipPath, ...disallowedEntries], { stdio: "pipe" });
