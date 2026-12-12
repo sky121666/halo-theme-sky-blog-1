@@ -26,6 +26,8 @@
         x-transition:leave="dock-leave"
         x-transition:leave-end="dock-from"
         :data-dock-expanded="expanded"
+        :data-dock-yielding="yieldsToContent ? '' : null"
+        :inert="yieldsToContent"
         class="sky-dock"
       >
         <div th:if="${side}" class="fab fab-top"

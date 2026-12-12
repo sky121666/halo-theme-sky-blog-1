@@ -1,0 +1,54 @@
+<div xmlns:th="https://www.thymeleaf.org" th:fragment="card(showRanking)" class="px-3.5 pb-3.5 pt-3">
+  <header class="sky-online-instrument">
+    <div class="grid min-w-0 content-between justify-items-start">
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: title}" />
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: detailsButton}" />
+    </div>
+    <div class="min-w-0" x-cloak x-show="!loading && !error">
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: total}" />
+    </div>
+  </header>
+  <th:block th:replace="~{modules/widgets/online-stats/shared :: feedback}" />
+  <th:block th:replace="~{modules/widgets/online-stats/shared :: details}" />
+  <div th:if="${showRanking}" x-cloak x-show="!loading && !error && (hasRanking || hotStale)" class="border-t border-base-content/10 pt-1.5">
+    <div x-show="hasRanking" class="flex items-center justify-between gap-2">
+      <h4 class="text-xs font-semibold">正在看</h4>
+      <button type="button" x-show="hotPages.length > pageSize" @click="openRanking()" aria-haspopup="dialog"
+        :aria-label="'查看页面榜单，共 ' + hotPages.length + ' 页'"
+        class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs text-base-content/70 tabular-nums hover:bg-base-content/[0.06] focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11">
+        <span x-text="hotPages.length + ' 页'"></span>
+        <span class="icon-[heroicons--chevron-right] size-3.5" aria-hidden="true"></span>
+      </button>
+    </div>
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: rankingStatus}" />
+    <div x-show="hasRanking">
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: axis}" />
+      <ol aria-label="热门页面">
+        <template x-for="page in hotPages.slice(0, pageSize)" :key="page.uri">
+          <th:block th:replace="~{modules/widgets/online-stats/shared :: row}" />
+        </template>
+      </ol>
+    </div>
+    <dialog x-ref="rankingDialog" :aria-labelledby="$id('online-dialog-title')" @click.self="closeRanking()"
+      class="sky-online-dialog sky-glow-card text-base-content" data-glow-owner="widgets">
+      <div class="sky-online-dialog-body">
+        <header class="mb-2 flex items-center justify-between gap-2 border-b border-base-content/10 pb-1.5">
+          <h4 :id="$id('online-dialog-title')" class="text-sm font-semibold">正在看</h4>
+          <button type="button" @click="closeRanking()" autofocus aria-label="关闭榜单" title="关闭榜单"
+            class="sky-quiet-action">
+            <span class="icon-[heroicons--x-mark] size-4" aria-hidden="true"></span>
+          </button>
+        </header>
+        <th:block th:replace="~{modules/widgets/online-stats/shared :: rankingStatus}" />
+        <div class="sky-online-dialog-list">
+          <th:block th:replace="~{modules/widgets/online-stats/shared :: axis}" />
+          <ol aria-label="全部可查看页面">
+            <template x-for="page in (rankingDialogReady ? hotPages : [])" :key="page.uri">
+              <th:block th:replace="~{modules/widgets/online-stats/shared :: row}" />
+            </template>
+          </ol>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</div>

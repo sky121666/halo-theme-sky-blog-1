@@ -1,0 +1,53 @@
+[data-online-layout="minimal"] {
+  border-radius: var(--radius-box);
+}
+
+[data-online-layout="minimal"] .sky-online-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-block: 0.55rem 0.65rem;
+}
+
+[data-online-layout="minimal"] .sky-online-total strong {
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+[data-online-layout="minimal"] .sky-online-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) var(--sky-online-count-width, 2ch);
+  column-gap: 0.55rem;
+}
+
+[data-online-layout="minimal"] .sky-online-mark {
+  block-size: 0.25rem;
+  background: color-mix(in oklab, var(--color-base-content) 9%, transparent);
+}
+
+[data-online-layout="minimal"] .sky-online-mark::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  background: color-mix(in oklab, var(--color-base-content) 58%, transparent);
+  transform-origin: left center;
+  transform: scaleX(var(--sky-online-position));
+}
+
+[data-online-layout="minimal"] .sky-online-value {
+  grid-column: 3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-online-layout="minimal"] .sky-online-mark::before {
+    transition: transform 180ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-online-layout="minimal"] .sky-online-mark::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

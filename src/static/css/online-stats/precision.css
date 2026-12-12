@@ -1,0 +1,148 @@
+[data-online-layout="precision"] {
+  --sky-online-guide: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  --sky-online-columns: minmax(0, 1fr) minmax(0, 1.45fr) var(--sky-online-count-width, 2ch);
+  border-radius: calc(var(--radius-box) * 0.45);
+}
+
+[data-online-layout="precision"] .sky-online-instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 55%);
+  gap: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  padding-block: 0.5rem 0.68rem;
+}
+
+[data-online-layout="precision"] .sky-online-total {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+}
+
+[data-online-layout="precision"] .sky-online-total strong {
+  font-size: 3.1rem;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  text-align: end;
+}
+
+[data-online-layout="precision"] :is(.sky-online-row, .sky-online-axis) {
+  display: grid;
+  grid-template-columns: var(--sky-online-columns);
+  column-gap: 0.55rem;
+}
+
+[data-online-layout="precision"] .sky-online-row {
+  padding-block: 0;
+}
+
+[data-online-layout="precision"] .sky-online-axis > span {
+  grid-column: 2;
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+[data-online-layout="precision"] .sky-online-axis > span:nth-child(2) {
+  justify-self: center;
+}
+
+[data-online-layout="precision"] .sky-online-axis > span:last-child {
+  justify-self: end;
+}
+
+[data-online-layout="precision"] .sky-online-mark {
+  position: relative;
+  align-self: stretch;
+  border-inline: 1px solid var(--sky-online-guide);
+  background: linear-gradient(var(--sky-online-guide), var(--sky-online-guide)) center / 1px 100% no-repeat;
+}
+
+[data-online-layout="precision"] .sky-online-mark::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--sky-online-position) * 100%);
+  top: 50%;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-primary) 72%, var(--color-base-content));
+  transform: translate(-50%, -50%);
+}
+
+[data-online-layout="precision"] .sky-online-value {
+  grid-column: 3;
+}
+
+[data-online-layout="precision"] .sky-online-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  inline-size: min(23rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--color-base-100);
+  border: 1px solid var(--sky-online-guide);
+  border-radius: var(--radius-box);
+}
+
+[data-online-layout="precision"] .sky-online-dialog::backdrop {
+  background: color-mix(in oklab, var(--color-neutral) 52%, transparent);
+}
+
+[data-online-layout="precision"] .sky-online-dialog-body {
+  padding: 0.75rem;
+}
+
+[data-online-layout="precision"] .sky-online-dialog-list {
+  max-block-size: clamp(6rem, calc(100dvh - 9rem), 18rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 0.15rem;
+}
+
+[data-online-layout="precision"] .sky-online-dialog .sky-online-axis {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-base-100);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-online-layout="precision"] .sky-online-dialog {
+    opacity: 0;
+    transform: translateY(0.35rem);
+    transition: opacity 150ms ease, transform 150ms ease, overlay 150ms allow-discrete, display 150ms allow-discrete;
+  }
+
+  [data-online-layout="precision"] .sky-online-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  [data-online-layout="precision"] .sky-online-dialog::backdrop {
+    opacity: 0;
+    transition: opacity 150ms ease, overlay 150ms allow-discrete, display 150ms allow-discrete;
+  }
+
+  [data-online-layout="precision"] .sky-online-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    [data-online-layout="precision"] .sky-online-dialog[open] {
+      opacity: 0;
+      transform: translateY(0.35rem);
+    }
+
+    [data-online-layout="precision"] .sky-online-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-online-layout="precision"] .sky-online-mark::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

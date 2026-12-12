@@ -1,6 +1,7 @@
 const hoverDelay = 350;
 const warmWindow = 400;
 const showsDockAt = 50;
+const contentClearance = 8;
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createFloatingDock() {
@@ -10,10 +11,14 @@ export function createFloatingDock() {
   let tooltipTimer = 0;
   let hovered = null;
   let warmUntil = 0;
+  let clearanceRegion;
+  let dockSurface;
+  let resizeObserver;
 
   return {
     isVisible: false,
     expanded: false,
+    yieldsToContent: false,
 
     init() {
       const options = { signal: events.signal };
@@ -24,6 +29,15 @@ export function createFloatingDock() {
           this.updateVisibility();
         });
       };
+      const content = document.getElementById("swup");
+      clearanceRegion = content?.querySelector("[data-sky-dock-clearance]");
+      dockSurface = this.$el.querySelector(".dock-container, [data-dock-fab-trigger]");
+      if (clearanceRegion && dockSurface && typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(update);
+        resizeObserver.observe(content);
+        resizeObserver.observe(clearanceRegion);
+        resizeObserver.observe(dockSurface);
+      }
       this.updateVisibility();
       this.updateCurrentLink();
       window.addEventListener("scroll", update, { ...options, passive: true });
@@ -37,6 +51,7 @@ export function createFloatingDock() {
       document.addEventListener("focusout", update, options);
       document.addEventListener("pointerdown", (event) => {
         if (this.$el.contains(event.target) || document.activeElement?.closest('[aria-modal="true"]')) return;
+        if (this.expanded) update();
         this.expanded = false;
         this.hideTooltip();
       }, options);
@@ -44,14 +59,36 @@ export function createFloatingDock() {
 
     destroy() {
       events.abort();
+      resizeObserver?.disconnect();
       cancelAnimationFrame(animationFrame);
       clearTimeout(tooltipTimer);
     },
 
     updateVisibility() {
       const editing = narrow.matches && document.activeElement?.closest("[data-dock-editor]");
-      this.isVisible = window.scrollY >= showsDockAt && !editing;
-      if (!this.isVisible) {
+      const keyboardFocus = this.$el.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+      this.isVisible = !editing && (window.scrollY >= showsDockAt || keyboardFocus);
+      let yieldsToContent = false;
+      if (
+        this.isVisible &&
+        clearanceRegion &&
+        dockSurface &&
+        !keyboardFocus &&
+        !this.expanded &&
+        dockSurface.getAttribute("aria-expanded") !== "true"
+      ) {
+        const region = clearanceRegion.getBoundingClientRect();
+        const dock = dockSurface.getBoundingClientRect();
+        yieldsToContent =
+          region.height > 0 &&
+          dock.height > 0 &&
+          dock.left < region.right &&
+          dock.right > region.left &&
+          dock.top < region.bottom + contentClearance &&
+          dock.bottom > region.top - contentClearance;
+      }
+      this.yieldsToContent = yieldsToContent;
+      if (!this.isVisible || yieldsToContent) {
         this.expanded = false;
         this.hideTooltip();
       }

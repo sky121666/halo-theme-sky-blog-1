@@ -12,6 +12,11 @@ body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
   display: none;
 }
 
+.sky-dock[data-dock-yielding] {
+  /* Keep the Dock's dimensions available for the clearance check. */
+  visibility: hidden;
+}
+
 .sky-dock[data-sky-dock="side"] {
   position: fixed;
   right: 1rem;

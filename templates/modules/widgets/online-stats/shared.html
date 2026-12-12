@@ -1,0 +1,68 @@
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <h3 th:fragment="title" class="min-w-0 wrap-anywhere text-sm font-semibold text-base-content"
+    :id="$id('online-title')">在线访客</h3>
+
+  <button th:fragment="detailsButton" type="button" x-cloak x-show="hasDetails"
+    :aria-controls="$id('online-details')" :aria-expanded="detailsOpen" @click="detailsOpen = !detailsOpen"
+    class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs text-base-content/70 hover:bg-base-content/[0.06] hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11">
+    <span class="icon-[heroicons--chart-bar] size-3.5 shrink-0" aria-hidden="true"></span>统计
+  </button>
+
+  <dl th:fragment="details" x-cloak x-show="hasDetails && detailsOpen" :id="$id('online-details')"
+    x-transition:enter="motion-safe:transition motion-safe:duration-150 motion-safe:ease-out"
+    x-transition:enter-start="motion-safe:-translate-y-1 motion-safe:opacity-0"
+    x-transition:enter-end="motion-safe:translate-y-0 motion-safe:opacity-100"
+    x-transition:leave="motion-safe:transition motion-safe:duration-100"
+    x-transition:leave-start="motion-safe:opacity-100" x-transition:leave-end="motion-safe:opacity-0"
+    class="grid gap-1.5 border-y border-base-content/10 py-2 text-xs tabular-nums">
+    <div x-show="activePages !== null" class="flex flex-wrap items-baseline justify-between gap-x-2">
+      <dt class="text-base-content/70">全站活跃页面</dt>
+      <dd class="font-medium" x-text="activePages"></dd>
+    </div>
+    <div x-show="peak24h !== null" class="flex flex-wrap items-baseline justify-between gap-x-2">
+      <dt class="text-base-content/70">24 小时峰值</dt>
+      <dd class="font-medium" x-text="peak24h"></dd>
+    </div>
+  </dl>
+
+  <th:block th:fragment="feedback">
+    <div x-show="loading" role="status" class="grid min-h-17 content-center py-2">
+      <span class="sr-only">正在加载在线统计</span>
+      <span class="h-9 w-14 max-w-full rounded-sm bg-base-content/10 motion-safe:animate-pulse" aria-hidden="true"></span>
+    </div>
+    <div x-cloak x-show="error" role="status" class="flex min-h-17 items-center gap-2 py-2 text-xs text-base-content/70">
+      <span class="icon-[heroicons--signal-slash] size-4 shrink-0" aria-hidden="true"></span>
+      <span>统计暂不可用<span class="sr-only">，将自动重试</span></span>
+    </div>
+    <p x-cloak x-show="stale" role="status" class="flex items-center gap-1.5 py-1 text-xs text-base-content/70 tabular-nums"
+      :title="updatedAtKind === 'data' ? '上次数据的更新时间' : '最近成功获取时间'">
+      <span class="icon-[heroicons--clock] size-3.5 shrink-0" aria-hidden="true"></span>
+      <span x-text="updatedAt ? '上次 ' + updatedAt : '上次数据'"></span>
+    </p>
+  </th:block>
+
+  <div th:fragment="total" class="sky-online-total min-w-0">
+    <strong class="wrap-anywhere font-semibold tabular-nums" x-text="total"></strong>
+    <span class="text-xs text-base-content/70">会话</span>
+  </div>
+
+  <p th:fragment="rankingStatus" x-cloak x-show="hotStale" class="text-xs text-base-content/70" role="status">
+    <span x-text="hasRanking ? '上次榜单' : '榜单暂不可用'"></span>
+  </p>
+
+  <li th:fragment="row" class="min-w-0">
+    <a class="sky-online-row group grid min-h-8 min-w-0 items-center rounded-sm py-0.5 text-sm text-base-content/85 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary pointer-coarse:min-h-11"
+      :href="page.href" :title="page.title">
+      <span class="min-w-0 truncate underline-offset-2 group-hover:underline" x-text="page.title"></span>
+      <span class="sky-online-mark" x-show="hotPages.length > 1" aria-hidden="true"
+        :style="{ '--sky-online-position': page.count / chartLimit }"></span>
+      <span class="sky-online-value min-w-0 wrap-anywhere text-end text-xs font-medium tabular-nums">
+        <span x-text="page.count"></span><span class="sr-only"> 个会话</span>
+      </span>
+    </a>
+  </li>
+
+  <div th:fragment="axis" x-show="hotPages.length > 1" class="sky-online-axis text-xs text-base-content/65 tabular-nums" aria-hidden="true">
+    <span>0</span><span x-text="chartLimit / 2"></span><span x-text="chartLimit"></span>
+  </div>
+</th:block>

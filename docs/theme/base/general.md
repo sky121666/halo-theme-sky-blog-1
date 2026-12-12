@@ -64,6 +64,7 @@
 | 显示歌曲封面 | `ncm_card_config.show_cover` | 在侧栏显示当前歌曲的封面，可单独关闭。 |
 | 玻璃染色强度 | `ncm_card_config.glass_light` / `glass_dark` | 各自控制明暗外观的玻璃染色，范围 0–150，默认 100。 |
 | 天气回退地区     | `welcome_card_config.fallback_region` | 欢迎卡片（天气）定位失败时使用的地区   |
+| 展示样式         | `online_stats_config.layout`          | 在线统计提供功能极简、工具面板和精密网格，默认功能极简 |
 | 显示热门页面     | `online_stats_config.show_hot_pages`  | 控制在线统计小工具是否显示热门页面排行 |
 
 展开「全站默认」下的「小工具参数」，可调整表中列出的小工具选项。按页面类型的规则可控制清单与位置。侧边栏在桌面宽度显示。

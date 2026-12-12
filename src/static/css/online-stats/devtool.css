@@ -1,0 +1,56 @@
+[data-online-layout="devtool"] {
+  border-radius: calc(var(--radius-box) * 0.65);
+}
+
+[data-online-layout="devtool"] .sky-online-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+[data-online-layout="devtool"] .sky-online-total strong {
+  font-size: 2.35rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+[data-online-layout="devtool"] .sky-online-table-row {
+  grid-template-columns: minmax(2ch, max-content) minmax(0, 1fr) var(--sky-online-count-width, 2ch);
+}
+
+[data-online-layout="devtool"] [data-show-chart] .sky-online-table-row {
+  grid-template-columns: minmax(2ch, max-content) minmax(0, 1fr) minmax(0, 26%) var(--sky-online-count-width, 2ch);
+}
+
+[data-online-layout="devtool"] .sky-online-mark {
+  block-size: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+[data-online-layout="devtool"] .sky-online-mark::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-primary) 60%, var(--color-base-content));
+  transform: scaleX(var(--sky-online-position, 0));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-online-layout="devtool"] .sky-online-mark::before { transition: transform 180ms ease-out; }
+}
+
+@media (forced-colors: active) {
+  [data-online-layout="devtool"] .sky-online-mark {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  [data-online-layout="devtool"] .sky-online-mark::before {
+    background: Highlight;
+  }
+}

@@ -52,6 +52,7 @@ const logicalChunks = [
   "ncm-sidebar-player",
   "ncm-lyrics-capsule",
   "ncm-theme-player",
+  "online-stats",
   "preload-helper",
   "weather-effects",
 ];
@@ -156,6 +157,9 @@ function verifyEntries(packageVersion) {
   }
   for (const entry of cssEntries) {
     recordMissing(`templates/assets/css/${entry}.css`, `入口 CSS ${entry}`);
+  }
+  for (const layout of ["minimal", "devtool", "precision"]) {
+    recordMissing(`templates/assets/css/online-stats/${layout}.css`, "在线统计样式");
   }
 
   const allowedTopLevelJs = new Set(logicalEntries.map((entry) => `${entry}.js`));

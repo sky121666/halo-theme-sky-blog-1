@@ -471,6 +471,42 @@ html.theme-transitioning * {
   transition: box-shadow 0.2s ease;
 }
 
+.sky-quiet-action {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--sky-quiet-ink, color-mix(in oklab, var(--color-base-content) 65%, transparent));
+  text-decoration: none;
+}
+
+.sky-quiet-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.sky-quiet-action:disabled { opacity: 0.35; }
+
+@media (hover: hover) {
+  .sky-quiet-action:not(:disabled):hover { color: var(--sky-quiet-ink, var(--color-base-content)); }
+  .sky-quiet-action:not(.sky-quiet-action--forward, :disabled):hover {
+    background-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .sky-quiet-action--forward > span { transition: transform 150ms ease-out; }
+  .sky-quiet-action--forward:hover > span { transform: translateX(2px); }
+}
+
+@media (width < 40rem), (any-pointer: coarse) {
+  .sky-quiet-action { inline-size: 44px; block-size: 44px; }
+}
+
 /* ===================================================
  * 现代化标签 Chip 组件 - Soft UI Evolution
  * 设计理念：

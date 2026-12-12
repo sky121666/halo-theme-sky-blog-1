@@ -1,0 +1,53 @@
+<div xmlns:th="https://www.thymeleaf.org" th:fragment="card(showRanking)">
+  <header class="flex items-center justify-between gap-2 border-b border-base-content/10 px-3.5 py-1.5">
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: title}" />
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: detailsButton}" />
+  </header>
+  <div class="px-3.5"><th:block th:replace="~{modules/widgets/online-stats/shared :: feedback}" /></div>
+  <div x-cloak x-show="!loading && !error">
+    <div class="px-3.5 py-3">
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: total}" />
+    </div>
+    <div x-show="detailsOpen" class="px-3.5 pb-2">
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: details}" />
+    </div>
+    <div th:if="${showRanking}" x-show="hasRanking || hotStale">
+      <div x-show="hasRanking" class="flex items-center justify-between gap-2 border-y border-base-content/10 bg-base-content/[0.035] px-3.5 py-1.5 text-xs font-medium text-base-content/75">
+        <h4>正在看</h4><span aria-hidden="true">会话</span>
+      </div>
+      <div x-show="hotStale" class="px-3.5 py-1"><th:block th:replace="~{modules/widgets/online-stats/shared :: rankingStatus}" /></div>
+      <ol x-show="hasRanking" :start="rankStart + 1" :data-show-chart="hotPages.length > 1 ? '' : null" aria-label="热门页面">
+        <template x-for="(page, index) in hotPages.slice(rankStart, rankEnd)" :key="page.uri">
+          <li class="border-b border-base-content/10 px-3.5">
+            <a :href="page.href" :title="page.title"
+              class="sky-online-table-row group grid min-h-8 min-w-0 items-center gap-2 rounded-sm py-0.5 text-sm text-base-content/85 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary pointer-coarse:min-h-11">
+              <span class="text-xs text-base-content/65 tabular-nums" aria-hidden="true" x-text="String(rankStart + index + 1).padStart(2, '0')"></span>
+              <span class="min-w-0 truncate underline-offset-2 group-hover:underline" x-text="page.title"></span>
+              <span class="sky-online-mark" x-show="hotPages.length > 1" aria-hidden="true"
+                :style="{ '--sky-online-position': page.count / chartLimit }"></span>
+              <span class="min-w-0 wrap-anywhere text-end text-xs font-medium tabular-nums">
+                <span x-text="page.count"></span><span class="sr-only"> 个会话</span>
+              </span>
+            </a>
+          </li>
+        </template>
+      </ol>
+      <div x-show="hotPages.length > pageSize" class="flex items-center justify-between gap-2 pe-1.5 ps-3.5">
+        <output aria-live="polite" class="text-xs text-base-content/70 tabular-nums"
+          x-text="(rankStart + 1 === rankEnd ? rankEnd : (rankStart + 1) + '–' + rankEnd) + ' / ' + hotPages.length"></output>
+        <div class="flex">
+          <button type="button" x-ref="rankPrev" :disabled="rankStart === 0" @click="stepRanking(-1, $event.currentTarget)"
+            aria-label="榜单上一页" title="上一页"
+            class="sky-quiet-action">
+            <span class="icon-[heroicons--chevron-left] size-4" aria-hidden="true"></span>
+          </button>
+          <button type="button" x-ref="rankNext" :disabled="rankEnd === hotPages.length" @click="stepRanking(1, $event.currentTarget)"
+            aria-label="榜单下一页" title="下一页"
+            class="sky-quiet-action">
+            <span class="icon-[heroicons--chevron-right] size-4" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

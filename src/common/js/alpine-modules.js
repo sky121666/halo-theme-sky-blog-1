@@ -4,7 +4,6 @@
  */
 
 import { createFloatingDock } from "./floating-dock.js";
-import { onlineStats } from "./online-stats.js";
 import { createDesktopMenu, createHeaderController, createNavbarController } from "./alpine/navigation-controllers.js";
 import { createShareModal } from "./alpine/share-modal.js";
 import { createThemeToggle } from "./alpine/theme-toggle.js";
@@ -18,7 +17,6 @@ function initializeAll() {
   Alpine.data("desktopMenu", createDesktopMenu);
   Alpine.data("createThemeToggle", createThemeToggle);
   Alpine.data("welcomeWeatherCard", welcomeWeatherCard);
-  Alpine.data("onlineStats", onlineStats);
 }
 
 export {
@@ -31,5 +29,4 @@ export {
   createThemeToggle,
   welcomeWeatherCard,
   degToDir,
-  onlineStats,
 };

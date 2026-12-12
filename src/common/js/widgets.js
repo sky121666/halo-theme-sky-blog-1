@@ -30,6 +30,13 @@ export async function prepareWidgets(doc, alpine) {
       widgetRegistrations.add("ncmLyricsCapsule");
     }
   }
+  if (requested.delete("onlineStats")) {
+    const { onlineStats } = await import("./online-stats.js");
+    if (!widgetRegistrations.has("onlineStats")) {
+      alpine.data("onlineStats", onlineStats);
+      widgetRegistrations.add("onlineStats");
+    }
+  }
   if (!requested.size) return;
   const { registerGithubHeatmap, registerArticleHeatmap, registerSteamCard, registerShopCard } = await import(
     "./widget-components.js"

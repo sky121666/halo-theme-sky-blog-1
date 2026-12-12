@@ -43,6 +43,7 @@
 | 内容插件 | 瞬间发布、GLightbox 瀑布流图库、Docsme 文档树与目录 | [内容](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/content/README.md) |
 | 收藏插件 | 豆瓣展馆、双面 3D 装备卡、追番海报、Steam 热力图 | [收藏](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/collections/README.md) |
 | 网抑云 | `/music` 独立页、悬浮黑胶、歌词胶囊、侧栏播放控制 | [网抑云](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/integration/ncm.md) |
+| 在线统计 | 三套访客卡片、在线会话与热门页面 | [在线统计](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/theme/enhancements/online-stats.md) |
 | 正文与集成 | 搜索、评论、Shiki、KaTeX、联系表单、AI 摘要、受限阅读 | [总览](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/integration/overview.md) |
 
 ## 开发

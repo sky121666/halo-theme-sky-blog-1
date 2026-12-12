@@ -2089,6 +2089,7 @@ spec:
             welcome_card_config:
               fallback_region: 北京
             online_stats_config:
+              layout: minimal
               show_hot_pages: true
             archive_sidebar_config:
               title: 归档
@@ -2237,8 +2238,21 @@ spec:
                       name: online_stats_config
                       label: 在线统计
                       value:
+                        layout: minimal
                         show_hot_pages: true
                       children:
+                        - $formkit: radio
+                          __raw__outer-class: *sky_settings_choice_outer_class
+                          fieldset-class: *sky_settings_choice_fieldset_class
+                          __raw__legend-class: *sky_settings_choice_legend_class
+                          options-class: *sky_settings_choice_options_class
+                          name: layout
+                          label: 展示样式
+                          value: minimal
+                          options:
+                            - { label: 功能极简, value: minimal }
+                            - { label: 工具面板, value: devtool }
+                            - { label: 精密网格, value: precision }
                         - $formkit: switch
                           name: show_hot_pages
                           label: 显示热门页面

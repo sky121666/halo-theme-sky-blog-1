@@ -1,0 +1,38 @@
+<div xmlns:th="https://www.thymeleaf.org" th:fragment="card(showRanking)" class="px-4 py-3.5">
+  <header class="flex items-center justify-between gap-2">
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: title}" />
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: detailsButton}" />
+  </header>
+  <th:block th:replace="~{modules/widgets/online-stats/shared :: feedback}" />
+  <div x-cloak x-show="!loading && !error">
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: total}" />
+    <th:block th:replace="~{modules/widgets/online-stats/shared :: details}" />
+    <div th:if="${showRanking}" x-show="hasRanking || hotStale" class="mt-2 border-t border-base-content/10 pt-1.5">
+      <div x-show="hasRanking" class="flex items-center justify-between gap-2">
+        <h4 class="text-xs font-semibold">正在看</h4>
+        <button type="button" x-show="hotPages.length > pageSize" @click="rankingExpanded = !rankingExpanded"
+          :aria-controls="$id('online-more')" :aria-expanded="rankingExpanded"
+          :aria-label="(rankingExpanded ? '收起' : '展开') + '页面榜单，共 ' + hotPages.length + ' 页'"
+          class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs text-base-content/70 tabular-nums hover:bg-base-content/[0.06] focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11">
+          <span x-text="hotPages.length + ' 页'"></span>
+          <span aria-hidden="true" class="icon-[heroicons--chevron-down] size-3.5 shrink-0 motion-safe:transition-transform" :class="rankingExpanded && 'rotate-180'"></span>
+        </button>
+      </div>
+      <th:block th:replace="~{modules/widgets/online-stats/shared :: rankingStatus}" />
+      <ol x-show="hasRanking" aria-label="热门页面">
+        <template x-for="page in hotPages.slice(0, pageSize)" :key="page.uri">
+          <th:block th:replace="~{modules/widgets/online-stats/shared :: row}" />
+        </template>
+      </ol>
+      <ol x-show="rankingExpanded && hotPages.length > pageSize" :id="$id('online-more')" start="5"
+        aria-label="其余热门页面" class="mt-1 border-t border-base-content/10 pt-1"
+        x-transition:enter="motion-safe:transition motion-safe:duration-150 motion-safe:ease-out"
+        x-transition:enter-start="motion-safe:-translate-y-1 motion-safe:opacity-0"
+        x-transition:enter-end="motion-safe:translate-y-0 motion-safe:opacity-100">
+        <template x-for="page in (rankingExpanded ? hotPages.slice(pageSize) : [])" :key="page.uri">
+          <th:block th:replace="~{modules/widgets/online-stats/shared :: row}" />
+        </template>
+      </ol>
+    </div>
+  </div>
+</div>

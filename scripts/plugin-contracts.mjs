@@ -141,7 +141,7 @@ export const pluginContracts = [
     contractVersion: "1.0.5",
     status: "confirmed",
     surface: "在线统计侧边栏小工具和 PJAX 请求取消",
-    evidence: "templates/modules/widgets/online-stats.html; src/common/js/alpine-modules.js",
+    evidence: "templates/modules/widgets/online-stats.html; src/common/js/online-stats.js",
   },
   {
     plugin: "vote",
