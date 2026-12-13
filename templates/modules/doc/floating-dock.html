@@ -53,7 +53,7 @@
         </button>
       </div>
       <!--/* 目录内容 */-->
-      <div class="flex-1 overflow-y-auto p-5 scrollbar-thin">
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 scrollbar-thin">
         <nav id="doc-toc-drawer-nav" class="space-y-1" role="navigation" aria-label="文档目录">
           <!--/* 目录由 JS 生成 */-->
         </nav>
@@ -76,7 +76,7 @@
       <!--/* 标题栏 */-->
       <div class="flex items-center justify-between px-5 py-4 border-b border-base-200">
         <a th:href="@{${project.status.permalink}}"
-           class="text-base font-semibold flex items-center gap-2 hover:text-primary transition-colors">
+           class="min-w-0 text-base font-semibold flex items-center gap-2 hover:text-primary transition-colors">
           <span class="icon-[heroicons--book-open] w-5 h-5 text-primary"></span>
           <span class="truncate" th:text="${project.spec.displayName}">文档项目</span>
         </a>
@@ -85,7 +85,7 @@
         </button>
       </div>
       <!--/* 文档树内容 */-->
-      <div class="flex flex-1 flex-col gap-3 overflow-y-auto p-5 scrollbar-thin">
+      <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-5 scrollbar-thin">
         <th:block th:replace="~{modules/doc/selectors :: selectors}" />
         <ul class="doc-nav-tree" th:with="docTreeScope='drawer'">
           <th:block th:replace="~{modules/doc-content :: tree-item(docTrees=${docTrees})}" />

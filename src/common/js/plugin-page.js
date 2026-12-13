@@ -13,6 +13,7 @@ const pluginResources = [
   /^\/plugins\/(editor-hyperlink-card|vote|lottery)\/assets\/static\/.*\.js$/,
   /^\/contact-form\/embed\.js$/,
 ];
+/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.2 */
 const ncmAssets = "/plugins/plugin-ncm/assets/static/";
 const ncmScriptAttributes = new Map([
   [ncmAssets + "mini-player/appearance.js", ["data-ncm-appearance-source"]],
@@ -20,8 +21,22 @@ const ncmScriptAttributes = new Map([
     "data-ncm-mini-player", "data-ncm-resume", "data-ncm-autoplay-on-entry", "data-ncm-floating",
     "data-ncm-position-wide", "data-ncm-position-compact",
   ]],
-  [ncmAssets + "card.js", ["data-ncm-card-js", "data-endpoint"]],
+  [ncmAssets + "mini-player/index.js", [
+    "data-ncm-mini-player", "data-ncm-resume", "data-ncm-autoplay-on-entry", "data-ncm-floating",
+    "data-ncm-position-wide", "data-ncm-position-compact", "data-position", "data-position-compact",
+    "data-show-vinyl", "data-auto-play", "data-resume", "data-brand-title",
+  ]],
 ]);
+
+function ncmAttributesFor(script, pathname) {
+  if (pathname !== ncmAssets + "card.js") return ncmScriptAttributes.get(pathname);
+  if (script.hasAttribute("data-music-card-api") || script.hasAttribute("data-legacy-card-api")) {
+    if (script.getAttribute("data-music-card-api") !== "/music/v1/cards/" ||
+        script.getAttribute("data-legacy-card-api") !== "/music/card/") return;
+    return ["data-music-card-api", "data-legacy-card-api"];
+  }
+  if (script.getAttribute("data-endpoint") === "/music/card/") return ["data-ncm-card-js", "data-endpoint"];
+}
 
 function sameOriginUrl(value) {
   try {
@@ -87,7 +102,7 @@ export function preparePluginPage(doc, initial) {
       const url = sameOriginUrl(script.getAttribute("src"));
       if (!url) continue;
       const { pathname } = url;
-      const ncmAttributes = script.parentElement === doc.head ? ncmScriptAttributes.get(pathname) : undefined;
+      const ncmAttributes = script.parentElement === doc.head ? ncmAttributesFor(script, pathname) : undefined;
       if (ncmAttributes && script.hasAttribute(ncmAttributes[0])) {
         const attributes = Object.fromEntries(ncmAttributes
           .filter(name => script.hasAttribute(name))
@@ -160,6 +175,13 @@ export function mountPluginPage(content, settings, signal, initial) {
       if (!signal.aborted) skyDebug.warn("plugin", label, error);
     });
   };
+  // The released card script scans the document once. Newer builds rescan on swup:page:view.
+  if (!initial && window.__haloMusicCard === true &&
+      settings.assets.some(asset => new URL(asset.url).pathname === ncmAssets + "card.js") &&
+      content.querySelector("[data-music-card], [data-ncm-card]")) {
+    window.location.reload();
+    return;
+  }
   if (initial) {
     for (const asset of settings.assets) rememberDocumentPluginScript(asset.url);
   } else {
@@ -174,8 +196,9 @@ export function mountPluginPage(content, settings, signal, initial) {
     }));
   }
 
-  // The plugin's HTML parser executes its initializer on the first document.
-  let disposeComments = initial ? undefined : mountCommentWidgets(content, signal);
+  // The first document uses the plugin initializer, which requires IntersectionObserver.
+  const nativeComments = initial && typeof IntersectionObserver === "function";
+  let disposeComments = nativeComments ? undefined : mountCommentWidgets(content, signal);
   const momentsList = content.dataset?.page === "moments" ? content.querySelector("#moments-list") : null;
   if (momentsList) {
     document.addEventListener("sky:moments-list-refreshed", () => {

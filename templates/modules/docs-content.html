@@ -1,98 +1,35 @@
 <!--/* 兼容基线：plugin-docsme v1.7.0；0 篇文档项目不生成详情链接。 */-->
-<!--/* 文档列表页 - Apple 简约风格 */-->
-<main th:fragment="content" class="mx-auto max-w-7xl px-4 py-12">
-  <!--/* 页面标题 - 居中简约 */-->
-  <header class="mb-12 text-center">
-    <h1 class="text-base-content text-2xl font-bold tracking-tight md:text-3xl">文档中心</h1>
-    <p class="text-base-content/50 mt-2">查阅项目文档和使用指南</p>
-  </header>
+<main th:fragment="content" class="mx-auto grid min-h-[40svh] max-w-7xl content-center gap-6 px-4 py-10 md:min-h-[48svh] md:gap-8 md:py-14">
+  <h1 class="text-base-content text-center text-2xl font-bold tracking-tight md:text-3xl">文档中心</h1>
 
-  <!--/* 文档项目列表 */-->
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <div th:if="${projects != null and !projects.isEmpty()}" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
     <th:block th:each="project : ${projects}" th:with="docCount=${project.status.totalDocs ?: 0}">
-      <a
-        th:if="${docCount > 0}"
-        th:href="@{${project.status.permalink}}"
-        data-glow-owner="reading" data-glow-interaction="hover press focus" class="sky-glow-card group bg-base-100/80 border-base-content/[0.06] hover:border-base-content/10 block cursor-pointer rounded-2xl border p-6 shadow-sm backdrop-blur-xl transition-all duration-300"
-      >
-        <!--/* 图标 */-->
-        <div
-          class="bg-primary/10 group-hover:bg-primary/20 mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
-        >
-          <img
-            th:unless="${#strings.isEmpty(project.spec.icon)}"
-            th:src="${project.spec.icon}"
-            th:alt="${project.spec.displayName}"
-            class="h-7 w-7 object-contain"
-            loading="lazy"
-            decoding="async"
-          />
-          <span
-            th:if="${#strings.isEmpty(project.spec.icon)}"
-            class="icon-[heroicons--document-text] text-primary h-6 w-6"
-          ></span>
-        </div>
-
-        <!--/* 标题 */-->
-        <h2
-          class="text-base-content group-hover:text-primary mb-2 text-lg font-semibold transition-colors"
-          th:text="${project.spec.displayName}"
-        >
-          项目名称
-        </h2>
-
-        <!--/* 统计信息 */-->
-        <div class="text-base-content/50 flex items-center gap-2 text-sm">
-          <span class="icon-[heroicons--document-duplicate] h-4 w-4"></span>
-          <span th:text="${docCount + ' 篇文档'}">0 篇文档</span>
-        </div>
-
-        <!--/* 箭头指示 */-->
-        <div class="text-base-content/30 group-hover:text-primary mt-4 flex items-center justify-end transition-colors">
-          <span class="icon-[heroicons--arrow-right] h-5 w-5"></span>
-        </div>
+      <a th:if="${docCount > 0}" th:href="@{${project.status.permalink}}"
+        data-glow-owner="reading" data-glow-interaction="hover press focus"
+        class="sky-glow-card group bg-base-100/80 border-base-content/[0.06] focus-visible:outline-primary flex min-w-0 items-center gap-3.5 rounded-2xl border p-4 backdrop-blur-xl only:col-span-full only:w-full only:max-w-lg only:justify-self-center focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-4 sm:p-5">
+        <th:block th:replace="~{modules/docs-content :: projectInfo(${project}, ${docCount})}" />
+        <span aria-hidden="true" class="icon-[heroicons--arrow-right] text-base-content/55 group-hover:text-primary group-focus-visible:text-primary size-5 shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5"></span>
       </a>
-      <div
-        th:unless="${docCount > 0}"
-        aria-disabled="true"
-        data-glow-owner="reading" class="sky-glow-card bg-base-100/60 border-base-content/[0.06] block cursor-not-allowed rounded-2xl border p-6 opacity-70 shadow-sm backdrop-blur-xl"
-      >
-        <div class="bg-base-content/5 mb-4 flex h-12 w-12 items-center justify-center rounded-xl">
-          <img
-            th:unless="${#strings.isEmpty(project.spec.icon)}"
-            th:src="${project.spec.icon}"
-            th:alt="${project.spec.displayName}"
-            class="h-7 w-7 object-contain opacity-60 grayscale"
-            loading="lazy"
-            decoding="async"
-          />
-          <span
-            th:if="${#strings.isEmpty(project.spec.icon)}"
-            class="icon-[heroicons--document-text] text-base-content/30 h-6 w-6"
-          ></span>
-        </div>
-
-        <h2 class="text-base-content/70 mb-2 text-lg font-semibold" th:text="${project.spec.displayName}">项目名称</h2>
-
-        <div class="text-base-content/40 flex items-center gap-2 text-sm">
-          <span class="icon-[heroicons--document-duplicate] h-4 w-4"></span>
-          <span>暂无文档</span>
-        </div>
-
-        <div class="text-base-content/20 mt-4 flex items-center justify-end">
-          <span class="icon-[heroicons--lock-closed] h-5 w-5"></span>
-        </div>
+      <div th:unless="${docCount > 0}" aria-disabled="true" data-glow-owner="reading"
+        class="sky-glow-card bg-base-100/60 border-base-content/[0.06] flex min-w-0 items-center gap-3.5 rounded-2xl border p-4 backdrop-blur-xl only:col-span-full only:w-full only:max-w-lg only:justify-self-center sm:gap-4 sm:p-5">
+        <th:block th:replace="~{modules/docs-content :: projectInfo(${project}, ${docCount})}" />
       </div>
     </th:block>
   </div>
-
-  <!--/* 空状态 */-->
-  <div
-    th:if="${projects == null || projects.isEmpty()}"
-    data-glow-owner="reading" class="sky-glow-card bg-base-100/80 border-base-content/[0.06] rounded-2xl border p-12 text-center shadow-lg backdrop-blur-xl"
-  >
-    <span class="icon-[heroicons--document-text] text-base-content/20 mx-auto mb-4 h-16 w-16"></span>
-    <p class="text-base-content/50 text-lg">暂无文档项目</p>
-    <p class="text-base-content/30 mt-2 text-sm">请在后台创建文档项目</p>
+  <div th:if="${projects == null or projects.isEmpty()}" class="text-base-content/65 grid justify-items-center gap-3 py-6 text-sm">
+    <span class="icon-[heroicons--document-text] size-8" aria-hidden="true"></span>
+    <p>暂无文档项目</p>
   </div>
 </main>
+
+<th:block th:fragment="projectInfo(project, docCount)">
+  <div class="bg-base-content/5 flex size-11 shrink-0 items-center justify-center rounded-xl sm:size-12" aria-hidden="true">
+    <img th:unless="${#strings.isEmpty(project.spec.icon)}" th:src="${project.spec.icon}" alt=""
+      width="28" height="28" class="size-7 object-contain" loading="lazy" decoding="async" />
+    <span th:if="${#strings.isEmpty(project.spec.icon)}" class="icon-[heroicons--document-text] text-base-content/70 size-6"></span>
+  </div>
+  <div class="min-w-0 flex-1">
+    <h2 class="text-base-content wrap-anywhere text-base font-semibold sm:text-lg" th:text="${project.spec.displayName}">项目名称</h2>
+    <p class="text-base-content/65 mt-1 text-sm tabular-nums" th:text="${docCount > 0 ? docCount + ' 篇文档' : '暂无文档'}">暂无文档</p>
+  </div>
+</th:block>

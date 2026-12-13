@@ -21,11 +21,13 @@
       <!--/* 筛选栏 */-->
       <nav
         class="bangumi-nav bangumi-animate-in bangumi-stagger-1"
+        th:attr="data-bangumi-page=${bangumis?.page}"
         th:with="currentType = ${bangumis?.typeNum ?: 1}, currentStatus = ${bangumis?.status ?: 0}"
       >
-        <div class="bangumi-nav-group">
+        <div class="bangumi-nav-group" role="group" aria-label="类型">
           <a
             th:href="@{/bangumis(typeNum=1, status=${currentStatus})}"
+            th:attr="aria-current=${currentType == 1 ? 'true' : null}"
             th:classappend="${currentType == 1} ? 'active' : ''"
             class="bangumi-nav-item"
           >
@@ -39,6 +41,7 @@
           </a>
           <a
             th:href="@{/bangumis(typeNum=2, status=${currentStatus})}"
+            th:attr="aria-current=${currentType == 2 ? 'true' : null}"
             th:classappend="${currentType == 2} ? 'active' : ''"
             class="bangumi-nav-item"
           >
@@ -51,27 +54,31 @@
           </a>
         </div>
         <div class="bangumi-nav-divider"></div>
-        <div class="bangumi-nav-group">
+        <div class="bangumi-nav-group" role="group" aria-label="观看状态">
           <a
             th:href="@{/bangumis(typeNum=${currentType}, status=0)}"
+            th:attr="aria-current=${currentStatus == 0 ? 'true' : null}"
             th:classappend="${currentStatus == 0} ? 'active' : ''"
             class="bangumi-nav-item"
             >全部</a
           >
           <a
             th:href="@{/bangumis(typeNum=${currentType}, status=1)}"
+            th:attr="aria-current=${currentStatus == 1 ? 'true' : null}"
             th:classappend="${currentStatus == 1} ? 'active' : ''"
             class="bangumi-nav-item"
             >想看</a
           >
           <a
             th:href="@{/bangumis(typeNum=${currentType}, status=2)}"
+            th:attr="aria-current=${currentStatus == 2 ? 'true' : null}"
             th:classappend="${currentStatus == 2} ? 'active' : ''"
             class="bangumi-nav-item"
             >在看</a
           >
           <a
             th:href="@{/bangumis(typeNum=${currentType}, status=3)}"
+            th:attr="aria-current=${currentStatus == 3 ? 'true' : null}"
             th:classappend="${currentStatus == 3} ? 'active' : ''"
             class="bangumi-nav-item"
             >已看</a

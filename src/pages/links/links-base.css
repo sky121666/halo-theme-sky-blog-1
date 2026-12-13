@@ -836,6 +836,14 @@
 }
 
 @container (width <= 700px) {
+  /* 搜索在目录接管后才可用，先为第二行留位，避免把首屏卡片推下去。 */
+  @media (scripting: enabled) {
+    :where([data-links-page][data-links-active-view="links"]) .links-masthead-controls:has(> .links-directory-search[hidden]) {
+      grid-template-rows: minmax(44px, auto) 44px;
+      row-gap: 8px;
+    }
+  }
+
   :where([data-links-page][data-links-active-view="links"]) .links-masthead-controls:has(> .links-directory-search:not([hidden])) {
     grid-template-areas: "views apply" "search search";
     reading-flow: grid-rows;

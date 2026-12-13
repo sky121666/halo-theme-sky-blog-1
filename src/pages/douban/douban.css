@@ -377,7 +377,6 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   justify-content: center;
   aspect-ratio: 2/2.86;
   filter: drop-shadow(-5px 7px 4px var(--douban-shadow));
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: center;
 }
 .douban-cover img {
@@ -414,11 +413,16 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 .douban-work-lead .douban-cover img {
   aspect-ratio: 303/437;
 }
-.douban-work-lead .douban-cover-link:hover .douban-cover {
-  transform: perspective(1400px) rotateY(-2deg) translateY(-3px);
-}
-.douban-cover-link:hover .douban-cover {
-  transform: translateY(-3px);
+@media (prefers-reduced-motion: no-preference) {
+  .douban-cover {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .douban-work-lead .douban-cover-link:hover .douban-cover {
+    transform: perspective(1400px) rotateY(-2deg) translateY(-3px);
+  }
+  .douban-cover-link:hover .douban-cover {
+    transform: translateY(-3px);
+  }
 }
 .douban-work-info {
   align-self: center;
@@ -798,7 +802,6 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   aspect-ratio: 2/3;
   background: color-mix(in srgb, var(--douban-accent) 16%, var(--douban-wash));
   border-radius: 3px;
-  animation: douban-pulse 1.6s infinite;
 }
 .douban-loading-caption {
   text-align: center;
@@ -1258,8 +1261,10 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
     transform: skewY(2.5deg) rotateZ(0.35deg);
     filter: drop-shadow(-8px 8px 5px var(--douban-shadow));
   }
-  .douban-work-lead .douban-cover-link:hover .douban-cover {
-    transform: skewY(2.5deg) translateY(-3px);
+  @media (prefers-reduced-motion: no-preference) {
+    .douban-work-lead .douban-cover-link:hover .douban-cover {
+      transform: skewY(2.5deg) translateY(-3px);
+    }
   }
   .douban-work-lead .douban-cover-link {
     align-self: center;
@@ -1697,12 +1702,9 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .douban-cover {
-    transition: none;
-  }
+@media (prefers-reduced-motion: no-preference) {
   .douban-skeleton {
-    animation: none;
+    animation: douban-pulse 1.6s infinite;
   }
 }
 

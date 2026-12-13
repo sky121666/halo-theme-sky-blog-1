@@ -257,7 +257,7 @@
   transition: transform 140ms var(--sky-shop-ease-spring), box-shadow 140ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .sky-shop-range input[type="range"]::-webkit-slider-thumb:hover {
     transform: scale(1.16);
   }
@@ -407,7 +407,9 @@
   width: 13px;
   height: 13px;
   color: var(--shop-gray-500);
-  transition: transform 150ms ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 150ms ease;
+  }
 }
 
 .sky-shop-sort__trigger[aria-expanded="true"] .sky-shop-sort__chevron {
@@ -448,7 +450,9 @@
   border-radius: 9px;
   background: var(--shop-gray-100);
   pointer-events: none;
-  transition: transform 200ms var(--sky-shop-ease-spring);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 200ms var(--sky-shop-ease-spring);
+  }
 }
 
 .sky-shop-sort__option {
@@ -932,8 +936,17 @@
   opacity: 0.85;
 }
 
+[data-shop-grid] .sky-shop-card {
+  /* 保持同一种布局方式，避免 WebKit 切换到列表后沿用旧封面高度。 */
+  display: flex;
+}
+
 [data-shop-grid]:not([data-shop-view-mode="list"]) .sky-shop-card,
-.sky-shop-shelf__grid > .sky-shop-card { align-self: stretch; }
+.sky-shop-shelf__grid > .sky-shop-card {
+  /* WebKit 中绝对定位的封面无法撑开网格项，先按列宽确定比例基准。 */
+  inline-size: 100%;
+  align-self: stretch;
+}
 
 .sky-shop-card__original {
   margin-left: 2px;
@@ -1070,6 +1083,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 页脚装饰停止动画后单独合成磨砂层，避免 WebKit 在商品列表顶部绘出黑块。 */
+  body:has([data-shop-catalog]) .sky-footer-backdrop {
+    transform: translateZ(0);
+  }
+
   .sky-shop-card__cover::after,
   .sky-shop-card__info,
   .sky-shop-hg-bars,
@@ -1311,7 +1329,9 @@
   background: rgb(0 0 0 / 0.54);
   backdrop-filter: blur(8px);
   opacity: 0;
-  transition: opacity 200ms ease, visibility 0s 200ms;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 200ms ease, visibility 0s 200ms;
+  }
 }
 
 .sky-shop-backdrop.open {
@@ -1362,7 +1382,9 @@
     background: var(--sky-shop-surface-elevated);
     box-shadow: var(--shop-shadow-lg);
     backdrop-filter: blur(20px) saturate(160%);
-    transition: transform 240ms var(--sky-shop-ease-spring), visibility 0s 240ms;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 240ms var(--sky-shop-ease-spring), visibility 0s 240ms;
+    }
   }
 
   .sky-shop-drawer.open {

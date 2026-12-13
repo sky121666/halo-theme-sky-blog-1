@@ -66,7 +66,8 @@
             class="links-page-head"
             th:with="description = ${#strings.trim(cfg?.page_description)}">
             <h1 class="wrap-anywhere" th:text="${pageTitle}">友情链接</h1>
-            <p th:if="${!#strings.isEmpty(description)}" class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
+            <p th:if="${!#strings.isEmpty(description) and description != '感谢这些优秀的网站与博客，让互联网变得更加精彩'}"
+              class="wrap-anywhere whitespace-pre-line" th:text="${description}"></p>
             <dl th:if="${hasLinkCards}" class="links-directory-stats" aria-label="目录统计">
               <div><dt>个站点</dt><dd th:text="${totalSites}"></dd></div>
               <div><dt>个分组</dt><dd th:text="${#lists.size(populatedGroups)}"></dd></div>

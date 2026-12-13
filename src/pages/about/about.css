@@ -327,9 +327,10 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 .sf-marquee-track {
   display: flex;
   gap: 4rem;
+  /* 三组相同标签，补上末尾间距，让每组占轨道宽度的三分之一。 */
+  padding-inline-end: 4rem;
   animation: marquee-scroll 50s linear infinite;
   width: max-content;
-  will-change: transform;
 }
 
 .sf-tech-marquee:hover .sf-marquee-track {
@@ -338,7 +339,7 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 
 @keyframes marquee-scroll {
   0% { transform: translateX(0); }
-  100% { transform: translateX(-33.333%); }
+  100% { transform: translateX(calc(-100% / 3)); }
 }
 
 .sf-tech-tag {
@@ -624,8 +625,8 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 }
 
 .article-heatmap-cell {
-  cursor: pointer;
-  transition: all 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .article-heatmap-cell:hover {
@@ -682,6 +683,9 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 /* Tooltip */
 .heatmap-tooltip {
   position: fixed;
+  margin: 0;
+  inset: auto;
+  border: 0;
   z-index: 9999;
   padding: 0.875rem 1.125rem;
   background: var(--color-base-content);
@@ -690,8 +694,7 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
   font-size: 0.8125rem;
   pointer-events: none;
   box-shadow: 0 8px 24px color-mix(in oklch, var(--color-base-content) 30%, transparent);
-  display: none;
-  max-width: 260px;
+  max-width: min(260px, 100vw - 16px);
 }
 
 .heatmap-tooltip-date {
@@ -1257,12 +1260,30 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 @media (prefers-reduced-motion: reduce) {
   .sf-badge-dot,
   .sf-marquee-track,
+  .sf-hero-actions .btn-outline::before,
   .heatmap-cell-animated {
     animation: none;
   }
-  
-  [data-reveal] {
+
+  .sf-hero-actions .btn-neutral::after {
+    content: none;
+  }
+
+  [data-reveal],
+  [data-reveal].revealed {
     opacity: 1;
+    transform: none;
+  }
+
+  .sf-hero-actions .btn:is(:hover, :active),
+  .sf-social-icon:hover,
+  .sf-stat-item:hover,
+  .sf-project-card:hover,
+  .sf-tool-card:hover,
+  .sf-location-card:hover,
+  .sf-content-card:hover,
+  .sf-cta-btn:hover,
+  .sf-comment-card:hover {
     transform: none;
   }
 }
@@ -1307,6 +1328,8 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
   
   .sf-section {
     padding: 3rem 0;
+    /* 手机端保留原有留白，锚点跳转时让标题避开固定导航。 */
+    scroll-margin-top: 2rem;
   }
   
   .sf-section-header {

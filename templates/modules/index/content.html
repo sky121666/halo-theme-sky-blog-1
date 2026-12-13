@@ -53,7 +53,9 @@
               <th:block th:case="'shop'">
                 <div hidden data-shop-home-showcase="main" data-sky-dock-clearance
                   th:if="${showHomeShop}"
-                  th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
+                  th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}">
+                  <th:block th:replace="~{shop/modules/recommendations :: homeGrid(true)}" />
+                </div>
               </th:block>
             </th:block>
           </th:block>
@@ -70,18 +72,15 @@
     <th:block th:unless="${theme.config?.['pages']?.['index']?.['index_layout']?.['enabled']}">
       <!--/* 商店精选模块 */-->
       <div class="mt-10 lg:mt-16" hidden data-shop-home-showcase="wide" data-sky-dock-clearance
-        th:if="${showHomeShop}"
-        th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}"></div>
+        th:if="${showHomeShop}" th:attr="data-shop-source=@{/shop/products(skyShopShowcase=1)}">
+        <th:block th:replace="~{shop/modules/recommendations :: homeGrid(true)}" />
+      </div>
 
       <!--/* 图库模块 */-->
-      <div class="mt-10 lg:mt-16">
-        <th:block th:insert="~{modules/widgets/gallery :: gallery(context='main')}" />
-      </div>
+      <th:block th:insert="~{modules/widgets/gallery :: gallery(context='wide')}" />
 
       <!--/* 友情链接模块 */-->
-      <div class="mt-10 lg:mt-16">
-        <th:block th:insert="~{modules/widgets/links :: links(context='main')}" />
-      </div>
+      <th:block th:insert="~{modules/widgets/links :: links(context='wide')}" />
     </th:block>
   </div>
 </th:block>

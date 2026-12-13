@@ -73,9 +73,9 @@ export function createThemeToggle() {
     },
 
     onSystemChange(e) {
-      if (!this.isAuto) return;
+      if (!this.isAuto || this.isDark === e.matches) return;
       this.isDark = e.matches;
-      this.applyTheme();
+      this.applyTheme(true);
     },
 
     toggleTheme() {
@@ -107,16 +107,20 @@ export function createThemeToggle() {
       this.applyTheme();
     },
 
-    applyTheme() {
+    applyTheme(systemChanged = false) {
       const themeName = this.isDark ? this.darkTheme : this.lightTheme;
       const themeMode = this.isDark ? "dark" : "light";
       const html = document.documentElement;
+      // 系统变化可能已由首屏脚本写入配色，仍需临时关闭过渡以防闪烁。
+      const changeName = html.dataset.theme !== themeName;
+      const changeMode = html.dataset.colorScheme !== themeMode;
+      if (!systemChanged && !changeName && !changeMode) return;
 
       this.cancelTransitionFrames();
       html.classList.add("theme-transitioning");
 
-      html.setAttribute("data-theme", themeName);
-      html.setAttribute("data-color-scheme", themeMode);
+      if (changeName) html.setAttribute("data-theme", themeName);
+      if (changeMode) html.setAttribute("data-color-scheme", themeMode);
 
       this._transitionFrameOuter = requestAnimationFrame(() => {
         this._transitionFrameOuter = null;

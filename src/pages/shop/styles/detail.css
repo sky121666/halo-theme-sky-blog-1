@@ -209,14 +209,16 @@
   .sky-shop-cf__arrow {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-50%) scale(0.92);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-50%) scale(0.92);
+    }
   }
 
   .sky-shop-cf:hover .sky-shop-cf__arrow,
   .sky-shop-cf:focus-within .sky-shop-cf__arrow {
     opacity: 0.92;
     pointer-events: auto;
-    transform: translateY(-50%) scale(1);
+    transform: translateY(-50%);
   }
 
   .sky-shop-cf__arrow:hover {
@@ -818,6 +820,11 @@
 
 }
 
+/* 屏外商品也按实际列宽计算比例，避免 WebKit 用占位宽度撑高推荐区。 */
+[data-shop-product] .sky-shop-shelf__grid > .sky-shop-card {
+  inline-size: 100%;
+}
+
 /* 移动端底部购买栏 + Dock/NCM 协同避让 */
 .sky-shop-mobile-bar {
   display: none;
@@ -895,8 +902,13 @@
     bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 
-  body:has(.sky-shop-mobile-bar:not([hidden])):has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
-    padding-bottom: 8rem;
+  /* 预留购买栏与底部 Dock 的空间，显隐时保持文档高度不变。 */
+  body:has(.sky-shop-mobile-bar):has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+
+    @media (max-height: 22rem) {
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    }
   }
 
   [data-shop-product] {
@@ -1250,10 +1262,7 @@ shop-buy-box .shop-subscription__error {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
+  /* 目录没有开启跨文档转场，详情单方面开启会在返回时触发 InvalidStateError。 */
   ::view-transition-group(sky-shop-hero-cover) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);

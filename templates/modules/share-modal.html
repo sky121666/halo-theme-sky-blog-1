@@ -26,80 +26,81 @@
     <dialog x-ref="shareOverlay" x-show="isOpen" @cancel.prevent="closeModal()"
             @keydown.escape.stop.prevent="closeModal()"
             aria-modal="true" aria-labelledby="share-modal-title"
-            class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-base-content" x-cloak>
+            class="fixed inset-0 m-0 h-dvh max-h-full w-full max-w-none overflow-hidden bg-transparent p-0 text-base-content" x-cloak>
       <!--/* 遮罩 */-->
       <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"
            aria-hidden="true"
            x-show="isOpen"
-           x-transition:enter="transition ease-out duration-160"
-           x-transition:enter-start="opacity-0"
-           x-transition:enter-end="opacity-100"
-           x-transition:leave="transition ease-in duration-160"
-           x-transition:leave-start="opacity-100"
-           x-transition:leave-end="opacity-0"
+           x-transition:enter="motion-safe:transition motion-safe:ease-out motion-safe:duration-160"
+           x-transition:enter-start="motion-safe:opacity-0"
+           x-transition:enter-end="motion-safe:opacity-100"
+           x-transition:leave="motion-safe:transition motion-safe:ease-in motion-safe:duration-160"
+           x-transition:leave-start="motion-safe:opacity-100"
+           x-transition:leave-end="motion-safe:opacity-0"
             @click="closeModal()"></div>
       
       <!--/* 弹窗内容 - PC居中 / 移动端底部 */-->
-      <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4" @click.self="closeModal()">
+      <div class="absolute inset-0 flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top)] sm:p-4" @click.self="closeModal()">
         <div x-show="isOpen"
              x-ref="shareDialog"
              tabindex="-1"
              @keydown.tab="trapFocus($event)"
-             x-transition:enter="transition ease-out duration-160"
-             x-transition:enter-start="translate-y-full sm:translate-y-0 sm:scale-[.98] sm:opacity-0"
-             x-transition:enter-end="translate-y-0 sm:scale-100 sm:opacity-100"
-             x-transition:leave="transition ease-in duration-160"
-             x-transition:leave-start="translate-y-0 sm:scale-100 sm:opacity-100"
-             x-transition:leave-end="translate-y-full sm:translate-y-0 sm:scale-[.98] sm:opacity-0"
-             class="w-full sm:w-auto sm:min-w-80">
-          <div class="bg-base-100 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+             x-transition:enter="motion-safe:transition motion-safe:ease-out motion-safe:duration-160"
+             x-transition:enter-start="motion-safe:translate-y-full sm:motion-safe:translate-y-0 sm:motion-safe:scale-[.98] sm:motion-safe:opacity-0"
+             x-transition:enter-end="motion-safe:translate-y-0 sm:motion-safe:scale-100 sm:motion-safe:opacity-100"
+             x-transition:leave="motion-safe:transition motion-safe:ease-in motion-safe:duration-160"
+             x-transition:leave-start="motion-safe:translate-y-0 sm:motion-safe:scale-100 sm:motion-safe:opacity-100"
+             x-transition:leave-end="motion-safe:translate-y-full sm:motion-safe:translate-y-0 sm:motion-safe:scale-[.98] sm:motion-safe:opacity-0"
+             class="flex max-h-full w-full flex-col sm:w-auto sm:min-w-80">
+          <div class="flex min-h-0 flex-col bg-base-100 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
             <!--/* 移动端拖拽指示条 */-->
-            <div class="flex justify-center pt-3 pb-1 sm:hidden">
+            <div class="flex shrink-0 justify-center pt-3 pb-1 sm:hidden [@media(max-height:22rem)]:hidden">
               <div class="w-10 h-1 bg-base-300 rounded-full"></div>
             </div>
             
             <!--/* 标题栏 */-->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-base-200">
+            <div class="flex shrink-0 items-center justify-between px-5 py-2.5 border-b border-base-200 [@media(max-height:22rem)]:py-1">
               <h3 id="share-modal-title" class="text-base font-semibold" th:text="${title} ?: '分享'">分享</h3>
               <button type="button"
-                      aria-label="关闭分享弹窗"
-                       @click="closeModal()"
-                      class="btn btn-ghost btn-circle btn-sm">
+                      aria-label="关闭分享弹窗" title="关闭分享弹窗"
+                      @click="closeModal()"
+                      class="btn btn-ghost btn-circle -me-1.5 size-11">
                 <span class="icon-[heroicons--x-mark] size-5" aria-hidden="true"></span>
               </button>
             </div>
             
-            <!--/* 分享平台 */-->
-            <div x-show="activeShareItems.length > 0" class="p-5">
-              <div class="flex justify-center gap-5 flex-wrap">
-                <template x-for="item in activeShareItems" :key="item.id">
-                  <button type="button"
-                          :aria-label="'分享到' + item.name"
-                           @click="handleShare(item.id)"
-                          class="flex flex-col items-center gap-2 w-14 active:scale-[.98] transition-transform">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center"
-                         :style="'background:' + item.color">
-                      <span class="size-6 text-white" :class="item.icon"></span>
-                    </div>
-                    <span class="text-xs text-base-content/60" x-text="item.name"></span>
+            <div x-ref="shareBody" class="min-h-0 overflow-y-auto overscroll-contain scroll-py-5 pb-[env(safe-area-inset-bottom)]">
+              <!--/* 分享平台 */-->
+              <div x-show="activeShareItems.length > 0" class="p-5 [@media(max-height:22rem)]:py-2">
+                <div class="flex justify-center gap-5 flex-wrap [@media(max-height:22rem)]:gap-y-2">
+                  <template x-for="item in activeShareItems" :key="item.id">
+                    <button type="button"
+                            :aria-label="'分享到' + item.name"
+                            @click="handleShare(item.id)"
+                            class="flex flex-col items-center gap-2 w-14 active:scale-[.98] transition-transform [@media(max-height:22rem)]:gap-1">
+                      <div class="w-12 h-12 rounded-xl flex items-center justify-center"
+                           :style="'background:' + item.color">
+                        <span class="size-6 text-white" :class="item.icon"></span>
+                      </div>
+                      <span class="text-xs text-base-content/60" x-text="item.name"></span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+
+              <!--/* 链接复制区 */-->
+              <div class="px-5 pb-5 [@media(max-height:22rem)]:pb-3" :class="{ 'pt-5': activeShareItems.length === 0 }">
+                <div class="flex items-center gap-2 p-2.5 bg-base-200/60 rounded-xl">
+                  <span class="icon-[heroicons--link] size-4 text-base-content/40 shrink-0 ml-1"></span>
+                  <input type="text" x-ref="shareLink" x-model="permalink" readonly aria-label="分享链接"
+                         class="flex-1 bg-transparent text-sm text-base-content/60 outline-none truncate min-w-0" />
+                  <button type="button" @click="copyUrl()" class="btn btn-sm btn-primary min-w-[calc(3em+2.5rem)] gap-1.5 rounded-lg px-2 shrink-0">
+                    <span aria-hidden="true" class="size-3.5" :class="copied ? 'icon-[heroicons--check]' : 'icon-[heroicons--clipboard]'"></span>
+                    <span aria-live="polite" x-text="copied ? '已复制' : '复制'">复制</span>
                   </button>
-                </template>
+                </div>
+                <p x-text="copyError" role="status" aria-live="polite" class="mt-2 text-sm text-error empty:mt-0"></p>
               </div>
-            </div>
-            
-            <!--/* 链接复制区 */-->
-            <div class="px-5 pb-5" :class="{ 'pt-5': activeShareItems.length === 0 }">
-              <div class="flex items-center gap-2 p-2.5 bg-base-200/60 rounded-xl">
-                <span class="icon-[heroicons--link] size-4 text-base-content/40 shrink-0 ml-1"></span>
-                <input type="text" x-ref="shareLink" x-model="permalink" readonly aria-label="分享链接"
-                       class="flex-1 bg-transparent text-sm text-base-content/60 outline-none truncate min-w-0" />
-                <button type="button" @click="copyUrl()" class="btn btn-sm btn-primary min-w-[calc(3em+2.5rem)] gap-1.5 rounded-lg px-2 shrink-0">
-                  <span aria-hidden="true" class="size-3.5" :class="copied ? 'icon-[heroicons--check]' : 'icon-[heroicons--clipboard]'"></span>
-                  <span aria-live="polite" x-text="copied ? '已复制' : '复制'">复制</span>
-                </button>
-              </div>
-              <p x-cloak x-show="copyError" x-text="copyError" role="status" aria-live="polite"
-                 class="mt-2 text-sm text-error"></p>
             </div>
           </div>
         </div>

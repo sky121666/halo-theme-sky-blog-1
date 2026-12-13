@@ -112,6 +112,8 @@
   inset: 0 0 0 auto;
   z-index: 81;
   width: min(85vw, 360px);
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
   background: var(--color-base-100);
   box-shadow: 0 0 20px rgb(0 0 0 / .15);
   display: flex;
@@ -125,6 +127,13 @@
   --drawer-offset: -100%;
   inset: 0 auto 0 0;
   max-width: 320px;
+  padding-inline: env(safe-area-inset-left, 0px) 0;
+}
+
+.content-drawer [data-drawer-close] {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  flex-shrink: 0;
 }
 
 .content-drawer-backdrop.open, .content-drawer.open {

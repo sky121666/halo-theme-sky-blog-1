@@ -58,21 +58,20 @@
     </div>
 
     <div id="swup-page-extras">
-      <!--/* 页面专属 Alpine 状态必须跟随 页面附属区域进入和离开。 */-->
+      <!--/* Alpine 入场动效会建立定位包含块，状态直接挂在固定背景上。 */-->
       <div
         th:if="${!enabled}" x-data="{ gameBg: null, backgroundFallback: false }"
-        x-init="(async () => { for (const url of ['/apis/api.steam.timxs.com/v1alpha1/profile', '/apis/api.steam.halo.run/v1alpha1/profile']) { try { const r = await fetch(url); if (!r.ok) continue; const d = await r.json(); const gameId = d.summary?.gameId || d.summary?.gameid; if (d.playing && gameId) gameBg = gameId; break; } catch {} } })()"
+        data-steam-background @sky-steam-game="backgroundFallback = false; gameBg = $event.detail"
+        x-show="gameBg" x-cloak class="steam-game-bg pointer-events-none fixed inset-0 z-0"
       >
-        <div x-show="gameBg" x-cloak class="steam-game-bg pointer-events-none fixed inset-0 z-0">
-          <img
-            x-bind:src="gameBg ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/library_hero.jpg' : null"
-            alt=""
-            aria-hidden="true"
-            class="h-full w-full object-cover opacity-20"
-            @error="if (gameBg &amp;&amp; !backgroundFallback) { backgroundFallback = true; $el.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/header.jpg'; } else { gameBg = null; }"
-          />
-          <div class="via-base-100/80 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
-        </div>
+        <img
+          x-bind:src="gameBg ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/library_hero.jpg' : null"
+          alt=""
+          aria-hidden="true"
+          class="h-full w-full object-cover opacity-20"
+          @error="if (gameBg &amp;&amp; !backgroundFallback) { backgroundFallback = true; $el.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/header.jpg'; } else { gameBg = null; }"
+        />
+        <div class="via-base-100/80 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
       </div>
       <th:block th:replace="~{modules/global-background :: layer}" />
 

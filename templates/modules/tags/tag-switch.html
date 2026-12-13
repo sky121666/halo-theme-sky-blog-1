@@ -13,8 +13,24 @@
   4. glass - 玻璃拟态：轻量毛玻璃
 */-->
 
-<th:block th:fragment="navigation(tags, currentTag)"
-  th:replace="~{modules/component-settings :: postList('tag', ~{modules/tags/tag-switch :: styledNavigation(${tags}, ${currentTag})})}" />
+<th:block th:fragment="navigation(tags, currentTag)">
+  <th:block th:replace="~{modules/component-settings :: postList('tag', ~{modules/tags/tag-switch :: styledNavigation(${tags}, ${currentTag})})}" />
+  <script>
+    // 首次访问时先按既有上限排版。主脚本不可用时，原生链接仍可访问。
+    (() => {
+      const group = document.currentScript.previousElementSibling;
+      if (!group?.matches('[data-sky-art-filters]')) return;
+      const button = group.querySelector('button');
+      if (!button) return;
+      group.toggleAttribute('data-tags-pending', true);
+      button.addEventListener('click', () => {
+        if (button.hasAttribute('aria-expanded')) return;
+        group.removeAttribute('data-tags-pending');
+        group.setAttribute('data-tags-revealed', '');
+      }, { once: true });
+    })();
+  </script>
+</th:block>
 
 <th:block th:fragment="styledNavigation(tags, currentTag)"
   th:switch="${listNavigationStyle}">
@@ -37,7 +53,7 @@
 <!--/* ===================== */-->
 <div th:fragment="pills(tags, currentTag)" class="tags-switch-pills mb-8" data-sky-art-filters
   th:with="maxVisible = 6, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
-  data-visible-limit="6" x-data="{ expanded: false, hiddenCount: 0 }"
+  data-visible-limit="6" x-data="{ expanded: $el.hasAttribute('data-tags-revealed'), hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-tag-item]'));
     const limit = Number($el.dataset.visibleLimit);
@@ -49,6 +65,7 @@
   <div class="flex flex-wrap items-center gap-2">
     <!--/* 全部按钮 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
+      th:attr="aria-current=${currentTag == null} ? 'true' : null"
       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-base-100 text-base-content shadow-sm border-base-content/10' : 'bg-base-100/60 text-base-content/60 border-base-content/5 hover:bg-base-100 hover:text-base-content hover:shadow-sm hover:border-base-content/10'">
       <span class="icon-[heroicons--squares-2x2] w-3.5 h-3.5"></span>
@@ -61,7 +78,9 @@
         class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all duration-200"
         th:classappend="${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'bg-base-100 text-base-content shadow-sm border-base-content/10' : 'bg-base-100/60 text-base-content/60 border-base-content/5 hover:bg-base-100 hover:text-base-content hover:shadow-sm hover:border-base-content/10'"
         data-tag-item
-        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null"
+        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null,
+                 data-tag-extra=${iterStat.count > maxVisible ? 'true' : null},
+                 data-tag-boundary=${iterStat.count == maxVisible ? 'true' : null}"
         x-effect="$el.style.display = expanded || $el.dataset.collapsible !== 'true' ? '' : 'none'">
         <span class="text-base-content/40">#</span>
         <span th:text="${t.spec.displayName}"></span>
@@ -86,7 +105,7 @@
 <!--/* ===================== */-->
 <div th:fragment="chips(tags, currentTag)" class="tags-switch-chips mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
-  data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
+  data-visible-limit="10" x-data="{ expanded: $el.hasAttribute('data-tags-revealed'), hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-tag-item]'));
     const limit = Number($el.dataset.visibleLimit);
@@ -98,6 +117,7 @@
   <div class="flex flex-wrap justify-center gap-2">
     <!--/* 全部芯片 */-->
     <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
+      th:attr="aria-current=${currentTag == null} ? 'true' : null"
       class="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-sm font-medium border transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-primary/10 text-primary border-primary/30' : 'bg-base-100 text-base-content/60 border-base-content/10 hover:border-primary/30 hover:text-primary'">
       <span class="icon-[heroicons--squares-2x2] w-4 h-4"></span>
@@ -110,7 +130,9 @@
         class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-sm font-medium border transition-all duration-200"
         th:classappend="${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'bg-primary/10 text-primary border-primary/30' : 'bg-base-100 text-base-content/60 border-base-content/10 hover:border-primary/30 hover:text-primary'"
         data-tag-item
-        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null"
+        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null,
+                 data-tag-extra=${iterStat.count > maxVisible ? 'true' : null},
+                 data-tag-boundary=${iterStat.count == maxVisible ? 'true' : null}"
         x-effect="$el.style.display = expanded || $el.dataset.collapsible !== 'true' ? '' : 'none'">
         <span class="opacity-40">#</span>
         <span th:text="${t.spec.displayName}"></span>
@@ -135,7 +157,7 @@
 <!--/* ===================== */-->
 <div th:fragment="underline(tags, currentTag)" class="tags-switch-underline mb-8" data-sky-art-filters
   th:with="maxVisible = 12, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
-  data-visible-limit="12" x-data="{ expanded: false, hiddenCount: 0 }"
+  data-visible-limit="12" x-data="{ expanded: $el.hasAttribute('data-tags-revealed'), hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-tag-item]'));
     const limit = Number($el.dataset.visibleLimit);
@@ -146,7 +168,8 @@
   ">
   <div class="flex flex-wrap justify-center items-center gap-x-1 gap-y-0 border-b border-base-content/10 pb-px">
     <!--/* 全部 */-->
-    <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}" class="relative px-3 py-2.5 text-sm font-medium transition-colors duration-200"
+    <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
+      th:attr="aria-current=${currentTag == null} ? 'true' : null" class="relative px-3 py-2.5 text-sm font-medium transition-colors duration-200"
       th:classappend="${currentTag == null} ? 'text-primary' : 'text-base-content/50 hover:text-base-content'">
       <span>全部</span>
       <span th:if="${currentTag == null}" class="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"></span>
@@ -158,7 +181,9 @@
         class="relative px-3 py-2.5 text-sm font-medium transition-colors duration-200"
         th:classappend="${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'text-primary' : 'text-base-content/50 hover:text-base-content'"
         data-tag-item
-        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null"
+        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null,
+                 data-tag-extra=${iterStat.count > maxVisible ? 'true' : null},
+                 data-tag-boundary=${iterStat.count == maxVisible ? 'true' : null}"
         x-effect="$el.style.display = expanded || $el.dataset.collapsible !== 'true' ? '' : 'none'">
         <span th:text="${t.spec.displayName}"></span>
         <sup th:if="${postCount > 0}" class="ml-0.5 text-xs opacity-40" th:text="${postCount}"></sup>
@@ -182,7 +207,7 @@
 <!--/* ===================== */-->
 <div th:fragment="glass(tags, currentTag)" class="tags-switch-glass mb-8" data-sky-art-filters
   th:with="maxVisible = 10, totalTags = ${#lists.size(tags)}, needsCollapse = ${totalTags > maxVisible}"
-  data-visible-limit="10" x-data="{ expanded: false, hiddenCount: 0 }"
+  data-visible-limit="10" x-data="{ expanded: $el.hasAttribute('data-tags-revealed'), hiddenCount: 0 }"
   x-init="
     const items = Array.from($el.querySelectorAll('[data-tag-item]'));
     const limit = Number($el.dataset.visibleLimit);
@@ -193,7 +218,8 @@
   ">
   <div class="flex flex-wrap justify-center gap-2 p-3 rounded-2xl bg-base-200/40 backdrop-blur-sm dark:bg-base-300/30">
     <!--/* 全部 */-->
-    <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}" class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
+    <a th:href="@{${site.routes?.tagsUri ?: '/tags'}}"
+      th:attr="aria-current=${currentTag == null} ? 'true' : null" class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
       th:classappend="${currentTag == null} ? 'bg-base-100 text-base-content shadow-sm dark:bg-base-100/90' : 'text-base-content/50 hover:text-base-content hover:bg-base-100/60'">
       全部
     </a>
@@ -204,7 +230,9 @@
         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
         th:classappend="${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'bg-base-100 text-base-content shadow-sm dark:bg-base-100/90' : 'text-base-content/50 hover:text-base-content hover:bg-base-100/60'"
         data-tag-item
-        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null"
+        th:attr="aria-current=${currentTag != null and currentTag.metadata.name == t.metadata.name} ? 'page' : null,
+                 data-tag-extra=${iterStat.count > maxVisible ? 'true' : null},
+                 data-tag-boundary=${iterStat.count == maxVisible ? 'true' : null}"
         x-effect="$el.style.display = expanded || $el.dataset.collapsible !== 'true' ? '' : 'none'">
         <span th:text="${t.spec.displayName}"></span>
         <span th:if="${postCount > 0}" class="px-1.5 py-0.5 rounded-md text-xs bg-base-content/10"

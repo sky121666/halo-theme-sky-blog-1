@@ -18,6 +18,7 @@ export function mountGallery({ content, signal }) {
     slide,
     image: slide.querySelector("img"),
     thumb: thumbs[index],
+    thumbImage: thumbs[index]?.querySelector("img"),
   }));
   if (!photos.length) return;
 
@@ -51,7 +52,11 @@ export function mountGallery({ content, signal }) {
     const source = active?.image;
     if (!preview || !source || active.state !== "ready") return;
     const url = source.currentSrc || source.src;
-    if (preview.src !== url) preview.src = url;
+    if (preview.src !== url) {
+      // 首图解码期间切图时，旧回调会跳过，不能让新图继承隐藏状态。
+      preview.style.removeProperty("visibility");
+      preview.src = url;
+    }
     preview.alt = source.alt;
     const isTiny = isIntrinsicCover(source.naturalWidth, source.naturalHeight);
     if (isTiny) {
@@ -176,7 +181,18 @@ export function mountGallery({ content, signal }) {
   }
 
   function syncMedia() {
-    for (const photo of gallery) photo.state = resolveCoverState(photo.image);
+    for (const photo of gallery) {
+      const { image, thumbImage } = photo;
+      photo.state = resolveCoverState(image);
+      // 按钮先占位。主图可用后复用它实际选中的资源，避免缩略图再请求失败的地址。
+      if (thumbImage && photo.state === "ready") {
+        const source = image.currentSrc || image.src;
+        if (thumbImage.src !== source) {
+          thumbImage.loading = image.loading;
+          thumbImage.src = source;
+        }
+      }
+    }
     available = gallery.filter(({ state }) => state !== "failure");
     if (cover) {
       if (!available.length && cover.image.dataset.src) {
@@ -346,7 +362,7 @@ export function mountGallery({ content, signal }) {
       const targetSrc = preview.src;
       preview.style.visibility = "hidden";
       const run = () => {
-        if (!dialog.open || closing || preview.src !== targetSrc) return;
+        if (!dialog.open || closing || preview.src !== targetSrc || preview.style.visibility !== "hidden") return;
         preview.style.removeProperty("visibility");
         animatePreview();
       };
@@ -410,7 +426,10 @@ export function mountGallery({ content, signal }) {
     observer.observe(frame);
     signal.addEventListener("abort", () => observer.disconnect(), { once: true });
   }
-  reduced.addEventListener("change", render, { signal });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) transition?.cancel();
+    render();
+  }, { signal });
   wide.addEventListener("change", render, { signal });
   frame.dataset.galleryReady = "true";
   syncMedia();

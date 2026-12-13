@@ -18,7 +18,7 @@ import {
   createDynamicTocHTML, 
   smoothScrollToHeading,
   watchTocReadingPosition,
-  restoreHeadingFragment,
+  restoreReadingPosition,
   isPlainTocClick,
   analyzeHeadingHierarchy 
 } from '../../common/js/toc-utils.js';
@@ -47,7 +47,14 @@ export const { mount, registerAlpine } = page;
      */
     Alpine.data('articleExcerpt', () => {
         let timer;
+        let observer;
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const cleanup = () => {
+            clearTimeout(timer);
+            observer?.disconnect();
+            motion.removeEventListener('change', finish);
+            document.removeEventListener('visibilitychange', finish);
+        };
         let finish;
         return {
             typing: false,
@@ -55,17 +62,24 @@ export const { mount, registerAlpine } = page;
             init() {
                 const source = this.$refs.excerptText;
                 const target = this.$refs.typedText;
-                if (!source?.textContent || !target || motion.matches) return;
+                if (!source?.textContent || !target || motion.matches || document.hidden) return;
                 const characters = Array.from(source.textContent);
                 const typed = document.createTextNode('');
                 target.replaceChildren(typed);
                 this.typing = true;
                 finish = () => {
-                    clearTimeout(timer);
+                    cleanup();
                     this.typing = false;
-                    motion.removeEventListener('change', finish);
                 };
                 motion.addEventListener('change', finish);
+                document.addEventListener('visibilitychange', finish);
+                // 摘要离屏后直接保留原文，不再逐字更新隐藏的进度层。
+                if (typeof IntersectionObserver === 'function') {
+                    observer = new IntersectionObserver(([entry]) => {
+                        if (!entry.isIntersecting) finish();
+                    });
+                    observer.observe(this.$el);
+                }
                 let index = 0;
                 const next = () => {
                     const char = characters[index++];
@@ -83,8 +97,7 @@ export const { mount, registerAlpine } = page;
             },
 
             destroy() {
-                clearTimeout(timer);
-                if (finish) motion.removeEventListener('change', finish);
+                if (finish) cleanup();
             },
         };
     });
@@ -216,6 +229,7 @@ export const { mount, registerAlpine } = page;
     function cleanupPostPage() {
         _pageAbort?.abort();
         _pageAbort = null;
+        pageManager._signal = undefined;
         pageManager._tocDrawer = undefined;
     }
 
@@ -253,6 +267,7 @@ export const { mount, registerAlpine } = page;
             this._tocDrawer = mountContentDrawer({
                 id: 'post-toc-drawer',
                 backdropId: 'post-toc-overlay',
+                desktopLinks: '#toc-nav .toc-link',
                 signal: this._signal,
                 beforeOpen: () => {
                     if (!drawerNav.querySelector('.toc-list')) this.initTocDrawerContent(drawerNav);
@@ -357,9 +372,10 @@ export const { mount, registerAlpine } = page;
                 // 创建锚点图标
                 const anchor = document.createElement('button');
                 anchor.type = 'button';
-                anchor.className = 'heading-anchor';
+                anchor.className = 'heading-anchor sky-quiet-action';
                 anchor.innerHTML = '<span class="icon-[heroicons--link] w-4 h-4"></span>';
                 anchor.setAttribute('aria-label', '复制链接');
+                anchor.title = '复制链接';
                 const feedback = document.createElement('p');
                 feedback.className = 'heading-copy-feedback text-error text-sm font-normal';
                 feedback.setAttribute('role', 'status');
@@ -389,7 +405,7 @@ export const { mount, registerAlpine } = page;
                             if (!active(generation)) return;
                             anchor.innerHTML = '<span class="icon-[heroicons--link] w-4 h-4"></span>';
                             anchor.setAttribute('aria-label', '复制链接');
-                            anchor.removeAttribute('title');
+                            anchor.title = '复制链接';
                             resetTimer = null;
                         }, 2000);
                     } catch {
@@ -455,65 +471,14 @@ export const { mount, registerAlpine } = page;
             const tocTree = buildDynamicTocTree(hierarchyInfo.filteredHeadings, hierarchyInfo.minLevel);
             const tocList = createDynamicTocHTML(tocTree, {
                 addTooltip: true,
-                onClick: (element) => smoothScrollToHeading(element, 80)
+                onClick: (element, event) => smoothScrollToHeading(element, 80, { focus: event.detail === 0 })
             });
 
             // 清空现有内容并生成HTML结构
             tocNavigation.innerHTML = '';
             tocNavigation.appendChild(tocList);
 
-            // 初始化自适应布局监听
-            this.initAdaptiveLayout();
             return watchTocReadingPosition(hierarchyInfo.filteredHeadings, tocNavigation, drawerNav, this._signal);
-        },
-
-        /**
-         * 初始化自适应布局监听
-         */
-        initAdaptiveLayout() {
-            const tocContainer = document.querySelector('.toc-container');
-            if (!tocContainer) return;
-
-            if (window.ResizeObserver) {
-                const resizeObserver = new ResizeObserver(() => {
-                    this.updateTocLayout();
-                });
-                resizeObserver.observe(document.documentElement);
-                // ResizeObserver 无法使用 signal，使用 abort 信号手动断开
-                this._signal.addEventListener('abort', () => resizeObserver.disconnect(), { once: true });
-            }
-
-            window.addEventListener('resize', () => {
-                clearTimeout(this.resizeTimeout);
-                this.resizeTimeout = setTimeout(() => {
-                    this.updateTocLayout();
-                }, 150);
-            }, { signal: this._signal });
-            this._signal.addEventListener('abort', () => clearTimeout(this.resizeTimeout), { once: true });
-
-            this.updateTocLayout();
-        },
-
-        /**
-         * 更新目录布局
-         */
-        updateTocLayout() {
-            const tocContainer = document.querySelector('.toc-container');
-            if (!tocContainer) return;
-
-            // 获取实际内容高度
-            const tocNav = document.getElementById('toc-nav');
-            if (!tocNav) return;
-
-            const actualContentHeight = tocNav.scrollHeight;
-
-            // 使用 CSS 的 max-height 限制，不手动设置
-            // 如果内容少，容器会自动收缩
-
-            // 检查是否需要滚动
-            const maxHeight = parseFloat(getComputedStyle(tocContainer).maxHeight);
-            const needsScroll = actualContentHeight > maxHeight;
-            tocContainer.classList.toggle('has-scroll', needsScroll);
         },
 
         /**
@@ -539,31 +504,34 @@ export const { mount, registerAlpine } = page;
                 preElement.appendChild(copyButton);
 
                 let resetTimer = null;
-                this._signal.addEventListener('abort', () => {
+                let operation = 0;
+                const signal = this._signal;
+                const feedback = (text, label, success = false) => {
+                    copyButton.textContent = text;
+                    copyButton.setAttribute('aria-label', label);
+                    copyButton.classList.toggle('bg-success', success);
+                    copyButton.classList.toggle('text-success-content', success);
+                };
+                signal.addEventListener('abort', () => {
                     clearTimeout(resetTimer);
                     copyButton.remove();
                 }, { once: true });
 
                 copyButton.addEventListener('click', async () => {
+                    const generation = ++operation;
                     clearTimeout(resetTimer);
+                    let copied = false;
                     try {
                         await navigator.clipboard.writeText(codeElement.textContent);
-                        if (this._signal.aborted) return;
-                        copyButton.textContent = '已复制';
-                        copyButton.classList.add('bg-success', 'text-success-content');
-
-                        resetTimer = setTimeout(() => {
-                            copyButton.textContent = '复制';
-                            copyButton.classList.remove('bg-success', 'text-success-content');
-                        }, 2000);
+                        copied = true;
                     } catch {
-                        if (this._signal.aborted) return;
-                        copyButton.textContent = '复制失败';
-                        resetTimer = setTimeout(() => {
-                            copyButton.textContent = '复制';
-                        }, 2000);
+                        // 拒绝剪贴板权限时仍保留原按钮供重试。
                     }
-                }, { signal: this._signal });
+                    if (signal.aborted || generation !== operation || !copyButton.isConnected) return;
+                    if (copied) feedback('已复制', '已复制代码', true);
+                    else feedback('复制失败', '复制失败，点击重试');
+                    resetTimer = setTimeout(() => feedback('复制', '复制代码'), 2000);
+                }, { signal });
             });
         },
 
@@ -577,15 +545,15 @@ export const { mount, registerAlpine } = page;
 
             if (!articleContent || !wordCountEl || !readingTimeEl) return;
 
-            // 克隆内容以便处理
-            const clone = articleContent.cloneNode(true);
-
-            // 移除所有代码块
-            const codeBlocks = clone.querySelectorAll('pre');
-            codeBlocks.forEach(block => block.remove());
-
-            // 获取纯文本内容
-            const text = clone.textContent || clone.innerText || '';
+            // 跳过整棵代码块子树，不复制图片、插件和大段高亮代码。
+            const walker = document.createTreeWalker(articleContent, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+                    return node.localName === 'pre' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+                }
+            });
+            let text = '';
+            while (walker.nextNode()) text += walker.currentNode.data;
 
             // 统计中文字符数
             const chineseChars = text.match(/[\u4e00-\u9fa5]/g) || [];
@@ -610,14 +578,10 @@ export const { mount, registerAlpine } = page;
         }
     };
 
-    const handlePageEnter = () => {
+    page.onMount(({ historyScrollTop }) => {
         if (!isPostPage()) return;
         pageManager.init();
-        void restoreHeadingFragment(document.getElementById('article-content'), pageManager._signal);
-    };
-
-    page.onMount(() => {
-        handlePageEnter();
+        void restoreReadingPosition(document.getElementById('article-content'), pageManager._signal, historyScrollTop);
         return cleanupPostPage;
     });
 

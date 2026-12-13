@@ -46,6 +46,7 @@
 | `restricted-reading` | `answer` 弹窗暗色与离页清理（支付/完整解锁待验） | `1.9.4` | `1.9.4` | `compatible-tested` |
 | `dishes` | `/dishes` 独立 SPA（整页导航） | `1.0.3` | - | `confirmed` |
 | `schedule-calendar` | `/schedule-calendar` 独立页（整页导航） | `3.3.0` | - | `confirmed` |
+| `plugin-ncm` | 新旧音乐卡片、播放器脚本和 Swup 交接 | `1.0.2` | - | `confirmed` |
 | `maintenance` | 独立维护页模板 | `1.1.0` | - | `confirmed` |
 
 > `halo:footer`、`halo:captcha` 与 `pluginFinder.available(...)` 为平台扩展点，不单列版本契约。详细源码引用见 [plugin-contracts.mjs](../../../scripts/plugin-contracts.mjs)。

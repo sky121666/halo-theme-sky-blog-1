@@ -323,7 +323,8 @@ page.onMount(({ content, signal }) => {
   }, { capture: true, signal });
 
   function focus(scene, keyboard = false) {
-    if (!scene || !root.contains(scene) || (!keyboard && !scene.matches(":focus-visible"))) focused = null;
+    // 焦点落在场景内的开关、链接或资料区即可。场景本身不可聚焦，不能用来判断 :focus-visible。
+    if (!scene || !root.contains(scene) || (!keyboard && !document.activeElement?.matches(":focus-visible"))) focused = null;
     else if (focused?.scene !== scene) focused = { scene };
     preferPointer = pointer?.scene === scene;
     select();
@@ -385,11 +386,12 @@ page.onMount(({ content, signal }) => {
   }
   function resume() {
     if (disposed) return;
-    foreground = !document.hidden;
+    foreground = !document.hidden && document.hasFocus();
     if (foreground) focus(sceneOf(document.activeElement));
     else pause();
   }
   reduced.addEventListener("change", select, options);
+  content.addEventListener("sky:equipment-swipe-end", select, options);
   function remeasure() {
     if (pointer && pointer === active) {
       pointer.measure = true;
@@ -416,11 +418,7 @@ page.onMount(({ content, signal }) => {
   }, { ...options, capture: true });
   window.addEventListener("resize", remeasure, options);
   document.addEventListener("visibilitychange", resume, options);
-  window.addEventListener("blur", () => {
-    releasePress();
-    pointer = focused = blockedClick = null;
-    select();
-  }, options);
+  window.addEventListener("blur", pause, options);
   window.addEventListener("focus", resume, options);
   window.addEventListener("pagehide", pause, options);
   window.addEventListener("pageshow", resume, options);

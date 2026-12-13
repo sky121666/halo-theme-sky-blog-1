@@ -81,6 +81,7 @@ export function mountAtmosphere(folio, signal, reduced) {
   const layer = folio.closest(".equipment-page").querySelector(".folio-atmosphere");
   const canvas = layer.querySelector("canvas");
   let face, mount, renderer, attempted = false, active = false, reading = false, disposed = false;
+  let focused = document.hasFocus();
   let frame = 0, previous = 0, phase = .4;
 
   function select(leaf) {
@@ -110,7 +111,7 @@ export function mountAtmosphere(folio, signal, reduced) {
   }
 
   function sync() {
-    const live = active && !!face && !reading && !disposed && !document.hidden && !reduced.matches;
+    const live = active && !!face && !reading && !disposed && !document.hidden && focused && !reduced.matches;
     layer.toggleAttribute("data-moving", live);
     if (live && !attempted) {
       attempted = true;
@@ -149,6 +150,14 @@ export function mountAtmosphere(folio, signal, reduced) {
   size?.observe(folio);
   resize();
   document.addEventListener("visibilitychange", sync, { signal });
+  window.addEventListener("blur", () => {
+    focused = false;
+    sync();
+  }, { signal });
+  window.addEventListener("focus", () => {
+    focused = true;
+    sync();
+  }, { signal });
   reduced.addEventListener("change", sync, { signal });
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();

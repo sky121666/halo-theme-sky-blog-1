@@ -19,6 +19,15 @@ import {
   safeJsonResponse,
 } from "./format.js";
 
+// 一个标记的写入会影响当前筛选结果。详情保留与在途写入仍由各调用方判断。
+function excludedFeedField(scope, item) {
+  if (!item) return "";
+  if (scope === "unread" && item.read) return "read";
+  if (scope === "favorite" && !item.favorite) return "favorite";
+  if (scope === "later" && !item.readLater) return "later";
+  return "";
+}
+
 export function createLinksFeedController({
   root,
   signal,
@@ -201,14 +210,7 @@ export function createLinksFeedController({
       feed.items = append ? feed.items.concat(page.items.filter((item) => !seen.has(item.id))) : page.items;
       if (request.protectedMode) {
         feed.items = feed.items.filter((item) => {
-          const field =
-            request.scope === "unread" && item.read
-              ? "read"
-              : request.scope === "favorite" && !item.favorite
-                ? "favorite"
-                : request.scope === "later" && !item.readLater
-                  ? "later"
-                  : "";
+          const field = excludedFeedField(request.scope, item);
           return !field || item.id === state.route.itemId || state.feedActionBusy.has(`${item.id}:${field}`);
         });
       }
@@ -478,14 +480,7 @@ export function createLinksFeedController({
     if (state.feedDetailItemId && state.feedDetailItemId !== state.route.itemId) {
       const previousId = state.feedDetailItemId;
       const previous = feed.items.find((item) => item.id === previousId) || state.feedDetails?.get(previousId);
-      const field =
-        state.route.scope === "unread" && previous?.read
-          ? "read"
-          : state.route.scope === "favorite" && previous && !previous.favorite
-            ? "favorite"
-            : state.route.scope === "later" && previous && !previous.readLater
-              ? "later"
-              : "";
+      const field = excludedFeedField(state.route.scope, previous);
       if (request?.protectedMode && field && !state.feedActionBusy.has(`${previousId}:${field}`)) {
         feed.items = feed.items.filter((item) => item.id !== previousId);
         if (!feed.items.length && !feed.hasNext && feed.status === "ready") feed.status = "empty";
@@ -500,6 +495,12 @@ export function createLinksFeedController({
     const clearFilter = statePanel?.querySelector("[data-feed-back]");
     const retry = statePanel?.querySelector("[data-feed-retry]");
     const loadMore = root.querySelector("[data-feed-load-more]");
+    const active = document.activeElement;
+    const rowCount = list?.childElementCount ?? 0;
+    const keyboard = active?.matches(":focus-visible");
+    const appendFocused =
+      keyboard && (active === loadMore || (active.matches("[data-feed-more-retry]") && root.contains(active)));
+    const retryFocused = keyboard && (active === retry || active === stateTitle);
     const detailNotice = root.querySelector("[data-feed-detail-notice]");
     const unresolved =
       request?.protectedMode &&
@@ -583,10 +584,29 @@ export function createLinksFeedController({
     }
     if (loadMore) {
       loadMore.hidden = !feed.hasNext || !(feed.status === "ready" || (feed.status === "loading" && !feed.replacing));
-      loadMore.disabled = feed.status === "loading";
-      loadMore.textContent = feed.status === "loading" && !feed.replacing ? "正在加载…" : "加载更多";
+      // 请求中保留键盘焦点，loadFeed 的并发保护负责拦截重复激活。
+      loadMore.disabled = feed.status === "loading" && !appendFocused;
+      if (feed.status === "loading") loadMore.setAttribute("aria-disabled", "true");
+      else loadMore.removeAttribute("aria-disabled");
+      const label = feed.status === "loading" && !feed.replacing ? "正在加载…" : "加载更多";
+      if (loadMore.textContent !== label) loadMore.textContent = label;
     }
     restoreFeedFocus(list, previousFocus);
+    if ((appendFocused || retryFocused) && !signal.aborted) {
+      let next;
+      if (showState) {
+        next = retry && !retry.hidden ? retry : stateTitle;
+        if (next === stateTitle && stateTitle) stateTitle.tabIndex = -1;
+      } else if (appendError) {
+        next = appendStatus?.querySelector("[data-feed-more-retry]");
+      } else if (appendFocused && !loadMore?.hidden && rowCount === list?.childElementCount) {
+        next = loadMore;
+      } else {
+        const row = list?.children[retryFocused ? 0 : rowCount] || list?.lastElementChild;
+        next = row?.querySelector(".links-feed-title");
+      }
+      if (next && next !== active) next.focus();
+    }
     syncFeedDialog(
       feed.publicPreviewKey ||
         (request.protectedMode && feed.key !== feedKey(request) && !state.feedDetails?.has(state.route.itemId))
@@ -618,11 +638,16 @@ export function createLinksFeedController({
     const filter = root.querySelector("[data-feed-filter]");
     if (filter) {
       if (filter.dataset.filteredGroup !== groupKey) {
-        for (const option of filter.options) {
-          const excluded = Boolean(option.value && groupKey && option.dataset.feedOptionGroup !== groupKey);
-          option.hidden = excluded;
-          option.disabled = excluded;
+        const options = document.createDocumentFragment();
+        for (const source of feedSources.values()) {
+          if (!groupKey || source.groupKey === groupKey) {
+            const option = new Option(source.name || "未命名友链", source.key);
+            option.title = option.text;
+            options.append(option);
+          }
         }
+        filter.length = 1;
+        filter.append(options);
         filter.dataset.filteredGroup = groupKey;
       }
       if (filter.value !== (route.linkName || "")) filter.value = route.linkName || "";
@@ -700,15 +725,7 @@ export function createLinksFeedController({
       state.feedActionBusy.delete(busyKey);
       if (!signal.aborted) {
         const current = feed.items.find((entry) => entry.id === itemId);
-        const scope = state.route.scope;
-        const filterField =
-          scope === "unread" && current?.read
-            ? "read"
-            : scope === "favorite" && current && !current.favorite
-              ? "favorite"
-              : scope === "later" && current && !current.readLater
-                ? "later"
-                : "";
+        const filterField = excludedFeedField(state.route.scope, current);
         // An unrelated save must not apply a filter whose own write is still pending.
         if (
           capabilities.canReadFeed &&

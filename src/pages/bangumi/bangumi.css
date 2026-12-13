@@ -324,6 +324,10 @@ body:has(.sky-wallpaper:not([data-failed])) .bangumi-nav {
 .bangumi-stagger-2 { animation-delay: 0.2s; }
 
 @media (prefers-reduced-motion: reduce) {
+  #bangumi-bg-img {
+    transition: none;
+  }
+
   .bangumi-animate-in {
     animation: none;
     opacity: 1;

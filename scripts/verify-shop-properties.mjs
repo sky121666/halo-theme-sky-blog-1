@@ -641,3 +641,52 @@ test("PBT 12. 商品卡封面初始防闪烁状态、coverFit 先于 coverState 
   );
   assert.deepEqual(fetchedUrls, ["/actuator/globalinfo"]);
 });
+
+test("首页精选只请求一次，替换等高占位时稳住可见页脚，空结果和失败不留空位", async () => {
+  for (const mode of ["same", "shift", "offscreen", "empty", "error", "disabled"]) {
+    const requests = [], scrolls = [];
+    const origin = "https://site.example";
+    const source = "/shop?skyShopShowcase=1";
+    const success = ["same", "shift", "offscreen"].includes(mode);
+    const fragment = { childElementCount: mode === "empty" ? 0 : 1 };
+    const top = mode === "offscreen" ? 900 : 200;
+    let replaced = false;
+    const host = Object.assign(new EventTarget(), {
+      nodeType: 1, hidden: true, childElementCount: 1, dataset: { shopSource: source },
+      firstElementChild: { hasAttribute: (name) => name === "data-shop-reserve" },
+      nextElementSibling: {
+        getBoundingClientRect: () => ({ top: top + (replaced && mode !== "same" ? 640 : 0), bottom: top + 600 }),
+      },
+      matches: () => false, querySelectorAll: () => [], classList: { add() {} },
+      replaceChildren(node) { assert.equal(node, fragment); replaced = true; },
+    });
+    const ac = new AbortController();
+    const ready = [];
+    host.addEventListener("sky:shop-home-ready", () => ready.push(true));
+    await withGlobals({
+      MutationObserver: NoopObserver, IntersectionObserver: undefined,
+      window: { location: { origin }, scrollY: 400, innerHeight: 800, scrollBy: (options) => scrolls.push(options) },
+      document: { importNode: (node) => node },
+      DOMParser: class { parseFromString() { return { querySelector: () => ({ content: fragment }) }; } },
+      fetch: async (url) => {
+        requests.push(url);
+        return url === "/actuator/globalinfo"
+          ? Response.json({ shopDisabled: mode === "disabled" })
+          : new Response("", { status: mode === "error" ? 503 : 200 });
+      },
+    }, async () => {
+      const page = { content: { querySelector: () => host }, signal: ac.signal };
+      mountHomeShowcase(page);
+      assert.equal(host.hidden, false);
+      mountHomeShowcase(page);
+      await new Promise((resolve) => setImmediate(resolve));
+      ac.abort();
+    });
+    assert.deepEqual(requests, ["/actuator/globalinfo", ...(mode === "disabled" ? [] : [origin + source])]);
+    assert.equal(host.dataset.shopLoading, undefined);
+    assert.equal(host.hidden, !success);
+    assert.equal(replaced, success);
+    assert.equal(ready.length, Number(success));
+    assert.deepEqual(scrolls, mode === "shift" ? [{ top: 640, behavior: "instant" }] : []);
+  }
+});

@@ -94,7 +94,7 @@
   opacity: 1;
 }
 
-:where([data-link-directory-index]) :is(.links-index-view-switch, .links-index-pages .btn) {
+:where([data-link-directory-index]) .links-index-view-switch {
   min-block-size: 36px;
   border: 0;
   color: var(--muted);
@@ -486,6 +486,16 @@
   white-space: nowrap;
 }
 
+@media (any-pointer: coarse) {
+  :where([data-link-directory-index], [data-links-page] .links-masthead-controls) .links-searchbox {
+    min-block-size: 44px;
+  }
+
+  :where([data-link-directory-index]) .links-index-status-filter {
+    min-block-size: 44px;
+  }
+}
+
 @container (width < 860px) {
   :where([data-link-directory-index]) .links-index-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -528,7 +538,7 @@
   :where([data-link-directory-index]) [data-link-search]::placeholder {
     font-size: 13px;
   }
-  :where([data-link-directory-index]) :is(.links-index-view-switch, .links-index-return, .links-index-status-filter, .links-index-pages .btn) {
+  :where([data-link-directory-index]) :is(.links-index-view-switch, .links-index-return, .links-index-status-filter) {
     min-block-size: 44px;
   }
   :where([data-link-directory-index]) .links-index-view-switch {

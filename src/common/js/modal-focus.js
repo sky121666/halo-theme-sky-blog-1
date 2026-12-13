@@ -84,13 +84,16 @@ export function createModalFocus({ panel, backdrop, signal, onClose, initialFocu
   return { open, close };
 }
 
-export function mountContentDrawer({ id, backdropId, signal, beforeOpen }) {
+export function mountContentDrawer({ id, backdropId, signal, beforeOpen, desktopLinks }) {
   const panel = document.getElementById(id);
   const backdrop = document.getElementById(backdropId);
   if (!panel || !backdrop) return;
 
-  const triggers = document.querySelectorAll(`[data-drawer-open="${id}"]`);
-  const focus = createModalFocus({ panel, backdrop, signal, onClose: close });
+  const triggers = [...document.querySelectorAll(`[data-drawer-open="${id}"]`)];
+  const focus = createModalFocus({
+    panel, backdrop, signal, onClose: close,
+    initialFocus: () => panel.querySelector('[data-drawer-close]'),
+  });
 
   function setOpen(open) {
     panel.classList.toggle('open', open);
@@ -99,14 +102,48 @@ export function mountContentDrawer({ id, backdropId, signal, beforeOpen }) {
   }
 
   function close(options) {
+    window.removeEventListener('resize', checkTrigger);
     setOpen(false);
     focus.close(options);
+  }
+
+  function focusContent() {
+    const content = document.getElementById('swup');
+    if (!content) return;
+    if (!content.hasAttribute('tabindex')) content.tabIndex = -1;
+    content.focus({ preventScroll: true });
+  }
+
+  function checkTrigger() {
+    // 由入口自身的响应式样式判断，未配置桌面目录时宽屏也能继续使用抽屉。
+    if (triggers.some(trigger => getComputedStyle(trigger).display !== 'none')) return;
+    close({ restoreFocus: false });
+    const links = [...document.querySelectorAll(desktopLinks)];
+    const top = document.querySelector('.nav-wrapper .navbar')?.getBoundingClientRect().bottom || 0;
+    const visible = link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width && rect.top >= top && rect.bottom <= window.innerHeight;
+    };
+    const current = links.find(link => link.classList.contains('active') && visible(link));
+    const target = current || links.find(visible);
+    if (!target) return focusContent();
+    // 刚交接给桌面目录又折回窄屏时，不能让消失的链接把焦点丢给 body。
+    target.addEventListener('focusout', event => {
+      if (event.relatedTarget || target.getClientRects().length) return;
+      requestAnimationFrame(() => {
+        if (signal.aborted || document.activeElement !== document.body) return;
+        restoreTriggerFocus(triggers.find(trigger => trigger.getClientRects().length));
+        if (document.activeElement === document.body) focusContent();
+      });
+    }, { once: true, signal });
+    target.focus({ preventScroll: true });
   }
 
   function open(event) {
     if (panel.classList.contains('open') || beforeOpen?.() === false) return;
     setOpen(true);
     focus.open(event.currentTarget);
+    if (desktopLinks) window.addEventListener('resize', checkTrigger, { signal });
   }
 
   for (const trigger of triggers) trigger.addEventListener('click', open, { signal });

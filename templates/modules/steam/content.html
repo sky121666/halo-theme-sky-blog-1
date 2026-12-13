@@ -44,7 +44,7 @@
           <div class="steam-profile-avatar" :class="profile?.playing ? 'playing' : ''">
             <img :src="profile?.summary?.avatarFull || profile?.summary?.avatarfull || profile?.summary?.avatar || null"
               :alt="profile?.summary?.personaName || profile?.summary?.personaname" loading="eager"
-              decoding="async" class="steam-avatar-img" />
+              decoding="async" data-sky-loop class="steam-avatar-img" />
           </div>
           <div class="steam-profile-info">
             <div class="flex items-center gap-2">
@@ -74,7 +74,10 @@
               <div id="steam-heatmap-grid" class="steam-heatmap-grid" th:data-days="${heatmapDays}"
                 th:data-api-url="@{/apis/api.steam.timxs.com/v1alpha1/heatmap/records}"></div>
 
-              <div id="steam-heatmap-tooltip" class="steam-heatmap-tooltip"></div>
+              <div id="steam-heatmap-tooltip" class="steam-heatmap-tooltip" popover="manual" role="tooltip" hidden>
+                <div></div>
+                <div></div>
+              </div>
               <div id="steam-heatmap-loading" class="steam-heatmap-status">
                 <span class="loading loading-spinner loading-md opacity-50"></span>
               </div>
@@ -254,7 +257,7 @@
     <!--/* ========================================== */-->
     <!--/*     游戏库 - 网格卡片布局                 */-->
     <!--/* ========================================== */-->
-    <section class="steam-section steam-animate-in steam-stagger-2">
+    <section class="steam-section steam-animate-in steam-stagger-2" :aria-busy="loading.games">
       <div class="steam-section-header">
         <div class="steam-section-icon library">
           <span class="icon-[heroicons--squares-2x2] w-5 h-5"></span>
@@ -263,7 +266,7 @@
       </div>
 
       <!--/* 骨架屏 */-->
-      <div x-show="loading.games" class="steam-library-grid">
+      <div x-show="loading.games && !games.items.length" class="steam-library-grid">
         <template x-for="i in 12" :key="i">
           <div data-glow-owner="integration" class="sky-glow-card steam-game-card">
             <div class="steam-game-card-image">
@@ -278,7 +281,7 @@
       </div>
 
       <!--/* 实际内容 */-->
-      <div x-show="!loading.games && games.items.length > 0" x-cloak class="steam-library-grid">
+      <div x-show="games.items.length > 0" x-cloak class="steam-library-grid">
         <template x-for="(game, idx) in games.items.filter(g => (g.appid || g.appId))"
           :key="(game.appid || game.appId) + '-games-' + idx">
           <a :href="config.enableGameLink ? 'https://store.steampowered.com/app/' + (game.appid || game.appId) : null"
@@ -308,15 +311,15 @@
         </template>
       </div>
 
-      <div x-show="!loading.games && errors.games" x-cloak class="alert alert-warning"
+      <div x-show="errors.games" x-cloak class="alert alert-warning"
         data-steam-section-error="games" role="alert" aria-live="polite">
         <span x-text="errors.games">游戏库加载失败</span>
-        <button type="button" class="btn btn-sm" @click="!loading.games && loadGames(gamesRequestedPage)" :disabled="loading.games">重试</button>
+        <button type="button" class="btn btn-sm" @click="!loading.games && loadGames(gamesRequestedPage, $el)" :aria-disabled="loading.games">重试</button>
       </div>
 
       <!--/* 空状态 */-->
       <div x-show="!loading.games && !errors.games && games.items.length === 0" x-cloak data-glow-owner="integration" class="sky-glow-card steam-empty-state">
-        <div class="steam-empty-icon">🎮</div>
+        <div data-sky-loop class="steam-empty-icon">🎮</div>
         <div class="steam-empty-title">暂无游戏数据</div>
         <div class="steam-empty-desc">游戏库为空，请检查 Steam 账号设置</div>
       </div>
@@ -324,14 +327,14 @@
       <!--/* 分页 */-->
       <div x-show="games?.totalPages > 1" x-cloak class="steam-pagination">
         <div class="steam-pagination-inner">
-          <button type="button" aria-label="游戏库上一页" @click="!loading.games && loadGames(games.page - 1)" :disabled="loading.games || games?.page <= 1" class="steam-pagination-btn"
+          <button type="button" aria-label="游戏库上一页" @click="!loading.games && loadGames(games.page - 1, $el)" :disabled="games?.page <= 1" :aria-disabled="loading.games || games?.page <= 1" class="steam-pagination-btn"
             :class="loading.games || games?.page <= 1 ? 'opacity-30 cursor-not-allowed' : ''">
             <span class="icon-[heroicons--chevron-left] w-5 h-5"></span>
           </button>
           <span class="steam-pagination-info">
             <span x-text="games?.page || 1">1</span> / <span x-text="games?.totalPages || 1">1</span>
           </span>
-          <button type="button" aria-label="游戏库下一页" @click="!loading.games && loadGames(games.page + 1)" :disabled="loading.games || games?.page >= games?.totalPages"
+          <button type="button" aria-label="游戏库下一页" @click="!loading.games && loadGames(games.page + 1, $el)" :disabled="games?.page >= games?.totalPages" :aria-disabled="loading.games || games?.page >= games?.totalPages"
             class="steam-pagination-btn"
             :class="loading.games || games?.page >= games?.totalPages ? 'opacity-30 cursor-not-allowed' : ''">
             <span class="icon-[heroicons--chevron-right] w-5 h-5"></span>

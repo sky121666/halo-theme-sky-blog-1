@@ -39,6 +39,12 @@ export function bangumiCarousel() {
           this.schedule();
         }
       }, options);
+      // 无法判断是否在视口内时，保留手动翻页和主动播放。
+      if (typeof IntersectionObserver !== "function") {
+        visible = true;
+        this.paused = true;
+        return;
+      }
       observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         this.schedule();

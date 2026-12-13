@@ -65,14 +65,16 @@
     transparent 100%
   );
   background-size: 200% 100%;
-  animation: steam-skeleton 1.5s ease-in-out infinite;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s;
 }
 
-.steam-game-card-image:has(img[src]:not(.loaded))::before {
+.steam-game-card-image:has(img[data-in-view]:not(.loaded))::before {
   opacity: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: steam-skeleton 1.5s ease-in-out infinite;
+  }
 }
 
 /* 亮色主题下增强对比度 */
@@ -128,8 +130,14 @@
 
 @media (min-width: 1024px) {
   .steam-layout {
-    grid-template-columns: 1fr 300px;
+    /* 热力图过宽时在自身容器内滚动，不能把整页撑出视口。 */
+    grid-template-columns: minmax(0, 1fr) 300px;
     gap: 3rem;
+  }
+
+  .steam-layout:has(.steam-activity-section) {
+    /* 沿用游戏库列间距，让常规桌面宽度能完整放下 53 周。 */
+    column-gap: 1.25rem;
   }
 }
 
@@ -273,7 +281,6 @@
   flex-direction: column;
   gap: 1.5rem;
   min-width: 0;
-  overflow: hidden;
 }
 
 .steam-sidebar-card {
@@ -405,6 +412,9 @@
 /* Tooltip 样式 */
 .steam-heatmap-tooltip {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   z-index: 9999;
   pointer-events: none;
   padding: 0.625rem 0.875rem;
@@ -413,12 +423,16 @@
   color: var(--color-base-100);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   font-size: 0.8125rem;
-  display: none;
   white-space: nowrap;
 }
 
-.steam-heatmap-tooltip.visible {
-  display: block;
+.steam-heatmap-tooltip > :first-child {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.steam-heatmap-tooltip > :last-child {
+  opacity: 0.9;
 }
 
 /* 热力图状态：加载中 / 空 / 错误 */
@@ -870,8 +884,17 @@
     transform: none;
   }
 
-  .steam-empty-icon {
+  .steam-empty-icon,
+  .steam-profile-avatar.playing img {
     animation: none;
+  }
+
+  .steam-heatmap-cell:hover,
+  .steam-game-card[data-glow-interaction~="hover"]:hover,
+  .steam-game-card:hover .steam-game-card-image img,
+  .steam-game-img[loading="lazy"]:not(.loaded),
+  .steam-game-img.loaded {
+    transform: none;
   }
 }
 

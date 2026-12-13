@@ -24,6 +24,7 @@
   position: fixed; z-index: 60;
   left: max(var(--nc-gutter), env(safe-area-inset-left));
   bottom: max(var(--nc-gutter), env(safe-area-inset-bottom));
+  translate: 0 calc(-1 * var(--nc-dock-lift, 0px));
   color: var(--nc-ink); text-align: start;
   font: 500 14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
   color-scheme: inherit;
@@ -31,6 +32,15 @@
   border-radius:24px;
   -webkit-backdrop-filter:blur(24px) saturate(180%);
   backdrop-filter:blur(24px) saturate(180%);
+}
+.ncm-capsule[data-nc-yielding] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ncm-capsule { transition: translate 170ms var(--nc-ease); }
+  .ncm-capsule:not([data-nc-yielding]) { transition: translate 170ms var(--nc-ease), opacity 140ms ease-out; }
 }
 [data-color-scheme="dark"] .ncm-capsule {
   --nc-ink: color-mix(in srgb,#f3f4f6 86%,var(--color-base-content));

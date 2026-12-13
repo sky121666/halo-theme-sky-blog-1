@@ -1,6 +1,7 @@
 import { mountTabIndicator } from "./tab-indicator.js";
 import { mountArchiveSidebar } from "./archive-sidebar.js";
 import { mountStickySidebar } from "./sticky-sidebar.js";
+import { watchFloatingLayout } from "./floating-dock.js";
 
 const widgetRegistrations = new Set();
 
@@ -74,6 +75,9 @@ function revealCoverImage(image, signal) {
 }
 
 export function mountWidgets(root, signal) {
+  if (root.querySelector("[data-sky-dock-clearance]") && !document.querySelector("[data-sky-dock]")) {
+    watchFloatingLayout(root, signal);
+  }
   for (const image of root.querySelectorAll("img[data-sky-cover-image], .sky-wallpaper[data-shared-banner] > img")) {
     revealCoverImage(image, signal);
   }

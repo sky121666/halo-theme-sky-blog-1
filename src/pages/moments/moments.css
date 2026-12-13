@@ -14,6 +14,13 @@
   scrollbar-width: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  /* Alpine 的 x-transition 内联写入缩放，减弱动效时仅保留淡入淡出。 */
+  #moments-list [id^="moment-comments-"] {
+    transform: none !important;
+  }
+}
+
 /* 图片预览增高时只滚动表单，短视口内仍能访问取消、发布和底部工具。 */
 #moment-publish-modal > .moment-publish-panel {
   display: flex;

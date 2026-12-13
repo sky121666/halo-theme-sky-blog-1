@@ -174,8 +174,19 @@ export function createShareModal() {
         if (!this._destroyed && this.isOpen && generation === this._openGeneration) {
           // Native modalization enters the top layer and makes all background
           // content inert, including plugin hosts added after opening.
-          if (!this.$refs.shareOverlay.open) this.$refs.shareOverlay.showModal();
-          this.focusDialog();
+          const { shareOverlay, shareDialog, shareBody } = this.$refs;
+          if (!shareOverlay.open) shareOverlay.showModal();
+          shareBody.scrollTop = 0;
+          // 首次打开时 x-show 可能到下一帧才移除 display:none。
+          if (shareDialog.getClientRects().length) {
+            this.focusDialog();
+          } else {
+            requestAnimationFrame(() => {
+              if (this._destroyed || !shareOverlay.open || generation !== this._openGeneration) return;
+              const active = document.activeElement;
+              if (active === document.body || active === shareOverlay || active === shareDialog) this.focusDialog();
+            });
+          }
         }
       });
     },
@@ -261,6 +272,12 @@ export function createShareModal() {
         this.copyError = "复制失败，请选择链接后手动复制。";
         this.$refs.shareLink?.focus({ preventScroll: true });
         this.$refs.shareLink?.select();
+        this.$nextTick(() => {
+          if (this.isOpen && this.copyError && operation === this._copyGeneration) {
+            const body = this.$refs.shareBody;
+            body.scrollTop = body.scrollHeight;
+          }
+        });
       }
     },
 

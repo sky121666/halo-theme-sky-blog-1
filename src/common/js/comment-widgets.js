@@ -20,12 +20,16 @@ export function mountCommentWidgets(content, signal) {
   }
   if (!hosts.size || signal.aborted) return;
 
+  const linkedHost = hosts.size === 1 ? hosts.keys().next().value : null;
   let disposed = false;
+  let observer;
+  let panels;
   async function mount(host) {
     const config = hosts.get(host);
     if (disposed || signal.aborted || !config || !host.isConnected) return;
     hosts.delete(host);
-    observer.unobserve(host);
+    observer?.unobserve(host);
+    if (!hosts.size) panels?.disconnect();
     const { asset, group, kind, name } = config;
     try {
       const url = new URL(asset, location.origin);
@@ -41,14 +45,28 @@ export function mountCommentWidgets(content, signal) {
   }
 
   // Keep hidden and offscreen comments lazy and release their observers on navigation.
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) void mount(target);
+  if (typeof IntersectionObserver === "function") {
+    observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) void mount(target);
+      }
+    });
+    for (const host of hosts.keys()) observer.observe(host);
+  } else {
+    // 无法按视口加载时，仍等瞬间、友链等折叠区域展开后再挂载。
+    const mountVisible = () => {
+      for (const host of hosts.keys()) {
+        if (host.getClientRects().length) void mount(host);
+      }
+    };
+    panels = new MutationObserver(mountVisible);
+    for (const host of hosts.keys()) {
+      const panel = host.closest("[x-show], [hidden]");
+      if (panel) panels.observe(panel, { attributes: true, attributeFilter: ["hidden", "style", "x-cloak"] });
     }
-  });
-  for (const host of hosts.keys()) observer.observe(host);
+    mountVisible();
+  }
 
-  const linkedHost = hosts.size === 1 ? hosts.keys().next().value : null;
   const followCommentLink = () => {
     const hash = location.hash;
     if (!new URLSearchParams(hash.slice(1)).has("halo-comment")) return;
@@ -66,7 +84,8 @@ export function mountCommentWidgets(content, signal) {
 
   return () => {
     disposed = true;
-    observer.disconnect();
+    observer?.disconnect();
+    panels?.disconnect();
     hosts.clear();
     window.removeEventListener("hashchange", followCommentLink);
     window.removeEventListener("popstate", followCommentLink);

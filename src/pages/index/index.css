@@ -350,6 +350,19 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   }
 }
 
+.index-hero[data-effects-paused] {
+  :is(.wave, .wave-dot, #main-title, #subtitle:not(.typewriter)),
+  :is(#main-title, #main-title span)::before,
+  :is(#main-title, #main-title span)::after {
+    animation-play-state: paused;
+  }
+
+  /* 光标行进与文字同步，仅暂停持续闪烁。 */
+  #subtitle.typewriter::after {
+    animation-play-state: running, paused;
+  }
+}
+
 .index-hero-waves > .wave-container {
   position: relative;
   width: 100%;
@@ -611,6 +624,18 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 /**
  * 7.4 文章热力图 SVG 样式
  */
+.article-heatmap-grid {
+  --heatmap-level-0: color-mix(in oklab, var(--color-base-content) 3%, transparent);
+  --heatmap-level-1: color-mix(in oklab, var(--color-primary) 25%, transparent);
+  --heatmap-level-2: color-mix(in oklab, var(--color-primary) 50%, transparent);
+  --heatmap-level-3: color-mix(in oklab, var(--color-primary) 75%, transparent);
+  --heatmap-level-4: var(--color-primary);
+}
+
+.article-heatmap-grid:empty {
+  aspect-ratio: var(--heatmap-ratio, 558 / 86);
+}
+
 .article-heatmap-svg {
   width: 100%;
   height: auto;
@@ -618,27 +643,43 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 }
 
 .article-heatmap-cell {
-  cursor: pointer;
-  transition: all 0.15s ease;
+  transform-box: fill-box;
   transform-origin: center;
+}
+
+.article-heatmap-cell.has-posts {
+  cursor: pointer;
+}
+
+.article-heatmap-cell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 
 .article-heatmap-cell:hover {
   filter: brightness(1.15);
-  transform: scale(1.15);
 }
 
 .article-heatmap-cell.has-posts:hover {
   filter: brightness(1.2) drop-shadow(0 0 6px var(--color-primary));
-  transform: scale(1.2);
 }
 
 /**
  * 7.5 格子渐入动画
  */
-.heatmap-cell-animated {
-  opacity: 0;
-  animation: heatmap-cell-enter 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .heatmap-cell-animated {
+    animation: heatmap-cell-enter 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  }
+  .article-heatmap-cell {
+    transition: transform 0.15s ease;
+  }
+  .article-heatmap-cell:hover {
+    transform: scale(1.15);
+  }
+  .article-heatmap-cell.has-posts:hover {
+    transform: scale(1.2);
+  }
 }
 
 /* 优雅的淡入动画 - 使用 opacity + translateY 而非 scale 避免变形感 */
@@ -675,6 +716,8 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
  */
 .heatmap-tooltip {
   position: fixed;
+  inset: auto;
+  margin: 0;
   z-index: 9999;
   padding: 0.5rem 0.75rem;
   background: var(--color-base-100);
@@ -683,16 +726,18 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   box-shadow: 0 4px 12px color-mix(in oklab, var(--color-base-content) 10%, transparent);
   font-size: 0.75rem;
   color: var(--color-base-content);
-  max-width: 250px;
+  max-width: min(250px, 100vw - 16px);
   pointer-events: none;
-  opacity: 0;
-  transform: translateY(5px);
-  transition: all 0.15s ease;
 }
 
-.heatmap-tooltip.visible {
-  opacity: 1;
-  transform: translateY(0);
+@media (prefers-reduced-motion: no-preference) {
+  .heatmap-tooltip {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
 }
 
 .heatmap-tooltip-date {
@@ -811,36 +856,19 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   container-name: sky-hshop;
 }
 
-.sky-hshop-head {
-  margin-bottom: 1rem;
+.sky-hshop[data-shop-reserve] .sky-home-module-heading {
+  visibility: hidden;
 }
 
-.sky-hshop-all {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  inline-size: 30px;
-  block-size: 30px;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: color-mix(in oklab, var(--color-base-content) 48%, transparent);
-  text-decoration: none;
-  transition: color 180ms ease, background-color 180ms ease, transform 120ms ease;
+.sky-home-module-heading {
+  margin-block-end: 1rem;
 }
 
-.sky-hshop-all [class*="icon-"] {
-  inline-size: 16px;
-  block-size: 16px;
-  transition: transform 220ms var(--hshop-ease);
+.sky-home-module-icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
 }
 
-.sky-hshop-all:active {
-  transform: scale(0.9);
-}
-
-.sky-hshop-all:focus-visible,
 .sky-hshop-card:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
@@ -904,6 +932,8 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 /* 封面容器：交由父卡统一裁剪，杜绝 superellipse 四角月牙缝 */
 .sky-hshop-cover {
+  /* 仅跳过屏外封面的绘制，网格保留各断点的实际占高。 */
+  content-visibility: auto;
   position: relative;
   width: 100%;
   height: 100%;
@@ -1041,13 +1071,13 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 .sky-hshop-hg-bars {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-start: 0;
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 40px 14px 11px;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.08) 55%, transparent 100%);
+  padding: 10px 12px 16px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.3), transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 220ms ease;
@@ -1160,28 +1190,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   inline-size: 13px;
   block-size: 13px;
   opacity: 0.86;
-}
-
-/* 静息态极细多图微点提示（零文字旁白，悬停时随文案退隐并转为分段条） */
-.sky-hshop-cue {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
-  opacity: 0.76;
-}
-
-.sky-hshop-cue-dot {
-  display: block;
-  inline-size: 3.5px;
-  block-size: 3.5px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.52);
-}
-
-.sky-hshop-cue-dot[data-first="true"] {
-  inline-size: 12px;
-  background: rgb(255 255 255 / 0.94);
 }
 
 /* 纯无图兜底：沿用语义文字色，不叠加暗角也不在悬停时隐藏文字 */
@@ -1388,28 +1396,10 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
   }
 }
 
-/* 桌面悬停交互：退隐标题/价格与暗角，完整呈现单图微放或 hover-gallery 双向划动 */
+/* 桌面悬停交互：保留商品信息与暗角对比，完整呈现单图微放或 hover-gallery 双向划动 */
 @media (hover: hover) and (pointer: fine) {
-  .sky-hshop-all:hover {
-    background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
-    color: var(--color-primary);
-  }
-
-  .sky-hshop-all:hover [class*="icon-"] {
-    transform: translateX(2.5px);
-  }
-
   .sky-hshop-card:hover {
     border-color: color-mix(in oklab, var(--color-primary) 28%, var(--hshop-hair-strong));
-  }
-
-  .sky-hshop-card:hover:where(:not(:has(> .sky-hshop-cover:is([data-cover-state="missing"], [data-cover-state="failure"])))) .sky-hshop-info {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  .sky-hshop-card:hover .sky-hshop-cover::after {
-    opacity: 0;
   }
 
   .sky-hshop-card:hover .sky-hshop-hg-bars {
@@ -1423,16 +1413,8 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 
 @media (hover: none) {
   .sky-hshop-hg > :not(:first-child),
-  .sky-hshop-hg-bars,
-  .sky-hshop-cue {
+  .sky-hshop-hg-bars {
     display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .sky-hshop-all {
-    inline-size: 44px;
-    block-size: 44px;
   }
 }
 
@@ -1461,8 +1443,6 @@ body:has(.sky-wallpaper[data-shared-banner]:not([data-failed])) [data-index-medi
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky-hshop-all,
-  .sky-hshop-all [class*="icon-"],
   .sky-hshop-cover::after,
   .sky-hshop-info,
   .sky-hshop-hg-bars,

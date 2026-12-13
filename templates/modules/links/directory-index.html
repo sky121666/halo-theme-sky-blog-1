@@ -54,7 +54,7 @@
           directoryPage=${activeGroup != null and page > 1 ? page : null},
           directoryView=${listView ? null : 'list'})}"
         th:data-link-index-view="${nextView}"
-        th:aria-label="${nextLabel}">
+        th:aria-label="${nextLabel}" th:title="${nextLabel}">
         <span class="icon-[heroicons--list-bullet] size-4" data-link-index-icon="list" aria-hidden="true" th:hidden="${listView}"></span>
         <span class="icon-[heroicons--squares-2x2] size-4" data-link-index-icon="overview" aria-hidden="true" th:hidden="${!listView}"></span>
         <span class="links-index-view-label" data-link-index-view-label th:text="${nextLabel}"></span>
@@ -118,23 +118,23 @@
         <button type="button" class="btn btn-ghost btn-sm min-h-11" data-link-index-clear-search hidden>清除搜索</button>
         <button type="button" class="btn btn-ghost btn-sm min-h-11" data-link-index-clear-status hidden>清除状态筛选</button>
       </div>
-      <nav class="links-index-pages join" data-link-index-pages aria-label="目录分页"
+      <nav class="links-index-pages" data-link-index-pages aria-label="目录分页"
         th:hidden="${!flat or pageCount < 2 or filtered}">
         <th:block th:if="${flat and pageCount > 1 and !filtered}">
-          <a th:if="${page > 2}" class="btn btn-ghost btn-sm join-item" data-no-swup
+          <a th:if="${page > 2}" class="sky-quiet-action" aria-label="首页" title="首页" data-no-swup
             th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null})}"
-            data-link-index-page="1">首页</a>
-          <a th:if="${page > 1}" class="btn btn-ghost btn-sm join-item" rel="prev" data-no-swup
+            data-link-index-page="1"><span class="icon-[heroicons--chevron-double-left] size-4" aria-hidden="true"></span></a>
+          <a th:if="${page > 1}" class="sky-quiet-action" aria-label="上一页" title="上一页" rel="prev" data-no-swup
             th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${page > 2 ? page - 1 : null})}"
-            th:data-link-index-page="${page - 1}">上一页</a>
+            th:data-link-index-page="${page - 1}"><span class="icon-[heroicons--chevron-left] size-4" aria-hidden="true"></span></a>
           <span class="links-index-page-position" th:text="${page + ' / ' + pageCount}"
             th:aria-label="${'第 ' + page + ' 页，共 ' + pageCount + ' 页'}"></span>
-          <a th:if="${page < pageCount}" class="btn btn-ghost btn-sm join-item" rel="next" data-no-swup
+          <a th:if="${page < pageCount}" class="sky-quiet-action" aria-label="下一页" title="下一页" rel="next" data-no-swup
             th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${page + 1})}"
-            th:data-link-index-page="${page + 1}">下一页</a>
-          <a th:if="${page < pageCount - 1}" class="btn btn-ghost btn-sm join-item" data-no-swup
+            th:data-link-index-page="${page + 1}"><span class="icon-[heroicons--chevron-right] size-4" aria-hidden="true"></span></a>
+          <a th:if="${page < pageCount - 1}" class="sky-quiet-action" aria-label="末页" title="末页" data-no-swup
             th:href="@{/links(group=${selectedGroup},directoryView=${listRequested ? 'list' : null},directoryPage=${pageCount})}"
-            th:data-link-index-page="${pageCount}">末页</a>
+            th:data-link-index-page="${pageCount}"><span class="icon-[heroicons--chevron-double-right] size-4" aria-hidden="true"></span></a>
         </th:block>
       </nav>
     </div>

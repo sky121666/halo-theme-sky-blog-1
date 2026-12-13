@@ -13,6 +13,8 @@ import { startNavigation } from "./navigation.js";
 window.Alpine = Alpine;
 initializeAll();
 
+const hiddenByFallback = new WeakSet<HTMLImageElement>();
+
 function handleFallbackImage(img: HTMLImageElement, phase: "load" | "error"): void {
   const mode = img.dataset.skyImgFallback;
   if (!mode) return;
@@ -20,7 +22,11 @@ function handleFallbackImage(img: HTMLImageElement, phase: "load" | "error"): vo
   const prev = img.previousElementSibling instanceof HTMLElement ? img.previousElementSibling : null;
 
   if (phase === "load") {
-    if (mode === "reveal-next") {
+    if (mode === "next" && img.naturalWidth > 0 && hiddenByFallback.delete(img)) {
+      // srcset 在视口变化后可能选中可用的新图，只撤销本处理器设置的隐藏状态。
+      img.hidden = false;
+      if (next) next.hidden = true;
+    } else if (mode === "reveal-next") {
       if (img.naturalWidth > 0) {
         img.style.opacity = "1";
         if (next) next.hidden = true;
@@ -46,6 +52,7 @@ function handleFallbackImage(img: HTMLImageElement, phase: "load" | "error"): vo
   } else if (mode === "strip-src") {
     img.removeAttribute("src");
   } else if (mode === "next") {
+    if (!img.hidden) hiddenByFallback.add(img);
     img.hidden = true;
     if (next) next.hidden = false;
   } else if (mode === "links-scene") {

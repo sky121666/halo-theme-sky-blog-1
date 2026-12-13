@@ -9,25 +9,17 @@
     th:hidden="${currentView != 'friends'}"
   >
     <!--/* 来源目录仅给路由校验和列表元数据使用，不生成额外“来源首页”。 */-->
-    <div class="hidden" aria-hidden="true" data-feed-source-catalog>
-      <section
-        th:each="feedGroup : ${linkFeedGroups}"
-        th:data-feed-group-key="${feedGroup.metadata.name}"
-      >
-        <button
-          th:each="feedLink : ${feedGroup.links}"
-          type="button"
-          data-feed-source
-          th:data-feed-link-key="${feedLink.metadata.name}"
-          th:data-feed-group="${feedGroup.metadata.name}"
-          th:data-feed-group-label="${feedGroup.spec.displayName ?: (feedGroup.metadata.name == 'ungrouped' ? '未分组' : feedGroup.metadata.name)}"
-          th:data-feed-link-label="${feedLink.spec.displayName}"
-          th:data-feed-link-description="${feedLink.spec.description ?: ''}"
-          th:data-feed-link-url="${feedLink.spec.url}"
-          th:data-feed-link-logo="${feedLink.spec.logo ?: ''}"
-        ></button>
-      </section>
-    </div>
+    <template data-feed-source-catalog>
+      <div th:each="feedGroup : ${linkFeedGroups}" th:data-feed-group-key="${feedGroup.metadata.name}"
+        th:with="size=${feedGroup.links == null ? 0 : #lists.size(feedGroup.links)}, batch=50">
+        <th:block th:if="${size > 0}">
+          <script type="application/json" th:inline="javascript"
+            th:each="part : ${#numbers.sequence(0, (size - 1) / batch)}"
+            th:with="start=${part * batch}, end=${start + batch < size ? start + batch : size},
+              rows=${feedGroup.links.subList(start, end).![{metadata.name, spec.displayName, spec.logo}]}">/*[[${rows}]]*/[]</script>
+        </th:block>
+      </div>
+    </template>
 
     <header class="links-feed-bar">
       <div class="links-feed-heading">
@@ -70,15 +62,12 @@
           <select class="select min-h-11 w-full min-w-0 truncate" aria-label="动态站点" data-feed-filter>
             <button type="button"><selectedcontent></selectedcontent></button>
             <option value=""><span>全部站点</span></option>
-            <th:block th:each="feedGroup : ${linkFeedGroups}" th:if="${!#lists.isEmpty(feedGroup.links)}"
-              th:with="otherGroup=${(!#strings.isEmpty(currentFeedGroup) and currentFeedGroup != feedGroup.metadata.name) or
-                (!#strings.isEmpty(currentFeedLink) and !#lists.contains(feedGroup.links.![metadata.name], currentFeedLink))}">
-              <option th:each="feedLink : ${feedGroup.links}"
-                th:value="${feedLink.metadata.name}"
-                th:data-feed-option-group="${feedGroup.metadata.name}"
-                th:hidden="${otherGroup}" th:disabled="${otherGroup}"
-                th:selected="${currentFeedLink == feedLink.metadata.name}"
-                th:title="${feedLink.spec.displayName}"><span th:text="${feedLink.spec.displayName}">站点</span></option>
+            <th:block th:if="${!#strings.isEmpty(currentFeedLink)}">
+              <th:block th:each="feedGroup : ${linkFeedGroups}"
+                th:with="selectedSource=${feedGroup.links == null ? null : feedGroup.links.^[metadata.name == #vars.currentFeedLink]}">
+                <option th:if="${selectedSource != null}" th:value="${selectedSource.metadata.name}" selected
+                  th:title="${selectedSource.spec.displayName}"><span th:text="${selectedSource.spec.displayName}">站点</span></option>
+              </th:block>
             </th:block>
           </select>
         </div>

@@ -1,0 +1,13 @@
+<header xmlns:th="https://www.thymeleaf.org" th:fragment="heading(headingId, title, subtitle, icon, href, actionLabel)"
+  class="sky-home-module-heading flex items-center justify-between gap-3">
+  <div class="flex min-w-0 items-center gap-2.5">
+    <span th:class="${icon} + ' sky-home-module-icon shrink-0 text-primary'" aria-hidden="true"></span>
+    <div class="min-w-0">
+      <h2 th:id="${headingId}" class="text-lg font-semibold tracking-tight text-base-content wrap-anywhere" th:text="${title}"></h2>
+      <p th:if="${!#strings.isEmpty(subtitle)}" class="mt-0.5 text-xs text-base-content/70 wrap-anywhere" th:text="${subtitle}"></p>
+    </div>
+  </div>
+  <a th:href="${href}" th:aria-label="${actionLabel}" th:title="${actionLabel}" class="sky-quiet-action sky-quiet-action--forward">
+    <span class="icon-[heroicons--arrow-right] size-4" aria-hidden="true"></span>
+  </a>
+</header>

@@ -13,6 +13,7 @@
 | `pnpm format:check` | Prettier 格式检查 |
 | `pnpm build-only` | 类型检查、契约与属性测试、构建前后台产物 |
 | `pnpm build` | 完整构建、打包 `dist/*.zip` 并校验归档 |
+| `pnpm verify:browser` | 使用 Chromium 和 WebKit 检查构建后的交互、请求次数和离页清理，首次运行见[安装说明](../../../scripts/README.md#浏览器回归) |
 | `pnpm verify:plugins` | 本地 Halo 核心插件页只读冒烟 |
 | `pnpm verify:plugins:deep` | 完整插件页与公开 API 深度冒烟 |
 | `pnpm verify:plugin-versions` | 对比站点已装插件版本与契约基线（支持 `--strict` / `--json`） |
@@ -93,6 +94,6 @@ node scripts/verify-plugin-pages.mjs --cache-fresh-since=2026-12-08T00:00:00Z
 ## 发版前检查
 
 1. 新增 `docs/releases/v<version>.md` 并更新文档发布入口；同步 `package.json` 与 `theme.yaml` 版本，清理旧 `-csN` 分包。
-2. 执行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm format:check`、`pnpm audit` 与 `pnpm build`，确认 `dist/theme-sky-blog-1-<version>.zip` 校验通过且工作区无未提交构建产物。
+2. 执行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm format:check`、`pnpm audit`、`pnpm build` 和 `pnpm verify:browser`，确认 `dist/theme-sky-blog-1-<version>.zip` 校验通过且工作区无未提交构建产物。
 3. 提交并推送 `main` 与附注标签 `v<version>`，等待 **Quality Gate**（`.github/workflows/ci.yaml`）通过。
 4. 发布同名 GitHub Release，触发 **CD**（`.github/workflows/cd.yaml`）通过官方 `halo-sigs/reusable-workflows/app-store-release-action@v5.0.1` 自动构建上传 ZIP、同步 Halo 应用市场（`app-squauk4h`）并把仓库 `README.md` 同步至应用介绍（需 `HALO_PAT` 具备 `app-store-developer-sync-github-readme-role` 权限）；若市场接口遇临时错误（如 `522`），可在同一 CD 运行点击 **Re-run failed jobs** 自动续传恢复。

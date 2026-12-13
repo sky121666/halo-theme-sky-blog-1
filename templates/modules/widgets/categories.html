@@ -11,16 +11,10 @@
   th:with="categories = ${categoryFinder.listAsTree()}">
 
   <!--/* 标题栏 */-->
-  <div class="flex items-center gap-3 mb-5">
-    <div
-      class="w-9 h-9 rounded-xl bg-gradient-to-br from-secondary/20 to-secondary/10 flex items-center justify-center">
-      <span class="icon-[heroicons--folder] w-5 h-5 text-secondary"></span>
-    </div>
-    <div>
-      <h3 class="font-bold text-base-content text-base leading-normal">分类目录</h3>
-      <p class="text-xs text-base-content/70 font-medium mt-0.5">Explore Topics</p>
-    </div>
-  </div>
+  <header class="mb-3 flex items-center gap-2">
+    <span class="icon-[heroicons--folder] size-4 shrink-0 text-primary" aria-hidden="true"></span>
+    <h3 class="text-sm font-semibold">分类目录</h3>
+  </header>
 
   <!--/* 分类列表 */-->
   <div class="space-y-1">

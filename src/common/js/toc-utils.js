@@ -143,24 +143,45 @@ function bindTocHighlight(nav) {
   let current = nav.querySelector('.toc-link.active');
   return (id, opening = false) => {
     const next = links.get(id);
-    if (current && current !== next) {
-      current.classList.remove('active');
-      current.removeAttribute('aria-current');
+    if (current !== next) {
+      current?.classList.remove('active');
+      current?.removeAttribute('aria-current');
+      current = next;
+      current?.classList.add('active');
+      current?.setAttribute('aria-current', 'location');
+    } else if (!opening) {
+      return;
     }
-    current = next;
-    if (!current) return;
-    current.classList.add('active');
-    current.setAttribute('aria-current', 'location');
-    if (opening || !nav.closest('[inert]')) {
+    if (current && (opening || !nav.closest('[inert]'))) {
       revealTocLink(nav.parentElement, current, opening ? 'instant' : 'smooth');
     }
   };
 }
 
+function headingInset(nav) {
+  return Math.max(80, Math.ceil(nav?.getBoundingClientRect().bottom ?? 0) + 16);
+}
+
+// WebKit 可能在抽屉交还焦点后用滚动锚定打断第一帧。仅在本次跳转期间暂停，
+// 不重试滚动，读者随时可以手动中断。
+let endDrawerJump;
+function beginDrawerJump() {
+  document.documentElement.classList.add('sky-toc-jumping');
+  const finish = () => {
+    clearTimeout(fallback);
+    document.removeEventListener('scrollend', finish);
+    document.documentElement.classList.remove('sky-toc-jumping');
+    endDrawerJump = null;
+  };
+  const fallback = setTimeout(finish, 1500);
+  document.addEventListener('scrollend', finish, { once: true });
+  endDrawerJump = finish;
+}
+
 /**
  * 平滑滚动到指定标题
  * @param {HTMLElement} headingElement - 目标标题元素
- * @param {number} offset - 偏移量（默认 80px，导航栏高度）
+ * @param {number} offset - 最小偏移量，放大字号或导航换行时按实际高度避让
  */
 export function smoothScrollToHeading(headingElement, offset = 80, { updateHash = true, behavior = 'smooth', focus = false } = {}) {
   if (!headingElement || !headingElement.isConnected) return;
@@ -172,16 +193,17 @@ export function smoothScrollToHeading(headingElement, offset = 80, { updateHash 
     const nextUrl = url.pathname + url.search + url.hash;
     window.history.replaceState({ ...window.history.state, url: nextUrl }, '', nextUrl);
   }
-  const targetPosition = Math.max(0, headingDocumentTop(headingElement) - offset);
+  const inset = headingInset(document.querySelector('.nav-wrapper .navbar'));
+  const targetPosition = Math.max(0, headingDocumentTop(headingElement) - Math.max(offset, inset));
+  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : behavior;
+  endDrawerJump?.();
   if (focus) {
     if (!headingElement.hasAttribute('tabindex')) headingElement.tabIndex = -1;
     headingElement.focus({ preventScroll: true });
+    if (motion === 'smooth' && Math.abs(targetPosition - window.scrollY) > 1) beginDrawerJump();
   }
 
-  window.scrollTo({
-    top: targetPosition,
-    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : behavior,
-  });
+  window.scrollTo({ top: targetPosition, behavior: motion });
 }
 
 /**
@@ -221,7 +243,7 @@ function headingDocumentTop(element) {
 }
 
 /** Use the last heading above the reading line, including jumps into long sections. */
-function readingHeadingId(headings) {
+function readingHeadingId(headings, readingLine) {
   const scrollY = window.scrollY;
   if (scrollY > 0 && scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
     return headings[headings.length - 1].id;
@@ -230,7 +252,7 @@ function readingHeadingId(headings) {
   let end = headings.length;
   while (start < end) {
     const middle = Math.floor((start + end) / 2);
-    if (headings[middle].getBoundingClientRect().top <= 120) start = middle + 1;
+    if (headings[middle].getBoundingClientRect().top <= readingLine) start = middle + 1;
     else end = middle;
   }
   return headings[Math.max(0, start - 1)].id;
@@ -238,27 +260,59 @@ function readingHeadingId(headings) {
 
 export function watchTocReadingPosition(headings, tocNav, drawerNav, signal) {
   const markSidebar = tocNav && bindTocHighlight(tocNav);
+  const nav = document.querySelector('.nav-wrapper .navbar');
+  const content = headings[0]?.closest('#article-content');
+  let sidebarVisible = Boolean(tocNav?.offsetWidth);
+  let readingLine;
+  let headerChanged = false;
+  const measureHeader = () => {
+    const offset = headingInset(nav);
+    if (readingLine === offset + 40) return;
+    // 原生片段定位可能在首屏资源就绪后重放，必须与目录落点一致。
+    content?.style.setProperty('--sky-heading-inset', `${offset}px`);
+    readingLine = offset + 40;
+  };
+  measureHeader();
   let markDrawer;
-  let currentId;
   let frame = null;
   const update = (opening = false) => {
     if (signal.aborted) return;
-    const id = readingHeadingId(headings);
     if (opening && drawerNav && !markDrawer) markDrawer = bindTocHighlight(drawerNav);
-    if (id !== currentId) markSidebar?.(id);
-    if (opening || id !== currentId) markDrawer?.(id, opening);
-    currentId = id;
+    const showDrawer = markDrawer && (opening || !drawerNav.closest('[inert]'));
+    if (!sidebarVisible && !showDrawer) return;
+    const id = readingHeadingId(headings, readingLine);
+    if (sidebarVisible) markSidebar(id);
+    if (showDrawer) markDrawer(id, opening);
   };
   const schedule = () => {
     if (frame !== null) return;
     frame = requestAnimationFrame(() => {
       frame = null;
+      if (headerChanged) {
+        headerChanged = false;
+        measureHeader();
+      }
       update();
     });
   };
-  window.addEventListener('scroll', schedule, { passive: true, signal });
+  // 抽屉打开时会锁住页面滚动，仅在打开和尺寸改变时同步它。
+  window.addEventListener('scroll', () => {
+    if (sidebarVisible) schedule();
+  }, { passive: true, signal });
   window.addEventListener('resize', schedule, { signal });
+  const navSize = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === nav) headerChanged = true;
+      if (entry.target === tocNav) sidebarVisible = entry.contentRect.width > 0;
+    }
+    schedule();
+  });
+  if (nav) navSize.observe(nav);
+  if (tocNav) navSize.observe(tocNav);
   signal.addEventListener('abort', () => {
+    navSize.disconnect();
+    endDrawerJump?.();
+    content?.style.removeProperty('--sky-heading-inset');
     if (frame !== null) cancelAnimationFrame(frame);
   }, { once: true });
   update();
@@ -270,10 +324,43 @@ export function isPlainTocClick(event) {
     !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-/** Restore fragment destinations after reveal transforms settle (including back/forward). */
-export async function restoreHeadingFragment(content, signal) {
+// Swup 已恢复历史坐标。投票、图片等异步撑高正文时，浏览器的滚动锚定可能再次改变位置。
+function keepReadingPosition(content, signal, top) {
+  if ((!top && !location.hash) || typeof ResizeObserver !== 'function') return;
+  const restore = new AbortController();
+  const stop = () => restore.abort();
+  const { innerWidth, innerHeight } = window;
+  const align = () => {
+    if (restore.signal.aborted || !content.isConnected) return;
+    if (Math.abs(window.scrollY - top) <= 1) return;
+    const target = Math.min(top, document.documentElement.scrollHeight - innerHeight);
+    if (Math.abs(window.scrollY - target) > 1) window.scrollTo({ top: target, behavior: 'instant' });
+  };
+  const observer = new ResizeObserver(align);
+  // WebKit 可能在首次布局后再次定位到旧锚点，即使正文高度没有变化。
+  if (location.hash) document.addEventListener('scroll', align, { passive: true, signal: restore.signal });
+  const timeout = setTimeout(stop, 1000);
+  restore.signal.addEventListener('abort', () => {
+    clearTimeout(timeout);
+    observer.disconnect();
+  }, { once: true });
+  signal?.addEventListener('abort', stop, { once: true, signal: restore.signal });
+  // 切页时滚动条变化也可能触发 resize，只有视口尺寸真的变化才放弃恢复。
+  window.addEventListener('resize', () => {
+    if (innerWidth !== window.innerWidth || innerHeight !== window.innerHeight) stop();
+  }, { signal: restore.signal });
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'swup:visit:start']) {
+    window.addEventListener(type, stop, { capture: true, passive: true, signal: restore.signal });
+  }
+  observer.observe(content);
+}
+
+/** Restore the reader's saved position first, otherwise follow the requested heading. */
+export async function restoreReadingPosition(content, signal, historyScrollTop) {
+  if (!content || signal?.aborted) return;
+  if (Number.isFinite(historyScrollTop)) return keepReadingPosition(content, signal, historyScrollTop);
   const hash = window.location.hash;
-  if (!content || !hash || signal?.aborted) return;
+  if (!hash) return;
   let id = hash.slice(1);
   try { id = decodeURIComponent(id); } catch { /* A literal percent may be part of the ID. */ }
   const headings = [...content.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')];

@@ -386,7 +386,8 @@ export function initMomentPublishModal() {
     const formData = new FormData();
     formData.append('file', file);
 
-    const merged = combineSignals(signal, uploadSignal);
+    const request = new AbortController();
+    const merged = combineSignals(signal, uploadSignal, request.signal);
     let response;
     let attachment;
     try {
@@ -401,6 +402,8 @@ export function initMomentPublishModal() {
       );
 
       if (!response.ok) {
+        // 错误响应不读取正文，单独终止本文件的请求并释放兼容模式的超时计时器。
+        request.abort();
         if (response.status === 413) {
           throw new Error('文件太大');
         }
@@ -564,11 +567,13 @@ export function initMomentPublishModal() {
       if (signal.aborted || version !== refreshVersion) return;
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
-      const newList = doc.getElementById('moments-list');
+      const listHtml = doc.getElementById('moments-list')?.innerHTML;
+      // 临时文档中的音视频会被 Chromium 的 RemotePlayback 持有。
+      for (const media of doc.querySelectorAll('video, audio')) media.remove();
       const currentList = getElement('moments-list');
 
-      if (newList && currentList) {
-        currentList.innerHTML = newList.innerHTML;
+      if (listHtml !== undefined && currentList) {
+        currentList.innerHTML = listHtml;
         syncPublishControls();
         document.dispatchEvent(new Event('sky:moments-list-refreshed'));
         refreshStatus?.classList.add('hidden');

@@ -383,9 +383,11 @@ export function createLinksApplyController({
       if (state.identifyController === task.controller) {
         if (!signal.aborted && !ownsRequest()) applyIdentificationStatus();
         state.identifyController = null;
-        button.disabled = false;
-        button.setAttribute("aria-busy", "false");
-        if (!signal.aborted) renderApplyCapability();
+        if (!signal.aborted) {
+          button.disabled = false;
+          button.setAttribute("aria-busy", "false");
+          renderApplyCapability();
+        }
       }
     }
   }
@@ -545,8 +547,10 @@ export function createLinksApplyController({
     } finally {
       adminTask.dispose();
       state.applyBusy = false;
-      if (button) button.disabled = false;
-      if (!signal.aborted) renderApplyCapability();
+      if (!signal.aborted) {
+        if (button) button.disabled = false;
+        renderApplyCapability();
+      }
     }
   }
 

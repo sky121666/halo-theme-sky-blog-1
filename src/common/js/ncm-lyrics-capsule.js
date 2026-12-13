@@ -198,6 +198,7 @@ export function ncmLyricsCapsule() {
     },
     selectTab(tab) {
       this.tab = tab; this.volumeOpen = this.volumePeek = false;
+      (tab === "queue" ? this.$refs.queueTab : this.$refs.lyricsTab)?.focus({ preventScroll: true });
       view.stopFollow();
       if (tab === "queue") this.queueRequested = true;
       this.$nextTick(() => {

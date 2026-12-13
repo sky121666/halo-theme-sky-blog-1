@@ -214,6 +214,8 @@ export function mountCatalog({ content, signal }) {
   async function visit(url, { pushState = true, scrollTop = false } = {}) {
     const resultsBox = root.querySelector("[data-shop-results]");
     if (!resultsBox || signal.aborted) return;
+    // 重选已展示的条件时保留结果节点。历史导航、失败重试及请求切换仍需同步结果。
+    if (pushState && !pending && !retry && url.href === location.href) return;
     if (pending?.url.href === url.href && pending.pushState === pushState) return;
     pending?.controller.abort();
     const controller = new AbortController();
@@ -280,6 +282,7 @@ export function mountCatalog({ content, signal }) {
       if (feedback) feedback.hidden = false;
       if (feedbackText) feedbackText.textContent = "暂时无法更新商品，下面仍显示上一次的结果。";
       retry = () => void visit(url, { pushState, scrollTop });
+      if (retryFocused && document.activeElement === document.body) retryButton.focus({ preventScroll: true });
     } finally {
       if (pending === request) {
         pending = null;
@@ -367,11 +370,18 @@ export function mountCatalog({ content, signal }) {
       clear?.toggleAttribute("hidden", !search.value);
       if (!composing && !event.isComposing) schedule();
     }, { signal });
-    clear?.addEventListener("click", () => {
+    function clearSearch() {
       search.value = "";
-      clear.hidden = true;
+      clear?.toggleAttribute("hidden", true);
       search.focus();
       applyFilters({ keyword: "" });
+    }
+    clear?.addEventListener("click", clearSearch, { signal });
+    search.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || composing || event.isComposing || !search.value) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      clearSearch();
     }, { signal });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "/" || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -486,9 +496,11 @@ function mountSort(root, signal, submit) {
     }
   }, { signal });
 
-  document.addEventListener("click", (event) => {
+  function closeOutside(event) {
     if (open && !wrap.contains(event.target)) setOpen(false);
-  }, { signal });
+  }
+  document.addEventListener("click", closeOutside, { signal });
+  document.addEventListener("focusin", closeOutside, { signal });
   signal.addEventListener("abort", () => menu.setAttribute("hidden", ""), { once: true });
 
   return { syncValue: syncSelectedState };
@@ -615,10 +627,26 @@ function mountView(root, signal, reduced, initialMode, onModeChange) {
 
   mountTabIndicator(seg, signal);
 
+  const moves = new Set();
+  let frame = 0;
+  function stopMoves() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const move of moves) move.cancel();
+    moves.clear();
+  }
+  reduced.addEventListener("change", stopMoves, { signal });
+  signal.addEventListener("abort", stopMoves, { once: true });
+
   function apply(mode, animate) {
     const grid = root.querySelector("[data-shop-grid]");
-    const cards = animate && grid && !reduced.matches ? [...grid.querySelectorAll(".sky-shop-card")] : [];
-    const before = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
+    // 同帧切换共享最初的位置。反向时先取当前画面，再取消旧位移以测量新布局。
+    const cards = animate && !frame && grid && !reduced.matches ? [...grid.querySelectorAll(".sky-shop-card")] : [];
+    const before = cards.map((card) => ({
+      rect: card.getBoundingClientRect(),
+      opacity: moves.size ? getComputedStyle(card).opacity : 0.92,
+    }));
+    if (moves.size) stopMoves();
 
     root.dataset.shopViewMode = mode;
     onModeChange(mode);
@@ -626,19 +654,24 @@ function mountView(root, signal, reduced, initialMode, onModeChange) {
       button.setAttribute("aria-pressed", String(button.dataset.shopView === mode));
     }
 
-    if (!before.size) return;
-    requestAnimationFrame(() => {
-      for (const card of cards) {
-        const previous = before.get(card);
-        const next = card.getBoundingClientRect();
-        if (!previous || !next.width) continue;
+    if (!before.length) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (reduced.matches || !grid.isConnected) return;
+      const after = cards.map((card) => card.getBoundingClientRect());
+      for (const [index, card] of cards.entries()) {
+        const { rect: previous, opacity } = before[index];
+        const next = after[index];
+        if (!next.width) continue;
         const dx = previous.left - next.left;
         const dy = previous.top - next.top;
         if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) continue;
-        card.animate(
-          [{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0.92 }, { transform: "translate(0, 0)", opacity: 1 }],
+        const move = card.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)`, opacity }, { transform: "translate(0, 0)", opacity: 1 }],
           { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
         );
+        moves.add(move);
+        move.onfinish = move.oncancel = () => moves.delete(move);
       }
     });
   }

@@ -35,9 +35,13 @@
       <figure class="relative w-full aspect-video overflow-hidden">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|"
           class="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary">
-          <img th:src="${coverUrl}" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
+          <img th:src="${coverUrl}" data-sky-img-fallback="next" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
             sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div hidden aria-hidden="true"
+            class="grid h-full w-full place-items-center bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15">
+            <span class="icon-[heroicons--photo] w-16 h-16 text-primary/30"></span>
+          </div>
         </a>
 
         <!--/* 置顶/推荐角标 - 渐变风格 */-->

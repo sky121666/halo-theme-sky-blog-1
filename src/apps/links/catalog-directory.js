@@ -1,4 +1,5 @@
 import { accessIndicators, unknownAccessIndicator } from "./access-state.js";
+import { icon } from "./format.js";
 
 function searchText(value) {
   return value.normalize("NFKC").toLowerCase();
@@ -110,11 +111,25 @@ export function mountCatalogDirectory(root, links, signal, { onSearch, onStatus,
   function showRows(container, sites, showHost = false) {
     if (container.children.length !== sites.length ||
         sites.some(({ link }, i) => container.children[i].dataset.linkIndexEntry !== link.key)) {
-      container.replaceChildren(...sites.map(createSite));
+      // 搜索收窄或放宽时保留仍命中的站点和图标。整页换批仍一次替换。
+      const current = Array.from(container.children);
+      const byKey = new Map(current.map((row) => [row.dataset.linkIndexEntry, row]));
+      const next = sites.map((entry) => byKey.get(entry.link.key) ?? createSite(entry));
+      if (!next.some((row) => row.parentElement === container)) {
+        container.replaceChildren(...next);
+      } else {
+        const keep = new Set(next);
+        for (const row of current) if (!keep.has(row)) row.remove();
+        for (const [i, row] of next.entries()) {
+          const before = container.children[i];
+          if (before !== row) container.insertBefore(row, before ?? null);
+        }
+      }
     }
     for (const [i, { host }] of sites.entries()) {
       const meta = container.children[i].querySelector("[data-link-index-meta]");
-      meta.hidden = !showHost || !host;
+      const hidden = !showHost || !host;
+      if (meta.hidden !== hidden) meta.hidden = hidden;
       if (!meta.hidden && meta.textContent !== host) meta.textContent = host;
     }
   }
@@ -127,13 +142,15 @@ export function mountCatalogDirectory(root, links, signal, { onSearch, onStatus,
     pagerKey = key;
     if (pages.hidden) return;
 
-    function pageLink(label, targetPage, rel) {
+    function pageLink(label, targetPage, mark, rel) {
       const anchor = document.createElement("a");
-      anchor.className = "btn btn-ghost btn-sm join-item";
+      anchor.className = "sky-quiet-action";
       anchor.dataset.linkIndexPage = String(targetPage);
       anchor.dataset.noSwup = "";
       anchor.href = toUrl({ ...route, link: null, directoryPage: targetPage > 1 ? targetPage : null });
-      anchor.textContent = label;
+      anchor.title = label;
+      anchor.setAttribute("aria-label", label);
+      anchor.append(icon(mark + " size-4"));
       if (rel) anchor.rel = rel;
       return anchor;
     }
@@ -143,11 +160,11 @@ export function mountCatalogDirectory(root, links, signal, { onSearch, onStatus,
     position.setAttribute("aria-label", `第 ${page} 页，共 ${count} 页`);
     position.textContent = `${page} / ${count}`;
     const controls = [];
-    if (page > 2) controls.push(pageLink("首页", 1));
-    if (page > 1) controls.push(pageLink("上一页", page - 1, "prev"));
+    if (page > 2) controls.push(pageLink("首页", 1, "icon-[heroicons--chevron-double-left]"));
+    if (page > 1) controls.push(pageLink("上一页", page - 1, "icon-[heroicons--chevron-left]", "prev"));
     controls.push(position);
-    if (page < count) controls.push(pageLink("下一页", page + 1, "next"));
-    if (page < count - 1) controls.push(pageLink("末页", count));
+    if (page < count) controls.push(pageLink("下一页", page + 1, "icon-[heroicons--chevron-right]", "next"));
+    if (page < count - 1) controls.push(pageLink("末页", count, "icon-[heroicons--chevron-double-right]"));
     pages.replaceChildren(...controls);
   }
 
@@ -220,13 +237,15 @@ export function mountCatalogDirectory(root, links, signal, { onSearch, onStatus,
         trigger.focus({ preventScroll: true });
       });
     },
-    render(route) {
+    render(route, { searchOnly = false } = {}) {
       const { group, matches, flat, page, count } = pageForRoute(route);
       const groupGrid = Boolean(group && route.directoryView !== "list");
       const q = route.q || "";
       const status = route.directoryStatus || "";
       if (search) {
         if (search.value.trim() !== q) search.value = q;
+        // 连续输入仍无结果时，全局目录的空态和操作没有变化。组内视图链接仍需更新查询词。
+        if (searchOnly && !group && q && !matches.length && !emptySearch.hidden && !clearSearch.hidden) return;
         search.placeholder = group ? "搜索组内站点" : "搜索站点";
         reset.hidden = !q;
       }
@@ -263,6 +282,7 @@ export function mountCatalogDirectory(root, links, signal, { onSearch, onStatus,
         mode.hidden = !group && Boolean(populatedCount < 2 || q);
         mode.dataset.linkIndexView = nextMode;
         mode.href = toUrl({ ...(group ? route : {}), directoryView: listView ? null : "list", link: null });
+        mode.title = label;
         mode.setAttribute("aria-label", label);
         const text = mode.querySelector("[data-link-index-view-label]");
         if (text.textContent !== label) text.textContent = label;

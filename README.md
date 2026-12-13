@@ -13,7 +13,7 @@
 | --- | --- |
 | ![友链目录](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/links-desktop.webp) | ![豆瓣展馆](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/douban-exhibit.webp) |
 
-[v3.0.8 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.8.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
+[v3.0.9 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.9.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
 
 ## 安装
 

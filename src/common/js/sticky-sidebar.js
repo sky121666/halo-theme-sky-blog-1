@@ -1,14 +1,26 @@
+// @ts-check
+
 const DEFAULT_BOTTOM_GAP = 24;
 const EPS = 0.5;
 
+/** @param {number} value */
 function roundHalf(value) {
   return Math.round(value * 2) / 2;
 }
 
+/**
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
+ */
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * @param {CSSStyleDeclaration} sidebarStyle
+ * @param {CSSStyleDeclaration} rootStyle
+ */
 function resolveBaseTop(sidebarStyle, rootStyle) {
   const rootFont = Number.parseFloat(rootStyle.fontSize) || 16;
   const raw = sidebarStyle.getPropertyValue("--sky-sidebar-base-top").trim();
@@ -24,7 +36,29 @@ function resolveBaseTop(sidebarStyle, rootStyle) {
 }
 
 /**
+ * @typedef {{freeOffset: number, prevScrollY: number} & (
+ *   | {mode: "inactive", stickyTop?: null}
+ *   | {mode: "top" | "free", stickyTop: null}
+ *   | {mode: "bottom", stickyTop: number}
+ * )} StickyState
+ *
+ * @typedef {object} StickyMetrics
+ * @property {boolean} enabled
+ * @property {number} viewportHeight
+ * @property {number} sidebarHeight
+ * @property {number} trackTop
+ * @property {number} trackHeight
+ * @property {number} topGap
+ * @property {number} [bottomGap]
+ * @property {number} scrollY
+ * @property {boolean} [forceReset]
+ */
+
+/**
  * Compute the next bidirectional sticky sidebar state from layout metrics.
+ * @param {StickyState} state
+ * @param {StickyMetrics} metrics
+ * @returns {StickyState & {stickyTop: number | null}}
  */
 export function stepStickySidebar(state, metrics) {
   const {
@@ -80,13 +114,18 @@ export function stepStickySidebar(state, metrics) {
 
 /**
  * Mount bidirectional sticky behavior for a shared sidebar rail and clean up on abort.
+ * @param {HTMLElement} sidebar
+ * @param {AbortSignal} signal
+ * @returns {void}
  */
 export function mountStickySidebar(sidebar, signal) {
   if (!sidebar || signal?.aborted) return;
-  const parent = sidebar.parentElement;
-  const { defaultView: view, documentElement } = sidebar.ownerDocument;
+  // Both references are guarded before any nested function can run.
+  const parent = /** @type {HTMLElement} */ (sidebar.parentElement);
+  const { defaultView: view, documentElement } = /** @type {Document & {defaultView: Window & typeof globalThis}} */ (sidebar.ownerDocument);
   if (!parent || !view?.ResizeObserver) return;
 
+  /** @type {StickyState} */
   let state = { mode: "inactive", freeOffset: 0, prevScrollY: 0 };
   let cached = {
     enabled: false,
@@ -98,11 +137,16 @@ export function mountStickySidebar(sidebar, signal) {
     trackTop: 0,
     trackHeight: 0,
   };
+  /** @type {"bottom" | "free" | null} */
   let appliedMode = null;
+  /** @type {string | null} */
   let appliedTop = null;
+  /** @type {string | null} */
   let appliedOffset = null;
 
+  /** @param {StickyState} next */
   function apply(next) {
+    /** @type {"bottom" | "free" | null} */
     let nextMode = null;
     let nextTop = null;
     let nextOffset = null;
@@ -134,6 +178,7 @@ export function mountStickySidebar(sidebar, signal) {
     }
   }
 
+  /** @param {number} viewportHeight */
   function readClampedScrollY(viewportHeight) {
     const raw = Math.max(0, view.scrollY);
     const maxScroll = Math.max(0, documentElement.scrollHeight - viewportHeight);
@@ -143,10 +188,18 @@ export function mountStickySidebar(sidebar, signal) {
   function sync(forceReset = false) {
     if (signal.aborted) return;
     const sidebarStyle = view.getComputedStyle(sidebar);
+    const enabled = sidebarStyle.display !== "none" && sidebarStyle.getPropertyValue("--sky-sticky-enabled").trim() === "1";
+    if (!enabled) {
+      if (cached.enabled) {
+        cached.enabled = false;
+        state = { mode: "inactive", freeOffset: 0, prevScrollY: 0 };
+        apply(state);
+      }
+      return;
+    }
+
     const parentStyle = view.getComputedStyle(parent);
     const rootStyle = view.getComputedStyle(documentElement);
-
-    const enabled = sidebarStyle.display !== "none" && sidebarStyle.getPropertyValue("--sky-sticky-enabled").trim() === "1";
     const viewportHeight = Math.min(documentElement.clientHeight, view.visualViewport?.height ?? Infinity);
     const sidebarHeight = sidebar.getBoundingClientRect().height;
     const parentRect = parent.getBoundingClientRect();
@@ -204,7 +257,17 @@ export function mountStickySidebar(sidebar, signal) {
     apply(state);
   }
 
-  const sizeObserver = new view.ResizeObserver(() => sync(false));
+  /** @type {number | null} */
+  let resizeFrame = null;
+  const sizeObserver = new view.ResizeObserver(() => {
+    if (resizeFrame !== null) return;
+    if (state.mode !== "free") return sync(false);
+    // 自由移动时改相对偏移会让 WebKit 在同一轮重新计算屏外列表的尺寸。
+    resizeFrame = view.requestAnimationFrame(() => {
+      resizeFrame = null;
+      sync(false);
+    });
+  });
   sizeObserver.observe(sidebar, { box: "border-box" });
   sizeObserver.observe(parent, { box: "border-box" });
   view.addEventListener("scroll", onScroll, { passive: true, signal });
@@ -215,6 +278,7 @@ export function mountStickySidebar(sidebar, signal) {
     "abort",
     () => {
       sizeObserver.disconnect();
+      if (resizeFrame !== null) view.cancelAnimationFrame(resizeFrame);
       sidebar.removeAttribute("data-sticky-mode");
       sidebar.style.removeProperty("--sky-sidebar-top");
       sidebar.style.removeProperty("--sky-sidebar-offset");

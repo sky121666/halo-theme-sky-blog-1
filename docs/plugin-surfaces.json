@@ -1,0 +1,443 @@
+{
+  "bindings": [
+    {
+      "plugin": "PluginLinks",
+      "surface": "友链目录布局、RSS、验证码申请与后台审核、留言和 AI 状态",
+      "interfaces": ["route", "template", "rss-finder", "rest-api", "application-form"],
+      "sources": {
+        "templates/links.html": "modules/links/layout",
+        "src/apps/links/application.js": "LINK_APPLICATION_API",
+        "templates/modules/links/feed.html": "feed"
+      },
+      "checks": ["20261213-source", "20261213-links", "20261213-links-friends"],
+      "checkedDigest": "89fe82275aa4cdb25072b33e4dc4405314787b1facf29721d25701b805bc8b89"
+    },
+    {
+      "plugin": "PluginPhotos",
+      "surface": "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
+      "interfaces": ["route", "template"],
+      "sources": { "templates/photos.html": "modules/photos/layout", "templates/photo.html": "photo" },
+      "checks": ["20261213-source", "20261213-photos", "20261213-photos-detail"],
+      "checkedDigest": "29c43e91052ed1e1b75934882c7fccc3c7f34d98af9ce03afa893130e03bfe0e"
+    },
+    {
+      "plugin": "PluginMoments",
+      "surface": "瞬间列表/详情、媒体与作者降级；前台发布按官方UC权限/审核契约，真实发布待验",
+      "interfaces": ["route", "template", "rest-api"],
+      "sources": {
+        "templates/moments.html": "modules/moments/layout",
+        "src/pages/moments/moment-publish.js": "initMomentPublishModal"
+      },
+      "checks": ["20261213-source", "20261213-moments", "20261213-moments-detail"],
+      "checkedDigest": "3af90728494971d2a9720f66257682f39068066cccb0ba61957468b38acc0391"
+    },
+    {
+      "plugin": "seo-tools",
+      "surface": "Head 单一所有权、canonical、社交元数据、结构化数据和主题 SSR 降级",
+      "interfaces": ["custom:head-ownership"],
+      "sources": { "templates/modules/seo-head.html": "canonical" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "2a2732b507aba3d623880a3b8819d1fa465c9b442da960c5791849a5980567e1"
+    },
+    {
+      "plugin": "PluginFeed",
+      "surface": "Head 中的 RSS 自动发现链接与 /feed.xml 路由",
+      "interfaces": ["route", "rss-feed"],
+      "sources": { "templates/modules/seo-head.html": "feed.xml" },
+      "checks": ["20261213-source", "20261213-rss"],
+      "checkedDigest": "b00b62f0383a0efb7451b964575583d408287cd74278c6cca396c9dccc58eb51"
+    },
+    {
+      "plugin": "plugin-docsme",
+      "surface": "文档中心、目录、正文、DocTree 评论 subject",
+      "interfaces": ["route", "template", "fragment"],
+      "sources": {
+        "templates/docs.html": "modules/docs-content",
+        "templates/modules/doc-content.html": "halo:comment"
+      },
+      "checks": ["20261213-source", "20261213-docs", "20261213-docs-detail"],
+      "checkedDigest": "0c137cf87b9a3eaa7c5caaba8683927d183a14211f3043a76edb0005661e025f"
+    },
+    {
+      "plugin": "plugin-bilibili-bangumi",
+      "surface": "追番页面和侧边栏卡片",
+      "interfaces": ["route", "template"],
+      "sources": {
+        "templates/bangumis.html": "sidebarRequest",
+        "templates/modules/widgets/bangumi-card.html": "/bangumis"
+      },
+      "checks": ["20261213-source", "20261213-bangumis"],
+      "checkedDigest": "ed685dcf72fde922b42622c14a15137bcb7bddf10a79b28dc0a06be8993a23f4"
+    },
+    {
+      "plugin": "steam",
+      "surface": "Steam 页面、侧边栏可用性门控、空封面和下架状态",
+      "interfaces": ["route", "template", "rest-api"],
+      "sources": { "templates/steam.html": "modules/steam/layout", "src/pages/steam/steam.js": "steam" },
+      "checks": ["20261213-source", "20261213-steam"],
+      "checkedDigest": "7244aef622d5400ec803347980441b6e90ecdbf884e2ed3bbade5503f30214cb"
+    },
+    {
+      "plugin": "equipment",
+      "surface": "装备官方分组/分页路由与展示；不提供无官方主体的装备评论",
+      "interfaces": ["route", "template"],
+      "sources": { "templates/equipments.html": "modules/equipments/layout" },
+      "checks": ["20261213-source", "20261213-equipments"],
+      "checkedDigest": "1626c14da015ddeff447505f4178288d2ca210540c59bb688cdf90809d2d61d0"
+    },
+    {
+      "plugin": "plugin-douban",
+      "surface": "豆瓣扁平 DTO 与旧格式兼容、海报网格、类型/题材筛选及历史恢复",
+      "interfaces": ["route", "template", "rest-api"],
+      "sources": {
+        "templates/douban.html": "modules/douban/layout",
+        "src/apps/douban/model.js": "normalizeDoubanItem"
+      },
+      "checks": ["20261213-source", "20261213-douban"],
+      "checkedDigest": "2414c7b37754ab9e322ab2d6f5d5dc629364561fa9187cdbcdd0d20b67d6052e"
+    },
+    {
+      "plugin": "PluginSearchWidget",
+      "surface": "导航搜索入口",
+      "interfaces": ["availability-guard", "js-api"],
+      "sources": {
+        "templates/modules/nav.html": "data-sky-action=\"open-search\"",
+        "src/common/main.ts": "SearchWidget?.open?.()"
+      },
+      "checks": ["20261213-source", "20261213-search"],
+      "checkedDigest": "4869f43748d422347b87d6c8a3f19a19973e1667999594c51ea0368e79ab0bfc"
+    },
+    {
+      "plugin": "PluginCommentWidget",
+      "surface": "halo:comment 宿主、3.4 公开配色变量、懒挂载与评论主体；发布和私密回复未验",
+      "interfaces": ["template-tag", "css-vars"],
+      "sources": {
+        "templates/modules/post/article-footer.html": "halo:comment",
+        "templates/modules/doc-content.html": "halo:comment",
+        "src/common/css/base.css": "--halo-cw-primary-1-color"
+      },
+      "checks": ["20261213-source", "20261213-moments-detail", "20261213-docs-detail", "20261213-post-comment"],
+      "checkedDigest": "859ce91e796b5dfafad0cdfc2b1162105fc30b865e1a8a618e5ee457a214e334"
+    },
+    {
+      "plugin": "shiki",
+      "surface": "文章与文档高亮、原生代码换行、明暗及 PJAX 归一化",
+      "interfaces": ["code-dom", "script-injection"],
+      "sources": { "src/common/js/plugin-page.js": "shiki-code" },
+      "checks": ["20261213-source", "20261213-shiki"],
+      "checkedDigest": "c6ec04b5284bfc7e9ee00aa4cdc440e645767ee1ece8a90de89123047efa40f5"
+    },
+    {
+      "plugin": "PluginLightGallery",
+      "surface": "文章、图库、瞬间和文档图片灯箱",
+      "interfaces": ["dom-selector", "script-injection"],
+      "sources": {
+        "src/common/js/plugin-page.js": "lightGallery(node",
+        "src/pages/photos/photos.js": "ensureLightGalleryImageContract"
+      },
+      "checks": ["20261213-source"],
+      "checkedDigest": "6c48aba6e113d3fb63ae0e9608a48c6567773cef929f710456c0783ffe602206"
+    },
+    {
+      "plugin": "auth-passkey",
+      "surface": "登录页原页 Passkey 入口、pill-items 和登录上下文；真实 WebAuthn 待验",
+      "interfaces": ["login-template", "auth-flow"],
+      "sources": { "templates/gateway_fragments/login.html": "class=\"halo-form" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "ee8b9746afb5aadb0d48bdd9708976051d96da1104c9f34d6266f00f55a97470"
+    },
+    {
+      "plugin": "online",
+      "surface": "在线统计侧边栏小工具和 PJAX 请求取消",
+      "interfaces": ["rest-api"],
+      "sources": {
+        "templates/modules/widgets/online-stats.html": "online-stats",
+        "src/common/js/online-stats.js": "/v1alpha1/stats"
+      },
+      "checks": ["20261213-source"],
+      "checkedDigest": "064516e8c38c215a814267523708d30a4233cb648cac17e3ad9eeda267e23aaa"
+    },
+    {
+      "plugin": "vote",
+      "surface": "文章和页面内投票块的主题配色",
+      "interfaces": ["custom:css-vars"],
+      "sources": { "src/static/css/article-content.css": "--vote-text-title-color" },
+      "checks": ["20261213-source", "20261213-vote"],
+      "checkedDigest": "09ff1182e44edc0a5ddef0cdf501607927a5e863ed1bed2e42a5a0b0e307ae9d"
+    },
+    {
+      "plugin": "text-diagram",
+      "surface": "文章和文档内 Mermaid/PlantUML 文本绘图及暗色模式",
+      "interfaces": ["dom-selector", "script-injection", "color-scheme"],
+      "sources": {
+        "src/static/css/article-content.css": "text-diagram",
+        "src/static/js/article-content.js": "mermaid"
+      },
+      "checks": ["20261213-source"],
+      "checkedDigest": "360c85fe863ac83452edfd93d11933d95b26afe6bbf674c7f43142df17684fa0"
+    },
+    {
+      "plugin": "PluginContactForm",
+      "surface": "form-name 正文宿主、Shadow DOM、embed 按需加载及 Swup 离页清理；提交/上传待验",
+      "interfaces": ["custom:embed", "custom:lifecycle"],
+      "sources": { "src/common/js/plugin-page.js": "contact-form", "src/common/css/base.css": "contact-form" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "f3f0d1c373ff6d8c1ccd83c172bd8efd790ac32731e6eb898e538048b34032d7"
+    },
+    {
+      "plugin": "ai-assistant",
+      "surface": "真实文章自动注入摘要宿主、既有一致快照读取、打字效果、颜色变量及 Swup 离页清理",
+      "interfaces": ["custom:summary", "custom:lifecycle"],
+      "sources": { "src/common/js/plugin-page.js": "ai-assistant" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "bb6df38010edbde636d1c442b421ec54ae8e70920675ec7769775f04f4ebc8b5"
+    },
+    {
+      "plugin": "editor-hyperlink-card",
+      "surface": "正文块级与行内超链接卡片的宿主布局、暗色和 PJAX 资源生命周期",
+      "interfaces": ["script-injection", "color-scheme"],
+      "sources": {
+        "src/common/js/plugin-page.js": "hyperlink-card",
+        "src/static/css/article-content.css": "hyperlink-card"
+      },
+      "checks": ["20261213-source", "20261213-hyperlink"],
+      "checkedDigest": "db7e482391944ab8d4e346d7916c20837a111c6cae1da1fd9dcf9da5b558b19d"
+    },
+    {
+      "plugin": "plugin-katex",
+      "surface": "正文行内/块级数学公式与 PJAX 重执行",
+      "interfaces": ["dom-selector", "script-injection"],
+      "sources": { "src/static/css/article-content.css": ".katex", "src/pages/doc/math.js": "/plugins/plugin-katex/" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "a5ffbcfe14c870aec9ffd0bca1b7eb4d22d4eb25bccc9ea164d41b6645438a60"
+    },
+    {
+      "plugin": "lottery",
+      "surface": "正文抽奖卡片宿主布局",
+      "interfaces": ["custom:card-layout"],
+      "sources": { "src/static/css/article-content.css": "lottery-card" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "e1a64b50f36f176e91340ef4f91fcae66590771bd6da17ee6b9894ae1defb634"
+    },
+    {
+      "plugin": "restricted-reading",
+      "surface": "文章/单页受限宿主、answer 弹窗暗色与 Swup 离页关闭清理；mp/pay 和解锁流程未验",
+      "interfaces": ["custom:answer-dialog"],
+      "sources": { "src/common/js/plugin-page.js": "restricted-reading" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "d103659f6b985394bcf96069e999d418286e81a82be3a501afacbc006eb12681"
+    },
+    {
+      "plugin": "dishes",
+      "surface": "独立 /dishes SPA 路由的 PJAX 绕过",
+      "interfaces": ["custom:full-navigation"],
+      "sources": { "src/common/js/navigation-policy.js": "/dishes" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "eefed190b37382753af3be57b6b2d5a06aa6e90f754162b2625359d50ee602a1"
+    },
+    {
+      "plugin": "schedule-calendar",
+      "surface": "独立 /schedule-calendar 路由的 PJAX 绕过",
+      "interfaces": ["custom:full-navigation"],
+      "sources": { "src/common/js/navigation-policy.js": "/schedule-calendar" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "ebbf50e60a6b4f414948710737fff3757d7a0fff6791fbc50f033a6fdaeee911"
+    },
+    {
+      "plugin": "maintenance",
+      "surface": "独立维护页的主题模板、标题、富文本说明和返回入口",
+      "interfaces": ["custom:template"],
+      "sources": { "templates/maintenance.html": "maintenance-page" },
+      "checks": ["20261213-source"],
+      "checkedDigest": "920cf4fc46f54024d81c62034c9007797ecf8eb2b212918df1e7f6f6d8804be9"
+    },
+    {
+      "plugin": "plugin-ncm",
+      "surface": "双代文章音乐卡片与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
+      "interfaces": ["script-injection", "js-api", "css-vars"],
+      "sources": {
+        "src/common/js/plugin-page.js": "data-ncm-card-js",
+        "src/common/js/ncm-theme-player.js": "ncm:theme-player-ready",
+        "src/static/css/ncm-capsule.css": "ncm"
+      },
+      "checks": ["20261213-source", "20261213-ncm-fixture", "20261213-music-resource"],
+      "checkedDigest": "e00e5068b623d42ca51f4299347111a4a714abd3157ab1ee1bf33dffc0a034f5"
+    }
+  ],
+  "checks": {
+    "20261213-source": {
+      "date": "2026-12-13",
+      "kind": "static",
+      "result": "passed",
+      "scope": "当前清单 28 项逐项定位实现",
+      "evidence": "只读核对插件标识、接口集及 sources 中每个文件的字面锚点，按场景绑定 SHA-256。",
+      "exclusions": "不推断行为、真实启用状态或接口全覆盖。"
+    },
+    "20261213-ncm-fixture": {
+      "date": "2026-12-13",
+      "kind": "fixture",
+      "result": "passed",
+      "scope": "两代卡片属性和播放器选项",
+      "evidence": "node --test scripts/verify-ncm-navigation.test.mjs，1 项通过。",
+      "exclusions": "未验证真实曲目、登录或受限内容。"
+    },
+    "20261213-links": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /links",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=links。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-links-friends": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /links?view=friends",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=links。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-photos": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /photos",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=photos。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-moments": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /moments",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=moments。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-docs": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /docs",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=doc。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-bangumis": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /bangumis",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=bangumi。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。另观察到 page=abc 返回 200，非法参数的具体适用范围与运行版本待核对。"
+    },
+    "20261213-douban": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /douban",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=douban。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-steam": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /steam",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=steam。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-equipments": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览 /equipments",
+      "evidence": "GET 200，标题非空，资源归属本主题，data-page=equipment。",
+      "exclusions": "仅服务端入口，未覆盖交互、分页、权限或写入。"
+    },
+    "20261213-photos-detail": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览，从 /photos 提取首个实体链接",
+      "evidence": "详情 GET 200、标题非空、页面标识和主题正确。",
+      "exclusions": "未验证翻页、授权访问或互动。"
+    },
+    "20261213-moments-detail": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览，从 /moments 提取首个实体链接",
+      "evidence": "详情 GET 200、标题非空、页面标识和主题正确。响应中存在 Moment 主体。",
+      "exclusions": "未验证翻页、授权访问或互动。"
+    },
+    "20261213-docs-detail": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo 2.27.4 匿名预览，从 /docs 提取首个实体链接",
+      "evidence": "详情 GET 200、标题非空、页面标识和主题正确。响应中存在 DocTree 主体。",
+      "exclusions": "未验证翻页、授权访问或互动。"
+    },
+    "20261213-rss": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "普通文章 RSS 发现",
+      "evidence": "Chromium 在 /archives/editor-feature-demo 检出 1 个 application/rss+xml 链接。",
+      "exclusions": "未验证订阅内容与更新。"
+    },
+    "20261213-hyperlink": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "文章内自定义元素加载",
+      "evidence": "Chromium 在 /archives/editor-feature-demo 确认 hyperlink-card 及 hyperlink-inline-card 存在且注册成功。",
+      "exclusions": "未验证链接跳转、写入、投票或计数更新。",
+      "assetVersion": "1.9.2"
+    },
+    "20261213-vote": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "文章内自定义元素加载",
+      "evidence": "Chromium 在 /archives/editor-feature-demo 确认 vote-block 存在且注册成功。",
+      "exclusions": "未验证链接跳转、写入、投票或计数更新。",
+      "assetVersion": "1.1.3"
+    },
+    "20261213-search": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "/archives/editor-feature-demo 搜索入口、弹层关闭与焦点恢复",
+      "evidence": "本地 Halo 2.27.4，Chromium 1440×1000，匿名 preview-theme，入口 js/main.js SHA-256 1870949ee7d4f1363fc16b3aefba72fb5c84d44e1632b6ad7af7504eeca7f44d 与本地已生成资源相同。弹层打开，水平位移 0 px。Escape 与单击 .modal__layer 均关闭，焦点回到入口。",
+      "exclusions": "本轮限制同源只读，阻断统计 POST 产生 halo-tracker.js 的 Failed to fetch，未证明整包或全部源码与构建相同。未提交搜索或验证结果权限。",
+      "assetVersion": "1.8.0"
+    },
+    "20261213-post-comment": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "/archives/editor-feature-demo 普通文章 Post 评论挂载",
+      "evidence": "本地 Halo 2.27.4，Chromium 1440×1000，匿名 preview-theme，入口 js/main.js SHA-256 1870949ee7d4f1363fc16b3aefba72fb5c84d44e1632b6ad7af7504eeca7f44d 与本地已生成资源相同。滚动到评论区后 comment-widget 的 Shadow DOM 非空，主体为 Post。",
+      "exclusions": "本轮限制同源只读，阻断统计 POST 产生 halo-tracker.js 的 Failed to fetch，未证明整包或全部源码与构建相同。不含 SinglePage、评论发布、私密回复及管理操作。",
+      "assetVersion": "3.5.1"
+    },
+    "20261213-shiki": {
+      "date": "2026-12-13",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "/archives/FLQkQJLg 代码文章冷加载",
+      "evidence": "本地 Halo 2.27.4，Chromium 1440×1000，匿名 preview-theme，入口 js/main.js SHA-256 1870949ee7d4f1363fc16b3aefba72fb5c84d44e1632b6ad7af7504eeca7f44d 与本地已生成资源相同。3 个 shiki-code 均显示。检查嵌套 shiki-code-mac-variant 的 Shadow DOM，分别检出 76、108、418 个着色或行节点。",
+      "exclusions": "本轮限制同源只读，阻断统计 POST 产生 halo-tracker.js 的 Failed to fetch，未证明整包或全部源码与构建相同。首层 Shadow DOM 不是代码内容层。未验切页、亮暗切换、语言排除项。",
+      "assetVersion": "1.5.2"
+    },
+    "20261213-music-resource": {
+      "date": "2026-12-13",
+      "kind": "render",
+      "result": "passed",
+      "scope": "仅核对页面音乐资源版本",
+      "evidence": "本地 Halo 2.27.4，Chromium 1440×1000，匿名 preview-theme，入口 js/main.js SHA-256 1870949ee7d4f1363fc16b3aefba72fb5c84d44e1632b6ad7af7504eeca7f44d 与本地已生成资源相同。两篇文章都引用 plugin-ncm 资源，版本参数为 1.0.4，高于已知共享基线 1.0.2。",
+      "exclusions": "仅资源标识，不能推断实际安装版本、卡片接口及续播通过。",
+      "assetVersion": "1.0.4"
+    }
+  }
+}

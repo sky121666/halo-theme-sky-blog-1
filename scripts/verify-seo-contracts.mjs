@@ -209,7 +209,7 @@ function createSourceReader() {
     },
     label: "工作树",
     read(file) {
-      return fs.readFileSync(path.join(rootDir, file), "utf8");
+      return fs.readFileSync(path.join(rootDir, file));
     },
   };
 }
@@ -281,7 +281,7 @@ function createArchiveReader(requestedPath) {
     read(file) {
       if (cache.has(file)) return cache.get(file);
       if (!entries.has(file)) throw new Error(`归档成员不存在：${file}`);
-      const source = unzip(["-p", archivePath, file]);
+      const source = unzip(["-p", archivePath, file], { encoding: null });
       cache.set(file, source);
       return source;
     },
@@ -316,7 +316,7 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
     "templates/assets/js/main.js",
     "templates/assets/css/main.css",
   ];
-  const buildFiles = [...requiredFiles];
+  if (matchWorktree) requiredFiles.push("annotation-setting.yaml");
   for (const file of requiredFiles) {
     if (!context.has(file)) {
       fail(`主题包缺少关键文件：${file}`);
@@ -326,7 +326,6 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
     if (matchWorktree) fail(`主题包缺少设置扩展清单：${manifest}`);
   } else {
     const packagedManifest = context.read(manifest);
-    buildFiles.push(manifest);
     let provider = null;
     if (packagedManifest !== null) {
       try {
@@ -351,8 +350,6 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
         const entryFile = `${uiDirectory}/${value.slice(2)}`;
         if (!context.has(entryFile)) {
           fail(`${manifest}：声明的 ${key} 文件不存在于主题包内（${entryFile}）`);
-        } else {
-          buildFiles.push(entryFile);
         }
       }
     }
@@ -379,29 +376,26 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
   }
 
   if (matchWorktree) {
-    const walkLocal = (dir) => {
-      const abs = path.join(rootDir, dir);
-      if (!fs.existsSync(abs)) return [];
-      const out = [];
-      for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
-        const relPath = `${dir}/${entry.name}`;
-        if (entry.isDirectory()) out.push(...walkLocal(relPath));
-        else out.push(relPath);
-      }
-      return out;
-    };
+    // 默认打包验收覆盖完整模板、二进制资源和设置扩展。指定历史包时仅检查其内部契约。
     const parityFiles = new Set([
-      ...buildFiles,
-      ...walkLocal("templates/assets/js"),
-      ...walkLocal("templates/assets/css"),
+      ...requiredFiles,
+      ...fs.readdirSync(rootDir).filter((file) => releaseRootFile.test(file)),
+      ...walkDirectory("templates"),
+      ...walkDirectory(uiDirectory),
+      ...walkDirectory("i18n"),
     ]);
+    for (const file of context.files) {
+      if (!parityFiles.has(file)) {
+        fail(`主题包包含当前构建之外的文件：${file}`);
+      }
+    }
     for (const file of parityFiles) {
       if (!context.has(file)) {
         if (!requiredFiles.includes(file)) fail(`主题包缺少当前构建资产：${file}`);
         continue;
       }
-      const packaged = context.read(file);
-      if (packaged !== null && packaged !== fs.readFileSync(path.join(rootDir, file), "utf8")) {
+      const packaged = context.readBytes(file);
+      if (packaged !== null && !packaged.equals(fs.readFileSync(path.join(rootDir, file)))) {
         fail(`主题包资源与当前构建不一致：${file}`);
       }
     }
@@ -409,31 +403,28 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
 }
 
 function createContext(reader) {
-  const cache = new Map();
+  function readBytes(file) {
+    if (!reader.has(file)) {
+      fail(`文件不存在：${file}`);
+      return null;
+    }
+    try {
+      return reader.read(file);
+    } catch (error) {
+      fail(`无法读取 ${file}：${error.message}`);
+      return null;
+    }
+  }
 
+  const cache = new Map();
   return {
     files: reader.files,
     label: reader.label,
-    has(file) {
-      return reader.has(file);
-    },
+    has: reader.has,
+    readBytes,
     read(file) {
-      if (cache.has(file)) return cache.get(file);
-      if (!reader.has(file)) {
-        fail(`文件不存在：${file}`);
-        cache.set(file, null);
-        return null;
-      }
-
-      try {
-        const source = reader.read(file);
-        cache.set(file, source);
-        return source;
-      } catch (error) {
-        fail(`无法读取 ${file}：${error.message}`);
-        cache.set(file, null);
-        return null;
-      }
+      if (!cache.has(file)) cache.set(file, readBytes(file)?.toString("utf8") ?? null);
+      return cache.get(file);
     },
   };
 }

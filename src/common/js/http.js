@@ -1,11 +1,21 @@
+// @ts-check
+
 /**
  * Shared abort-aware HTTP timeout and signal-composition helpers for theme & plugin adapters.
  * Keeps caller AbortSignal (e.g. Swup page signal) active through response body consumption,
  * avoids allocating wasted native timeout timers on partial-support runtimes, and normalizes
  * Chrome 116-123 timeout AbortErrors to TimeoutError when the caller did not abort.
  */
+/** @typedef {AbortSignal | null | undefined} OptionalSignal */
+/** @typedef {{name?: unknown} | null | undefined} NamedError */
+
+/** @type {readonly ("text" | "json" | "arrayBuffer" | "blob" | "bytes")[]} */
 const BODY_METHODS = ["text", "json", "arrayBuffer", "blob", "bytes"];
 
+/**
+ * @param {number} timeoutMs
+ * @param {unknown} [cause]
+ */
 function createTimeoutError(timeoutMs, cause) {
   const error =
     cause !== undefined
@@ -15,14 +25,19 @@ function createTimeoutError(timeoutMs, cause) {
   return error;
 }
 
+/**
+ * @param {...OptionalSignal} signals
+ * @returns {{signal: AbortSignal | undefined, clear: () => void}}
+ */
 export function combineSignals(...signals) {
-  const active = signals.filter(Boolean);
+  const active = /** @type {AbortSignal[]} */ (signals.filter(Boolean));
   if (active.length === 0) return { signal: undefined, clear() {} };
   if (active.length === 1) return { signal: active[0], clear() {} };
   if (typeof AbortSignal !== "undefined" && typeof AbortSignal.any === "function") {
     return { signal: AbortSignal.any(active), clear() {} };
   }
   const controller = new AbortController();
+  /** @type {Array<[AbortSignal, () => void]>} */
   const listeners = [];
   const clear = () => {
     for (const [source, handler] of listeners) {
@@ -46,6 +61,11 @@ export function combineSignals(...signals) {
   return { signal: controller.signal, clear };
 }
 
+/**
+ * @param {OptionalSignal} [parentSignal]
+ * @param {number} [timeoutMs]
+ * @returns {{signal: OptionalSignal, clear: () => void, managed: boolean}}
+ */
 export function createTimeoutSignal(parentSignal, timeoutMs = 15000) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     return { signal: parentSignal, clear() {}, managed: false };
@@ -60,6 +80,7 @@ export function createTimeoutSignal(parentSignal, timeoutMs = 15000) {
     return { signal, clear() {}, managed: false };
   }
   const controller = new AbortController();
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null;
   let cleared = false;
   const clear = () => {
@@ -73,7 +94,8 @@ export function createTimeoutSignal(parentSignal, timeoutMs = 15000) {
   };
   const onParentAbort = () => {
     clear();
-    controller.abort(parentSignal.reason);
+    // Registered only when parentSignal is present.
+    controller.abort(/** @type {AbortSignal} */ (parentSignal).reason);
   };
   if (parentSignal) {
     if (parentSignal.aborted) {
@@ -89,6 +111,13 @@ export function createTimeoutSignal(parentSignal, timeoutMs = 15000) {
   return { signal: controller.signal, clear, managed: true };
 }
 
+/**
+ * @param {NamedError} error
+ * @param {OptionalSignal} signal
+ * @param {OptionalSignal} parentSignal
+ * @param {number} timeoutMs
+ * @returns {unknown}
+ */
 function normalizeAbortError(error, signal, parentSignal, timeoutMs) {
   if (parentSignal?.aborted) return error;
   if (signal?.aborted && (error?.name === "AbortError" || error?.name === "TimeoutError")) {
@@ -97,6 +126,14 @@ function normalizeAbortError(error, signal, parentSignal, timeoutMs) {
   return error;
 }
 
+/**
+ * @param {Response} response
+ * @param {() => void} clear
+ * @param {OptionalSignal} signal
+ * @param {OptionalSignal} parentSignal
+ * @param {number} timeoutMs
+ * @returns {Response}
+ */
 function attachResponseCleanup(response, clear, signal, parentSignal, timeoutMs) {
   if (!response || typeof response !== "object") {
     clear();
@@ -119,15 +156,17 @@ function attachResponseCleanup(response, clear, signal, parentSignal, timeoutMs)
     return response;
   }
   for (const name of methods) {
+    /** @type {() => Promise<unknown>} */
     const original = response[name];
     Object.defineProperty(response, name, {
       configurable: true,
       writable: true,
+      /** @param {[]} args */
       async value(...args) {
         try {
           return await original.apply(this, args);
         } catch (error) {
-          throw normalizeAbortError(error, signal, parentSignal, timeoutMs);
+          throw normalizeAbortError(/** @type {NamedError} */ (error), signal, parentSignal, timeoutMs);
         } finally {
           clear();
         }
@@ -137,6 +176,13 @@ function attachResponseCleanup(response, clear, signal, parentSignal, timeoutMs)
   return response;
 }
 
+/**
+ * @param {RequestInfo | URL} input
+ * @param {RequestInit} [options]
+ * @param {number} [timeoutMs]
+ * @param {typeof fetch} [fetchImpl]
+ * @returns {Promise<Response>}
+ */
 export async function fetchWithTimeout(input, options = {}, timeoutMs = 15000, fetchImpl = fetch) {
   const { signal: parentSignal, ...rest } = options || {};
   const { signal, clear, managed } = createTimeoutSignal(parentSignal, timeoutMs);
@@ -148,10 +194,17 @@ export async function fetchWithTimeout(input, options = {}, timeoutMs = 15000, f
     return response;
   } catch (error) {
     clear();
-    throw normalizeAbortError(error, signal, parentSignal, timeoutMs);
+    throw normalizeAbortError(/** @type {NamedError} */ (error), signal, parentSignal, timeoutMs);
   }
 }
 
+/**
+ * @param {unknown} error
+ * @returns {boolean}
+ */
 export function isAbortOrTimeoutError(error) {
-  return error?.name === "AbortError" || error?.name === "TimeoutError";
+  return (
+    /** @type {NamedError} */ (error)?.name === "AbortError" ||
+    /** @type {NamedError} */ (error)?.name === "TimeoutError"
+  );
 }

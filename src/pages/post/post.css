@@ -154,17 +154,39 @@ html[data-color-scheme="dark"] ai-summary-widget {
 /* ===================================================
  * 6. 标题锚点链接
  * ==================================================*/
-.heading-anchor {
+/* Reserve the action inside the reading column, outside the title highlight. */
+#article-content :is(h1, h2, h3, h4, h5, h6):has(> .heading-anchor) {
+  --anchor-size: 36px;
+  max-width: calc(100% - var(--anchor-size) - 2px);
+  overflow-wrap: anywhere;
+}
+
+#article-content .heading-anchor {
+  cursor: pointer;
   position: absolute;
-  left: -1.5em;
+  inset-inline-start: 100%;
   top: 50%;
   transform: translateY(-50%);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  color: var(--color-primary);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
+  max-width: none;
+  inline-size: var(--anchor-size);
+  block-size: var(--anchor-size);
+}
+
+@media (width < 40rem), (any-pointer: coarse) {
+  #article-content :is(h1, h2, h3, h4, h5, h6):has(> .heading-anchor) {
+    --anchor-size: 44px;
+  }
+}
+
+@media (width >= 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  #article-content :not(:hover, :focus-within) > .heading-anchor {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #article-content .heading-anchor { transition: opacity 140ms ease-out; }
 }
 
 /* ===================================================
@@ -173,39 +195,6 @@ html[data-color-scheme="dark"] ai-summary-widget {
 @media (max-width: 1023px) {
   article.flex-1 {
     width: 100%;
-  }
-}
-
-/* Heading permalink remains discoverable to keyboard users. */
-#article-content .heading-anchor {
-  cursor: pointer;
-  position: absolute;
-  left: -1.5em;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  color: var(--color-primary);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-#article-content :is(h1, h2, h3, h4, h5, h6):is(:hover, :focus-within) > .heading-anchor {
-  opacity: 1;
-}
-
-/* Touch layouts keep a quiet, reachable action after the heading text. */
-@media (max-width: 640px) {
-  #article-content .heading-anchor {
-    position: static;
-    transform: none;
-    vertical-align: middle;
-    margin-inline-start: 0.35em;
-    min-width: 24px;
-    min-height: 24px;
-    justify-content: center;
-    color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
-    opacity: 1;
   }
 }
 

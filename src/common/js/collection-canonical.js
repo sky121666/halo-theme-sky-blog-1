@@ -1,5 +1,14 @@
+// @ts-check
+
+/**
+ * @param {HTMLElement} content
+ * @param {URL} source
+ * @param {string} [publicOrigin]
+ * @returns {string | undefined}
+ */
 export function collectionCanonical(content, source, publicOrigin) {
   if (!content.dataset.collectionBase) return undefined;
+  /** @type {NodeListOf<HTMLElement>} */
   const sections = content.querySelectorAll("[data-collection-pager]");
   const candidates = sections.length
     ? Array.from(sections).filter((section) => !section.hidden)

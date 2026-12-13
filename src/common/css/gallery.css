@@ -1,0 +1,41 @@
+#glightbox-body .gbtn.glightbox-button-hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* GLightbox 在拖动结束时内联设置回弹过渡。 */
+  #glightbox-body .ginner-container {
+    transition: none !important;
+  }
+}
+
+#glightbox-body .gbtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-base-100) 90%, transparent);
+}
+
+@media (width < 769px) {
+  #glightbox-body .gclose {
+    width: 44px;
+    height: 44px;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  /* 触屏仍以滑动为主，键盘进入控件后显示两侧翻页按钮。 */
+  #glightbox-body:has(.gbtn:focus-visible) :is(.gprev, .gnext) {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+  }
+
+  #glightbox-body .gprev {
+    left: max(16px, env(safe-area-inset-left));
+  }
+
+  #glightbox-body .gnext {
+    right: max(16px, env(safe-area-inset-right));
+  }
+}

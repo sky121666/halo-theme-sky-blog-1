@@ -191,7 +191,7 @@
                      validLegalLinks=${rawLegalLinks != null ? rawLegalLinks.?[#this != null and url != null and !#strings.toString(url).matches('(?s).*[\x00-\x1f\x7f].*') and #strings.trim(#strings.toString(url)).matches('(?i)(?:https?://(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|(?:[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.)*(?![\p{Nd}]+\.?(?:[:/?#]|$))[\p{L}\p{Nd}](?:[\p{L}\p{Nd}\p{M}-]*[\p{L}\p{Nd}\p{M}])?\.?|\[(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:)?[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3})|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)\])(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4}))?(?:[/?#][^\s\p{Z}\x00-\x1f\x7f\\]*)?|/(?!/)[^\s\p{Z}\x00-\x1f\x7f\\]*|#[^\s\p{Z}\x00-\x1f\x7f\\]*)')] : {}}"
           >
             <div
-              class="text-base-content/65 flex items-center justify-center gap-3 text-xs"
+              class="text-base-content/65 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs"
               th:if="${!#lists.isEmpty(validLegalLinks)}"
             >
               <th:block
@@ -200,7 +200,7 @@
               >
                 <a
                   th:href="@{${safeLegalUrl}}"
-                  class="hover:text-primary group/link relative transition-colors"
+                  class="hover:text-primary group/link relative max-w-full wrap-break-word break-keep transition-colors"
                 >
                   <span th:text="${legal.name}"></span>
                   <span

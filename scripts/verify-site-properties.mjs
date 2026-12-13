@@ -6,10 +6,14 @@ import daisyuiPalettes from "daisyui/theme/object";
 import ts from "typescript";
 import { createTaskSignal, resolveTaskError } from "../src/apps/links/format.js";
 import { MANAGED_QUERY_KEYS } from "../src/apps/links/history.js";
-import { fetchAnnualPublicPosts } from "../src/common/js/article-heatmap-data.js";
-import { degToDir } from "../src/common/js/alpine/weather-card.js";
+import { fetchAnnualPublicPosts, localDateKey } from "../src/common/js/article-heatmap-data.js";
+import { onlineStats } from "../src/common/js/online-stats.js";
+import { createDesktopMenu } from "../src/common/js/alpine/navigation-controllers.js";
+import { degToDir, welcomeWeatherCard } from "../src/common/js/alpine/weather-card.js";
 import { collectionCanonical } from "../src/common/js/collection-canonical.js";
+import { decorateExternalLinks } from "../src/common/js/external-links.js";
 import { resolveThemeUrl } from "../src/common/js/navigation-policy.js";
+import { registerSteamCard } from "../src/common/js/widget-components.js";
 import { stepStickySidebar } from "../src/common/js/sticky-sidebar.js";
 import { createPrefixedTtlCache, readTtlCache, removeCacheKey, writeTtlCache } from "../src/common/js/ttl-cache.js";
 import {
@@ -749,6 +753,43 @@ test("SITE-PBT 2. 全站 target=_blank 与动态 th:target 链接强制携带 re
     assert.equal(matched.length, 1);
     assert.equal(hasSafeBlankRel(matched[0]), includeNoopener);
   }
+});
+
+test("外链只补齐缺少的属性，保留作者关系，重复挂载不再写入", () => {
+  const location = new URL("https://blog.example/post");
+  const writes = [];
+  function anchor(href, target = "", rel = []) {
+    const tokens = new Set(rel);
+    return {
+      href,
+      target,
+      setAttribute(name, value) {
+        writes.push([href, name]);
+        this[name] = value;
+      },
+      relList: {
+        contains: (token) => tokens.has(token),
+        add(...values) {
+          writes.push([href, "rel"]);
+          values.forEach((value) => tokens.add(value));
+        },
+      },
+    };
+  }
+  const external = anchor("https://other.example/", "", ["ugc", "nofollow"]);
+  const partial = anchor("http://other.example/", "_blank", ["noopener"]);
+  const links = [external, partial, anchor("/about"), anchor("mailto:author@example.org")];
+  const root = { querySelectorAll: () => links };
+  decorateExternalLinks(root, location);
+  decorateExternalLinks(root, location);
+  assert.equal(external.target, "_blank");
+  for (const rel of ["ugc", "nofollow", "noopener", "noreferrer"]) assert.ok(external.relList.contains(rel));
+  assert.ok(partial.relList.contains("noreferrer"));
+  assert.deepEqual(writes, [
+    [external.href, "target"],
+    [external.href, "rel"],
+    [partial.href, "rel"],
+  ]);
 });
 
 test("SITE-PBT 3. 全站 th:style url(...) 白名单与引号安全不变量 (240 cases)", () => {
@@ -1841,6 +1882,312 @@ test("SITE-PBT 17. 风向 degToDir 全实数域安全与热力图分页终止性
   assert.equal(maxCalls, 100);
 });
 
+test("年度热力图复用同日请求，单独取消、失败重试、过期和跨日互不干扰", async (t) => {
+  let clock = Date.now();
+  t.mock.method(Date, "now", () => clock);
+  const now = new Date(2026, 5, 15, 12);
+  const requests = [];
+  const fetchImpl = async (_, { signal }) => {
+    requests.push(signal);
+    return { ok: true, json: async () => ({ items: [], hasNext: false }) };
+  };
+  const load = (signal) => fetchAnnualPublicPosts({ now, fetchImpl, signal });
+  const first = new AbortController();
+  const pending = load(first.signal);
+  const other = load(new AbortController().signal);
+  first.abort();
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.deepEqual(await other, []);
+  assert.equal(requests[0].aborted, false);
+  await load();
+  assert.equal(requests.length, 1);
+  clock += 30_000;
+  await load();
+  assert.equal(requests.length, 2);
+  now.setDate(now.getDate() + 1);
+  await load();
+  assert.equal(requests.length, 3);
+
+  let calls = 0;
+  let abandonedSignal;
+  const retry = (signal) => fetchAnnualPublicPosts({ now, signal, fetchImpl: unreliable });
+  async function unreliable(url, { signal }) {
+    calls++;
+    if (calls === 1) {
+      abandonedSignal = signal;
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    }
+    if (calls === 2) return { ok: false, status: 503 };
+    return fetchImpl(url, { signal });
+  }
+  const last = new AbortController();
+  const abandoned = retry(last.signal);
+  last.abort();
+  await assert.rejects(abandoned, { name: "AbortError" });
+  assert.equal(abandonedSignal.aborted, true);
+  await assert.rejects(retry(), /503/);
+  assert.deepEqual(await retry(), []);
+  assert.equal(calls, 3);
+});
+
+test("热力图按 Halo 归档日计数，缺失或无效标签回退至本地日期", async () => {
+  const makePost = (name, day) => ({
+    metadata: {
+      name,
+      labels: day ? {
+        "content.halo.run/archive-year": "2026",
+        "content.halo.run/archive-month": "02",
+        "content.halo.run/archive-day": day,
+      } : {},
+    },
+    spec: { publishTime: "2026-02-02T16:30:00Z", publish: true, visible: "PUBLIC" },
+  });
+  const items = [makePost("a", "03"), makePost("b", "03"), makePost("c"), makePost("d", "30")];
+  const posts = await fetchAnnualPublicPosts({
+    now: new Date(2026, 1, 8),
+    fetchImpl: async () => ({ ok: true, json: async () => ({ items, hasNext: false }) }),
+  });
+  const fallback = localDateKey(items[0].spec.publishTime);
+  assert.deepEqual(posts.map((p) => p.dateKey), ["2026-02-03", "2026-02-03", fallback, fallback]);
+});
+
+function installWidgetGlobals(t, globals) {
+  for (const [key, value] of Object.entries(globals)) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => descriptor ? Object.defineProperty(globalThis, key, descriptor) : delete globalThis[key]);
+  }
+}
+
+test("桌面子菜单方向键循环，保留组合键及已移走的焦点", (t) => {
+  const trigger = {};
+  const page = { activeElement: trigger };
+  installWidgetGlobals(t, { document: page });
+  const items = [0, 1, 2].map(() => ({ focus() { page.activeElement = this; } }));
+  const menu = createDesktopMenu();
+  menu.$refs = { trigger, menu: { querySelectorAll: () => items } };
+  menu.$dispatch = () => {};
+  let flush;
+  menu.$nextTick = callback => { flush = callback; };
+  const press = (key, modifiers = {}) => {
+    let prevented = false;
+    flush = undefined;
+    menu.navigate({ key, target: page.activeElement, ...modifiers, preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  assert.equal(press("Home"), false);
+  for (const [key, index] of [["ArrowUp", 2], ["ArrowDown", 0], ["ArrowDown", 1], ["End", 2], ["Home", 0]]) {
+    assert.equal(press(key), true);
+    flush();
+    assert.equal(page.activeElement, items[index]);
+  }
+  assert.equal(press("End", { ctrlKey: true }), false);
+  assert.equal(press("ArrowUp", { altKey: true }), false);
+  assert.equal(press("ArrowDown"), true);
+  page.activeElement = trigger;
+  flush();
+  assert.equal(page.activeElement, trigger);
+});
+
+test("桌面子菜单悬停不抢键盘焦点，重新展开回到顶部，Esc 取消待展开项", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const item = { closest: () => true };
+  const outside = { closest: () => null };
+  const page = { activeElement: item };
+  installWidgetGlobals(t, { document: page });
+
+  const menu = createDesktopMenu();
+  const list = { scrollTop: 134 };
+  menu.$refs = { menu: list, trigger: { focus() { page.activeElement = this; } } };
+  menu.$root = { contains: target => target === item };
+  let opens = 0;
+  menu.$dispatch = () => { opens++; };
+  menu.pointer(true, "mouse");
+  t.mock.timers.tick(200);
+  assert.equal(opens, 0);
+
+  page.activeElement = outside;
+  menu.pointer(true, "mouse");
+  t.mock.timers.tick(200);
+  assert.equal(opens, 1);
+  assert.equal(list.scrollTop, 0);
+  menu.dismiss({ target: outside });
+  assert.equal(menu.hovering, false);
+  assert.equal(page.activeElement, outside);
+
+  menu.pointer(true, "mouse");
+  menu.dismiss({ target: outside, defaultPrevented: true });
+  t.mock.timers.tick(200);
+  assert.equal(opens, 1);
+  menu.pin();
+  page.activeElement = item;
+  menu.dismiss({ target: item, preventDefault() {} });
+  assert.equal(menu.open, false);
+  assert.equal(page.activeElement, menu.$refs.trigger);
+});
+
+test("Steam 侧栏按接口缓存，离页保留成功项，命中不续期，取消后不写入", async (t) => {
+  const entries = new Map();
+  const writes = [];
+  const requests = [];
+  const pending = Promise.withResolvers();
+  installWidgetGlobals(t, {
+    localStorage: {
+      getItem: key => entries.get(key) ?? null,
+      setItem(key, value) { writes.push(key); entries.set(key, value); },
+    },
+    async fetch(url) {
+      const key = url.split("/").at(-1);
+      requests.push(key);
+      if (key === "badges" && requests.length === 3) return pending.promise;
+      return Response.json(key === "badges" ? [] : { name: key });
+    },
+  });
+  let create;
+  registerSteamCard({ data(_, factory) { create = factory; } });
+  const first = create();
+  const loading = first.loadData();
+  await new Promise(resolve => setImmediate(resolve));
+  first.destroy();
+  pending.resolve(Response.json([{ name: "late" }]));
+  await loading;
+  assert.deepEqual(writes.sort(), ["sky_steam_cache_profile", "sky_steam_cache_stats"]);
+  assert.equal(first.profile, null);
+
+  const next = create();
+  await next.loadData();
+  assert.deepEqual(requests, ["profile", "stats", "badges", "badges"]);
+  assert.equal(writes.length, 3);
+  assert.equal(next.profile.name, "profile");
+  assert.deepEqual(next.badges, []);
+  next.destroy();
+});
+
+test("天气卡折叠时仅自动背景触发加载，展开、反复进出和销毁不会重复请求", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const motion = Object.assign(new EventTarget(), { matches: false });
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  let background;
+  let observe;
+  page.getElementById = (id) => (id === "weather-effect-root" ? background : null);
+  const globals = {
+    document: page,
+    window: { matchMedia: () => motion },
+    IntersectionObserver: class {
+      constructor(callback) {
+        observe = (width, isIntersecting) => callback([{ boundingClientRect: { width }, isIntersecting }]);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  };
+  installWidgetGlobals(t, globals);
+  for (const source of [null, "manual", "widget"]) {
+    background = source && { dataset: { weatherSource: source } };
+    const card = welcomeWeatherCard();
+    let loads = 0;
+    let paused;
+    card.$el = {
+      dataset: { weatherProvider: "auto" },
+      querySelectorAll: () => [],
+      toggleAttribute: (_, value) => { paused = value; },
+    };
+    card.loadWeather = () => { loads++; };
+    card.init();
+    observe(0, false);
+    t.mock.timers.tick(2500);
+    assert.equal(loads, source === "widget" ? 1 : 0);
+    assert.equal(paused, true);
+    observe(300, true);
+    assert.equal(paused, false);
+    observe(300, false);
+    assert.equal(paused, true);
+    observe(300, true);
+    t.mock.timers.tick(2500);
+    assert.equal(loads, 1);
+    card.destroy();
+    observe(0, false);
+    assert.equal(paused, false);
+  }
+});
+
+test("在线访客离屏、隐藏和销毁均暂停，榜单弹层及返回按缓存期限刷新", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1_800_000_000_000 });
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  const dialog = Object.assign(new EventTarget(), { open: false });
+  let observe;
+  let disconnected = false;
+  const calls = [];
+  const globals = {
+    document: page,
+    location: new URL("https://example.test/"),
+    IntersectionObserver: class {
+      constructor(callback, options) {
+        assert.equal(options.rootMargin, "480px 0px");
+        observe = (isIntersecting) => callback([{ isIntersecting }]);
+      }
+      observe() {}
+      disconnect() { disconnected = true; }
+    },
+  };
+  installWidgetGlobals(t, globals);
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const summary = url.endsWith("/summary");
+    calls.push(summary ? "summary" : "ranking");
+    return { ok: true, json: async () => summary ? { total: 1 } : [{ uri: "/", count: 1 }] };
+  });
+  const advance = async (ms) => {
+    t.mock.timers.tick(ms);
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  const card = onlineStats();
+  card.$el = { dataset: {}, querySelector: () => dialog };
+  card.$refs = { rankingDialog: dialog };
+  card.init();
+  await advance(60_000);
+  assert.deepEqual(calls, []);
+  observe(true);
+  await advance(0);
+  assert.deepEqual(calls, ["summary", "ranking"]);
+  const initial = card.hotPages;
+  assert.equal(initial.length, 1);
+  observe(false);
+  await advance(15_000);
+  observe(true);
+  await advance(14_999);
+  assert.equal(calls.length, 2);
+  await advance(1);
+  assert.equal(calls.length, 4);
+  assert.equal(card.hotPages, initial, "相同榜单不替换数组");
+  observe(false);
+  await advance(66_000);
+  assert.equal(calls.length, 4);
+  observe(true);
+  observe(true);
+  await advance(0);
+  assert.equal(calls.length, 6);
+  dialog.open = true;
+  observe(false);
+  await advance(30_000);
+  assert.equal(calls.length, 8);
+  dialog.open = false;
+  dialog.dispatchEvent(new Event("close"));
+  await advance(30_000);
+  page.hidden = true;
+  page.dispatchEvent(new Event("visibilitychange"));
+  observe(true);
+  await advance(30_000);
+  assert.equal(calls.length, 8);
+  page.hidden = false;
+  page.dispatchEvent(new Event("visibilitychange"));
+  await advance(0);
+  assert.equal(calls.length, 10);
+  card.destroy();
+  assert.equal(disconnected, true);
+  await advance(60_000);
+  assert.equal(calls.length, 10);
+});
+
 test("SITE-PBT 18. ttl-cache 隐私模式 SecurityError/边界语义与 links createTaskSignal 超时判别", async () => {
   const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   try {
@@ -2232,5 +2579,103 @@ test("SITE-PBT 20. 全站侧边栏双向粘滞状态机不变量与共享外壳�
     const off = resolvedOffset(randState, metrics);
     assert.ok(off >= -0.5 && off <= maxOffset + 0.5);
     assert.ok(trackTop + off + sh <= trackTop + trackHeight + 0.5);
+  }
+});
+
+test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信息保持可见", () => {
+  const settings = readText("settings.yaml");
+  const indexContent = readText("templates/modules/index/content.html");
+  const widgets = [
+    {
+      file: "templates/modules/widgets/docs.html",
+      plugin: "pluginFinder.available('plugin-docsme', '>=1.4.0')",
+      finder: "docsmeProjectsFinder.list(",
+      legacy: "Documentation",
+      subtitle: "docs_subtitle",
+      group: "docs_settings",
+      fieldKey: "index_docs_settings_docs_subtitle_field",
+      href: "@{/docs}",
+      label: "查看全部文档",
+    },
+    {
+      file: "templates/modules/widgets/links.html",
+      plugin: "pluginFinder.available('PluginLinks', '>=2.2.1')",
+      finder: "linkFinder.groupBy()",
+      legacy: "Friends & Partners",
+      subtitle: "links_subtitle",
+      group: "links_settings",
+      fieldKey: "index_links_settings_links_subtitle_field",
+      href: "@{/links}",
+      label: "查看全部友情链接",
+    },
+    {
+      file: "templates/modules/widgets/gallery.html",
+      plugin: "pluginFinder.available('PluginPhotos', '>=2.1.1')",
+      finder: "photoFinder.groupBy()",
+      legacy: "Focus Moments",
+      subtitle: "gallery_subtitle",
+      group: "gallery_settings",
+      fieldKey: "index_gallery_settings_gallery_subtitle_field",
+      href: "@{/photos}",
+      label: "查看全部图库",
+    },
+  ];
+
+  for (const widget of widgets) {
+    const html = readText(widget.file);
+    assert.ok(
+      html.includes(`and ${widget.plugin}`),
+      `${widget.file} must gate the whole module on plugin compatibility`,
+    );
+    assert.ok(html.includes(widget.finder), `${widget.file} must preserve its Finder contract`);
+    assert.ok(html.includes(`rawSubtitle != '${widget.legacy}'`));
+    assert.ok(html.includes("#strings.trim(#strings.toString("));
+    assert.ok(html.includes("modules/widgets/module-heading :: heading("));
+    assert.ok(html.includes("${showSubtitle ? rawSubtitle : ''}"));
+    assert.ok(html.includes(`${widget.href}, '${widget.label}')`));
+    assert.match(settings, new RegExp(`${widget.subtitle}: ""`), `${widget.subtitle} must default to empty`);
+    assert.match(settings, new RegExp(`name: ${widget.group}\\s+value:[\\s\\S]*?${widget.subtitle}: ""`));
+    assert.match(settings, new RegExp(`key: ${widget.fieldKey}[\\s\\S]*?label: 模块副标题\\s+value: ""`));
+    assert.equal(settings.includes(widget.legacy), false, `${widget.legacy} must not remain a settings default`);
+  }
+
+  for (const name of ["gallery", "links"]) {
+    assert.ok(indexContent.includes(`:: ${name}(context='wide')`));
+    assert.ok(readText(`templates/modules/widgets/${name}.html`).includes("${context == 'wide'} ? 'mt-10 lg:mt-16'"));
+  }
+
+  const showcase = readText("templates/shop/modules/recommendations.html");
+  const indexCss = readText("src/pages/index/index.css");
+  const moduleHeading = readText("templates/modules/widgets/module-heading.html");
+  const baseCss = readText("src/common/css/base.css");
+  assert.ok(moduleHeading.includes('th:if="${!#strings.isEmpty(subtitle)}"') && moduleHeading.includes('th:text="${subtitle}"'));
+  assert.ok(moduleHeading.includes('th:href="${href}"') && moduleHeading.includes('th:aria-label="${actionLabel}"') && moduleHeading.includes('th:title="${actionLabel}"'));
+  assert.ok(moduleHeading.includes('class="sky-quiet-action sky-quiet-action--forward"'));
+  assert.ok(showcase.includes('th:fragment="homeSource"'));
+  assert.ok(showcase.includes("modules/widgets/module-heading :: heading("));
+  assert.ok(showcase.includes('th:href="@{${item.permalink}}"'), "featured cards must keep their product-detail link");
+  assert.ok(showcase.includes('class="sky-hshop-title"') && showcase.includes('class="sky-hshop-price"'));
+  assert.ok(showcase.includes('class="sky-hshop-hg-bars"'));
+  assert.equal(showcase.includes("sky-hshop-cue"), false, "only one gallery indicator set should be rendered");
+  assert.equal(indexCss.includes(".sky-hshop-cue"), false, "obsolete gallery indicator styles must be removed");
+  assert.equal(/\.sky-hshop-card:hover[^{}]*\.sky-hshop-info\s*\{[^}]*opacity:\s*0/s.test(indexCss), false);
+  assert.equal(/\.sky-hshop-card:hover \.sky-hshop-cover::after\s*\{[^}]*opacity:\s*0/s.test(indexCss), false);
+  assert.ok(baseCss.includes(".sky-quiet-action:focus-visible"));
+  assert.match(baseCss, /\.sky-quiet-action:not\(\.sky-quiet-action--forward, :disabled\):hover\s*\{[^}]+background-color:/);
+  assert.match(baseCss, /\(any-pointer: coarse\)\s*\{\s*\.sky-quiet-action\s*\{\s*inline-size: 44px;\s*block-size: 44px;/);
+});
+
+test("SITE-PBT 22. 在线统计的布局选项、预览资源与服务端分发一致", () => {
+  const settings = readText("settings.yaml");
+  const field = settings.slice(settings.indexOf("name: online_stats_config"), settings.indexOf("name: show_hot_pages"));
+  const widget = readText("templates/modules/widgets/online-stats.html");
+  const previews = [...field.matchAll(/value: (\w+)\s+attrs:\s*\{\s*dataPreview:\s*\/themes\/theme-sky-blog-1\/assets\/previews\/online-stats\/([\w.-]+)/g)];
+  assert.deepEqual(previews.map(([, value]) => value), ["minimal", "devtool", "precision"]);
+  assert.match(field, /name: layout\s+[\s\S]*?value: minimal\s+options:/);
+  assert.ok(field.includes("src: $option.attrs.dataPreview"));
+  for (const [, value, file] of previews) {
+    assert.equal(file, value + ".png");
+    assert.ok(existsSync(join("src/static/previews/online-stats", file)));
+    assert.ok(widget.includes(`'${value}': 'modules/widgets/online-stats/layouts/${value}'`));
   }
 });

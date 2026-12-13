@@ -102,7 +102,7 @@ export async function fetchSteamCached(endpoint, options = {}) {
   }
 
   const data = await fetchSteamEndpoint(endpoint, signal, timeoutMs);
-  if (useCache && data != null) steamCache.set(key, data);
+  if (useCache && !signal?.aborted && data != null) steamCache.set(key, data);
   return data;
 }
 

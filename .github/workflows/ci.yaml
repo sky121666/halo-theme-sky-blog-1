@@ -62,6 +62,9 @@ jobs:
       - name: Build and package theme
         run: pnpm run build
 
+      - name: Check browser interactions against built theme
+        run: pnpm run verify:browser:ci
+
       - name: Verify generated artifacts are committed
         run: |
           git diff --exit-code

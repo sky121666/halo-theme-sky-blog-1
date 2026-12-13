@@ -893,6 +893,9 @@
 
 :is(#article-content, .sky-rich-content) audio {
   width: 100%;
+  /* WebKit 原生音频控件强制使用 content-box，外框也要留在正文内。 */
+  max-width: -webkit-fill-available;
+  max-width: stretch;
   margin: var(--art-gap-lg) auto;
   display: block;
   border-radius: var(--art-radius);

@@ -55,7 +55,11 @@ export function degToDir(deg) {
   return WIND_DIRS[((Math.round(num / 22.5) % 16) + 16) % 16];
 }
 
+let legacyCachesCleared = false;
+
 function clearLegacyWeatherCaches() {
+  if (legacyCachesCleared) return;
+  legacyCachesCleared = true;
   for (let i = 1; i <= 12; i++) {
     removeCacheKey(i === 1 ? "sky_weather_cache" : `sky_weather_cache_v${i}`);
   }
@@ -70,8 +74,8 @@ export function welcomeWeatherCard() {
   let idleId = null;
   let startTimer = null;
   let cacheTimer = null;
-
-  clearLegacyWeatherCaches();
+  let observer;
+  let scheduled = false;
 
   return {
     loading: true,
@@ -95,6 +99,49 @@ export function welcomeWeatherCard() {
 
       this.updateGreeting();
       this.updateDate();
+      const card = this.$el;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const icons = [...card.querySelectorAll("svg")].filter((svg) => svg.querySelector('[repeatCount="indefinite"]'));
+      let visible = true;
+      const syncMotion = () => {
+        const paused = !visible || document.hidden || motion.matches;
+        card.toggleAttribute("data-sky-loops-paused", paused);
+        for (const svg of icons) {
+          if (paused) {
+            svg.pauseAnimations?.();
+            // 定位图钉前 0.6 秒才绘制完成，静态模式保留完整图形。
+            if (motion.matches) svg.setCurrentTime?.(1);
+          } else {
+            svg.unpauseAnimations?.();
+          }
+        }
+      };
+      const { signal } = lifecycle;
+      motion.addEventListener("change", syncMotion, { signal });
+      document.addEventListener("visibilitychange", syncMotion, { signal });
+      if (motion.matches || document.hidden) syncMotion();
+
+      // 首页自动天气背景也消费卡片数据，即使窄屏折叠了侧栏。
+      const background = document.getElementById("weather-effect-root");
+      if (background && background.dataset.weatherSource !== "manual") this.scheduleWeather();
+      if (typeof IntersectionObserver !== "function") {
+        this.scheduleWeather();
+        return;
+      }
+      observer = new IntersectionObserver((entries) => {
+        if (signal.aborted) return;
+        const entry = entries[entries.length - 1];
+        visible = entry.isIntersecting;
+        syncMotion();
+        // 保留桌面侧栏原来的空闲预载，避免滚入时才撑开卡片。
+        if (entry.boundingClientRect.width > 0) this.scheduleWeather();
+      });
+      observer.observe(card);
+    },
+
+    scheduleWeather() {
+      if (scheduled || lifecycle.signal.aborted) return;
+      scheduled = true;
       if ("requestIdleCallback" in window) {
         idleId = requestIdleCallback(
           () => {
@@ -113,6 +160,7 @@ export function welcomeWeatherCard() {
 
     destroy() {
       lifecycle.abort();
+      observer?.disconnect();
       if (idleId !== null) cancelIdleCallback(idleId);
       clearTimeout(startTimer);
       clearTimeout(cacheTimer);
@@ -156,6 +204,7 @@ export function welcomeWeatherCard() {
 
     async loadWeather() {
       if (lifecycle.signal.aborted) return;
+      clearLegacyWeatherCaches();
       const cached = this.getCache();
       if (cached) {
         if (window.SYS_WEATHER_DEBUG) skyDebug.log("weather", "命中缓存");

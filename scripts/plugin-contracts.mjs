@@ -240,11 +240,11 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "0.1.1",
+    contractVersion: "1.0.2",
     status: "confirmed",
-    surface: "全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
+    surface: "双代文章音乐卡片与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
     evidence:
-      "templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
+      "src/common/js/plugin-page.js; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
   },
   {
     // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。

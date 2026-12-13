@@ -1,8 +1,41 @@
 import { accessIndicators, unknownAccessIndicator } from "./access-state.js";
-import { applyLinksStateToUrl, formatDate, normalizeHttpUrl } from "./format.js";
+import { applyLinksStateToUrl, copyText, formatDate, icon, normalizeHttpUrl } from "./format.js";
 
 export function createLinksDialogs({ root, signal, motion, links, feedSources, feed, capabilities, state, onSetFeedFlag }) {
   const programmaticDialogCloses = new WeakMap();
+  let detailCopy;
+  let displayedLink;
+
+  function resetDetailCopy() {
+    if (!detailCopy) return;
+    globalThis.clearTimeout(detailCopy.timer);
+    detailCopy.originalIcon?.classList.remove("opacity-0");
+    detailCopy.feedback?.remove();
+    setText("[data-link-detail-copy-status]", "");
+    detailCopy = undefined;
+  }
+
+  async function copyLinkDetail(button) {
+    resetDetailCopy();
+    const dialog = button.closest("dialog");
+    const request = { key: state.route.link, originalIcon: button.querySelector("[data-copy-icon]") };
+    detailCopy = request;
+    const copied = await copyText(button.dataset.linksCopy, dialog).catch(() => false);
+    // 同一个弹窗会复用到下一站点，只反馈当前站点的最后一次操作。
+    if (detailCopy !== request || !dialog.open || state.route.link !== request.key) return;
+
+    const label = button.getAttribute("aria-label") || button.textContent.trim();
+    const feedback = icon(copied ? "icon-[heroicons--check] size-5 text-success" : "size-fit text-xs font-medium text-error");
+    feedback.classList.add("absolute", "inset-y-0", "m-auto", request.originalIcon ? "inset-x-0" : "end-2");
+    if (!copied) feedback.textContent = "重试";
+    request.originalIcon?.classList.add("opacity-0");
+    button.append(feedback);
+    request.feedback = feedback;
+    setText("[data-link-detail-copy-status]", label + (copied ? "，已复制" : "失败，请重试"));
+    request.timer = globalThis.setTimeout(resetDetailCopy, copied ? 1800 : 3200);
+  }
+
+  signal.addEventListener("abort", resetDetailCopy, { once: true });
 
   function setText(selector, value) {
     const node = root.querySelector(selector);
@@ -49,6 +82,7 @@ export function createLinksDialogs({ root, signal, motion, links, feedSources, f
   function syncLinkDialog() {
     const dialog = root.querySelector("[data-link-detail-dialog]");
     const link = links.get(state.route.link);
+    if (detailCopy && detailCopy.key !== link?.key) resetDetailCopy();
     if (!link || (state.route.view && state.route.view !== "links")) {
       closeDialog(dialog);
       return;
@@ -140,7 +174,14 @@ export function createLinksDialogs({ root, signal, motion, links, feedSources, f
       if (link.logo) image.src = link.logo;
     }
     const opening = !dialog?.open;
-    if (showDialog(dialog) && opening) motion.revealDialog(dialog);
+    if (!showDialog(dialog)) return;
+    // WebKit 可能让焦点留在 body，使 Escape 绕过面板的退场和键盘处理。
+    if (opening && document.activeElement === document.body) {
+      dialog.querySelector("[autofocus]")?.focus({ preventScroll: true });
+    }
+    // 只有目标变了才打断关闭。权限等异步刷新不应把同一条详情重新打开。
+    if (opening || (displayedLink !== link.key && motion.isClosing(dialog))) motion.revealDialog(dialog);
+    displayedLink = link.key;
   }
 
   function syncFeedDialog(request) {
@@ -206,7 +247,7 @@ export function createLinksDialogs({ root, signal, motion, links, feedSources, f
     }
     const opening = !dialog.open;
     if (!showDialog(dialog)) return;
-    if (opening) motion.revealDialog(dialog);
+    if (opening || (state.feedDetailItemId !== item.id && motion.isClosing(dialog))) motion.revealDialog(dialog);
     state.feedDetails.set(item.id, item);
     state.feedDetailItemId = item.id;
     if (!state.autoMarked.has(item.id) && (!item.read || item.readLater)) {
@@ -222,6 +263,8 @@ export function createLinksDialogs({ root, signal, motion, links, feedSources, f
     showDialog,
     closeDialog,
     consumeProgrammaticDialogClose,
+    copyLinkDetail,
+    resetDetailCopy,
     syncLinkDialog,
     syncFeedDialog,
   };

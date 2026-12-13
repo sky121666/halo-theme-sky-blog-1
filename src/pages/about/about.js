@@ -4,6 +4,7 @@
  */
 
 import './about.css';
+import { bindHeatmapTooltip } from '../../common/js/article-heatmap-tooltip.js';
 import { skyDebug } from '../../common/js/debug.js';
 import { createPage } from "../../common/js/page.js";
 
@@ -17,6 +18,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
   'use strict';
   
   const SF = {};
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const animationFrames = new Set();
 
   SF.requestAnimationFrame = function(callback) {
@@ -40,11 +42,16 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
   SF.initScrollReveal = function() {
     const revealElements = document.querySelectorAll('[data-reveal]');
     if (!revealElements.length) return;
+    if (typeof IntersectionObserver !== 'function') {
+      revealElements.forEach(el => el.classList.add('revealed'));
+      return;
+    }
     
     const revealObserver = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('revealed');
+          revealObserver.unobserve(entry.target);
         }
       });
     }, {
@@ -66,14 +73,60 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
   SF.initStatCounter = function() {
     const statElements = document.querySelectorAll('[data-stat-value]');
     if (!statElements.length) return;
+    const format = value => value >= 10000 ? value.toLocaleString('zh-CN') : String(value);
+    if (typeof IntersectionObserver !== 'function') {
+      for (const element of statElements) {
+        const number = element.querySelector('.sf-stat-number');
+        if (number) number.textContent = format(parseInt(element.dataset.target) || 0);
+      }
+      return;
+    }
     
-    const counterObserver = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
-          entry.target.classList.add('counted');
-          SF.animateNumber(entry.target);
+    const counters = new Map();
+    const duration = 1800;
+    let frame = null;
+
+    // 可见数字共用一帧。离屏时保留起点，回来后按原时间线追上进度。
+    function render(now) {
+      let running = false;
+      for (const [element, counter] of counters) {
+        if (!counter.visible) continue;
+        const elapsed = Math.max(0, now - counter.start);
+        const progress = reducedMotion.matches ? 1 : Math.min(elapsed / duration, 1);
+        const value = Math.floor(SF.easeOutQuart(progress) * counter.target);
+        if (value !== counter.previous) {
+          counter.number.textContent = format(value);
+          counter.previous = value;
         }
-      });
+        if (value === counter.target) {
+          counterObserver.unobserve(element);
+          counters.delete(element);
+        } else {
+          running = true;
+        }
+      }
+      if (running && frame === null) {
+        frame = SF.requestAnimationFrame(function(timestamp) {
+          frame = null;
+          render(timestamp);
+        });
+      }
+    }
+
+    const counterObserver = new IntersectionObserver(function(entries) {
+      const now = performance.now();
+      for (const { target: element, isIntersecting } of entries) {
+        let counter = counters.get(element);
+        if (!counter && isIntersecting) {
+          const number = element.querySelector('.sf-stat-number');
+          if (!number) continue;
+          element.classList.add('counted');
+          counter = { number, target: parseInt(element.dataset.target) || 0, start: now, previous: 0 };
+          counters.set(element, counter);
+        }
+        if (counter) counter.visible = isIntersecting;
+      }
+      render(now);
     }, { threshold: 0.3, rootMargin: '0px 0px -20px 0px' });
 
     statElements.forEach(function(el) {
@@ -82,48 +135,13 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
 
     return function() {
       counterObserver.disconnect();
+      counters.clear();
     };
   };
 
   // easeOutQuart 缓动函数 - 更丝滑的动画曲线
   SF.easeOutQuart = function(t) {
     return 1 - Math.pow(1 - t, 4);
-  };
-
-  SF.animateNumber = function(element) {
-    const targetValue = parseInt(element.getAttribute('data-target')) || 0;
-    const numberElement = element.querySelector('.sf-stat-number');
-    if (!numberElement) return;
-
-    const duration = 1800; // 稍微缩短动画时间
-    const startTime = performance.now();
-    
-    // 格式化数字（添加千分位）
-    function formatNumber(num) {
-      if (num >= 10000) {
-        return num.toLocaleString('zh-CN');
-      }
-      return num.toString();
-    }
-
-    function animate(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // 使用缓动函数让动画更丝滑
-      const easedProgress = SF.easeOutQuart(progress);
-      const currentValue = Math.floor(easedProgress * targetValue);
-      
-      numberElement.textContent = formatNumber(currentValue);
-
-      if (progress < 1) {
-        SF.requestAnimationFrame(animate);
-      } else {
-        numberElement.textContent = formatNumber(targetValue);
-      }
-    }
-
-    SF.requestAnimationFrame(animate);
   };
 
   // ============================= 文章热力图 =============================
@@ -137,6 +155,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     const countEl = document.getElementById('article-count');
     const statusEl = document.getElementById('article-heatmap-status');
     const errorEl = document.getElementById('article-heatmap-error');
+    const retry = errorEl?.querySelector('button');
     let requestController = null;
     let visibilityObserver = null;
     let destroyed = false;
@@ -146,7 +165,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
 
     const postsByDate = {};
     posts.forEach(function(post) {
-      const key = localDateKey(post.date);
+      const key = post.dateKey;
       if (!key) return;
       if (!postsByDate[key]) postsByDate[key] = [];
       postsByDate[key].push(post);
@@ -204,78 +223,16 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
 
     canvas.innerHTML = '<svg class="article-heatmap-svg" viewBox="0 0 ' + svgW + ' ' + svgH + '"><g>' + mLabels.join('') + '</g><g>' + wLabels.join('') + '</g><g>' + cells.join('') + '</g></svg>';
 
-    const tooltip = document.getElementById('article-tooltip');
-    canvas.querySelectorAll('.article-heatmap-cell').forEach(function(cell) {
-      cell.addEventListener('mouseenter', function(evt) {
-        if (!tooltip) return;
-        const ds = cell.getAttribute('data-date');
-        const cnt = cell.getAttribute('data-count');
-        const [year, month, day] = ds.split('-').map(Number);
-        const dayPosts = postsByDate[ds] || [];
-        const dateElement = document.createElement('div');
-        dateElement.className = 'heatmap-tooltip-date';
-        dateElement.textContent = `${year}/${month}/${day}`;
-        const countElement = document.createElement('div');
-        countElement.className = 'heatmap-tooltip-count';
-        countElement.textContent = `${cnt} 篇文章`;
-        tooltip.replaceChildren(dateElement, countElement);
-        if (dayPosts.length > 0) {
-          const postList = document.createElement('div');
-          postList.className = 'heatmap-tooltip-posts';
-          dayPosts.slice(0, 3).forEach(function(post) {
-            const item = document.createElement('span');
-            item.className = 'heatmap-tooltip-post';
-            item.textContent = post.title;
-            postList.append(item);
-          });
-          if (dayPosts.length > 3) {
-            const more = document.createElement('span');
-            more.className = 'heatmap-tooltip-post';
-            more.textContent = `+${dayPosts.length - 3} 更多...`;
-            postList.append(more);
-          }
-          tooltip.append(postList);
-        }
-        tooltip.style.display = 'block';
-        
-        // 优化 tooltip 定位，防止溢出屏幕
-        var tooltipWidth = tooltip.offsetWidth || 200;
-        var tooltipHeight = tooltip.offsetHeight || 100;
-        var viewportWidth = window.innerWidth;
-        var viewportHeight = window.innerHeight;
-        var scrollX = window.scrollX || window.pageXOffset;
-        var scrollY = window.scrollY || window.pageYOffset;
-        
-        var left = evt.pageX + 10;
-        var top = evt.pageY + 10;
-        
-        // 防止右侧溢出
-        if (left + tooltipWidth > scrollX + viewportWidth - 20) {
-          left = evt.pageX - tooltipWidth - 10;
-        }
-        
-        // 防止底部溢出
-        if (top + tooltipHeight > scrollY + viewportHeight - 20) {
-          top = evt.pageY - tooltipHeight - 10;
-        }
-        
-        // 确保不超出左边界
-        if (left < scrollX + 10) {
-          left = scrollX + 10;
-        }
-        
-        tooltip.style.left = left + 'px';
-        tooltip.style.top = top + 'px';
-      }, { signal: controller.signal });
-      
-      cell.addEventListener('mouseleave', function() {
-        if (tooltip) tooltip.style.display = 'none';
-      }, { signal: controller.signal });
+    bindHeatmapTooltip(canvas, document.getElementById('article-tooltip'), {
+      signal: controller.signal,
+      postsFor: (date) => postsByDate[date],
+      formatDate: (year, month, day) => `${year}/${month}/${day}`,
+      formatMore: (count) => `+${count} 更多...`,
     });
-
     }
 
     async function loadPosts() {
+      const restoreFocus = retry === document.activeElement;
       requestController?.abort();
       const request = new AbortController();
       requestController = request;
@@ -297,12 +254,18 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
         if (statusEl) statusEl.hidden = true;
         if (errorEl) errorEl.hidden = false;
       } finally {
-        if (requestController === request) requestController = null;
+        if (requestController === request) {
+          requestController = null;
+          if (restoreFocus && !destroyed && document.activeElement === document.body) {
+            const target = errorEl.hidden ? container.closest('.sf-project-card')?.querySelector('.sf-card-title') : retry;
+            target?.focus({ preventScroll: true });
+          }
+        }
       }
     }
 
-    errorEl?.querySelector('button')?.addEventListener('click', loadPosts, { signal: controller.signal });
-    if (typeof IntersectionObserver === 'undefined') {
+    retry?.addEventListener('click', loadPosts, { signal: controller.signal });
+    if (typeof IntersectionObserver !== 'function') {
       loadPosts();
     } else {
       visibilityObserver = new IntersectionObserver(function(entries) {
@@ -424,87 +387,57 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     };
   }
   
-  // 更新 GitHub 卡片颜色（供主题切换时调用）
-  SF.updateGitHubColors = function() {
-    const cfg = document.querySelector("[data-about-github]")?.dataset;
-    if (!cfg || !cfg.username) return;
-    
-    const { primaryHex, textHex } = readThemeHexColors();
-    const { heatmapUrl, statsUrl, langsUrl, hasCustomTheme } = buildGitHubCardUrls(cfg, primaryHex, textHex);
+  function setGitHubImage(img, url) {
+    if (!img || !url) return;
+    // 同地址的图片保持原状，加载失败时允许下次切换重试。
+    if (img.getAttribute('src') !== url || (img.complete && !img.naturalWidth)) {
+      img.src = url;
+    }
+  }
 
-    // 热力图始终跟随站点主色（与 initGitHub 保持一致）
-    const heatmapImg = document.querySelector('.github-heatmap-img');
-    if (heatmapImg) {
-      heatmapImg.src = heatmapUrl;
-    }
-
-    // 检查 Stats/Langs 卡片是否使用自定义主题
-    if (hasCustomTheme || !statsUrl) return;
-    
-    // 更新 Stats 卡片
-    const statsImg = document.getElementById('github-stats-img');
-    if (statsImg) {
-      statsImg.src = statsUrl;
-    }
-    
-    // 更新 Langs 卡片
-    const langsImg = document.getElementById('github-langs-img');
-    if (langsImg) {
-      langsImg.src = langsUrl;
-    }
-  };
-  
   SF.initGitHub = function() {
-    const container = document.getElementById('github-heatmap-container');
     const cfg = document.querySelector("[data-about-github]")?.dataset;
     if (!cfg || !cfg.username) return;
 
-    const { primaryHex, textHex } = readThemeHexColors();
-    const { heatmapUrl, statsUrl, langsUrl } = buildGitHubCardUrls(cfg, primaryHex, textHex);
-
-    // GitHub 贡献热力图
-    if (container) {
-      const img = container.querySelector('.github-heatmap-img');
+    const container = document.getElementById('github-heatmap-container');
+    const heatmap = container?.querySelector('.github-heatmap-img');
+    const stats = document.getElementById('github-stats-img');
+    const langs = document.getElementById('github-langs-img');
+    if (heatmap) {
       const loading = container.querySelector('.sf-loading');
-      
-      if (img) {
-        img.onload = function() {
-          img.style.display = 'block';
-          if (loading) loading.style.display = 'none';
-        };
-        
-        img.onerror = function() {
-          if (loading) loading.innerHTML = '<span style="opacity:0.6;">加载失败</span>';
-        };
-        
-        img.src = heatmapUrl;
+      heatmap.onload = function() {
+        heatmap.style.display = 'block';
+        if (loading) loading.style.display = 'none';
+      };
+      heatmap.onerror = function() {
+        if (!loading) return;
+        heatmap.style.display = 'none';
+        loading.innerHTML = '<span style="opacity:0.6;">加载失败</span>';
+        loading.style.display = '';
+      };
+    }
+
+    function updateImages(initial = false) {
+      const { primaryHex, textHex } = readThemeHexColors();
+      const { heatmapUrl, statsUrl, langsUrl, hasCustomTheme } = buildGitHubCardUrls(cfg, primaryHex, textHex);
+      setGitHubImage(heatmap, heatmapUrl);
+      if (initial || !hasCustomTheme) {
+        setGitHubImage(stats, statsUrl);
+        setGitHubImage(langs, langsUrl);
       }
     }
+    updateImages(true);
 
-    // GitHub Stats 卡片
-    const statsImg = document.getElementById('github-stats-img');
-    const langsImg = document.getElementById('github-langs-img');
-    
-    if (statsImg && statsUrl) {
-      statsImg.src = statsUrl;
-    }
-    
-    if (langsImg && langsUrl) {
-      langsImg.src = langsUrl;
-    }
-    
-    // 监听主题切换
-    var observer = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutation) {
-        if (mutation.attributeName === 'data-theme' || mutation.attributeName === 'data-color-scheme') {
-          // 延迟一帧确保样式已更新
-          SF.requestAnimationFrame(function() {
-            SF.updateGitHubColors();
-          });
-        }
+    // 一次主题切换会同时更新主题名和配色模式。
+    let frame = null;
+    const observer = new MutationObserver(function() {
+      if (frame !== null) return;
+      frame = SF.requestAnimationFrame(function() {
+        frame = null;
+        updateImages();
       });
     });
-    
+
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme', 'data-color-scheme']
@@ -615,7 +548,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
   
   SF.initToolkitProgress = function() {
     const progressBars = document.querySelectorAll('.sf-tool-progress');
-    if (!progressBars.length) return;
+    if (!progressBars.length || typeof IntersectionObserver !== 'function') return;
     const timers = new Set();
     
     const progressObserver = new IntersectionObserver(function(entries) {
@@ -655,6 +588,8 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
 
     anchors.forEach(function(anchor) {
       anchor.addEventListener('click', function(e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (this.hasAttribute('download') || (this.target && this.target.toLowerCase() !== '_self')) return;
         const targetId = this.getAttribute('href');
         if (!targetId || targetId === '#') return;
         let rawId = targetId.slice(1);
@@ -666,8 +601,13 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
         const targetEl = rawId ? document.getElementById(rawId) : null;
         if (targetEl) {
           e.preventDefault();
+          if (e.detail === 0) {
+            const destination = targetEl.querySelector('.sf-section-title') || targetEl;
+            if (destination.tabIndex < 0 && !destination.hasAttribute('tabindex')) destination.tabIndex = -1;
+            destination.focus({ preventScroll: true });
+          }
           targetEl.scrollIntoView({
-            behavior: 'smooth',
+            behavior: reducedMotion.matches ? 'instant' : 'smooth',
             block: 'start'
           });
         }

@@ -156,6 +156,8 @@ function initDoubanPage({ content, extras, signal }) {
   const state = initialQuery.state;
   let itemsRequest = null;
   let genresRequest = null;
+  let genresFailed = false;
+  let typesFailed = false;
   let pagination = null;
 
   const els = Object.fromEntries(
@@ -225,41 +227,48 @@ function initDoubanPage({ content, extras, signal }) {
   const renderTypes = (remoteTypes) => {
     const counts = new Map((remoteTypes || []).map((type) => [type.key, type]));
     const types = new Set([...Object.keys(MEDIA), ...counts.keys()]);
-    const buttons = [filterButton("", "全部作品", null, null, "btn btn-ghost")];
-    const stats = [];
+    // Counts may arrive after keyboard navigation has already started.
+    const stats = new Map([...els.stats.children].map((button) => [button.dataset.value, button]));
     for (const type of types) {
       if (typeof type !== "string" || !type) continue;
+      const count = remoteTypes ? (counts.get(type)?.doubanCount ?? 0) : "—";
+      if (stats.has(type)) {
+        stats.get(type).querySelector("strong").textContent = count;
+        continue;
+      }
       const known = Object.hasOwn(MEDIA, type) ? MEDIA[type] : null;
       const label = known?.label || counts.get(type)?.name || type;
       const glyph = known?.icon || "icon-[heroicons--archive-box]";
-      const count = remoteTypes ? (counts.get(type)?.doubanCount ?? 0) : "—";
-      buttons.push(filterButton(type, label, glyph, null, "btn btn-ghost"));
-      stats.push(filterButton(type, label, glyph, count, "douban-stat"));
+      els.types.append(filterButton(type, label, glyph, null, "btn btn-ghost"));
+      els.stats.append(filterButton(type, label, glyph, count, "douban-stat"));
     }
-    els.types.replaceChildren(...buttons);
-    els.stats.replaceChildren(...stats);
     updateButtons();
   };
 
   const openReader = (record) => showReader(els.reader, record);
   const renderLayout = (result) => {
     const gallery = state.view === "gallery";
-    const featured = gallery ? result.items.slice(0, FEATURE_POSITIONS.length) : [];
-    const more = gallery ? result.items.slice(FEATURE_POSITIONS.length) : [];
-    const count = `共 ${result.total} 条记录`;
-    const showMore = more.length > 0;
-    els.total.textContent = count;
-    els.compactCount.textContent = count;
+    const showMore = gallery && result.items.length > FEATURE_POSITIONS.length;
     els.compactCount.hidden = showMore || result.items.length === 0;
     els.more.hidden = !showMore;
     els.feature.hidden = !gallery;
     els.list.hidden = gallery;
-    els.feature.classList.toggle("douban-feature-partial", featured.length < FEATURE_POSITIONS.length);
-    els.feature.replaceChildren(
-      ...featured.map((item, index) => createCard(item, FEATURE_POSITIONS[index], openReader)),
-    );
-    els.mini.replaceChildren(...more.map((item) => createCard(item, "mini", openReader)));
-    els.list.replaceChildren(...(gallery ? [] : result.items.map((item) => createCard(item, "list", openReader))));
+
+    // 只在首次进入某个视图时创建卡片，切回时保留封面与加载状态。
+    if (gallery && !els.feature.childElementCount) {
+      const featured = result.items.slice(0, FEATURE_POSITIONS.length);
+      const more = result.items.slice(FEATURE_POSITIONS.length);
+      els.feature.classList.toggle("douban-feature-partial", featured.length < FEATURE_POSITIONS.length);
+      els.feature.append(...featured.map((item, index) => createCard(item, FEATURE_POSITIONS[index], openReader)));
+      els.mini.append(...more.map((item) => createCard(item, "mini", openReader)));
+    } else if (!gallery && !els.list.childElementCount) {
+      els.list.append(...result.items.map((item) => createCard(item, "list", openReader)));
+    }
+  };
+
+  const focusCollection = () => {
+    els.collection.tabIndex = -1;
+    els.collection.focus({ preventScroll: true });
   };
 
   const goToPage = (next) => {
@@ -275,8 +284,7 @@ function initDoubanPage({ content, extras, signal }) {
     state.page = next;
     showRouteNote("");
     syncQueryState(state);
-    els.collection.tabIndex = -1;
-    els.collection.focus({ preventScroll: true });
+    focusCollection();
     window.scrollTo({ top: 0, behavior: "instant" });
     void loadItems();
   };
@@ -286,6 +294,13 @@ function initDoubanPage({ content, extras, signal }) {
   };
 
   const renderItems = (result) => {
+    // 仅复用当前结果集，翻页或更换筛选后两个视图一起失效。
+    els.feature.replaceChildren();
+    els.mini.replaceChildren();
+    els.list.replaceChildren();
+    const count = `共 ${result.total} 条记录`;
+    els.total.textContent = count;
+    els.compactCount.textContent = count;
     renderLayout(result);
     const filtered = Boolean(state.type || state.genre || state.dataType || state.status !== "done");
     els.emptyTitle.textContent = filtered ? "没有符合条件的记录" : "暂无豆瓣记录";
@@ -327,6 +342,7 @@ function initDoubanPage({ content, extras, signal }) {
     const query = Object.fromEntries(API_KEYS.map((key) => [key, state[key]]));
 
     els.collection.setAttribute("aria-busy", "true");
+    if (els.empty.contains(document.activeElement) || els.error.contains(document.activeElement)) focusCollection();
     setHidden(els.loading, false);
     setHidden(els.error, true);
     setHidden(els.empty, true);
@@ -380,6 +396,7 @@ function initDoubanPage({ content, extras, signal }) {
 
   const loadGenres = async () => {
     genresRequest?.abort();
+    genresFailed = false;
     const request = new AbortController();
     genresRequest = request;
     const renderGenres = (list) => {
@@ -397,12 +414,14 @@ function initDoubanPage({ content, extras, signal }) {
       if (!signal.aborted && genresRequest === request) renderGenres(Array.isArray(genres) ? genres : []);
     } catch {
       // A deep-linked topic stays clearable if the option request fails.
+      if (!signal.aborted && genresRequest === request) genresFailed = true;
     } finally {
       if (genresRequest === request) genresRequest = null;
     }
   };
 
   const loadTypes = async () => {
+    typesFailed = false;
     try {
       const response = await fetchWithTimeout(`${API_BASE}/-/types`, { signal }, 12000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -410,6 +429,7 @@ function initDoubanPage({ content, extras, signal }) {
       if (!signal.aborted && Array.isArray(types)) renderTypes(types);
     } catch {
       // Known media remain available with their count pending or unavailable.
+      if (!signal.aborted) typesFailed = true;
     }
   };
 
@@ -420,6 +440,11 @@ function initDoubanPage({ content, extras, signal }) {
     Object.assign(state, patch);
     if (historyMode !== "none") syncQueryState(state, historyMode);
     if (!queryChanged && !viewChanged) return false;
+    // 历史导航可能替换或隐藏原卡片，先关闭旧详情再把焦点交给稳定的收藏区。
+    if (els.reader.open) {
+      els.reader.close();
+      focusCollection();
+    }
     showRouteNote("");
     updateButtons();
     if (mediaChanged) void loadGenres();
@@ -440,6 +465,8 @@ function initDoubanPage({ content, extras, signal }) {
     (event) => {
       if (!(event.target instanceof Element)) return;
       if (event.target.closest("[data-douban-retry]")) {
+        if (genresFailed) void loadGenres();
+        if (typesFailed) void loadTypes();
         void loadItems();
         return;
       }

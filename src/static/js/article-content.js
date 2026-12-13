@@ -1,5 +1,4 @@
 import { skyDebug } from '../../common/js/debug.js';
-import { decorateExternalLinks } from '../../common/js/external-links.js';
 
 export function mountArticleContent() {
   const richContainers = Array.from(document.querySelectorAll('#article-content, .sky-rich-content'));
@@ -14,38 +13,86 @@ export function mountArticleContent() {
   let textDiagramThemeRequest = 0;
   let shikiStructureObserver = null;
   let shikiNormalizeQueued = false;
+  let tableSizes;
+  const scrollableTables = new Set();
+
+  function releaseTableFocus(wrap) {
+    if (!scrollableTables.delete(wrap)) return;
+    wrap.removeEventListener('keydown', scrollTable);
+    wrap.removeEventListener('blur', onTableBlur);
+    wrap.removeAttribute('tabindex');
+  }
+
+  function onTableBlur(event) {
+    if (event.target.tabIndex === -1) releaseTableFocus(event.target);
+  }
+
+  function syncTableFocus(wrap) {
+    const width = wrap.clientWidth;
+    // 保留正文作者指定的焦点顺序。
+    if (!scrollableTables.has(wrap) && wrap.hasAttribute('tabindex')) return;
+    if (!width || wrap.scrollWidth <= width) {
+      // 旋转屏幕或放大窗口时，等用户移开焦点再撤掉入口。
+      if (document.activeElement === wrap && scrollableTables.has(wrap)) wrap.tabIndex = -1;
+      else releaseTableFocus(wrap);
+      return;
+    }
+    if (wrap.tabIndex === 0) return;
+    wrap.tabIndex = 0;
+    wrap.addEventListener('keydown', scrollTable);
+    wrap.addEventListener('blur', onTableBlur);
+    scrollableTables.add(wrap);
+  }
+
+  function scrollTable(event) {
+    if (event.target !== event.currentTarget || event.target.tabIndex !== 0 || event.defaultPrevented || event.isComposing ||
+        event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    event.currentTarget.scrollBy({ left: event.key === 'ArrowRight' ? 40 : -40, behavior: 'instant' });
+  }
+
+  function observeTable(table) {
+    if (typeof ResizeObserver !== 'function') return syncTableFocus(table.parentElement);
+    if (!tableSizes) {
+      // 容器缩放和表格内容变化都可能改变是否需要横向滚动。
+      tableSizes = new ResizeObserver(entries => {
+        const wraps = new Set(entries.map(({ target }) => target.localName === 'table' ? target.parentElement : target));
+        for (const wrap of wraps) {
+          if (wrap?.matches('.sky-table-wrap, .tableWrapper')) syncTableFocus(wrap);
+        }
+      });
+    }
+    tableSizes.observe(table.parentElement);
+    tableSizes.observe(table);
+  }
 
   /**
    * 为正文表格包裹独立横向滚动容器，保持 table 自身为 display: table，
    * 兼顾窄表 100% 满宽与宽表溢出滚动。
    */
-  function wrapResponsiveTables(containers) {
-    containers.forEach(function(container) {
-      if (!container) return;
-      const tables = container.querySelectorAll('table');
-      tables.forEach(function(table) {
-        if (table.classList.contains('shop-product-content__specs')) return;
-        const parent = table.parentElement;
-        if (!parent || parent.matches('.sky-table-wrap, .tableWrapper')) return;
-        if (parent.closest('table')) return;
-        if (
-          parent !== container &&
-          !parent.matches('#article-content, .sky-rich-content') &&
-          parent.tagName === 'DIV' &&
-          parent.childElementCount === 1 &&
-          parent.firstElementChild === table &&
-          /(?:^|;)\s*overflow(?:-x)?\s*:\s*auto\b/i.test(parent.getAttribute('style') || '')
-        ) {
-          parent.classList.add('sky-table-wrap');
-          return;
-        }
-        if (!table.parentNode) return;
-
-        const wrap = document.createElement('div');
-        wrap.className = 'sky-table-wrap';
-        table.parentNode.insertBefore(wrap, table);
-        wrap.appendChild(table);
-      });
+  function wrapResponsiveTables(tables) {
+    tables.forEach(function(table) {
+      if (table.classList.contains('shop-product-content__specs')) return;
+      const parent = table.parentElement;
+      if (!parent || parent.closest('table')) return;
+      if (parent.matches('.sky-table-wrap, .tableWrapper')) return observeTable(table);
+      if (
+        !parent.matches('#article-content, .sky-rich-content') &&
+        parent.tagName === 'DIV' &&
+        parent.childElementCount === 1 &&
+        parent.firstElementChild === table &&
+        /(?:^|;)\s*overflow(?:-x)?\s*:\s*auto\b/i.test(parent.getAttribute('style') || '')
+      ) {
+        parent.classList.add('sky-table-wrap');
+        return observeTable(table);
+      }
+      if (!table.parentNode) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'sky-table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+      observeTable(table);
     });
   }
 
@@ -64,35 +111,6 @@ export function mountArticleContent() {
       if (index >= skipCount) {
         img.setAttribute('loading', 'lazy');
       }
-    });
-  }
-
-  /**
-   * Admonition 鼠标跟随发光效果
-   */
-  function initAdmonitionGlow() {
-    const admonitions = document.querySelectorAll('#article-content .admonition');
-
-    admonitions.forEach(function(admonition) {
-      if (admonition.dataset.skyAdmonitionGlow === 'true') return;
-      admonition.dataset.skyAdmonitionGlow = 'true';
-
-      admonition.addEventListener('mouseenter', function() {
-        admonition.style.setProperty('--glow-opacity', '1');
-      });
-
-      admonition.addEventListener('mouseleave', function() {
-        admonition.style.setProperty('--glow-opacity', '0');
-      });
-
-      admonition.addEventListener('mousemove', function(e) {
-        const rect = admonition.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        admonition.style.setProperty('--glow-x', x + 'px');
-        admonition.style.setProperty('--glow-y', y + 'px');
-      });
     });
   }
 
@@ -141,20 +159,27 @@ export function mountArticleContent() {
 
     normalizeNestedShikiBlocks();
     shikiStructureObserver = new MutationObserver(function(mutations) {
-      if (
-        shikiNormalizeQueued ||
-        !mutations.some(function(mutation) {
-          return mutation.addedNodes.length > 0;
-        })
-      ) return;
-
+      // 正文插件会反复插入图标、文字和预览，只处理新增子树中的表格与嵌套代码块。
+      const tables = new Set();
+      let nested = false;
+      function collect(node) {
+        if (node.localName === 'table') tables.add(node);
+        else if (node.localName === 'shiki-code' && node.parentElement?.localName === 'shiki-code') nested = true;
+      }
+      for (const mutation of mutations) {
+        if (!mutation.addedNodes.length || mutation.target.closest(TEXT_DIAGRAM_MERMAID_SELECTOR)) continue;
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof Element) || !content.contains(node)) continue;
+          collect(node);
+          if (node.firstElementChild) node.querySelectorAll('table, shiki-code > shiki-code').forEach(collect);
+        }
+      }
+      if (tables.size) wrapResponsiveTables(tables);
+      if (!nested || shikiNormalizeQueued) return;
       shikiNormalizeQueued = true;
       queueMicrotask(function() {
         shikiNormalizeQueued = false;
-        if (content.isConnected) {
-          normalizeNestedShikiBlocks();
-          wrapResponsiveTables([content]);
-        }
+        if (content.isConnected && shikiStructureObserver) normalizeNestedShikiBlocks();
       });
     });
     shikiStructureObserver.observe(content, { childList: true, subtree: true });
@@ -324,12 +349,10 @@ export function mountArticleContent() {
    */
   function initArticleContent() {
     const generation = ++articleContentGeneration;
-    wrapResponsiveTables(richContainers);
+    richContainers.forEach((container) => wrapResponsiveTables(container.querySelectorAll('table')));
     if (!articleContent) return;
     observeShikiStructure();
     setupContentLazyLoad();
-    decorateExternalLinks(articleContent, window.location);
-    initAdmonitionGlow();
     void renderTextDiagrams(generation);
   }
 
@@ -340,6 +363,9 @@ export function mountArticleContent() {
     textDiagramRenderRequest += 1;
     textDiagramThemeRequest += 1;
     shikiStructureObserver?.disconnect();
+    shikiStructureObserver = null;
     themeObserver?.disconnect();
+    tableSizes?.disconnect();
+    scrollableTables.forEach(releaseTableFocus);
   };
 }

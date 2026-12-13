@@ -1,65 +1,20 @@
 <th:block th:fragment="links(context)">
   <!--/* 兼容基线：PluginLinks v2.2.1；首页模块使用 groupBy()，并对主题分组筛选后的真实空集显示空态。 */-->
-  <th:block th:with="linksSettings = ${theme.config.pages.index.links_settings}">
+  <th:block
+    th:with="linksSettings = ${theme.config.pages.index.links_settings},
+             rawSubtitle = ${linksSettings?.links_subtitle != null ? #strings.trim(#strings.toString(linksSettings.links_subtitle)) : ''},
+             showSubtitle = ${!#strings.isEmpty(rawSubtitle) and rawSubtitle != 'Friends & Partners'}"
+  >
     <section
-      th:if="${linksSettings != null and linksSettings.enable_links == true}"
+      th:if="${linksSettings != null and linksSettings.enable_links == true and pluginFinder.available('PluginLinks', '>=2.2.1')}"
+      th:classappend="${context == 'wide'} ? 'mt-10 lg:mt-16'"
       data-glow-owner="home" data-glow-component="home-links" class="sky-glow-card card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-6 shadow-lg backdrop-blur-xl sm:p-8 lg:mb-0"
     >
-      <div class="mb-6 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div
-            class="from-secondary/20 to-secondary/10 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br"
-          >
-            <span class="icon-[heroicons--link] text-secondary h-5 w-5"></span>
-          </div>
-          <div>
-            <h2
-              class="text-base-content text-xl font-bold tracking-tight"
-              th:text="${linksSettings?.links_title} ?: '友情链接'"
-            >
-              友情链接
-            </h2>
-            <p
-              class="text-base-content/70 mt-0.5 text-xs font-medium"
-              th:text="${linksSettings?.links_subtitle} ?: 'Friends & Partners'"
-            >
-              Friends & Partners
-            </p>
-          </div>
-        </div>
-        <a
-          th:href="@{/links}"
-          aria-label="查看全部友情链接"
-          class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
-        >
-          View All
-          <span
-            class="icon-[heroicons--arrow-right] h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-          ></span>
-        </a>
-      </div>
+      <th:block th:replace="~{modules/widgets/module-heading :: heading(null, ${linksSettings?.links_title ?: '友情链接'},
+        ${showSubtitle ? rawSubtitle : ''}, 'icon-[heroicons--link]', @{/links}, '查看全部友情链接')}" />
 
-      <!--/* 未安装插件时的提醒 */-->
-      <th:block th:unless="${pluginFinder.available('PluginLinks', '>=2.2.1')}">
-        <div class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-12 text-center">
-          <span class="icon-[heroicons--link] text-base-content/20 mx-auto mb-4 block h-12 w-12"></span>
-          <p class="text-base-content/60 mb-4">需要安装友链插件来展示链接</p>
-          <a
-            href="https://www.halo.run/store/apps/app-hfbQg"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-lg border px-4 py-2 transition-colors duration-300"
-          >
-            <span class="icon-[material-symbols--download] h-4 w-4"></span>
-            <span>下载友链插件</span>
-          </a>
-        </div>
-      </th:block>
-
-      <!--/* 已安装插件时显示内容 */-->
-      <th:block th:if="${pluginFinder.available('PluginLinks', '>=2.2.1')}">
-        <!--/* 沿用 Finder 顺序，先筛选分组，再按首页的总数上限输出卡片。 */-->
-        <th:block
+      <!--/* 沿用 Finder 顺序，先筛选分组，再按首页的总数上限输出卡片。 */-->
+      <th:block
           th:with="groups = ${linkFinder.groupBy() ?: {}},
                    selectedGroups = ${linksSettings['links_groups'] ?: {}},
                    filteredGroups = ${groups.?[links != null and !#lists.isEmpty(links) and (#lists.isEmpty(#root.selectedGroups) or #lists.contains(#root.selectedGroups, metadata.name))]},
@@ -140,14 +95,10 @@
             </th:block>
           </div>
           <!--/* 空状态 */-->
-          <div th:if="${#lists.isEmpty(shownGroups)}" data-index-links-empty class="py-12 text-center">
-            <div class="bg-base-200/50 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl">
-              <span class="icon-[heroicons--link] text-base-content/30 h-8 w-8"></span>
-            </div>
+          <div th:if="${#lists.isEmpty(shownGroups)}" data-index-links-empty class="py-4 text-center">
             <p class="text-base-content/70 font-medium">暂无友情链接</p>
           </div>
         </th:block>
-      </th:block>
     </section>
   </th:block>
 </th:block>

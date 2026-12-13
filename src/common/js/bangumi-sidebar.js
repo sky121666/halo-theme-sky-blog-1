@@ -25,6 +25,8 @@ async function fetchCard(url, signal) {
 function bangumiSidebar() {
   let observer;
   let pending;
+  let nearby = true;
+  let deferredContent;
 
   return {
     loading: false,
@@ -37,9 +39,8 @@ function bangumiSidebar() {
         return;
       }
       observer = new IntersectionObserver((entries) => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        observer.disconnect();
-        void this.load();
+        nearby = entries[entries.length - 1].isIntersecting;
+        if (nearby && !this.failed) void this.load();
       }, { rootMargin: "480px 0px" });
       observer.observe(this.$root);
     },
@@ -51,25 +52,42 @@ function bangumiSidebar() {
       pending = new AbortController();
       const { signal } = pending;
       const mounted = () => !signal.aborted && root.isConnected;
+      // 重试沿用原面板，避免用整张骨架替换当前焦点与滚动位置。
       this.loading = true;
-      this.failed = false;
 
       try {
         const url = new URL(root.dataset.bangumiSource, window.location.href);
         if (url.origin !== window.location.origin || url.searchParams.get("skyBangumi") !== "card") {
           throw new Error("Invalid Bangumi card URL");
         }
-        const result = await fetchCard(url, signal);
+        const content = deferredContent ?? (await fetchCard(url, signal)).content;
+        deferredContent = undefined;
         if (!mounted()) return;
-        if (!result.content.firstElementChild) {
+        // 等待首包时若已滚远，保留当前卡片的片段，回到预取范围后再挂载封面和查询总数。
+        if (!nearby && content.firstElementChild && !this.failed) {
+          deferredContent = content;
+          return;
+        }
+        observer?.disconnect();
+        if (!content.firstElementChild) {
           root.hidden = true;
           return;
         }
 
         const card = this.$refs.card;
-        card.replaceChildren(root.ownerDocument.importNode(result.content, true));
+        card.replaceChildren(root.ownerDocument.importNode(content, true));
+        const retry = this.$refs.retry;
+        const moveFocus = this.failed && retry?.matches(":focus-visible");
+        this.failed = false;
         this.loaded = true;
         this.loading = false;
+        if (moveFocus) {
+          this.$nextTick(() => {
+            if (mounted() && (document.activeElement === document.body || document.activeElement === retry)) {
+              card.querySelector("a[href]")?.focus({ preventScroll: true });
+            }
+          });
+        }
 
         const total = card.querySelector("[data-bangumi-all-total]");
         if (total) {
@@ -81,6 +99,7 @@ function bangumiSidebar() {
           }
         }
       } catch {
+        observer?.disconnect();
         if (mounted() && !this.loaded) this.failed = true;
       } finally {
         if (mounted()) this.loading = false;
@@ -91,6 +110,7 @@ function bangumiSidebar() {
     destroy() {
       observer?.disconnect();
       pending?.abort();
+      deferredContent = undefined;
     },
   };
 }

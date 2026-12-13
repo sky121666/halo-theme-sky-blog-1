@@ -2,7 +2,10 @@
 <!--/* 中层：标题内容 - 统一布局方案 */-->
 <div class="index-hero-title z-20 flex flex-col items-center justify-center px-4 text-center"
     th:classappend="${indexHasScene} ? 'absolute inset-0 pb-32 sm:pb-36 md:pb-24 lg:pb-0 transition-all duration-700 ease-out' : 'relative'"
-    :style="$data.scrollOffset == null ? {} : { transform: 'translateY(' + $data.scrollOffset * 0.3 + 'px)', opacity: 1 - $data.scrollOffset * 0.001 }">
+    x-effect="if ($data.scrollOffset != null) {
+        $el.style.transform = 'translateY(' + $data.scrollOffset * 0.3 + 'px)';
+        $el.style.opacity = 1 - $data.scrollOffset * 0.001
+    }">
 
     <!--/* 主标题 - 增强特效 */-->
     <h1 id="main-title" th:if="${theme.config.pages.index.title_settings.show_title}"

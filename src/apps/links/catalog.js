@@ -151,24 +151,19 @@ export function formatMetadataFailure(error) {
   return "暂时无法识别站点信息";
 }
 
-export function gatherRouteContext(root, canReadFeed, links) {
+export function gatherRouteContext(root, links, feedSources) {
   const groups = new Set(
     Array.from(root.querySelectorAll("[data-link-group-section]"), (node) => node.dataset.linkGroupSection).filter(
       Boolean,
     ),
   );
-  const feedGroups = new Set(
-    Array.from(root.querySelectorAll("[data-feed-group-key]"), (node) => node.dataset.feedGroupKey).filter(Boolean),
-  );
-  const feedLinks = new Set(
-    Array.from(root.querySelectorAll("[data-feed-source]"), (node) => node.dataset.feedLinkKey).filter(Boolean),
-  );
+  const feedCatalog = root.querySelector("template[data-feed-source-catalog]");
+  const feedGroups = new Set(Array.from(feedCatalog?.content.children ?? [], (group) => group.dataset.feedGroupKey));
   return {
     groups,
     links,
     feedGroups,
-    feedLinks,
-    canReadFeed,
+    feedLinks: new Set(feedSources.keys()),
     showLinkFeeds: root.dataset.linksFeedsEnabled !== "false",
     showLinkStatus: root.dataset.linksStatusEnabled !== "false",
   };
@@ -210,20 +205,26 @@ export function readLinkCatalog(root) {
 }
 
 export function readFeedSources(root) {
-  return new Map(
-    Array.from(root.querySelectorAll("[data-feed-source]"), (node) => [
-      node.dataset.feedLinkKey,
-      {
-        key: node.dataset.feedLinkKey,
-        groupKey: node.dataset.feedGroup,
-        groupLabel: sanitizePlainText(node.dataset.feedGroupLabel),
-        name: sanitizePlainText(node.dataset.feedLinkLabel),
-        description: sanitizePlainText(node.dataset.feedLinkDescription),
-        url: normalizeHttpUrl(node.dataset.feedLinkUrl),
-        logo: normalizeHttpUrl(node.dataset.feedLinkLogo),
-      },
-    ]).filter(([key]) => key),
-  );
+  const sources = new Map();
+  const catalog = root.querySelector("template[data-feed-source-catalog]");
+  for (const group of catalog?.content.children ?? []) {
+    const { feedGroupKey: groupKey } = group.dataset;
+    for (const batch of group.children) {
+      let rows;
+      try {
+        rows = JSON.parse(batch.textContent || "[]");
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(rows)) continue;
+      for (const row of rows) {
+        if (!Array.isArray(row) || !row[0]) continue;
+        const [key, name, logo] = row;
+        sources.set(key, { key, groupKey, name: sanitizePlainText(name), logo: normalizeHttpUrl(logo) });
+      }
+    }
+  }
+  return sources;
 }
 
 export function readPrefetchedFeed(root) {

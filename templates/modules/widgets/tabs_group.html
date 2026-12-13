@@ -15,10 +15,7 @@
     <div
       x-data
       th:attr="x-data=|homeContentTabs('${defaultTab}')|"
-      @keydown.arrow-right="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[(tabs.indexOf($event.target) + 1) % tabs.length]?.focus(); }"
-      @keydown.arrow-left="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[(tabs.indexOf($event.target) - 1 + tabs.length) % tabs.length]?.focus(); }"
-      @keydown.home="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); $el.querySelector('[role=tab]')?.focus(); }"
-      @keydown.end="if ($event.target.matches('[role=tab]')) { $event.preventDefault(); const tabs = [...$el.querySelectorAll('[role=tab]')]; tabs[tabs.length - 1]?.focus(); }"
+      @keydown="moveTab($event)"
     >
       <!--/* Tab 切换块 */-->
       <th:block th:switch="${tabStyle}">
@@ -238,7 +235,7 @@
               aria-label="查看全部文章"
               class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
             >
-              View All
+              文章归档
               <span
                 class="icon-[heroicons--arrow-right] h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
               ></span>
@@ -301,7 +298,7 @@
                       <div
                         class="bg-base-100 absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full"
                       >
-                        <span class="bg-success h-2 w-2 animate-pulse rounded-full"></span>
+                        <span data-sky-loop class="bg-success h-2 w-2 motion-safe:animate-pulse rounded-full"></span>
                       </div>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -508,7 +505,7 @@
                       <div
                         class="bg-base-100 absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full"
                       >
-                        <span class="bg-success h-2 w-2 animate-pulse rounded-full"></span>
+                        <span data-sky-loop class="bg-success h-2 w-2 motion-safe:animate-pulse rounded-full"></span>
                       </div>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -682,7 +679,7 @@
               aria-label="查看全部瞬间"
               class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
             >
-              View All
+              瞬间列表
               <span
                 class="icon-[heroicons--arrow-right] h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
               ></span>

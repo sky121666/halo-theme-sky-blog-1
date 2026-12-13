@@ -1,6 +1,7 @@
+import { bindHeatmapTooltip } from './article-heatmap-tooltip.js';
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
 import { fetchWithTimeout } from './http.js';
-import { fetchSteamOptional, steamCache, steamGameHeaderUrl } from './steam-api.js';
+import { fetchSteamCached, steamCache, steamGameHeaderUrl } from './steam-api.js';
 import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
 
 export function registerGithubHeatmap(Alpine) {
@@ -135,6 +136,19 @@ export function registerGithubHeatmap(Alpine) {
       }));
 }
 
+// 加载占位与最终 SVG 共用同一组几何参数。
+function gridGeometry(containerWidth) {
+  const weeks = 53;
+  const days = 7;
+  const labelWidth = 28;
+  const monthLabelHeight = 16;
+  const cellSize = Math.max(8, Math.min(12, Math.floor((containerWidth - labelWidth - 10) / weeks) - 3));
+  const cellGap = cellSize * 0.25;
+  const width = labelWidth + weeks * (cellSize + cellGap);
+  const height = monthLabelHeight + days * (cellSize + cellGap);
+  return { weeks, days, labelWidth, monthLabelHeight, cellSize, cellGap, width, height };
+}
+
 export function registerArticleHeatmap(Alpine) {
   Alpine.data('articleHeatmap', () => ({
             totalCount: 0,
@@ -148,10 +162,10 @@ export function registerArticleHeatmap(Alpine) {
             _initialized: false,
             _destroyed: false,
             _resizeObserver: null,
-            _themeObserver: null,
+            _gridController: null,
             _resizeTimer: null,
             _renderFrame: null,
-            _tooltipTimer: null,
+            _cellSize: null,
             _visibilityObserver: null,
             _requestController: null,
 
@@ -160,6 +174,9 @@ export function registerArticleHeatmap(Alpine) {
               if (this._initialized) return;
               this._initialized = true;
               this._destroyed = false;
+              this.$nextTick(() => {
+                if (!this._destroyed) this.setupResizeObserver();
+              });
 
               if (typeof IntersectionObserver === 'undefined') {
                 this.loadData();
@@ -174,7 +191,8 @@ export function registerArticleHeatmap(Alpine) {
               this._visibilityObserver.observe(this.$el);
             },
 
-            async loadData() {
+            async loadData(retry) {
+              const restoreFocus = retry === document.activeElement;
               this._requestController?.abort();
               const controller = new AbortController();
               this._requestController = controller;
@@ -188,15 +206,23 @@ export function registerArticleHeatmap(Alpine) {
                 if (!this.isEmpty) {
                   this.$nextTick(() => {
                     if (this._destroyed) return;
-                    this.render();
-                    this.setupResizeObserver();
-                    this.setupThemeObserver();
+                    this.render(false, restoreFocus);
                   });
                 }
               } catch {
                 if (!this._destroyed && !controller.signal.aborted) this.error = true;
               } finally {
-                if (!this._destroyed && !controller.signal.aborted) this.isLoading = false;
+                if (!this._destroyed && !controller.signal.aborted) {
+                  this.isLoading = false;
+                  if (restoreFocus && (this.error || this.isEmpty)) {
+                    // Alpine 在下一帧显示 x-show 节点，等它可聚焦后再恢复。
+                    this.$nextTick(() => requestAnimationFrame(() => {
+                      if (this._destroyed || this.isLoading || document.activeElement !== document.body) return;
+                      const target = this.error ? retry : this.$root.querySelector('.heatmap-empty');
+                      target?.focus({ preventScroll: true });
+                    }));
+                  }
+                }
                 if (this._requestController === controller) this._requestController = null;
               }
             },
@@ -206,7 +232,7 @@ export function registerArticleHeatmap(Alpine) {
               this.data = new Map();
               this.postsByDate = new Map();
               posts.forEach(post => {
-                const date = localDateKey(post.date);
+                const date = post.dateKey;
                 if (!date) return;
                 this.data.set(date, (this.data.get(date) || 0) + 1);
                 if (!this.postsByDate.has(date)) {
@@ -217,31 +243,8 @@ export function registerArticleHeatmap(Alpine) {
               });
             },
 
-            getColors() {
-              const colorToRgba = (el) => {
-                if (!el) return 'rgba(128,128,128,0.1)';
-                const color = getComputedStyle(el).backgroundColor;
-                const canvas = document.createElement('canvas');
-                canvas.width = canvas.height = 1;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return 'rgba(128,128,128,0.1)';
-                ctx.fillStyle = color;
-                ctx.fillRect(0, 0, 1, 1);
-                const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-                return `rgba(${r}, ${g}, ${b}, ${a / 255})`;
-              };
-
-              return {
-                0: colorToRgba(this.$refs.level0),
-                1: colorToRgba(this.$refs.level1),
-                2: colorToRgba(this.$refs.level2),
-                3: colorToRgba(this.$refs.level3),
-                4: colorToRgba(this.$refs.level4)
-              };
-            },
-
-            render() {
-              if (this._destroyed) return;
+            render(resizeOnly = false, restoreFocus = false) {
+              if (this._destroyed || (resizeOnly && this._renderFrame !== null)) return;
               if (this._renderFrame !== null) cancelAnimationFrame(this._renderFrame);
               this._renderFrame = requestAnimationFrame(() => {
                 this._renderFrame = null;
@@ -249,22 +252,14 @@ export function registerArticleHeatmap(Alpine) {
                 const container = this.$refs.container;
                 if (!container) return;
 
-                const colors = this.getColors();
-                const containerWidth = container.clientWidth;
-
-                // 响应式计算尺寸
-                const weeks = 53;
-                const days = 7;
-                const labelWidth = 28;
-                const monthLabelHeight = 16;
-                const availableWidth = containerWidth - labelWidth - 10;
-                const cellSize = Math.max(8, Math.min(12, Math.floor(availableWidth / weeks) - 3));
-                const cellGap = Math.max(2, Math.min(3, cellSize * 0.25));
-
-                const gridWidth = weeks * (cellSize + cellGap);
-                const gridHeight = days * (cellSize + cellGap);
-                const width = labelWidth + gridWidth;
-                const height = monthLabelHeight + gridHeight;
+                const { weeks, days, labelWidth, monthLabelHeight, cellSize, cellGap, width, height } = gridGeometry(container.clientWidth);
+                // SVG 本身随容器缩放，仅跨过尺寸分档才需要重建网格。
+                if (resizeOnly && this._cellSize === cellSize) return;
+                const focused = container.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+                const selected = container.querySelector('[tabindex="0"]')?.dataset.date || this.postsByDate.keys().next().value;
+                const animate = this._cellSize === null && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+                this._gridController?.abort();
+                this._gridController = new AbortController();
 
                 const { start, end } = annualWindow();
                 const startDate = new Date(start);
@@ -300,117 +295,46 @@ export function registerArticleHeatmap(Alpine) {
 
                   const dateStr = localDateKey(date);
                   const count = this.data.get(dateStr) || 0;
-                  const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count === 3 ? 3 : 4;
+                  const level = Math.min(count, 4);
 
                   const week = Math.floor(i / days);
                   const day = i % days;
                   const x = labelWidth + week * (cellSize + cellGap);
                   const y = monthLabelHeight + day * (cellSize + cellGap);
-                  const fillColor = colors[level];
-                  const delay = Math.min(i * 3, 800);
-                  const hasPostsClass = count > 0 ? 'has-posts' : '';
+                  const animation = animate ? `style="animation-delay: ${Math.min(i * 3, 800)}ms"` : '';
+                  const link = count ? `role="link" tabindex="${dateStr === selected ? 0 : -1}" aria-label="${dateStr}，${count} 篇文章"` : '';
 
                   cells.push(`<rect
                         x="${x}" y="${y}"
                         width="${cellSize}" height="${cellSize}"
                         rx="2" ry="2"
-                        fill="${fillColor}"
-                        class="article-heatmap-cell heatmap-cell-animated ${hasPostsClass}"
-                        style="animation-delay: ${delay}ms"
+                        fill="var(--heatmap-level-${level})"
+                        class="article-heatmap-cell ${animate ? 'heatmap-cell-animated' : ''} ${count ? 'has-posts' : ''}"
+                        ${animation} ${link}
                         data-date="${dateStr}"
                         data-count="${count}"
                       ></rect>`);
                 }
 
-                container.innerHTML = `<svg class="article-heatmap-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
+                container.innerHTML = `<svg class="article-heatmap-svg" tabindex="-1" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
                       <g>${monthLabels.join('')}</g>
                       <g>${weekLabels.join('')}</g>
                       <g>${cells.join('')}</g>
                     </svg>`;
 
-                // 绑定事件
-                this.bindEvents();
-              });
-            },
-
-            bindEvents() {
-              const container = this.$refs.container;
-              const tooltip = this.$refs.tooltip;
-              if (!container || !tooltip) return;
-
-              const cells = container.querySelectorAll('.article-heatmap-cell');
-
-              cells.forEach(cell => {
-                cell.addEventListener('mouseenter', (e) => this.showTooltip(e, cell));
-                cell.addEventListener('mouseleave', () => this.hideTooltip());
-                cell.addEventListener('click', () => this.handleClick(cell));
-              });
-            },
-
-            showTooltip(e, cell) {
-              const tooltip = this.$refs.tooltip;
-              if (!tooltip) return;
-
-              const dateStr = cell.getAttribute('data-date');
-              const count = parseInt(cell.getAttribute('data-count') || '0');
-              const posts = this.postsByDate.get(dateStr) || [];
-
-              const [year, month, day] = dateStr.split('-').map(Number);
-              const dateElement = document.createElement('div');
-              dateElement.className = 'heatmap-tooltip-date';
-              dateElement.textContent = `${year}年${month}月${day}日`;
-              const countElement = document.createElement('div');
-              countElement.className = 'heatmap-tooltip-count';
-              countElement.textContent = `${count} 篇文章`;
-              tooltip.replaceChildren(dateElement, countElement);
-              if (posts.length > 0) {
-                const postList = document.createElement('div');
-                postList.className = 'heatmap-tooltip-posts';
-                posts.slice(0, 3).forEach(post => {
-                  const item = document.createElement('span');
-                  item.className = 'heatmap-tooltip-post';
-                  item.textContent = post.title;
-                  postList.append(item);
+                this._cellSize = cellSize;
+                bindHeatmapTooltip(container.firstElementChild, this.$refs.tooltip, {
+                  signal: this._gridController.signal,
+                  postsFor: (date) => this.postsByDate.get(date),
+                  formatDate: (year, month, day) => `${year}年${month}月${day}日`,
+                  formatMore: (count) => `还有 ${count} 篇...`,
+                  navigate: (cell) => this.handleClick(cell),
                 });
-                if (posts.length > 3) {
-                  const more = document.createElement('span');
-                  more.className = 'heatmap-tooltip-post';
-                  more.textContent = `还有 ${posts.length - 3} 篇...`;
-                  postList.append(more);
+                if (focused) container.querySelector(`[data-date="${focused}"]`)?.focus({ preventScroll: true });
+                else if (restoreFocus && document.activeElement === document.body) {
+                  container.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
                 }
-                tooltip.append(postList);
-              }
-              tooltip.style.display = 'block';
-
-              const rect = cell.getBoundingClientRect();
-              const tooltipRect = tooltip.getBoundingClientRect();
-
-              let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
-              let top = rect.top - tooltipRect.height - 8;
-
-              if (top < 0) top = rect.bottom + 8;
-              if (left < 0) left = 8;
-              if (left + tooltipRect.width > window.innerWidth) {
-                left = window.innerWidth - tooltipRect.width - 8;
-              }
-
-              tooltip.style.left = left + 'px';
-              tooltip.style.top = top + 'px';
-
-              requestAnimationFrame(() => tooltip.classList.add('visible'));
-            },
-
-            hideTooltip() {
-              const tooltip = this.$refs.tooltip;
-              if (!tooltip) return;
-
-              tooltip.classList.remove('visible');
-              if (this._tooltipTimer !== null) window.clearTimeout(this._tooltipTimer);
-              this._tooltipTimer = window.setTimeout(() => {
-                this._tooltipTimer = null;
-                if (this._destroyed) return;
-                tooltip.style.display = 'none';
-              }, 150);
+              });
             },
 
             handleClick(cell) {
@@ -429,28 +353,33 @@ export function registerArticleHeatmap(Alpine) {
             },
 
             setupResizeObserver() {
+              const container = this.$refs.container;
+              const reserve = () => {
+                const { width, height } = gridGeometry(container.clientWidth);
+                const ratio = `${width} / ${height}`;
+                if (container.style.getPropertyValue('--heatmap-ratio') !== ratio) {
+                  container.style.setProperty('--heatmap-ratio', ratio);
+                }
+              };
+              reserve();
               if (typeof ResizeObserver === 'undefined') return;
-
-              this._resizeObserver?.disconnect();
               this._resizeObserver = new ResizeObserver(() => {
+                if (this._cellSize === null) {
+                  if (this._renderFrame === null) {
+                    this._renderFrame = requestAnimationFrame(() => {
+                      this._renderFrame = null;
+                      if (!this._destroyed) reserve();
+                    });
+                  }
+                  return;
+                }
                 if (this._resizeTimer !== null) window.clearTimeout(this._resizeTimer);
                 this._resizeTimer = window.setTimeout(() => {
                   this._resizeTimer = null;
-                  if (!this._destroyed) this.render();
+                  if (!this._destroyed) this.render(true);
                 }, 100);
               });
-              this._resizeObserver.observe(this.$refs.container);
-            },
-
-            setupThemeObserver() {
-              this._themeObserver?.disconnect();
-              this._themeObserver = new MutationObserver(() => {
-                if (!this._destroyed) this.render();
-              });
-              this._themeObserver.observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ['data-theme']
-              });
+              this._resizeObserver.observe(container);
             },
 
             destroy() {
@@ -461,14 +390,12 @@ export function registerArticleHeatmap(Alpine) {
               this._requestController = null;
               this._resizeObserver?.disconnect();
               this._resizeObserver = null;
-              this._themeObserver?.disconnect();
-              this._themeObserver = null;
+              this._gridController?.abort();
+              this._gridController = null;
               if (this._resizeTimer !== null) window.clearTimeout(this._resizeTimer);
               this._resizeTimer = null;
               if (this._renderFrame !== null) cancelAnimationFrame(this._renderFrame);
               this._renderFrame = null;
-              if (this._tooltipTimer !== null) window.clearTimeout(this._tooltipTimer);
-              this._tooltipTimer = null;
             }
           }));
 }
@@ -522,25 +449,14 @@ export function registerSteamCard(Alpine) {
               this._abortController = controller;
 
               try {
-                const cachedProfile = steamCache.get("profile");
-                const cachedStats = steamCache.get("stats");
-                const cachedBadges = steamCache.get("badges");
-                const [profileRes, statsRes, badgesRes] = await Promise.all([
-                  cachedProfile
-                    ? Promise.resolve(cachedProfile)
-                    : fetchSteamOptional("/profile", controller.signal),
-                  cachedStats ? Promise.resolve(cachedStats) : fetchSteamOptional("/stats", controller.signal),
-                  cachedBadges ? Promise.resolve(cachedBadges) : fetchSteamOptional("/badges", controller.signal),
-                ]);
+                // 各项独立写入缓存。慢请求被切页取消时，已完成的结果仍可复用。
+                const load = endpoint => fetchSteamCached(endpoint, { signal: controller.signal }).catch(() => null);
+                const [profile, stats, badges] = await Promise.all([load("/profile"), load("/stats"), load("/badges")]);
 
                 if (controller.signal.aborted || this._destroyed) return;
-                this.profile = profileRes;
-                this.stats = statsRes;
-                this.badges = badgesRes;
-
-                if (profileRes) steamCache.set("profile", profileRes);
-                if (statsRes) steamCache.set("stats", statsRes);
-                if (badgesRes) steamCache.set("badges", badgesRes);
+                this.profile = profile;
+                this.stats = stats;
+                this.badges = badges;
 
                 const gameId = this.profile?.summary?.gameId || this.profile?.summary?.gameid;
                 if (this.profile?.playing && gameId) {

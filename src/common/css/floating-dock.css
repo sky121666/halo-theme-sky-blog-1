@@ -12,9 +12,19 @@ body:has(#swup-page-extras [data-sky-dock="bottom"]) [data-sky-footer] {
   display: none;
 }
 
+.sky-dock[x-data]:not([x-cloak]) {
+  /* The Dock has its own enter/leave transition. */
+  animation-name: none;
+}
+
+.sky-dock:is(.dock-from, .dock-leave) {
+  pointer-events: none;
+}
+
 .sky-dock[data-dock-yielding] {
   /* Keep the Dock's dimensions available for the clearance check. */
   visibility: hidden;
+  opacity: 0;
 }
 
 .sky-dock[data-sky-dock="side"] {
@@ -67,6 +77,7 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
 }
 
 .dock-container {
+  position: relative;
   --sky-card-elevation: var(--dock-shadow);
   border: var(--dock-surface-border);
   background: var(--dock-surface);
@@ -260,7 +271,7 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
 }
 
 @media (width < 48rem) {
-  .sky-dock[data-sky-dock="bottom"] { --dock-target: 2.5rem; }
+  .sky-dock[data-sky-dock="bottom"] { --dock-target: 44px; }
 }
 
 @media (width < 40rem) {
@@ -285,15 +296,14 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
   display: none;
 }
 
-.dock-shortcuts { position: relative; }
-
 [data-sky-dock="bottom"] .dock-menu-items.dock-menu-open {
   position: absolute;
   inset-block-end: calc(100% + .5rem);
-  inset-inline-start: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
   display: grid;
   gap: .125rem;
-  min-inline-size: 10rem;
+  min-inline-size: min(10rem, calc(100vw - 1.5rem));
   max-inline-size: min(16rem, calc(100vw - 1.5rem));
   max-block-size: min(55dvh, 18rem);
   overflow: auto;
@@ -310,6 +320,7 @@ body:has(halo-contact-form-floating) [data-sky-dock="side"] .fab {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .sky-dock:where(:not([data-dock-yielding])) { transition: opacity 140ms ease-out; }
   [data-sky-dock="bottom"].dock-enter { transition: opacity 170ms ease-out, transform 170ms ease-out; }
   [data-sky-dock="bottom"].dock-leave { transition: opacity 130ms ease-in, transform 130ms ease-in; }
 

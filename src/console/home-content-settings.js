@@ -16,11 +16,14 @@ function pluginMessage(plugin, minimumVersion) {
   if (plugin.status?.phase !== "STARTED") return "插件未启动";
 
   const version = plugin.spec?.version?.match(/^v?(\d+)\.(\d+)\.(\d+)(-|\+|$)/);
-  if (version) {
-    const difference = minimumVersion.map((part, index) => Number(version[index + 1]) - part).find(Boolean);
-    if (difference < 0 || (!difference && version[4] === "-")) return "插件版本过低";
-  }
+  if (!version) return "";
+  const difference = minimumVersion.map((part, index) => Number(version[index + 1]) - part).find(Boolean);
+  if (difference < 0 || (!difference && version[4] === "-")) return "插件版本过低";
   return "";
+}
+
+function pluginCheckFailure() {
+  return { photos: "插件状态检查失败", links: "插件状态检查失败", docs: "插件状态检查失败" };
 }
 
 async function fetchJson(url, signal) {
@@ -81,7 +84,7 @@ export const SkyBlogHomeContentStatus = defineComponent({
               .then((payload) => {
                 const items = payload?.items;
                 const last = payload?.last;
-                if (!Array.isArray(items) || last !== true) return {};
+                if (!Array.isArray(items) || last !== true) return pluginCheckFailure();
                 const plugins = new Map(
                   items.filter((plugin) => plugin?.metadata?.name).map((plugin) => [plugin.metadata.name, plugin]),
                 );
@@ -91,13 +94,11 @@ export const SkyBlogHomeContentStatus = defineComponent({
                 ]);
                 return Object.fromEntries(messages);
               })
-              .catch(() => ({})),
+              .catch(pluginCheckFailure),
             fetchJson("/actuator/globalinfo", controller.signal)
               .then((info) => ({ shop: shopMessage(info) }))
               .catch(() => ({})),
-          ]).then(([pluginMessages, shopStatus]) =>
-            update({ ...pluginMessages, ...shopStatus, pluginsLoaded: true }),
-          );
+          ]).then(([pluginMessages, shopStatus]) => update({ ...pluginMessages, ...shopStatus, pluginsLoaded: true }));
         }
         if (active && checkGithub && !requestedThemeConfig) {
           refreshThemeConfig();

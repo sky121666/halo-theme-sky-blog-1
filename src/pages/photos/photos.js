@@ -64,6 +64,7 @@ export function mount() {
   }
 
   let masonryCols = 0;
+  let columnWidth = 0;
   let masonryColNodes = [];
   let colHeights = [];
   const itemHeights = new Map();
@@ -96,14 +97,19 @@ export function mount() {
       photoGrid.appendChild(col);
       masonryColNodes.push(col);
     }
+    columnWidth = measureColumnWidth();
+  }
+
+  // 同一批图片共用列宽，避免在逐张写入 DOM 后反复触发布局测量。
+  function measureColumnWidth() {
+    return (photoGrid.offsetWidth - GAP * (masonryCols - 1)) / masonryCols;
   }
 
   function estimateHeight(img) {
     const dimensions = getImageDimensions(img);
     if (dimensions) {
       const { width, height } = dimensions;
-      const colWidth = (photoGrid.offsetWidth - GAP * (masonryCols - 1)) / masonryCols;
-      return (height / width) * colWidth;
+      return (height / width) * columnWidth;
     }
     return 200;
   }
@@ -122,19 +128,22 @@ export function mount() {
     if (!dimensions) return;
     // Native width/height reserve the lazy image's aspect ratio. Updating only
     // the column estimate leaves the DOM at its 180px skeleton until decoding.
-    img.setAttribute("width", String(dimensions.width));
-    img.setAttribute("height", String(dimensions.height));
+    if (img.getAttribute("width") !== String(dimensions.width)) img.setAttribute("width", String(dimensions.width));
+    if (img.getAttribute("height") !== String(dimensions.height)) img.setAttribute("height", String(dimensions.height));
+  }
+
+  function shortestColumn(heights) {
+    let minIdx = 0;
+    for (let i = 1; i < heights.length; i++) {
+      if (heights[i] < heights[minIdx]) minIdx = i;
+    }
+    return minIdx;
   }
 
   function appendToShortest(item) {
     if (!masonryColNodes.length) return;
     reserveImageDimensions(item);
-
-    let minIdx = 0;
-    for (let i = 1; i < masonryCols; i++) {
-      if (colHeights[i] < colHeights[minIdx]) minIdx = i;
-    }
-
+    const minIdx = shortestColumn(colHeights);
     masonryColNodes[minIdx].appendChild(item);
     const height = estimateHeight(item.querySelector("img")) + GAP;
     itemHeights.set(item, height);
@@ -156,6 +165,7 @@ export function mount() {
     if (!img) return;
     const card = img.closest(".photo-item");
     const errorState = card?.querySelector(".photo-load-error");
+    const status = errorState?.querySelector('[role="status"]');
     const retry = card?.querySelector(".photo-image-retry");
     const originalSource = img.getAttribute("src") || img.currentSrc || img.getAttribute("data-src") || "";
     let settled = false;
@@ -170,20 +180,27 @@ export function mount() {
       settled = true;
       removeImageListeners();
       img.dataset.settled = "1";
+      const focused = document.activeElement;
       img.classList.toggle("loaded", success);
       card?.classList.toggle("loaded", success);
       card?.classList.toggle("load-error", !success);
       if (errorState) errorState.hidden = success;
+      retry?.removeAttribute("aria-disabled");
       img.tabIndex = success ? 0 : -1;
       if (success) {
         img._nw = img.naturalWidth;
         img._nh = img.naturalHeight;
+        card?.style.removeProperty("--photo-fallback-ratio");
         img.removeAttribute("aria-disabled");
+        if (focused === retry) img.focus({ preventScroll: true });
       } else {
         delete img._nw;
         delete img._nh;
+        const size = getImageDimensions(img);
+        if (size) card?.style.setProperty("--photo-fallback-ratio", `${size.width} / ${size.height}`);
         img.setAttribute("aria-disabled", "true");
-        if (document.activeElement === img) retry?.focus({ preventScroll: true });
+        if (status) status.textContent = "图片加载失败";
+        if (focused === img) retry?.focus({ preventScroll: true });
       }
       updateItemHeight(card);
       if (!notified) {
@@ -204,9 +221,9 @@ export function mount() {
 
       settled = false;
       delete img.dataset.settled;
-      card.classList.remove("load-error");
-      if (errorState) errorState.hidden = true;
-      if (document.activeElement === retry) img.focus({ preventScroll: true });
+      // 保留原按钮，避免请求期间焦点丢失或再次失败时卡片跳动。
+      retry.setAttribute("aria-disabled", "true");
+      if (status) status.textContent = "正在加载图片";
       // 重新请求原 URL，保留签名与查询参数；仅由用户触发，不自动循环重试。
       img.removeAttribute("src");
       listen();
@@ -236,9 +253,20 @@ export function mount() {
   function checkFirstScreenDone() {
     if (disposed) return;
     loadedCount++;
-    if (loadedCount !== totalFirst || totalFirst === 0) return;
+    if (loadedCount !== totalFirst || masonryCols === 1) return;
+    // 用已结算的高度按原顺序试排。列归属不变时保留节点、焦点和已加载的图片。
+    const heights = new Array(masonryCols).fill(0);
+    for (const item of allPhotoItems) {
+      const index = shortestColumn(heights);
+      if (item.parentElement !== masonryColNodes[index]) return reflowMasonry();
+      heights[index] += itemHeights.get(item);
+    }
+    colHeights = heights;
+  }
 
+  function reflowMasonry() {
     const activeElement = photoGrid.contains(document.activeElement) ? document.activeElement : null;
+    const keepInView = activeElement?.matches(":focus-visible") && getColCount() !== masonryCols;
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     initMasonry();
@@ -246,6 +274,13 @@ export function mount() {
     if (activeElement && document.activeElement !== activeElement) activeElement.focus({ preventScroll: true });
     if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
       window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+    }
+    // 换列后同一张照片可能已在数屏之外。仅为键盘焦点纠偏，普通浏览保留滚动位置。
+    if (keepInView) {
+      const rect = activeElement.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        activeElement.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      }
     }
   }
 
@@ -261,9 +296,11 @@ export function mount() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (getColCount() !== masonryCols) {
-        initMasonry();
-        allPhotoItems.forEach((item) => appendToShortest(item));
+        reflowMasonry();
       } else {
+        const width = measureColumnWidth();
+        if (width === columnWidth) return;
+        columnWidth = width;
         allPhotoItems.forEach((item) => updateItemHeight(item));
       }
     }, 200);
@@ -278,10 +315,10 @@ export function mount() {
   const loadingSpinner = document.getElementById("loading-spinner");
   const noMoreData = document.getElementById("no-more-data");
   const loadError = document.getElementById("photos-load-error");
+  const errorMessage = loadError?.querySelector("span");
   const retryButton = document.getElementById("photos-load-retry");
   let observer = null;
   let handleRetry = null;
-  let continuationFrame = null;
 
   let cleaned = false;
 
@@ -296,9 +333,85 @@ export function mount() {
     window.removeEventListener("resize", handleResize);
     if (handleRetry) retryButton?.removeEventListener("click", handleRetry);
     observer?.disconnect();
-    if (continuationFrame !== null) window.cancelAnimationFrame(continuationFrame);
-    continuationFrame = null;
   };
+
+  const pageKey = (href) => {
+    const url = new URL(href, window.location.href);
+    url.hash = "";
+    url.searchParams.sort();
+    return url.href;
+  };
+  const loadedPages = new Set([pageKey(window.location.href)]);
+
+  // Swup 首次恢复滚动时只有第一页，超出部分会被浏览器截断。仅记住当前历史项的阅读深度。
+  const { signal } = requestController;
+  document.addEventListener("swup:visit:start", ({ detail: { visit } }) => {
+    if (visit.history.popstate) return;
+    const link = visit.trigger.el?.closest(".photo-detail-btn, #photos-groups a[href]");
+    const keyboard = visit.trigger.event?.detail === 0 && document.activeElement === link;
+    const groupHref = keyboard && link?.closest("#photos-groups") ? link.href : null;
+    const top = window.scrollY;
+    const anchor = link && photoGrid.contains(link) ? {
+      href: link.getAttribute("href"),
+      offset: link.getBoundingClientRect().top,
+      keyboard,
+    } : null;
+    const remember = anchor || groupHref || (loadedPages.size > 1 && top > 0);
+    if (!remember && !history.state?.skyPhotos) return;
+    const end = !nextUrlEl && top + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const skyPhotos = remember ? { top, end, pages: loadedPages.size, anchor, groupHref } : null;
+    history.replaceState({ ...history.state, skyPhotos }, "");
+  }, { signal });
+
+  const saved = history.state?.skyPhotos;
+  if (Number.isFinite(saved?.top) && !location.hash && typeof ResizeObserver === "function") {
+    const restore = new AbortController();
+    const stop = () => restore.abort();
+    addCleanupTask(stop);
+    for (const type of ["pointerdown", "wheel", "touchstart", "keydown", "resize", "swup:visit:start"]) {
+      window.addEventListener(type, stop, { capture: true, passive: true, signal: restore.signal });
+    }
+    document.addEventListener("swup:visit:end", ({ detail: { visit } }) => {
+      if (!visit.history.popstate) return stop();
+      const from = new URL(visit.from.url, location.href);
+      const canFocus = () => document.activeElement === document.body || document.activeElement.id === "swup";
+      if (saved.groupHref && pageKey(saved.groupHref) === pageKey(from) && canFocus()) {
+        const group = [...document.querySelectorAll("#photos-groups a[href]")].find(link => link.href === saved.groupHref);
+        group?.focus({ preventScroll: true });
+      }
+      if (!saved.anchor && saved.pages === 1) return stop();
+      const anchor = saved.anchor && new URL(saved.anchor.href, location.href).pathname === from.pathname
+        ? saved.anchor : null;
+      const selector = anchor && `.photo-detail-btn[href="${CSS.escape(anchor.href)}"]`;
+      // 懒加载图片的原始尺寸可能稍后才到。跟随网格增高，沿用页尾哨兵加载，不另开请求。
+      const sizes = new ResizeObserver(() => {
+        if (restore.signal.aborted) return;
+        const link = selector && photoGrid.querySelector(selector);
+        // 换列或图片尺寸变化后，以进入详情的原图为准。鼠标浏览不接管焦点。
+        if (link) {
+          const offset = Math.max(0, Math.min(anchor.offset, window.innerHeight - link.offsetHeight));
+          const delta = link.getBoundingClientRect().top - offset;
+          if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+          if (anchor.keyboard && canFocus()) {
+            link.focus({ preventScroll: true });
+          }
+          return;
+        }
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const more = nextUrlEl && loadedPages.size < saved.pages;
+        const followEnd = (saved.end && !nextUrlEl) || (more && (saved.end || anchor));
+        const top = followEnd ? max : Math.min(saved.top, max);
+        if (Math.abs(top - window.scrollY) > 1) window.scrollTo({ top, behavior: "instant" });
+        if (!followEnd && max >= saved.top) stop();
+      });
+      const timeout = setTimeout(stop, 4000);
+      restore.signal.addEventListener("abort", () => {
+        clearTimeout(timeout);
+        sizes.disconnect();
+      }, { once: true });
+      sizes.observe(photoGrid);
+    }, { once: true, signal: restore.signal });
+  }
 
   if (!nextUrlEl) {
     if (noMoreData) {
@@ -308,22 +421,19 @@ export function mount() {
     return cleanup;
   }
 
+  if (!("IntersectionObserver" in window)) return cleanup;
   const sentinel = nextUrlEl.parentElement;
+  nextUrlEl.hidden = true;
   let isLoading = false;
-  const pageKey = (href) => {
-    const url = new URL(href, window.location.href);
-    url.hash = "";
-    url.searchParams.sort();
-    return url.href;
-  };
-  const loadedPages = new Set([pageKey(window.location.href)]);
-
-  const loadMorePhotos = async () => {
+  const loadMorePhotos = async (retrying = false) => {
     if (disposed || isLoading || !nextUrlEl) return;
     isLoading = true;
-    let canContinue = false;
-    if (loadingSpinner) loadingSpinner.classList.remove("hidden");
-    loadError?.classList.add("hidden");
+    if (retrying) {
+      retryButton?.setAttribute("aria-disabled", "true");
+      if (errorMessage) errorMessage.textContent = "正在加载更多照片";
+    } else {
+      loadingSpinner?.classList.remove("hidden");
+    }
 
     try {
       const nextUrl = new URL(nextUrlEl.href, window.location.origin);
@@ -334,7 +444,8 @@ export function mount() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       if (disposed) return;
-      const newItems = doc.querySelectorAll(".photo-item");
+      const newItems = doc.querySelectorAll("#photo-grid .photo-item");
+      if (!newItems.length) throw new Error("Missing photo page items");
 
       const newNextUrlEl = doc.querySelector("#next-page-url");
       let validatedNextHref = null;
@@ -348,22 +459,26 @@ export function mount() {
         validatedNextHref = candidateUrl.href;
       }
 
-      if (newItems.length > 0) {
-        for (const item of newItems) {
-          item.style.animationDelay = "";
-          item.dataset.photoAppended = "";
-          const image = ensureLightGalleryImageContract(item);
-          allPhotoItems.push(item);
-          appendToShortest(item);
-          bindImageLoad(image);
-        }
-        syncLightGalleryItems();
+      for (const item of newItems) {
+        item.style.animationDelay = "";
+        item.dataset.photoAppended = "";
+        const image = ensureLightGalleryImageContract(item);
+        allPhotoItems.push(item);
+        appendToShortest(item);
+        bindImageLoad(image);
       }
+      syncLightGalleryItems();
+      if (retrying && document.activeElement === retryButton) {
+        newItems[0].querySelector(".load-error .photo-image-retry, img:not([aria-disabled])")?.focus();
+      }
+      loadError?.classList.add("hidden");
 
       loadedPages.add(requestedPage);
       if (validatedNextHref) {
         nextUrlEl.href = validatedNextHref;
-        canContinue = true;
+        // 小分页或历史位置恢复时，哨兵可能一直在视口内。重新观察，让浏览器按布局完成后的位置判断一次。
+        observer.unobserve(sentinel);
+        observer.observe(sentinel);
       } else {
         nextUrlEl.remove();
         nextUrlEl = null;
@@ -377,20 +492,12 @@ export function mount() {
       if (disposed || requestController.signal.aborted) return;
       skyDebug.error("photos", "加载失败", e);
       observer?.disconnect();
+      if (errorMessage) errorMessage.textContent = "更多照片加载失败";
       loadError?.classList.remove("hidden");
     } finally {
       isLoading = false;
+      retryButton?.removeAttribute("aria-disabled");
       if (loadingSpinner) loadingSpinner.classList.add("hidden");
-      // Small pages can leave the sentinel intersecting throughout the append.
-      // IntersectionObserver will not emit another entry until that state changes.
-      if (canContinue && !disposed) {
-        continuationFrame = window.requestAnimationFrame(() => {
-          continuationFrame = null;
-          if (disposed || !nextUrlEl) return;
-          const rect = sentinel.getBoundingClientRect();
-          if (rect.top <= window.innerHeight + 300 && rect.bottom >= -300) void loadMorePhotos();
-        });
-      }
     }
   };
 
@@ -402,9 +509,9 @@ export function mount() {
   );
 
   handleRetry = () => {
-    loadError?.classList.add("hidden");
+    if (disposed || isLoading || !nextUrlEl) return;
     if (sentinel) observer?.observe(sentinel);
-    loadMorePhotos();
+    void loadMorePhotos(true);
   };
   retryButton?.addEventListener("click", handleRetry);
 

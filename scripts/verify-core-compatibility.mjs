@@ -255,6 +255,19 @@ test("登录页仅在允许注册时展示注册入口", () => {
   assert.equal(signupNoticeVisible(true), true);
 });
 
+test("认证页三种布局都保留样式，仅加载有交互的布局脚本", () => {
+  const layout = readTemplate("gateway_fragments/layout.html");
+  const resources = [...layout.matchAll(/<(link|script)\b([^>]*)>/g)]
+    .filter(([, , tag]) => tag.includes("${authLayout}") && tag.includes("/auth-"));
+  for (const authLayout of ["default", "centered", "split"]) {
+    const visible = resources.filter(([, , tag]) => {
+      const condition = attribute(tag, "th:if");
+      return !condition || evaluateAttribute(condition, { authLayout });
+    });
+    assert.deepEqual(visible.map(([, type]) => type), authLayout === "default" ? ["link"] : ["link", "script"], authLayout);
+  }
+});
+
 test("核心认证脚本使用 Halo 版本更新缓存键", () => {
   assert.match(common, /<script\b[^>]*th:src="\|\/js\/main\.js\?v=\$\{site\.version\}\|"/);
   assert.doesNotMatch(common, /\ssrc="\/js\/main\.js"/);

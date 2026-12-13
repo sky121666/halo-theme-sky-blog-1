@@ -36,7 +36,7 @@
           <div class="flex items-center gap-3 mb-3">
             <div class="avatar">
               <a th:if="${moment.owner?.name != null}" th:href="@{/authors/{name}(name=${moment.owner?.name})}"
-                class="w-11 h-11 rounded-xl bg-base-200 block transition-transform active:scale-95">
+                class="w-11 h-11 rounded-xl bg-base-200 block motion-safe:transition-transform motion-safe:active:scale-95">
                 <img th:if="${moment.owner?.avatar != null}" th:src="${moment.owner?.avatar}"
                   th:alt="${moment.owner?.displayName}" />
                 <div th:if="${moment.owner?.avatar == null}"

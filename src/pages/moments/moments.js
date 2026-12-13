@@ -5,14 +5,72 @@ import './moments.css';
 import { initMomentPublishModal } from './moment-publish.js';
 import { skyDebug } from '../../common/js/debug.js';
 import { fetchWithTimeout } from '../../common/js/http.js';
-import { createPage } from "../../common/js/page.js";
+import { beginLinkRestore, createPage } from "../../common/js/page.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
 page.onMount(initMomentPublishModal);
 
+// 离屏卡片恢复真实高度后，原滚动坐标未必仍对应同一位置。列表刷新也会替换分页和详情链接。
+page.onMount(({ content, signal, initial }) => {
+  const list = content.querySelector('#moments-list');
+  if (!list) return;
+  // Home 回顶时，上方卡片由占位切到真实高度，浏览器锚定会抵消一部分原生滚动。
+  let homeTimer;
+  const restoreAnchor = () => list.style.removeProperty('overflow-anchor');
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Home' || event.defaultPrevented || event.isComposing) return;
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const target = event.target;
+    if (target !== document.body && target !== content && !target.closest?.('#moments-list a[href]')) return;
+    clearTimeout(homeTimer);
+    list.style.overflowAnchor = 'none';
+    homeTimer = setTimeout(restoreAnchor, 600);
+  }, { signal });
+  signal.addEventListener('abort', () => {
+    clearTimeout(homeTimer);
+    restoreAnchor();
+  }, { once: true });
+
+  const selector = '[data-moments-pager] a[rel], a[data-moment-detail]';
+  list.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest(selector);
+    if (!link || link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const anchor = {
+      path: link.pathname + link.search,
+      top: link.getBoundingClientRect().top,
+      keyboard: event.detail === 0 && document.activeElement === link,
+    };
+    history.replaceState({ ...history.state, skyMomentAnchor: anchor }, '');
+  }, { signal });
+
+  const saved = history.state?.skyMomentAnchor ?? history.state?.skyMomentPager;
+  if (initial || !Number.isFinite(saved?.top)) return;
+  const link = [...list.querySelectorAll(selector)].find((item) => item.pathname + item.search === saved.path);
+  if (!link) return;
+
+  const restore = beginLinkRestore(signal, link, saved.top);
+  document.addEventListener('swup:visit:end', ({ detail: { visit } }) => {
+    const from = new URL(visit.from.url, location.href);
+    if (!visit.history.popstate || visit.to.hash || from.pathname + from.search !== saved.path) return restore.cancel();
+    // 减少动效时 visit:end 可能早于首帧布局。再核对两帧，用户操作或切页立即停止。
+    const align = (remaining) => {
+      if (restore.signal.aborted || !link.isConnected) return restore.cancel();
+      restore.align();
+      if (remaining) return requestAnimationFrame(() => align(remaining - 1));
+      if (saved.keyboard && (document.activeElement === content || document.activeElement === document.body)) {
+        link.focus({ preventScroll: true });
+      }
+      restore.cancel();
+    };
+    align(2);
+  }, { once: true, signal: restore.signal });
+});
+
 const UPVOTED_MOMENTS_KEY = 'halo.upvoted.moment.names';
 const momentUpvoteStates = new Map();
+const statusTimers = new Map();
 
 function readUpvotedMomentNames() {
   try {
@@ -34,9 +92,15 @@ function rememberMomentUpvote(momentName, currentNames) {
   }
 }
 
+function removeMomentStatus(status) {
+  window.clearTimeout(statusTimers.get(status));
+  statusTimers.delete(status);
+  status.remove();
+}
+
 function showMomentActionStatus(btn, message) {
   const previous = btn.parentElement?.querySelector('[data-moment-action-status]');
-  previous?.remove();
+  if (previous) removeMomentStatus(previous);
   const status = document.createElement('span');
   status.dataset.momentActionStatus = 'true';
   status.className = 'text-error ml-2 text-xs';
@@ -44,7 +108,7 @@ function showMomentActionStatus(btn, message) {
   status.setAttribute('aria-live', 'polite');
   status.textContent = message;
   btn.insertAdjacentElement('afterend', status);
-  window.setTimeout(() => status.remove(), 4000);
+  statusTimers.set(status, window.setTimeout(() => removeMomentStatus(status), 4000));
 }
 
 function readMomentUpvoteCount(btn) {
@@ -160,6 +224,9 @@ page.onMount(function() {
   window.handleMomentUpvote = handleMomentUpvote;
   restoreMomentUpvotes();
   const onListRefresh = () => {
+    for (const status of statusTimers.keys()) {
+      if (!status.isConnected) removeMomentStatus(status);
+    }
     const list = document.getElementById('moments-list');
     if (list) restoreMomentUpvotes(list);
   };
@@ -211,6 +278,7 @@ page.onMount(function() {
     document.removeEventListener('keydown', onKeydown);
     momentUpvoteStates.forEach((state) => state.controller.abort());
     momentUpvoteStates.clear();
+    for (const status of statusTimers.keys()) removeMomentStatus(status);
     if (window.handleMomentUpvote === handleMomentUpvote) {
       window.handleMomentUpvote = undefined;
     }

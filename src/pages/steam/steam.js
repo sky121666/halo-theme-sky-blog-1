@@ -10,10 +10,12 @@
  */
 
 import './steam.css';
+import { bindGridTooltip } from '../../common/js/article-heatmap-tooltip.js';
+import { localDateKey } from '../../common/js/article-heatmap-data.js';
 import { skyDebug } from '../../common/js/debug.js';
 import { fetchWithTimeout } from '../../common/js/http.js';
 import { createPage } from "../../common/js/page.js";
-import { expandSteamFallbackUrls, fetchSteamCached } from '../../common/js/steam-api.js';
+import { expandSteamFallbackUrls, fetchSteamCached, fetchSteamOptional, steamCache } from '../../common/js/steam-api.js';
 
 const page = createPage();
 export const { mount, registerAlpine } = page;
@@ -23,6 +25,38 @@ export const { mount, registerAlpine } = page;
  */
 function fetchAPI(endpoint, useCache = true, signal) {
   return fetchSteamCached(endpoint, { useCache, signal });
+}
+
+// Alpine 的 x-show 在下一帧才切换。仅在焦点所在的控件失效时，将它交给等价的可用控件。
+function restoreGameFocus(trigger, isCurrent) {
+  const section = trigger.closest('section');
+  const focused = document.activeElement;
+  const card = focused?.closest('a.steam-game-card');
+  if (!section?.contains(focused)) return;
+  if (!card && !focused.matches('.steam-pagination-btn, [data-steam-section-error="games"] button')) return;
+  const index = card ? [...section.querySelectorAll('a.steam-game-card')].indexOf(card) : -1;
+  Alpine.nextTick(() => requestAnimationFrame(() => {
+    if (!isCurrent() || !section.isConnected) return;
+    if (document.activeElement !== focused && document.activeElement !== document.body) return;
+    if (index >= 0) {
+      if (card.isConnected) return;
+      const cards = section.querySelectorAll('a.steam-game-card');
+      if (cards.length) return cards[Math.min(index, cards.length - 1)].focus();
+    }
+    // 等待响应时用户可能已经 Tab 到另一个控件，只在它被隐藏或禁用时接管。
+    if (focused !== trigger && focused.offsetHeight && !focused.disabled) return;
+    const retry = section.querySelector('[data-steam-section-error="games"] button');
+    if (retry.offsetHeight) return retry.focus();
+    if (!trigger.disabled && trigger.offsetHeight) {
+      if (focused !== trigger) trigger.focus();
+      return;
+    }
+    const button = section.querySelector('.steam-pagination-btn:not(:disabled)');
+    if (button?.offsetHeight) return button.focus();
+    const heading = section.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus();
+  }));
 }
 
 /**
@@ -53,6 +87,7 @@ function fetchAPI(endpoint, useCache = true, signal) {
     _initialized: false,
     _abortController: null,
     _gamesController: null,
+    _coverObserver: null,
 
     // 加载状态
     loading: {
@@ -94,10 +129,28 @@ function fetchAPI(endpoint, useCache = true, signal) {
     },
 
     destroy() {
+      this._coverObserver?.disconnect();
       this._gamesController?.abort();
       this._gamesController = null;
       this._abortController?.abort();
       this._abortController = null;
+    },
+
+    // 原生懒加载可能长期推迟屏外请求，仅让视口中的待加载封面播放骨架动画。
+    observeCovers() {
+      if (!window.IntersectionObserver) return;
+      const signal = this._abortController.signal;
+      this.$nextTick(() => {
+        if (signal.aborted) return;
+        this._coverObserver ??= new IntersectionObserver((entries, observer) => {
+          for (const { target, isIntersecting } of entries) {
+            if (target.complete) observer.unobserve(target);
+            target.toggleAttribute('data-in-view', isIntersecting && !target.complete);
+          }
+        });
+        this._coverObserver.disconnect();
+        this.$root.querySelectorAll('.steam-game-img[src]:not(.loaded)').forEach(img => this._coverObserver.observe(img));
+      });
     },
 
     async loadProfile() {
@@ -107,9 +160,21 @@ function fetchAPI(endpoint, useCache = true, signal) {
       this.error = null;
       this.errors.profile = null;
       try {
-        const data = await fetchAPI('/profile', true, signal);
+        const background = document.querySelector('#swup-page-extras [data-steam-background]');
+        const cached = background && steamCache.get('profile');
+        const data = cached ?? await fetchAPI('/profile', true, signal);
         if (signal?.aborted || this._reqSeq.profile !== seq) return;
         this.profile = data;
+        if (background) {
+          const updateGame = (profile) => {
+            if (signal?.aborted || this._reqSeq.profile !== seq || !background.isConnected) return;
+            const game = profile?.summary?.gameId || profile?.summary?.gameid;
+            background.dispatchEvent(new CustomEvent('sky-steam-game', { detail: profile?.playing && game || null }));
+          };
+          // 首次加载共用资料请求。命中资料缓存时仍按原约定单独读取正在玩的游戏。
+          if (cached) fetchSteamOptional('/profile', signal).then(updateGame);
+          else updateGame(data);
+        }
       } catch (e) {
         if (signal?.aborted || this._reqSeq.profile !== seq) return;
         skyDebug.error('steam', 'profile 加载失败', e);
@@ -166,6 +231,7 @@ function fetchAPI(endpoint, useCache = true, signal) {
         const data = await fetchAPI(`/recent?limit=${limit}`, true, signal);
         if (signal?.aborted || this._reqSeq.recent !== seq) return;
         this.recentGames = Array.isArray(data) ? data : [];
+        this.observeCovers();
       } catch (e) {
         if (signal?.aborted || this._reqSeq.recent !== seq) return;
         skyDebug.error('steam', 'recent 加载失败', e);
@@ -175,7 +241,7 @@ function fetchAPI(endpoint, useCache = true, signal) {
       }
     },
 
-    async loadGames(page = 1) {
+    async loadGames(page = 1, trigger) {
       if (!this._abortController || this._abortController.signal.aborted) return;
       this.gamesRequestedPage = page;
       this._gamesController?.abort();
@@ -184,18 +250,22 @@ function fetchAPI(endpoint, useCache = true, signal) {
       const { signal } = controller;
       const isCurrent = () => !signal.aborted && this._gamesController === controller;
       this.loading.games = true;
-      this.errors.games = null;
       try {
         const size = this.config.gamesPageSize || 20;
         const data = await fetchAPI(`/games?page=${page}&size=${size}`, false, signal);
         if (!isCurrent()) return;
+        this.errors.games = null;
         this.games = data || { items: [], page: 1, totalPages: 1 };
+        this.observeCovers();
       } catch (e) {
         if (!isCurrent()) return;
         skyDebug.error('steam', 'games 加载失败', e);
         this.errors.games = '游戏库加载失败';
       } finally {
-        if (isCurrent()) this.loading.games = false;
+        if (isCurrent()) {
+          this.loading.games = false;
+          if (trigger) restoreGameFocus(trigger, isCurrent);
+        }
       }
     },
 
@@ -214,69 +284,28 @@ function fetchAPI(endpoint, useCache = true, signal) {
   page.useAlpine(_registerAlpineComponents);
 })();
 
-// 页面加载完成后初始化。页面模块会被缓存，必须通过 页面生命周期重新 mount。
-page.onMount(() => {
-  const root = document.querySelector('.steam-page');
+// load/error 不冒泡。捕获阶段统一处理首屏和分页插入的图片，无需逐个扫描新增节点。
+page.onMount(({ content, signal }) => {
+  const root = content.querySelector('.steam-page');
   if (!root) return;
-
-  const cleanupImageObserver = observeImageLoad(root);
-  return () => {
-    cleanupImageObserver();
-  };
-});
-
-
-/**
- * 图片懒加载优化
- */
-function observeImageLoad(root) {
-  const controller = new AbortController();
-  const { signal } = controller;
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) {
-          const images = node.querySelectorAll?.('.steam-game-img, .steam-badge-img, .steam-avatar-img') || [];
-          images.forEach((image) => setupImageHandlers(image, signal));
-          if (node.matches?.('.steam-game-img, .steam-badge-img, .steam-avatar-img')) {
-            setupImageHandlers(node, signal);
-          }
-        }
-      });
-    });
-  });
-
-  observer.observe(root, { childList: true, subtree: true });
-  root.querySelectorAll('.steam-game-img, .steam-badge-img, .steam-avatar-img')
-    .forEach((image) => setupImageHandlers(image, signal));
-
-  return () => {
-    observer.disconnect();
-    controller.abort();
-  };
-}
-
-function setupImageHandlers(img, signal) {
-  if (img.dataset.handled) return;
-  img.dataset.handled = 'true';
-
-  if (img.complete && img.naturalHeight !== 0) {
+  const selector = '.steam-game-img, .steam-badge-img, .steam-avatar-img';
+  const fallback = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215"><rect fill="#1b2838" width="460" height="215"/><text x="50%" y="50%" fill="#66c0f4" font-size="24" text-anchor="middle" dy=".3em">🎮</text></svg>'
+  );
+  function settle(img) {
+    const src = img.getAttribute('src');
+    if (!src || !img.complete) return;
+    img.removeAttribute('data-in-view');
     img.classList.add('loaded');
-  } else {
-    img.addEventListener('load', function () {
-      this.classList.add('loaded');
-    }, { once: true, signal });
-    const onError = function () {
-      if (!this.src || this.src === window.location.href || this.src.endsWith('/steam')) {
-        return;
-      }
-      this.removeEventListener('error', onError);
-      this.classList.add('loaded');
-      this.src = 'data:image/svg+xml,%3Csvg viewBox="0 0 460 215"%3E%3Crect fill="%231b2838" width="460" height="215"/%3E%3Ctext x="50%25" y="50%25" fill="%2366c0f4" font-size="24" text-anchor="middle" dy=".3em"%3E🎮%3C/text%3E%3C/svg%3E';
-    };
-    img.addEventListener('error', onError, { signal });
+    if (!img.naturalWidth && src !== fallback) img.src = fallback;
   }
-}
+  function onImage(event) {
+    if (event.target instanceof HTMLImageElement && event.target.matches(selector)) settle(event.target);
+  }
+  root.addEventListener('load', onImage, { capture: true, signal });
+  root.addEventListener('error', onImage, { capture: true, signal });
+  root.querySelectorAll(selector).forEach(settle);
+});
 
 /**
  * 热力图初始化
@@ -291,7 +320,7 @@ async function initHeatmap(signal) {
   if (!gridEl) return;
 
   try {
-    const heatmapDays = parseInt(gridEl.dataset.days || '365', 10);
+    const heatmapDays = Math.max(1, parseInt(gridEl.dataset.days, 10) || 365);
     const apiUrl = gridEl.dataset.apiUrl;
 
     if (!apiUrl) {
@@ -300,7 +329,10 @@ async function initHeatmap(signal) {
       return;
     }
 
-    const data = await fetchHeatmapData(apiUrl, heatmapDays, signal);
+    // 请求与绘制共用同一组本地日期，避免跨午夜时日期错位。
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - heatmapDays + 1);
+    const data = await fetchHeatmapData(apiUrl, start, today, heatmapDays, signal);
     if (signal?.aborted) return;
 
     if (loadingEl) loadingEl.style.display = 'none';
@@ -318,7 +350,7 @@ async function initHeatmap(signal) {
       dateMap.set(date, (dateMap.get(date) || 0) + minutes);
     });
 
-    renderCustomHeatmap(gridEl, dateMap, heatmapDays, tooltipEl);
+    renderCustomHeatmap(gridEl, dateMap, start, today, tooltipEl, signal);
 
   } catch (error) {
     if (signal?.aborted) return;
@@ -328,25 +360,14 @@ async function initHeatmap(signal) {
   }
 }
 
-async function fetchHeatmapData(baseUrl, days, signal) {
-  const endDate = new Date();
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
-
-  const formatDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
+async function fetchHeatmapData(baseUrl, startDate, endDate, days, signal) {
   const urls = expandSteamFallbackUrls(baseUrl);
 
   let lastError;
   for (const apiUrl of urls) {
     const url = new URL(apiUrl, window.location.origin);
-    url.searchParams.set('startDate', formatDate(startDate));
-    url.searchParams.set('endDate', formatDate(endDate));
+    url.searchParams.set('startDate', localDateKey(startDate));
+    url.searchParams.set('endDate', localDateKey(endDate));
     url.searchParams.set('size', days);
 
     try {
@@ -398,26 +419,11 @@ async function fetchHeatmapData(baseUrl, days, signal) {
   throw lastError || new Error('Failed to fetch heatmap data');
 }
 
-function renderCustomHeatmap(container, dateMap, days, tooltip) {
-  const endDate = new Date();
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
-
-  container.innerHTML = '';
-
-  let current = new Date(startDate);
-  const dayOfWeek = current.getDay();
-  current.setDate(current.getDate() - dayOfWeek);
-
-  const formatLocalDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
+function renderCustomHeatmap(container, dateMap, startDate, endDate, tooltip, signal) {
+  const cells = document.createDocumentFragment();
+  const current = new Date(startDate);
   while (current <= endDate) {
-    const dateStr = formatLocalDate(current);
+    const dateStr = localDateKey(current);
     const minutes = dateMap.get(dateStr) || 0;
     const hours = (minutes / 60).toFixed(1);
 
@@ -439,28 +445,20 @@ function renderCustomHeatmap(container, dateMap, days, tooltip) {
     cell.dataset.hours = hours;
     cell.dataset.minutes = minutes;
 
-    cell.addEventListener('mouseenter', (e) => {
-      if (!tooltip) return;
-      // This is a calendar date, not a UTC instant to convert to the viewer's timezone.
-      const [, month, day] = dateStr.split('-');
-      const formattedDate = `${Number(month)}月${Number(day)}日`;
-
-      tooltip.innerHTML = `
-        <div style="font-weight:600;margin-bottom:4px;">${formattedDate}</div>
-        <div style="opacity:0.9;">${hours} 小时</div>
-      `;
-
-      const containerRect = container.closest('.steam-layout')?.getBoundingClientRect() || { left: 0, top: 0 };
-      tooltip.style.display = 'block';
-      tooltip.style.left = (e.clientX - containerRect.left + 10) + 'px';
-      tooltip.style.top = (e.clientY - containerRect.top - 50) + 'px';
-    });
-
-    cell.addEventListener('mouseleave', () => {
-      if (tooltip) tooltip.style.display = 'none';
-    });
-
-    container.appendChild(cell);
+    // 只对齐首日的星期，不为范围外的日期捏造零时长。
+    if (!cells.firstChild) cell.style.gridRowStart = String(current.getDay() + 1);
+    cells.append(cell);
     current.setDate(current.getDate() + 1);
   }
+  container.replaceChildren(cells);
+
+  bindGridTooltip(container, tooltip, {
+    signal,
+    selector: '.steam-heatmap-cell',
+    render(cell) {
+      const [, month, day] = cell.dataset.date.split('-');
+      tooltip.firstElementChild.textContent = `${Number(month)}月${Number(day)}日`;
+      tooltip.lastElementChild.textContent = `${cell.dataset.hours} 小时`;
+    },
+  });
 }

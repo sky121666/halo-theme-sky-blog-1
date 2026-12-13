@@ -8,7 +8,8 @@
     th:with="
     cfg=${theme.config.plugins.photos},
     pageTitle=${cfg?.page_title ?: '图库'},
-    pageDesc=${cfg?.page_description ?: '记录生活中的美好瞬间'},
+    pageDesc=${#strings.trim(cfg?.page_description)},
+    currentGroup=${param.group != null and !#lists.isEmpty(param.group) ? param.group[0] : ''},
     showPhotoInfo=${cfg?.show_photo_info != false},
     showDownloadBtn=${cfg?.show_download_btn != false},
     layout=${cfg?.layout},
@@ -19,45 +20,33 @@
   "
   >
     <div
-      class="mx-auto px-3 py-8 sm:px-4 md:px-6 md:py-12 lg:px-8"
+      class="mx-auto px-3 pt-4 pb-8 sm:px-4 md:px-6 md:pt-8 md:pb-12 lg:px-8"
       th:classappend="${fullWidth} ? ' w-full' : ' max-w-7xl'"
     >
       <!--/* 页面标题区域 */-->
-      <header class="animate-fade-in-up mb-10 text-center">
-        <h1 class="text-base-content text-2xl font-bold tracking-tight md:text-3xl" th:text="${pageTitle}">图库</h1>
-        <p class="text-base-content/50 mt-2" th:text="${pageDesc}">记录生活中的美好瞬间</p>
-        <p class="text-base-content/40 mt-1 text-sm" th:if="${photos != null && photos.total > 0}">
-          共 <span class="font-medium" th:text="${photos.total}">0</span> 张照片
-        </p>
+      <header class="mb-5 text-center md:mb-6">
+        <div class="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+          <h1 class="text-base-content wrap-anywhere text-2xl font-bold tracking-tight text-balance md:text-3xl" th:text="${pageTitle}">图库</h1>
+          <span th:if="${photos != null and photos.total > 0}" class="text-base-content/65 text-sm whitespace-nowrap tabular-nums"
+            th:text="${photos.total + ' 张'}">0 张</span>
+        </div>
+        <p th:if="${!#strings.isEmpty(pageDesc) and pageDesc != '记录生活中的美好瞬间'}"
+          class="text-base-content/65 mx-auto mt-2 max-w-xl wrap-anywhere text-sm leading-relaxed text-balance" th:text="${pageDesc}"></p>
       </header>
 
       <!--/* 分组切换 */-->
-      <div
+      <nav
         th:if="${groups != null && #lists.size(groups) > 1}"
-        id="photos-groups" tabindex="-1" aria-label="照片分组"
-        class="animate-fade-in-up mb-10 flex scroll-mt-24 justify-center"
-        style="animation-delay: 80ms"
+        id="photos-groups" tabindex="-1" aria-label="照片分组" data-motion-tabs data-motion-server-tabs
+        class="mb-5 flex scroll-mt-24 flex-wrap justify-center gap-1 md:mb-6 md:gap-2"
       >
-        <div class="inline-flex flex-wrap justify-center gap-2">
-          <a
-            th:href="@{${photoUrl != null ? photoUrl.list() : '/photos'}}"
-            class="rounded-full px-4 py-2 text-sm font-medium transition-all duration-300"
-            th:classappend="${param.group == null || #lists.isEmpty(param.group)} ? 'bg-base-content text-base-100 shadow-sm' : 'bg-base-100 text-base-content/60 border border-base-200 hover:border-base-300 hover:text-base-content'"
-          >
-            全部
-          </a>
-          <th:block th:each="group : ${groups}">
-            <a
-              th:href="@{${photoUrl != null ? photoUrl.list(group.metadata.name) : '/photos'}}"
-              class="rounded-full px-4 py-2 text-sm font-medium transition-all duration-300"
-              th:classappend="${param.group != null && !#lists.isEmpty(param.group) && param.group[0] == group.metadata.name} ? 'bg-base-content text-base-100 shadow-sm' : 'bg-base-100 text-base-content/60 border border-base-200 hover:border-base-300 hover:text-base-content'"
-              th:text="${group.spec.displayName}"
-            >
-              分组
-            </a>
-          </th:block>
-        </div>
-      </div>
+        <a th:href="@{${photoUrl != null ? photoUrl.list() : '/photos'}}"
+          th:aria-current="${#strings.isEmpty(currentGroup) ? 'page' : null}">全部</a>
+        <a th:each="group : ${groups}"
+          th:href="@{${photoUrl != null ? photoUrl.list(group.metadata.name) : '/photos'}}"
+          th:aria-current="${currentGroup == group.metadata.name ? 'page' : null}"
+          th:text="${group.spec.displayName}">分组</a>
+      </nav>
 
       <!--/* 图片网格 */-->
       <div
@@ -68,8 +57,8 @@
       >
         <th:block th:each="photo, stat : ${photos.items}">
           <div
-            th:style="|animation-delay: ${(stat.index lt 8 ? stat.index : 7) * 35}ms;|"
-            data-glow-owner="personal" data-glow-interaction="hover press focus" class="sky-glow-card photo-item animate-fade-in-up group break-inside-avoid"
+            th:style="|animation-delay: ${(stat.index lt 5 ? stat.index : 4) * 20}ms;|"
+            data-glow-owner="personal" data-glow-interaction="hover press focus" class="sky-glow-card photo-item group break-inside-avoid"
           >
             <img data-glow-trigger
               th:with="imageWidth=${photo.exif?.imageWidth ?: 0}, imageHeight=${photo.exif?.imageHeight ?: 0}"
@@ -88,7 +77,7 @@
 
             <div class="photo-load-error" hidden>
               <p role="status">图片加载失败</p>
-              <button class="photo-image-retry" type="button">重新加载</button>
+              <button class="photo-image-retry" type="button">重试</button>
             </div>
 
             <!--/* 下载按钮 */-->
@@ -96,7 +85,7 @@
               th:if="${showDownloadBtn}"
               th:href="${photo.spec.url}"
               download
-              aria-label="下载照片"
+              aria-label="下载照片" title="下载照片"
               class="photo-download-btn rounded-full bg-white/12 p-1.5 text-white backdrop-blur-sm active:scale-90"
             >
               <svg
@@ -134,7 +123,7 @@
             >
               <div th:if="${showPhotoInfo}" class="photo-overlay-content">
                 <p
-                  class="text-[13px] leading-snug font-medium tracking-wide text-white"
+                  class="line-clamp-2 wrap-anywhere text-[13px] leading-snug font-medium tracking-wide text-white"
                   style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3)"
                   th:text="${photo.spec.displayName ?: '未命名'}"
                 >
@@ -155,36 +144,35 @@
       </div>
 
       <!--/* 懒加载哨兵 */-->
-      <div th:if="${photos != null}" class="mt-12 flex flex-col items-center justify-center py-6">
-        <a th:if="${photos.hasNext()}" id="next-page-url" th:href="@{${photos.nextUrl}}" class="hidden"></a>
+      <div th:if="${photos != null and photos.total > 0 and (photos.hasNext() or photos.page > 1)}" class="text-base-content/65 mt-6 flex min-h-11 items-center justify-center text-sm"
+        aria-live="polite" aria-atomic="true">
+        <a th:if="${photos.hasNext()}" id="next-page-url" th:href="@{${photos.nextUrl}}" class="inline-flex min-h-11 items-center">下一页</a>
 
-        <div id="loading-spinner" class="text-base-content/50 flex hidden items-center gap-2">
-          <span class="loading loading-spinner loading-sm"></span>
-          <span class="text-sm font-medium">加载更多...</span>
+        <div id="loading-spinner" class="flex hidden items-center gap-2">
+          <span class="loading loading-spinner loading-xs motion-reduce:hidden" aria-hidden="true"></span>
+          加载中
         </div>
 
-        <div id="photos-load-error" class="alert alert-warning hidden max-w-md" role="alert" aria-live="polite">
-          <span>更多照片加载失败。</span>
-          <button id="photos-load-retry" class="btn btn-sm" type="button">重试</button>
+        <div id="photos-load-error" class="flex hidden items-center gap-2">
+          <span>更多照片加载失败</span>
+          <button id="photos-load-retry" class="btn btn-ghost text-base-content min-h-11 gap-1.5 px-3 transition-none" type="button">
+            <span class="icon-[heroicons--arrow-path] size-4" aria-hidden="true"></span>重试
+          </button>
         </div>
 
         <div
           id="no-more-data"
-          class="text-base-content/30 items-center text-sm"
+          class="items-center"
           th:classappend="${photos.hasNext() ? ' hidden' : ' flex'}"
         >
-          <span th:if="${photos.total > 0}" class="flex items-center gap-2">
-            <span class="icon-[heroicons--sparkles] h-4 w-4"></span>
-            已经到底啦
-          </span>
+          没有更多照片
         </div>
       </div>
 
       <!--/* 空状态 */-->
-      <div th:if="${photos == null || photos.total == 0}" class="py-20 text-center">
-        <span class="icon-[mdi--image-off-outline] text-base-content/30 mx-auto mb-4 h-16 w-16"></span>
-        <p class="text-base-content/50 text-lg">暂无照片</p>
-        <p class="text-base-content/30 mt-2 text-sm">请在后台添加照片</p>
+      <div th:if="${photos == null || photos.total == 0}" class="text-base-content/65 grid justify-items-center gap-3 py-14 text-sm">
+        <span class="icon-[heroicons--photo] size-8" aria-hidden="true"></span>
+        <p th:text="${#strings.isEmpty(currentGroup) ? '暂无照片' : '该分组暂无照片'}">暂无照片</p>
       </div>
 
     </div>

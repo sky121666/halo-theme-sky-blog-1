@@ -15,7 +15,9 @@
       th:aria-label="${typeNum == 1 ? '追番' : '追剧'}"
       th:data-bangumi-layout="${layout}"
       class="sky-glow-card overflow-hidden rounded-2xl bg-base-100/90 text-base-content shadow-lg">
-      <div x-ref="card" x-show="loaded" x-cloak x-transition.opacity.duration.200ms></div>
+      <div x-ref="card" x-show="loaded" x-cloak
+        x-transition:enter="motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-out"
+        x-transition:enter-start="motion-safe:opacity-0" x-transition:enter-end="motion-safe:opacity-100"></div>
       <div x-show="!loaded && !failed">
         <p x-show="loading" x-cloak role="status" class="sr-only"
           th:text="${typeNum == 1 ? '正在加载追番数据…' : '正在加载追剧数据…'}">正在加载追番数据…</p>
@@ -30,20 +32,7 @@
               <span class="block h-3.5 w-1/2 rounded bg-base-content/[0.06]"></span>
             </div>
           </div>
-          <div class="grid grid-cols-3 divide-x divide-base-content/10 px-2 py-5 motion-safe:animate-pulse" aria-hidden="true">
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-10 rounded bg-base-content/[0.08]"></span>
-            </div>
-          </div>
+          <div th:if="${size > 1}" class="h-9" aria-hidden="true"></div>
         </th:block>
         <th:block th:if="${layout == 'shelf'}">
           <div class="px-4 pt-4 pb-1">
@@ -54,45 +43,24 @@
                 查看列表<span aria-hidden="true" class="icon-[heroicons--arrow-right] size-3.5"></span>
               </a>
             </header>
-            <div class="divide-y divide-base-content/10 motion-safe:animate-pulse" aria-hidden="true">
-              <div class="flex items-center gap-3 py-2">
+            <div class="max-h-[19rem] overflow-hidden divide-y divide-base-content/10 motion-safe:animate-pulse" aria-hidden="true">
+              <div th:each="row : ${#numbers.sequence(1, size > 4 ? 4 : size)}" class="flex items-center gap-3 py-2">
                 <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
                 <span class="flex-1 space-y-2">
-                  <span class="block h-4 w-4/5 rounded bg-base-content/[0.08]"></span>
-                  <span class="block h-3 w-1/2 rounded bg-base-content/[0.06]"></span>
+                  <span class="block h-4 rounded bg-base-content/[0.08]" th:classappend="${row == 1 ? 'w-4/5' : (row == 3 ? 'w-2/3' : 'w-3/4')}"></span>
+                  <span class="block h-3 rounded bg-base-content/[0.06]" th:classappend="${row == 2 ? 'w-2/5' : 'w-1/2'}"></span>
                 </span>
               </div>
-              <div class="flex items-center gap-3 py-2">
-                <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
-                <span class="flex-1 space-y-2">
-                  <span class="block h-4 w-3/4 rounded bg-base-content/[0.08]"></span>
-                  <span class="block h-3 w-2/5 rounded bg-base-content/[0.06]"></span>
-                </span>
-              </div>
-              <div class="flex items-center gap-3 py-2">
-                <span class="block h-16 w-12 shrink-0 rounded-md bg-base-200/80"></span>
-                <span class="flex-1 space-y-2">
-                  <span class="block h-4 w-2/3 rounded bg-base-content/[0.08]"></span>
-                  <span class="block h-3 w-1/2 rounded bg-base-content/[0.06]"></span>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 divide-x divide-base-content/10 border-t border-base-content/10 px-2 py-3 motion-safe:animate-pulse" aria-hidden="true">
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-8 rounded bg-base-content/[0.08]"></span>
-            </div>
-            <div class="flex flex-col items-center gap-1.5 px-2">
-              <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
-              <span class="h-5 w-10 rounded bg-base-content/[0.08]"></span>
             </div>
           </div>
         </th:block>
+        <div class="grid grid-cols-3 divide-x divide-base-content/10 px-2 pb-3 motion-safe:animate-pulse" aria-hidden="true"
+          th:classappend="${layout == 'shelf' ? 'border-t border-base-content/10 pt-3' : (size > 1 ? 'pt-1' : 'pt-3')}">
+          <div th:each="col : ${#numbers.sequence(1, 3)}" class="flex flex-col items-center gap-1 px-2">
+            <span class="h-3 w-8 rounded bg-base-content/[0.06]"></span>
+            <span class="h-5 rounded bg-base-content/[0.08]" th:classappend="${col == 3 ? 'w-10' : 'w-8'}"></span>
+          </div>
+        </div>
       </div>
       <div x-show="!loaded && failed" x-cloak class="px-4 py-3">
         <header class="flex items-center justify-between gap-3">
@@ -103,8 +71,11 @@
           </a>
         </header>
         <div class="mt-1 flex items-center justify-between gap-3">
-          <p role="status" class="text-xs text-base-content/65">追番数据暂时无法加载</p>
-          <button type="button" class="btn btn-ghost btn-xs" @click="load()">重试</button>
+          <p role="status" class="text-xs text-base-content/65">
+            <span x-show="loading">正在重试…</span>
+            <span x-show="!loading" th:text="${typeNum == 1 ? '追番数据暂时无法加载' : '追剧数据暂时无法加载'}">追番数据暂时无法加载</span>
+          </p>
+          <button x-ref="retry" type="button" class="btn btn-ghost btn-xs" :aria-disabled="loading.toString()" @click="load()">重试</button>
         </div>
       </div>
     </section>

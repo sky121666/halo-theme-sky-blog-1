@@ -2242,17 +2242,36 @@ spec:
                         show_hot_pages: true
                       children:
                         - $formkit: radio
-                          __raw__outer-class: *sky_settings_choice_outer_class
-                          fieldset-class: *sky_settings_choice_fieldset_class
-                          __raw__legend-class: *sky_settings_choice_legend_class
-                          options-class: *sky_settings_choice_options_class
                           name: layout
+                          id: sky_online_stats_layout
                           label: 展示样式
+                          __raw__outer-class: &sky_settings_preview_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker"
+                          fieldset-class: *sky_settings_preview_fieldset_class
+                          __raw__legend-class: &sky_settings_preview_legend_class "$remove:px-2"
+                          options-class: &sky_settings_preview_options_class sky-settings-preview-options
+                          wrapper-class: &sky_settings_preview_wrapper_class sky-settings-preview-option
+                          __raw__sectionsSchema:
+                            label:
+                              children:
+                                - $el: img
+                                  attrs:
+                                    src: $option.attrs.dataPreview
+                                    alt: ""
+                                    loading: lazy
+                                - $el: span
+                                  children: $option.label
                           value: minimal
                           options:
-                            - { label: 功能极简, value: minimal }
-                            - { label: 工具面板, value: devtool }
-                            - { label: 精密网格, value: precision }
+                            - label: 功能极简
+                              value: minimal
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/online-stats/minimal.png }
+                            - label: 工具面板
+                              value: devtool
+                              attrs: { dataPreview: /themes/theme-sky-blog-1/assets/previews/online-stats/devtool.png }
+                            - label: 精密网格
+                              value: precision
+                              attrs:
+                                { dataPreview: /themes/theme-sky-blog-1/assets/previews/online-stats/precision.png }
                         - $formkit: switch
                           name: show_hot_pages
                           label: 显示热门页面
@@ -3332,11 +3351,11 @@ spec:
                 cover_image: ""
               children:
                 - $formkit: radio
-                  __raw__outer-class: &sky_settings_preview_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker"
+                  __raw__outer-class: *sky_settings_preview_outer_class
                   fieldset-class: &sky_settings_list_display_fieldset_class "$reset sky-settings-list-display-group"
-                  __raw__legend-class: &sky_settings_preview_legend_class "$remove:px-2"
-                  options-class: &sky_settings_preview_options_class sky-settings-preview-options
-                  wrapper-class: &sky_settings_preview_wrapper_class sky-settings-preview-option
+                  __raw__legend-class: *sky_settings_preview_legend_class
+                  options-class: *sky_settings_preview_options_class
+                  wrapper-class: *sky_settings_preview_wrapper_class
                   __raw__sectionsSchema:
                     label:
                       children:
@@ -4612,17 +4631,17 @@ spec:
             gallery_settings:
               enable_gallery: true
               gallery_title: 图库
-              gallery_subtitle: Focus Moments
+              gallery_subtitle: ""
             links_settings:
               enable_links: true
               links_title: 友情链接
-              links_subtitle: Friends & Partners
+              links_subtitle: ""
               links_count: 0
               links_groups: []
             docs_settings:
               enable_docs: true
               docs_title: 文档中心
-              docs_subtitle: Documentation
+              docs_subtitle: ""
               docs_count: 6
             shop_settings:
               enable_shop: false
@@ -5515,7 +5534,7 @@ spec:
                       value:
                         enable_gallery: true
                         gallery_title: "图库"
-                        gallery_subtitle: "Focus Moments"
+                        gallery_subtitle: ""
                       __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
                         - $el: details
@@ -5540,6 +5559,9 @@ spec:
                                   name: enable_gallery
                                   label: 显示图库模块
                                   value: true
+                                - $el: p
+                                  attrs: { class: sky-settings-note }
+                                  children: 需要图库插件 ≥ 2.1.1
                                 - $formkit: text
                                   preserve: true
                                   name: gallery_title
@@ -5553,13 +5575,13 @@ spec:
                                   key: index_gallery_settings_gallery_subtitle_field
                                   if: $get(enable_gallery).value && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.photos === ""
                                   label: 模块副标题
-                                  value: "Focus Moments"
+                                  value: ""
                     - $formkit: group
                       name: links_settings
                       value:
                         enable_links: true
                         links_title: "友情链接"
-                        links_subtitle: "Friends & Partners"
+                        links_subtitle: ""
                         links_groups: []
                         links_count: 0
                       __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
@@ -5586,6 +5608,9 @@ spec:
                                   name: enable_links
                                   label: 显示友链模块
                                   value: true
+                                - $el: p
+                                  attrs: { class: sky-settings-note }
+                                  children: 需要友链插件 ≥ 2.2.1
                                 - $formkit: text
                                   preserve: true
                                   name: links_title
@@ -5599,7 +5624,7 @@ spec:
                                   key: index_links_settings_links_subtitle_field
                                   if: $get(enable_links).value && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.links === ""
                                   label: 模块副标题
-                                  value: "Friends & Partners"
+                                  value: ""
                                 - $formkit: select
                                   preserve: true
                                   name: links_groups
@@ -5637,7 +5662,7 @@ spec:
                       value:
                         enable_docs: true
                         docs_title: "文档中心"
-                        docs_subtitle: "Documentation"
+                        docs_subtitle: ""
                         docs_count: 6
                       __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
                       children:
@@ -5680,6 +5705,9 @@ spec:
                                       __raw__input-class: *sky_settings_number_input_class
                                       value: 6
                                       validation: min:1
+                                - $el: p
+                                  attrs: { class: sky-settings-note }
+                                  children: 需要 Docsme ≥ 1.4.0
                                 - $formkit: text
                                   preserve: true
                                   name: docs_title
@@ -5693,7 +5721,7 @@ spec:
                                   key: index_docs_settings_docs_subtitle_field
                                   if: $get(enable_docs).value && $get(sky_home_content_status).value.pluginsLoaded && $get(sky_home_content_status).value.docs === ""
                                   label: 模块副标题
-                                  value: "Documentation"
+                                  value: ""
                     - $formkit: group
                       name: shop_settings
                       value:
@@ -6881,7 +6909,7 @@ spec:
           value:
             basic_info:
               page_title: 友情链接
-              page_description: 感谢这些优秀的网站与博客，让互联网变得更加精彩
+              page_description: ""
               enable_comment: true
             display_settings:
               layout_mode: land
@@ -6910,7 +6938,7 @@ spec:
               label: 页面内容
               value:
                 page_title: "友情链接"
-                page_description: "感谢这些优秀的网站与博客，让互联网变得更加精彩"
+                page_description: ""
                 enable_comment: true
               children:
                 - $formkit: text
@@ -6922,7 +6950,8 @@ spec:
                 - $formkit: textarea
                   name: page_description
                   label: 页面描述
-                  value: "感谢这些优秀的网站与博客，让互联网变得更加精彩"
+                  value: ""
+                  placeholder: "可选，显示在标题下方"
                   rows: 2
                 - $formkit: switch
                   name: enable_comment
@@ -7113,7 +7142,7 @@ spec:
           label: 图库
           value:
             page_title: 图库
-            page_description: 记录生活中的美好瞬间
+            page_description: ""
             show_photo_info: true
             show_download_btn: true
             layout:
@@ -7143,8 +7172,8 @@ spec:
                     - $formkit: text
                       name: page_description
                       label: 页面描述
-                      value: "记录生活中的美好瞬间"
-                      placeholder: "图库页面的描述文字"
+                      value: ""
+                      placeholder: "可选，显示在标题下方"
             - $el: div
               attrs:
                 class: py-4

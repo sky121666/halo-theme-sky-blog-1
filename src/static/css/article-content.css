@@ -204,5 +204,9 @@ halo-comment::part(comment-list),
 /* Native fragment navigation and Swup's scrollIntoView share the same header
    clearance as the theme's TOC click handler. */
 #article-content :is(h1, h2, h3, h4, h5, h6)[id] {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: var(--sky-heading-inset, 5rem);
+}
+
+html.sky-toc-jumping {
+  overflow-anchor: none;
 }

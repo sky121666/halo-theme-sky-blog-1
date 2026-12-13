@@ -8,25 +8,30 @@
 
 <!--/* 归档内容片段 */-->
 <div class="relative" th:fragment="archive-content"
-  th:with="rootCfg = ${theme.config.pages.archive},
-               cfg = ${rootCfg.basic_info},
-               archiveBase = ${archives?.prevUrl != null and archives.prevUrl.contains('/page/') ? archives.prevUrl.substring(0, archives.prevUrl.indexOf('/page/')) : archives?.prevUrl},
-               hasYearMonth = ${archiveBase != null and archiveBase.matches('.*/[0-9]{4}/[0-9]{2}$')},
-               hasYear = ${!hasYearMonth and archiveBase != null and archiveBase.matches('.*/[0-9]{4}$')},
-               archiveYear = ${hasYearMonth ? archiveBase.substring(archiveBase.length() - 7, archiveBase.length() - 3) : (hasYear ? archiveBase.substring(archiveBase.length() - 4) : null)},
-               archiveMonth = ${hasYearMonth ? archiveBase.substring(archiveBase.length() - 2) : null},
-               archiveLabel = ${hasYearMonth ? archiveYear + ' 年 ' + archiveMonth + ' 月文章归档' : (hasYear ? archiveYear + ' 年文章归档' : '文章归档')}">
+  th:with="reuseMonth=${hasYearMonth and archiveYear == dayYear and archiveMonth == dayMonth and archives.totalPages == 1},
+           timeline=${byDay and !reuseMonth ? postFinder.archives(1, 1000, dayYear, dayMonth) : archives},
+           hasItems=${timeline?.items != null and !#lists.isEmpty(timeline.items)},
+           dayPages=${byDay and hasItems ? #numbers.sequence(1, timeline.totalPages).![#this == 1 ? #vars.timeline : #vars.postFinder.archives(#this, 1000, #vars.dayYear, #vars.dayMonth)] : {}},
+           dayGroups=${dayPages.![items[0].months[0].posts.?[(metadata.labels?.['content.halo.run/archive-day'] ?: #dates.format(spec.publishTime, 'dd')) == #vars.dayNumber]]},
+           dayCount=${#lists.isEmpty(dayGroups) ? 0 : #aggregates.sum(dayGroups.![#lists.size(#this)])},
+           hasResults=${byDay ? dayCount > 0 : hasItems}">
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
       <!--/* 左侧：归档内容 */-->
-      <section class="flex-1" th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : ''}">
+      <section class="flex-1 min-w-0" th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : ''}">
 
         <!--/* 页面标题区 - Apple风格简洁 -> 衬线体优雅风格 */-->
         <header class="mb-14 border-b border-base-content/5 pb-8">
           <div class="flex items-end justify-between">
             <div>
-              <h1 class="text-4xl md:text-5xl font-serif text-base-content tracking-wider font-semibold"
-                th:text="${archiveLabel}">文章归档</h1>
+              <h1 class="text-4xl md:text-5xl font-serif text-base-content tracking-wider font-semibold text-balance">
+                <th:block th:if="${byDay}">
+                  <span class="inline-block" th:text="|${dayYear} 年|"></span>
+                  <span class="inline-block" th:text="|${dayMonth} 月|"></span>
+                  <span class="inline-block" th:text="|${dayNumber} 日|"></span><span class="inline-block">文章归档</span>
+                </th:block>
+                <th:block th:unless="${byDay}" th:text="${archiveLabel}">文章归档</th:block>
+              </h1>
             </div>
           </div>
         </header>
@@ -34,9 +39,9 @@
 
 
         <!--/* 归档时间线 */-->
-        <div class="archive-timeline space-y-12" th:if="${archives != null and archives.items != null}"
-          x-data="archiveScroll()" @scroll.window="updateCurrentMonth()">
-          <th:block th:each="archive : ${archives.items}">
+        <div class="archive-timeline space-y-12" th:if="${hasResults}"
+          x-data="archiveScroll()">
+          <th:block th:each="archive : ${timeline.items}">
             <!--/* 年份标题 */-->
             <div th:id="${'year-' + archive.year}" class="relative" th:attr="data-year=${archive.year}">
               <!--/* 年份标记（粘性，显示当前月份） */-->
@@ -65,18 +70,19 @@
                     </div>
 
                     <!--/* 月份标签 */-->
-                    <div class="mb-4 pl-6">
+                    <div class="archive-month-indent mb-4 pl-6">
                       <span
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-base-200/80 text-base-content shadow-sm">
                         <span th:text="${monthData.month + ' 月'}"></span>
                         <span class="archive-month-count text-xs opacity-60 font-medium"
-                          th:text="'本页 ' + ${#lists.size(monthData.posts)} + ' 篇'"></span>
+                          th:text="${byDay ? '当日 ' + dayCount + ' 篇' : '本页 ' + #lists.size(monthData.posts) + ' 篇'}"></span>
                       </span>
                     </div>
 
                     <!--/* 文章列表 */-->
-                    <div class="pl-6 space-y-3">
-                      <article th:each="post : ${monthData.posts}"
+                    <div class="archive-month-indent pl-6 space-y-3">
+                      <th:block th:each="posts : ${byDay ? dayGroups : {monthData.posts}}">
+                      <article th:each="post : ${posts}"
                         th:with="isPinned = ${post.spec.pinned == true},
                                         isPrivate = ${post.spec.visible != null and post.spec.visible.name() == 'PRIVATE' and currentUser != null and currentUser.metadata.name == post.spec.owner},
                                         isLocked = ${post.metadata.annotations != null and post.metadata.annotations['content.halo.run/content-restriction'] != null and post.metadata.annotations['content.halo.run/content-restriction'] != ''}"
@@ -86,7 +92,7 @@
 
                         <!--/* 日期标记 */-->
                         <div
-                          class="shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex flex-col items-center justify-center text-center group-hover:border-primary/40 group-hover:shadow-md group-hover:shadow-primary/20 transition-all">
+                          class="archive-day-badge shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex flex-col items-center justify-center text-center group-hover:border-primary/40 group-hover:shadow-md group-hover:shadow-primary/20 transition-all">
                           <span class="text-xl font-bold text-primary leading-none"
                             th:text="${#dates.format(post.spec.publishTime, 'dd')}"></span>
                           <span class="text-[10px] text-primary/60 uppercase font-medium mt-0.5"
@@ -136,6 +142,7 @@
                           <span class="icon-[heroicons--arrow-right] w-5 h-5 text-primary"></span>
                         </div>
                       </article>
+                      </th:block>
                     </div>
                   </div>
                 </th:block>
@@ -145,14 +152,14 @@
         </div>
 
         <!--/* 无归档提示 */-->
-        <div th:if="${archives == null or archives.items == null or #lists.isEmpty(archives.items)}"
+        <div th:if="${!hasResults}"
           class="flex flex-col items-center justify-center py-20 text-center">
           <span class="icon-[heroicons--archive-box-x-mark] w-16 h-16 text-base-content/30 mb-4"></span>
           <p class="text-base-content/60">暂无归档文章</p>
         </div>
 
         <!--/* 分页 */-->
-        <th:block th:if="${archives != null and archives.totalPages > 1}">
+        <th:block th:if="${!byDay and archives != null and archives.totalPages > 1}">
           <th:block th:replace="~{modules/categories/pagination :: pagination(
               context=${site.routes?.archivesUri ?: '/archives'},
               prevUrl=${archives.prevUrl},

@@ -314,8 +314,9 @@
         </script>
     </th:block>
 
-    <!--/* Auth 布局 JS */-->
+    <!--/* 默认布局入口只提取 CSS，无需请求空脚本。 */-->
     <script
+        th:if="${authLayout != 'default'}"
         type="module"
         th:src="@{'/assets/js/auth-' + ${authLayout} + '.js?v=' + ${theme.spec.version}}"
     ></script>

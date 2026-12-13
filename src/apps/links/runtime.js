@@ -23,6 +23,7 @@ import {
 import { createLinksDialogs } from "./dialogs.js";
 import { bindLinksEvents } from "./events.js";
 import { createLinksFeedController } from "./feed-view.js";
+import { isSameLinksResource } from "./history.js";
 import {
   applyLinksStateToUrl,
   buildCsrfHeaders,
@@ -157,9 +158,37 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     aiStatusResolved: false,
   };
 
-  const routeContext = () =>
-    gatherRouteContext(root, capabilities.status === "checking" ? undefined : capabilities.canReadFeed, linkGroups);
+  const sourceContext = gatherRouteContext(root, linkGroups, feedSources);
+  const routeContext = () => ({
+    ...sourceContext,
+    canReadFeed: capabilities.status === "checking" ? undefined : capabilities.canReadFeed,
+  });
   let directoryBeforeSearch;
+  let searchTimer;
+
+  function writeRoute(route, replace) {
+    const current = new URL(window.location.href);
+    const path = historyPath(applyLinksStateToUrl(current, route));
+    if (historyPath(current) === path) return;
+    if (replace) updateHistoryRecord(path);
+    else createHistoryRecord(path);
+  }
+
+  // 输入时立即筛选，只合并地址栏写入，避免连续退格耗尽 WebKit 的历史写入额度。
+  function cancelSearchWrite() {
+    globalThis.clearTimeout(searchTimer);
+    searchTimer = undefined;
+  }
+
+  function flushSearchWrite() {
+    if (searchTimer === undefined) return;
+    cancelSearchWrite();
+    if (isSameLinksResource(mountedUrl, window.location.href)) writeRoute(state.route, true);
+  }
+
+  window.addEventListener("popstate", cancelSearchWrite, { signal });
+  document.addEventListener("swup:visit:start", flushSearchWrite, { signal });
+  signal.addEventListener("abort", cancelSearchWrite, { once: true });
 
   const transientTimers = new Set();
   const pendingFrames = new Set();
@@ -254,15 +283,16 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     }
     const requestedGroup = stringValue(rawState.group);
     const notice = root.querySelector("[data-links-filter-empty]");
-    if (notice) notice.hidden = Boolean(result.state.view || !requestedGroup || context.groups.has(requestedGroup));
+    if (notice) {
+      const hidden = Boolean(result.state.view || !requestedGroup || context.groups.has(requestedGroup));
+      if (notice.hidden !== hidden) notice.hidden = hidden;
+    }
     return result;
   }
 
   function normalizeLocation({ announce = false } = {}) {
-    const current = new URL(window.location.href);
-    const result = normalizeRoute(parseLinksState(current));
-    const nextPath = historyPath(applyLinksStateToUrl(current, result.state));
-    if (historyPath(current) !== nextPath) updateHistoryRecord(nextPath);
+    const result = normalizeRoute(parseLinksState(window.location.href));
+    writeRoute(result.state, true);
     setRoute(result.state);
     if (announce) result.notes.forEach((note) => toast(note));
     return result;
@@ -325,19 +355,18 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
     });
   }
 
-  function commitRoute(nextState, { replace = false, scroll = false, announce = true } = {}) {
+  function commitRoute(nextState, { replace = false, scroll = false, announce = true, search = false } = {}) {
+    if (replace) cancelSearchWrite();
+    else flushSearchWrite();
     const result = normalizeRoute(nextState);
-    const url = applyLinksStateToUrl(new URL(window.location.href), result.state);
-    const nextPath = historyPath(url);
-    const currentPath = historyPath(new URL(window.location.href));
-    if (nextPath !== currentPath) {
-      if (replace) updateHistoryRecord(nextPath);
-      else createHistoryRecord(nextPath);
-    }
+    if (search && result.state.q) searchTimer = globalThis.setTimeout(flushSearchWrite, 160);
+    else writeRoute(result.state, replace);
+    const directoryOnly = search && !state.route.view && !state.route.link;
     if (scroll && applyDialog?.open) applyDialog.close();
     setRoute(result.state);
     if (announce) result.notes.forEach((note) => toast(note));
-    render();
+    if (directoryOnly) directory?.render(state.route, { searchOnly: true });
+    else render();
     if (scroll) {
       if (result.state.view === "board") focusBoard({ smooth: true, moveFocus: true });
       else {
@@ -363,7 +392,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
 
   function searchDirectory(q) {
     const route = state.route;
-    if (q === (route.q || "")) return;
+    if (q === (route.q || "") || !isSameLinksResource(mountedUrl, window.location.href)) return;
     if (!route.q) directoryBeforeSearch = route;
     const restore =
       !q &&
@@ -371,8 +400,8 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       directoryBeforeSearch?.directoryView === route.directoryView &&
       directoryBeforeSearch?.directoryStatus === route.directoryStatus;
     navigate(
-      { q, link: null, directoryPage: restore ? directoryBeforeSearch?.directoryPage : null },
-      { replace: true, announce: false },
+      { view: null, q, link: null, directoryPage: restore ? directoryBeforeSearch?.directoryPage : null },
+      { replace: true, announce: false, search: true },
     );
     if (!q) directoryBeforeSearch = undefined;
   }
@@ -380,6 +409,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
   function filterDirectoryStatus(directoryStatus) {
     navigate(
       {
+        view: null,
         directoryStatus,
         directoryPage: null,
         link: null,
@@ -538,6 +568,9 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
       const normalized = normalizeLinksState(state.route, routeContext());
       if (JSON.stringify(normalized.state) !== JSON.stringify(state.route)) {
         commitRoute(normalized.state, { replace: true });
+        if (normalized.state.view === "friends" && !capabilities.canReadFeed && normalized.notes.length) {
+          toast("当前仅可查看公开动态");
+        }
       } else {
         render();
       }

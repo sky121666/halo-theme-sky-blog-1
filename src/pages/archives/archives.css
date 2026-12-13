@@ -24,16 +24,49 @@ body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="archives"] {
 
 .archive-timeline {
   position: relative;
+  container: archive / inline-size;
 }
 
 /* 年份粘性标题过渡效果 */
 .archive-timeline .sticky {
-  transition: all 0.3s ease;
+  top: max(5rem, var(--archive-nav-clearance, 0px));
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 /* 月份区块过渡 */
 .month-section {
   scroll-margin-top: 120px;
+}
+
+/* 大字号下按实际内容栏宽度让出空间，避免日期和箭头把标题挤到零宽。 */
+@container archive (width < 18rem) {
+  .archive-month-indent {
+    padding-inline-start: 0;
+  }
+
+  .archive-timeline article {
+    padding-inline: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .archive-day-badge {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .archive-timeline article h3 {
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .archive-post-meta {
+    gap: 0.35rem 0.5rem;
+  }
+}
+
+.archive-post-meta > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 /* 文章卡片悬停效果增强 */
@@ -42,10 +75,6 @@ body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="archives"] {
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.archive-timeline article:hover {
-  transform: translateX(6px) translateY(-2px);
 }
 
 /* 时间线样式 */
@@ -59,7 +88,13 @@ body:has(.sky-wallpaper:not([data-failed])) #swup[data-page="archives"] {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.archive-timeline .border-l-2 > div:hover > .absolute {
-  transform: scale(1.15);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .archive-timeline article:hover {
+    transform: translateX(6px) translateY(-2px);
+  }
+
+  .archive-timeline .border-l-2 > div:hover > .absolute {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
 }

@@ -1,7 +1,7 @@
 {
   "type": "module",
   "license": "GPL-3.0",
-  "version": "3.0.8-cs15",
+  "version": "3.0.9",
   "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=24.18.0 <25",
@@ -25,7 +25,9 @@
     "verify:seo": "node scripts/verify-seo-contracts.mjs",
     "verify:seo:package": "node scripts/verify-seo-contracts.mjs --archive",
     "verify:shop": "node --test scripts/verify-shop-properties.mjs",
-    "verify:site": "node --test scripts/verify-site-properties.mjs",
+    "verify:site": "node --test scripts/verify-site-properties.mjs scripts/verify-lifecycle.test.mjs",
+    "verify:browser": "node --test \"scripts/browser/*.test.mjs\"",
+    "verify:browser:ci": "playwright-core install --with-deps --only-shell chromium webkit && pnpm run verify:browser",
     "verify:theme-settings": "node scripts/verify-theme-settings.mjs && node scripts/verify-home-layout-notice.mjs"
   },
   "dependencies": {
@@ -61,6 +63,7 @@
     "eslint-config-prettier": "10.1.9",
     "glob": "15.0.0",
     "globals": "17.14.0",
+    "playwright-core": "1.61.0",
     "postcss": "8.5.34",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",

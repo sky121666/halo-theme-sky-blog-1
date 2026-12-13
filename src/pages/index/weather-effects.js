@@ -378,11 +378,14 @@ function setupScrollListener(container) {
   if (!scrollMask) return undefined;
   /** @type {number | null} */
   let scrollFrame = null;
+  /** @type {boolean | undefined} */
+  let dimmed;
   const handleScroll = () => {
-    if (scrollFrame !== null) return;
+    if (scrollFrame !== null || dimmed === (window.scrollY > 50)) return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = null;
-      scrollMask.style.opacity = window.scrollY > 50 ? "0.24" : "0";
+      dimmed = window.scrollY > 50;
+      scrollMask.style.opacity = dimmed ? "0.24" : "0";
     });
   };
   handleScroll();
@@ -2559,10 +2562,7 @@ export function mountWeatherBackground(providedRoot = null) {
   }
 
   const cleanupScroll = setupScrollListener(container);
-  resize(initialRect.width > 0 && initialRect.height > 0 ? initialRect : undefined);
-  startLoop();
-
-  return () => {
+  function cleanup() {
     WTLogger.info("执行 V5 weather-effects cleanup");
     disposed = true;
     stopLoop();
@@ -2585,5 +2585,15 @@ export function mountWeatherBackground(providedRoot = null) {
     }
     cleanupScroll?.();
     canvas.remove();
-  };
+  }
+
+  try {
+    resize(initialRect.width > 0 && initialRect.height > 0 ? initialRect : undefined);
+    startLoop();
+    return cleanup;
+  } catch (error) {
+    // 首帧绘制失败时，调用方还没有拿到卸载函数。
+    cleanup();
+    throw error;
+  }
 }

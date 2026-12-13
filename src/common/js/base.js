@@ -11,6 +11,7 @@ import { decorateExternalLinks } from "./external-links.js";
 const pageEffects = {
   _imageObserver: null,
   _animationObserver: null,
+  _stopLoops: null,
   _animationFallbackTimer: null,
   _loadingImageObserver: null,
 
@@ -25,6 +26,7 @@ const pageEffects = {
 
     // 初始化懒加载动画
     this.initLazyAnimations();
+    this.observeLoopingDecorations();
 
     // 初始化外部链接
     this.initExternalLinks();
@@ -41,6 +43,8 @@ const pageEffects = {
     this._imageObserver = null;
     this._animationObserver?.disconnect();
     this._animationObserver = null;
+    this._stopLoops?.();
+    this._stopLoops = null;
     this._loadingImageObserver?.disconnect();
     this._loadingImageObserver = null;
     if (this._animationFallbackTimer !== null) {
@@ -87,6 +91,35 @@ const pageEffects = {
    */
   initExternalLinks() {
     decorateExternalLinks(document, window.location);
+  },
+
+  // 只观察装饰层和指定小组件，动态插入的占位元素也随容器暂停。
+  observeLoopingDecorations() {
+    if (typeof IntersectionObserver !== "function") return;
+    const containers = document.querySelectorAll(
+      '[data-sky-loop], .sky-footer-backdrop, [data-widget="onlineStats"], [data-widget="bangumiSidebar"], [data-widget="steamCard"]',
+    );
+    if (!containers.length) return;
+    // 只恢复仍在视口内的循环动画，避免回到标签页时唤醒离屏元素。
+    const visible = new Set();
+    const onVisibilityChange = () => {
+      for (const target of visible) target.toggleAttribute("data-sky-loops-paused", document.hidden);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (this._stopLoops !== stop) return;
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+        target.toggleAttribute("data-sky-loops-paused", !isIntersecting || document.hidden);
+      }
+    });
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+    this._stopLoops = stop;
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    containers.forEach((container) => observer.observe(container));
   },
 
   /**
@@ -136,9 +169,10 @@ const pageEffects = {
    * 已缓存命中的图片直接标记 ready/loaded，绝不经历 opacity: 0 闪烁。
    */
   initLoadingImageObserver() {
+    const photoGrid = document.getElementById("photo-grid");
     const markImage = (img) => {
-      if (img.dataset.skyImg) return;
-      // 商城图库、悬停画廊与音乐播放器封面由各自状态机控制，不叠加全局懒加载缩放/淡入
+      // 图库自行管理加载失败和重试，公共回调不能把失败图片重新标为 loaded。
+      if (img.dataset.skyImg || photoGrid?.contains(img)) return;
       if (img.hasAttribute("data-shop-cover-image") || img.closest("[data-shop-gallery], .hover-gallery, .ncm-capsule, .music-shelf")) return;
       if (img.complete) {
         img.dataset.skyImg = "ready";
@@ -147,22 +181,29 @@ const pageEffects = {
       }
       img.dataset.skyImg = "pending";
       const reveal = () => {
+        img.removeEventListener("load", reveal);
+        img.removeEventListener("error", reveal);
         img.dataset.skyImg = "ready";
         img.classList.add("loaded");
       };
-      img.addEventListener("load", reveal, { once: true });
-      img.addEventListener("error", reveal, { once: true });
+      img.addEventListener("load", reveal);
+      img.addEventListener("error", reveal);
     };
 
     document.querySelectorAll('img[loading="lazy"]').forEach(markImage);
     if (!("MutationObserver" in window)) return;
 
+    // Mermaid 重绘时会逐层插入 SVG，图内资源由绘图插件管理。
+    const diagram = 'text-diagram[data-type="mermaid"]';
+    const hasDiagram = Boolean(document.getElementById("article-content")?.querySelector(diagram));
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
+        if (!mutation.addedNodes.length || photoGrid?.contains(mutation.target)) return;
+        if (hasDiagram && mutation.target.closest(diagram)) return;
         mutation.addedNodes.forEach((node) => {
-          if (!(node instanceof Element)) return;
+          if (!(node instanceof Element) || !node.isConnected) return;
           if (node.matches('img[loading="lazy"]')) markImage(node);
-          node.querySelectorAll('img[loading="lazy"]').forEach(markImage);
+          if (node.firstElementChild) node.querySelectorAll('img[loading="lazy"]').forEach(markImage);
         });
       });
     });

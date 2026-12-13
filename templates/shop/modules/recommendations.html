@@ -50,6 +50,12 @@
   </th:block>
 
   <th:block th:fragment="homeSource">
+    <template data-shop-home-source>
+      <th:block th:replace="~{shop/modules/recommendations :: homeGrid(false)}" />
+    </template>
+  </th:block>
+
+  <th:block th:fragment="homeGrid(reserve)">
     <!--/* 首页商店精选：全出血不对称 Bento 橱窗 + daisyUI 5 .hover-gallery，样式归属 index.css，零 shop.css 注入。 */-->
     <th:block th:if="${#ctx.getVariable('productFinder') != null}"
       th:with="indexShop=${theme.config?.['pages']?.['index']?.['shop_settings']},
@@ -67,36 +73,26 @@
                fallbackCfg=${theme.config?.['plugins']?.['shop']?.['cover_fallback']},
                rawFallback=${fallbackCfg?.['mode']?.toString() == 'image' and fallbackCfg?.['image'] != null and fallbackCfg['image'].toString() != 'null' ? #strings.replace(#strings.trim(#strings.toString(fallbackCfg['image'])), ' ', '%20') : ''},
                fallbackImg=${rawFallback.matches('(?i)(?:https?://|/(?!/))[^\x00-\x20\x22\x27\x3c\x3e\x5c\x7f]+') ? rawFallback : ''},
-               featured=${productFinder.list({page: 1, size: count, sort: {'id,desc'}})},
+               featured=${reserve ? null : productFinder.list({page: 1, size: count, sort: {'id,desc'}})},
                items=${featured != null and featured.items != null ? featured.items : {}},
-               itemCount=${#lists.size(items)}">
-      <template data-shop-home-source th:if="${!items.isEmpty()}">
+               itemCount=${reserve ? count : #lists.size(items)}">
+      <th:block th:if="${itemCount > 0}">
         <section
           data-glow-owner="home"
           data-glow-component="home-shop"
-          data-hshop-root
-          th:attr="data-hshop-count=${itemCount}"
+          th:attr="data-hshop-count=${itemCount},data-hshop-root=${reserve ? null : 'true'},data-shop-reserve=${reserve ? 'true' : null},inert=${reserve ? 'inert' : null},aria-hidden=${reserve ? 'true' : null}"
           aria-labelledby="sky-shop-home-title"
           class="sky-glow-card sky-hshop card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-5 shadow-lg backdrop-blur-xl sm:p-6 lg:mb-0"
         >
           <div class="sky-hshop-shell">
-            <header class="sky-hshop-head flex items-center justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-3">
-                <div class="from-primary/20 to-primary/10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br">
-                  <span class="icon-[heroicons--shopping-bag] text-primary h-[18px] w-[18px]" aria-hidden="true"></span>
-                </div>
-                <div class="min-w-0">
-                  <h2 id="sky-shop-home-title" class="text-base-content truncate text-lg font-bold tracking-tight sm:text-xl" th:text="${sectionTitle}">商店新上架</h2>
-                  <p id="sky-shop-home-subtitle" th:if="${!#strings.isEmpty(sectionSubtitle)}" class="text-base-content/45 mt-0.5 truncate text-xs font-medium" th:text="${sectionSubtitle}"></p>
-                </div>
-              </div>
-              <a th:href="@{/shop/products}" class="sky-hshop-all" aria-label="全部商品" title="全部商品">
-                <span class="icon-[heroicons--arrow-right]" aria-hidden="true"></span>
-              </a>
-            </header>
+            <th:block th:replace="~{modules/widgets/module-heading :: heading('sky-shop-home-title', ${sectionTitle},
+              ${sectionSubtitle}, 'icon-[heroicons--shopping-bag]', @{/shop/products}, '全部商品')}" />
 
             <div class="sky-hshop-bento" data-hshop-bento
               th:with="hoverGalleryEnabled=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_card_hover_gallery']?.toString() != 'false'}">
+              <th:block th:if="${reserve}">
+                <span th:each="slot : ${#numbers.sequence(1, itemCount)}" class="sky-hshop-card"></span>
+              </th:block>
               <a th:each="item : ${items}"
                 th:href="@{${item.permalink}}"
                 th:title="${item.title}"
@@ -145,16 +141,13 @@
                       </span>
                       <s class="sky-hshop-orig" th:if="${hasOrig}" th:text="|¥${#numbers.formatDecimal(item.minOriginalPrice, 1, 2)}|"></s>
                     </div>
-                    <span class="sky-hshop-cue" th:if="${hasGallery}" aria-hidden="true">
-                      <span class="sky-hshop-cue-dot" th:each="gImg, gs : ${galleryImgs}" th:attr="data-first=${gs.first ? 'true' : null}"></span>
-                    </span>
                   </div>
                 </div>
               </a>
             </div>
           </div>
         </section>
-      </template>
+      </th:block>
     </th:block>
   </th:block>
 </th:block>

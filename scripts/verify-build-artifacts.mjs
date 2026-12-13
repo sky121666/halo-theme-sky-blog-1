@@ -155,6 +155,10 @@ function verifyEntries(packageVersion) {
   for (const entry of logicalEntries) {
     recordMissing(`templates/assets/js/${entry}.js`, `入口 JS ${entry}`);
   }
+  const defaultAuth = "templates/assets/js/auth-default.js";
+  if (exists(defaultAuth) && read(defaultAuth).trim()) {
+    failures.push("默认认证布局已包含 JS 逻辑，需在 gateway_fragments/layout.html 中恢复脚本加载并更新校验");
+  }
   for (const entry of cssEntries) {
     recordMissing(`templates/assets/css/${entry}.css`, `入口 CSS ${entry}`);
   }

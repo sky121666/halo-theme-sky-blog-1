@@ -53,37 +53,35 @@
         th:data-archives-base="@{${site.routes?.archivesUri ?: '/archives'}}" data-widget="articleHeatmap" x-data="articleHeatmap()" x-cloak>
 
         <!--/* 热力图容器 */-->
-        <div x-ref="container" class="w-full overflow-x-auto"></div>
-
-        <p x-show="isLoading" class="heatmap-empty-text" role="status">正在加载年度文章…</p>
+        <div x-show="!error && !isEmpty" x-ref="container" class="article-heatmap-grid w-full overflow-x-auto"></div>
+        <p x-show="isLoading" class="heatmap-empty-text absolute inset-0 flex items-center justify-center" role="status">正在加载年度文章…</p>
         <div x-show="error" x-cloak class="heatmap-error" role="alert">
           <p class="heatmap-error-text">文章发布记录加载失败</p>
-          <button type="button" @click="loadData()" class="heatmap-retry-btn">重试</button>
+          <button type="button" @click="loadData($event.currentTarget)" class="heatmap-retry-btn">重试</button>
         </div>
 
         <!--/* 空态提示 */-->
-        <div x-show="!isLoading && !error && isEmpty" x-cloak class="heatmap-empty">
+        <div x-show="!isLoading && !error && isEmpty" x-cloak class="heatmap-empty" tabindex="-1">
           <span class="icon-[heroicons--document-text] heatmap-empty-icon"></span>
           <p class="heatmap-empty-text">暂无文章发布记录</p>
         </div>
 
         <!--/* 底部信息栏 */-->
-        <div x-show="!isLoading && !error && !isEmpty" class="heatmap-footer flex items-center justify-between mt-3">
+        <div x-show="!error && !isEmpty" :class="{ invisible: isLoading }" class="heatmap-footer flex items-center justify-between mt-3">
           <span class="text-xs text-base-content/70">年度文章 · <span x-text="totalCount"></span> 篇</span>
           <div class="heatmap-legend hidden sm:flex items-center gap-1 text-xs text-base-content/70">
             <span>Less</span>
-            <span x-ref="level0"
-              class="inline-block w-2.5 h-2.5 rounded-sm border border-base-content/10 bg-base-content/[0.03]"></span>
-            <span x-ref="level1" class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/25"></span>
-            <span x-ref="level2" class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/50"></span>
-            <span x-ref="level3" class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/75"></span>
-            <span x-ref="level4" class="inline-block w-2.5 h-2.5 rounded-sm bg-primary"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm border border-base-content/10 bg-base-content/[0.03]"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/25"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/50"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm bg-primary/75"></span>
+            <span class="inline-block w-2.5 h-2.5 rounded-sm bg-primary"></span>
             <span>More</span>
           </div>
         </div>
 
         <!--/* 自定义 Tooltip：必须放在 articleHeatmap 根节点内部，避免 切页后 x-ref 丢失根作用域 */-->
-        <div x-ref="tooltip" class="heatmap-tooltip" style="display:none;"></div>
+        <div x-ref="tooltip" class="heatmap-tooltip" popover="manual" role="tooltip" hidden></div>
       </div>
 
 

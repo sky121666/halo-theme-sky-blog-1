@@ -146,20 +146,21 @@ export function bindLinksEvents({
         event.preventDefault();
         const { linkIndexView, linkIndexPage, linkIndexOpenGroup } = indexNavigation.dataset;
         if (indexNavigation.hasAttribute("data-link-index-return")) {
-          navigate({ group: null, q: null, directoryView: null, directoryPage: null, directoryStatus: null, link: null });
+          navigate({ view: null, group: null, q: null, directoryView: null, directoryPage: null, directoryStatus: null, link: null });
           directory?.restoreOverview?.({ focusFallback: true });
         } else if (linkIndexView) {
           navigate({
+            view: null,
             directoryView: linkIndexView === "list" ? "list" : null,
             ...(!state.route.group ? { directoryPage: null, directoryStatus: null } : {}),
             link: null,
           });
         } else if (linkIndexOpenGroup) {
           directory?.rememberOverview?.(indexNavigation);
-          navigate({ group: linkIndexOpenGroup, directoryPage: null, link: null });
+          navigate({ view: null, group: linkIndexOpenGroup, directoryPage: null, link: null });
           directory?.focusHeading?.();
         } else {
-          navigate({ directoryPage: linkIndexPage, link: null });
+          navigate({ view: null, directoryPage: linkIndexPage, link: null });
           directory?.focusHeading?.();
         }
         return;
@@ -269,6 +270,10 @@ export function bindLinksEvents({
       const copyButton = target.closest("[data-links-copy]");
       if (copyButton) {
         event.preventDefault();
+        if (copyButton.hasAttribute("data-link-detail-copy")) {
+          dialogs.copyLinkDetail(copyButton);
+          return;
+        }
         const label = copyButton.querySelector("[data-apply-site-copy-label]");
         const result = (message, type) => {
           if (signal.aborted) return;
@@ -465,6 +470,8 @@ export function bindLinksEvents({
   linkDialog?.addEventListener(
     "close",
     () => {
+      dialogs.resetDetailCopy();
+      linkDialog.querySelector("[data-link-detail-more]")?.removeAttribute("open");
       if (!dialogs.consumeProgrammaticDialogClose(linkDialog) && state.route.link) {
         navigate({ link: null }, { announce: false });
       }
@@ -487,6 +494,12 @@ export function bindLinksEvents({
       (event) => {
         if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || !dialog.open) return;
         event.preventDefault();
+        const more = dialog.querySelector("[data-link-detail-more][open]");
+        if (more) {
+          more.removeAttribute("open");
+          more.querySelector("summary")?.focus({ preventScroll: true });
+          return;
+        }
         motion.closeDialog(dialog);
       },
       { signal },
@@ -546,10 +559,11 @@ export function bindLinksEvents({
     () => {
       if (!isSameLinksResource(mountedUrl, window.location.href)) return;
       if (applyDialog?.open) applyDialog.close();
+      const focusFallback = Boolean(document.activeElement?.closest("[data-link-index-header], [data-link-index-list]"));
       normalizeLocation();
       render();
       if (state.route.view === "board") focusBoard();
-      else directory?.restoreOverview?.();
+      else directory?.restoreOverview?.({ focusFallback });
     },
     { signal },
   );

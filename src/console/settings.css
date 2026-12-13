@@ -207,6 +207,22 @@
   }
 }
 
+#sky_online_stats_layout .sky-settings-preview-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-inline-size: 32rem;
+}
+
+#sky_online_stats_layout .sky-settings-preview-option img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* WebKit can move radio focus with arrow keys without matching :focus-visible. */
+#sky_online_stats_layout .sky-settings-preview-option:focus-within {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
 /* The two silhouettes should be legible in the narrow plugin settings column. */
 #sky_ncm_floating_style .sky-settings-preview-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));

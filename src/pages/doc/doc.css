@@ -77,7 +77,7 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem;
-  max-height: calc(100vh - var(--doc-nav-height) - 2rem);
+  max-height: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -735,7 +735,12 @@
 
 #article-content .admonition:hover {
   box-shadow: 0 4px 20px -4px color-mix(in srgb, var(--admonition-color) 18%, transparent);
-  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #article-content .admonition:hover {
+    transform: translateY(-1px);
+  }
 }
 
 /* 鼠标跟随发光效果 - 更微妙 */
@@ -926,6 +931,10 @@
 
 /* 减少动态效果（置于文件末尾以覆盖图片懒加载、提示框及全部后代与伪元素） */
 @media (prefers-reduced-motion: reduce) {
+  /* 抽屉挂在 #swup-page-extras，内部控件不属于 .doc-layout。 */
+  :is(#doc-sidebar-drawer, #doc-toc-drawer) *,
+  :is(#doc-sidebar-drawer, #doc-toc-drawer) *::before,
+  :is(#doc-sidebar-drawer, #doc-toc-drawer) *::after,
   :is(.doc-layout, #doc-content),
   :is(.doc-layout, #doc-content)::before,
   :is(.doc-layout, #doc-content)::after,

@@ -32,7 +32,9 @@
         th:text="${product.description}"
       ></p>
     </header>
-    <div class="shop-product-gallery" data-shop-gallery>
+    <!--/* WebKit 对同一图片混用 eager / lazy 可能重复请求。首图与说明中复用的图片统一加载策略。 */-->
+    <div class="shop-product-gallery" data-shop-gallery
+      th:with="inContent=${richContent ? images.?[#strings.contains(#vars.strippedContent, 'src=&quot;' + #this + '&quot;')] : {}}">
       <div class="sky-shop-gallery-card sky-glow-card" data-glow-owner="integration" data-glow-interaction="hover">
         <div class="sky-shop-cf" data-shop-cf role="group" aria-label="商品图片" tabindex="-1"
           th:attr="data-ring=${ringEnabled},data-cover-state=${hasMedia ? null : 'missing'}">
@@ -43,7 +45,7 @@
             <div class="sky-shop-cf__track">
               <figure class="sky-shop-cf__slide" data-shop-gallery-slide th:each="image, stat : ${images}"
                 th:attr="data-shop-gallery-active=${stat.first ? 'true' : null}">
-                <img th:src="${image}" th:alt="|${product.title} · ${stat.count}|" th:loading="${stat.first ? 'eager' : 'lazy'}" decoding="async" />
+                <img th:src="${image}" th:alt="|${product.title} · ${stat.count}|" th:loading="${stat.first or #lists.contains(inContent, image) ? 'eager' : 'lazy'}" decoding="async" />
               </figure>
               <figure class="sky-shop-cf__slide" th:if="${hasAlternateCover}" data-shop-gallery-slide data-shop-gallery-cover hidden>
                 <img th:attr="data-src=${product.coverImageUrl}" th:alt="${product.title}" decoding="async" />
@@ -88,7 +90,7 @@
           th:each="image : ${images}"
           hidden
         >
-          <img th:src="${image}" alt="" loading="lazy" decoding="async" />
+          <img alt="" decoding="async" />
         </button>
       </div>
 

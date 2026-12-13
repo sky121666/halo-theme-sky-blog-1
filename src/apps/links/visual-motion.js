@@ -11,7 +11,7 @@ export function mountLinksDialogMotion(root, signal) {
   let dialogOrigin;
   let enteredFrom;
   let dialogAnimation;
-  let closing = false;
+  let closingDialog = null;
 
   function animate(node, frames, options) {
     if (!node?.animate || reduce.matches || signal.aborted) return null;
@@ -48,10 +48,29 @@ export function mountLinksDialogMotion(root, signal) {
     { once: true },
   );
 
-  function revealDialog(dialog) {
-    closing = false;
+  function interruptPanel(panel) {
+    // 反向时从当前画面续播，取消后计算样式会立即回到静态值。
+    let frame;
+    if (panel && dialogAnimation?.effect?.target === panel && activeAnimations.has(dialogAnimation)) {
+      const { opacity, transform } = getComputedStyle(panel);
+      frame = { opacity, transform };
+    }
     dialogAnimation?.cancel();
+    return frame;
+  }
+
+  function revealDialog(dialog) {
+    // A close animation may still own the panel: finish it before revealing, so a
+    // quick reopen is not cancelled by the pending close.
+    if (closingDialog && closingDialog !== dialog) {
+      const previous = closingDialog;
+      closingDialog = null;
+      dialogAnimation?.cancel();
+      previous.close();
+    }
+    if (closingDialog === dialog) closingDialog = null;
     const panel = dialog.querySelector(".modal-box");
+    const start = interruptPanel(panel);
     if (!panel) return;
     dialogOrigin =
       enteredFrom && performance.now() - enteredFrom.time < 600
@@ -64,7 +83,7 @@ export function mountLinksDialogMotion(root, signal) {
     dialogAnimation = animate(
       panel,
       [
-        {
+        start ?? {
           opacity: 0.28,
           transform: `translate3d(${dx}px,${dy}px,0) scale(.975)`,
         },
@@ -75,24 +94,24 @@ export function mountLinksDialogMotion(root, signal) {
   }
 
   function closeDialog(dialog) {
-    if (!dialog.open || closing) return;
+    if (!dialog.open || closingDialog === dialog) return;
     const panel = dialog.querySelector(".modal-box");
     if (!panel || reduce.matches) return dialog.close();
     const [x, y] = rectCenter(panel.getBoundingClientRect());
     const dx = dialogOrigin ? clamp((dialogOrigin.x - x) * 0.065, -24, 24) : 0;
     const dy = dialogOrigin ? clamp((dialogOrigin.y - y) * 0.065, -20, 20) : 6;
-    closing = true;
-    dialogAnimation?.cancel();
+    closingDialog = dialog;
+    const start = interruptPanel(panel);
     dialogAnimation = animate(
       panel,
       [
-        { opacity: 1, transform: "none" },
+        start ?? { opacity: 1, transform: "none" },
         { opacity: 0, transform: `translate3d(${dx}px,${dy}px,0) scale(.985)` },
       ],
       { duration: 155, easing: "cubic-bezier(.42,0,1,1)", fill: "forwards" },
     );
     if (!dialogAnimation) {
-      closing = false;
+      closingDialog = null;
       return dialog.close();
     }
     const animation = dialogAnimation;
@@ -101,15 +120,15 @@ export function mountLinksDialogMotion(root, signal) {
         if (dialogAnimation !== animation || signal.aborted) return;
         dialog.close();
         animation.cancel();
-        closing = false;
+        if (closingDialog === dialog) closingDialog = null;
       },
       () => {
-        if (dialogAnimation === animation) closing = false;
+        if (dialogAnimation === animation) closingDialog = null;
       },
     );
   }
 
-  return { revealDialog, closeDialog };
+  return { revealDialog, closeDialog, isClosing: (dialog) => closingDialog === dialog };
 }
 
 export function mountLinksViewIndicator(root, signal) {

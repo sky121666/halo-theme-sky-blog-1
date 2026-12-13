@@ -137,7 +137,26 @@ function titleFor(page) {
   }
 }
 
+// 刷新可能把同一链接从折叠区移到首屏。只在原焦点随节点消失时接回。
+function rememberRankingFocus(root) {
+  const active = document.activeElement;
+  if (!active?.matches("ol a[href]") || !root.contains(active)) return;
+  const scope = active.closest("dialog") || root;
+  const links = () => Array.from(scope.querySelectorAll("ol a[href]")).filter(link => link.getClientRects().length);
+  const index = links().indexOf(active);
+  const href = active.href;
+  return () => {
+    if (document.activeElement !== document.body || !root.isConnected) return;
+    const visible = links();
+    const target = visible.find(link => link.href === href) || visible[Math.min(index, visible.length - 1)];
+    (target || root.querySelector("h3"))?.focus({ preventScroll: true });
+  };
+}
+
 export function onlineStats() {
+  let lastRanking;
+  let stopPolling;
+  let canRefresh = () => true;
   return {
     loading: true,
     error: false,
@@ -156,10 +175,6 @@ export function onlineStats() {
     rankingDialogReady: false,
     pageSize,
     rankPage: 0,
-    _timer: null,
-    _refresh: null,
-    _observer: null,
-    _started: false,
     _destroyed: false,
 
     get hasDetails() {
@@ -211,41 +226,59 @@ export function onlineStats() {
 
     init() {
       this.showHotPages = this.$el.dataset.showHotPages !== "false";
-      this._refresh = () => {
-        if (!document.hidden && !this._destroyed) void this.loadData();
+      const dialog = this.$el.querySelector("dialog");
+      let near = typeof IntersectionObserver !== "function";
+      let timer = null;
+      let loading = false;
+      canRefresh = () => !this._destroyed && !document.hidden && (near || dialog?.open);
+      const refresh = async () => {
+        timer = null;
+        if (!canRefresh() || loading) return;
+        loading = true;
+        try {
+          await this.loadData();
+        } finally {
+          loading = false;
+          if (canRefresh()) {
+            // A quick return can reuse the cache. Keep its original refresh deadline.
+            const now = Date.now();
+            const paths = [`${API}/summary`];
+            if (this.showHotPages && !this.detailMasked) paths.push(API);
+            const next = Math.min(...paths.map((path) => requests.get(path)?.refreshAt ?? now + refreshInterval));
+            timer = setTimeout(refresh, Math.min(2_147_483_647, Math.max(0, next - now)));
+          }
+        }
       };
-      const start = () => {
-        if (this._started || this._destroyed) return;
-        this._started = true;
-        document.addEventListener("visibilitychange", this._refresh);
-        this._refresh();
-        this._timer = setInterval(this._refresh, refreshInterval);
+      const sync = () => {
+        if (!canRefresh()) {
+          clearTimeout(timer);
+          timer = null;
+        } else if (timer === null && !loading) {
+          void refresh();
+        }
       };
-      if (typeof IntersectionObserver !== "function") {
-        start();
-        return;
-      }
-      this._observer = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          this._observer?.disconnect();
-          this._observer = null;
-          start();
-        },
-        { rootMargin: "480px 0px" },
-      );
-      this._observer.observe(this.$el);
+      const observer = near ? null : new IntersectionObserver((entries) => {
+        near = entries.at(-1).isIntersecting;
+        sync();
+      }, { rootMargin: "480px 0px" });
+      observer?.observe(this.$el);
+      document.addEventListener("visibilitychange", sync);
+      dialog?.addEventListener("toggle", sync);
+      dialog?.addEventListener("close", sync);
+      stopPolling = () => {
+        clearTimeout(timer);
+        observer?.disconnect();
+        document.removeEventListener("visibilitychange", sync);
+        dialog?.removeEventListener("toggle", sync);
+        dialog?.removeEventListener("close", sync);
+      };
+      sync();
     },
 
     destroy() {
       this._destroyed = true;
+      stopPolling?.();
       this.closeRanking();
-      this._observer?.disconnect();
-      this._observer = null;
-      if (this._started) {
-        document.removeEventListener("visibilitychange", this._refresh);
-        clearInterval(this._timer);
-      }
     },
 
     async loadData() {
@@ -259,8 +292,8 @@ export function onlineStats() {
       const wasMasked = this.detailMasked;
       const request = readStats(`${API}/summary`, validateSummary);
       this.applySummary(request.current);
-      this.applySummary(await request.result);
-      if (wasMasked && !this.detailMasked && this.showHotPages && !this._destroyed) await this.loadHotPages();
+      if (request.current.pending) this.applySummary(await request.result);
+      if (wasMasked && !this.detailMasked && this.showHotPages && canRefresh()) await this.loadHotPages();
     },
 
     applySummary(snapshotData) {
@@ -275,6 +308,7 @@ export function onlineStats() {
       this.activePages = summary.activePages;
       if (summary.detailMasked && !this.detailMasked) {
         requests.delete(API);
+        lastRanking = null;
         this.hotStale = false;
         this.setRanking([]);
       }
@@ -288,14 +322,15 @@ export function onlineStats() {
     async loadHotPages() {
       const request = readStats(API, validateHotPages);
       this.applyHotPages(request.current);
-      this.applyHotPages(await request.result);
+      if (request.current.pending) this.applyHotPages(await request.result);
     },
 
     applyHotPages(snapshotData) {
       if (this._destroyed || this.detailMasked) return;
       this.hotStale =
         snapshotData.failed || (snapshotData.fetchedAt > 0 && Date.now() - snapshotData.fetchedAt >= staleAfter);
-      if (!snapshotData.data) return;
+      if (!snapshotData.data || snapshotData.data === lastRanking) return;
+      lastRanking = snapshotData.data;
 
       const pages = new Map();
       for (const page of snapshotData.data.filter((page) => page.count > 0).sort((a, b) => b.count - a.count)) {
@@ -308,6 +343,11 @@ export function onlineStats() {
     },
 
     setRanking(pages) {
+      if (pages.length === this.hotPages.length && pages.every((page, index) => {
+        const old = this.hotPages[index];
+        return old.uri === page.uri && old.href === page.href && old.count === page.count && old.title === page.title;
+      })) return;
+      const restoreFocus = rememberRankingFocus(this.$el);
       this.hotPages = pages;
       const lastPage = Math.floor(Math.max(0, pages.length - 1) / this.pageSize);
       this.rankPage = Math.min(this.rankPage, lastPage);
@@ -315,6 +355,9 @@ export function onlineStats() {
         this.rankingExpanded = false;
         if (!pages.length) this.closeRanking();
       }
+      if (restoreFocus) this.$nextTick(() => {
+        if (!this._destroyed) restoreFocus();
+      });
     },
 
     formatTime(value) {

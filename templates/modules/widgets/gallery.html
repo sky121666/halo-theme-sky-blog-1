@@ -1,64 +1,19 @@
-<!--/* 兼容基线：PluginPhotos v2.1.1；首页图库模块使用 photoFinder.groupBy()。 */-->
+<!--/* 兼容基线：PluginPhotos v2.1.1；只有启用且兼容时调用 photoFinder.groupBy()。 */-->
 <th:block th:fragment="gallery(context)">
-  <th:block th:with="gallerySettings = ${theme.config.pages.index.gallery_settings}">
+  <th:block
+    th:with="gallerySettings = ${theme.config.pages.index.gallery_settings},
+             rawSubtitle = ${gallerySettings?.gallery_subtitle != null ? #strings.trim(#strings.toString(gallerySettings.gallery_subtitle)) : ''},
+             showSubtitle = ${!#strings.isEmpty(rawSubtitle) and rawSubtitle != 'Focus Moments'}"
+  >
     <section
-      th:if="${gallerySettings != null and gallerySettings.enable_gallery == true}"
+      th:if="${gallerySettings != null and gallerySettings.enable_gallery == true and pluginFinder.available('PluginPhotos', '>=2.1.1')}"
+      th:classappend="${context == 'wide'} ? 'mt-10 lg:mt-16'"
       data-glow-owner="home" data-glow-component="home-gallery" class="sky-glow-card card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-6 shadow-lg backdrop-blur-xl sm:p-8 lg:mb-0"
     >
-      <div class="mb-6 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div
-            class="from-primary/20 to-primary/10 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br"
-          >
-            <span class="icon-[heroicons--photo] text-primary h-5 w-5"></span>
-          </div>
-          <div>
-            <h2
-              class="text-base-content text-xl font-bold tracking-tight"
-              th:text="${gallerySettings?.gallery_title} ?: '图库'"
-            >
-              图库
-            </h2>
-            <p
-              class="text-base-content/70 mt-0.5 text-xs font-medium"
-              th:text="${gallerySettings?.gallery_subtitle} ?: 'Focus Moments'"
-            >
-              Focus Moments
-            </p>
-          </div>
-        </div>
-        <a
-          th:href="@{/photos}"
-          aria-label="查看全部图库"
-          class="group text-base-content/70 hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-300"
-        >
-          View All
-          <span
-            class="icon-[heroicons--arrow-right] h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-          ></span>
-        </a>
-      </div>
+      <th:block th:replace="~{modules/widgets/module-heading :: heading(null, ${gallerySettings?.gallery_title ?: '图库'},
+        ${showSubtitle ? rawSubtitle : ''}, 'icon-[heroicons--photo]', @{/photos}, '查看全部图库')}" />
 
-      <!--/* 未安装插件时的提醒 */-->
-      <th:block th:unless="${pluginFinder.available('PluginPhotos', '>=2.1.1')}">
-        <div class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-12 text-center">
-          <span class="icon-[heroicons--photo] text-base-content/20 mx-auto mb-4 block h-12 w-12"></span>
-          <p class="text-base-content/60 mb-4">需要安装图库插件来展示照片</p>
-          <a
-            href="https://www.halo.run/store/apps/app-BmQJW"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-primary/10 border-primary/20 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-lg border px-4 py-2 transition-colors duration-300"
-          >
-            <span class="icon-[material-symbols--download] h-4 w-4"></span>
-            <span>下载图库插件</span>
-          </a>
-        </div>
-      </th:block>
-
-      <!--/* 已安装插件时显示内容 */-->
-      <th:block th:if="${pluginFinder.available('PluginPhotos', '>=2.1.1')}">
-        <th:block th:with="groups = ${photoFinder.groupBy()}">
+      <th:block th:with="groups = ${photoFinder.groupBy()}">
           <div
             th:if="${groups != null && !groups.isEmpty()}"
             class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
@@ -115,14 +70,9 @@
             </a>
           </div>
           <!--/* 空状态 */-->
-          <div
-            th:if="${groups == null || groups.isEmpty()}"
-            class="bg-base-100/50 border-base-content/5 rounded-3xl border border-dashed py-16 text-center"
-          >
-            <span class="icon-[heroicons--photo] text-base-content/20 mx-auto mb-3 h-12 w-12"></span>
-            <p class="text-base-content/70 font-medium">暂无图库分组</p>
+          <div th:if="${groups == null || groups.isEmpty()}" class="py-4 text-center">
+            <p class="text-base-content/70 text-sm">暂无图库分组</p>
           </div>
-        </th:block>
       </th:block>
     </section>
   </th:block>

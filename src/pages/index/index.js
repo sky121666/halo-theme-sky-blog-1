@@ -4,7 +4,7 @@
  */
 
 import "./index.css";
-import { createPage } from "../../common/js/page.js";
+import { beginLinkRestore, createPage } from "../../common/js/page.js";
 import { mountHomeShowcase } from "../shop/cover-state.js";
 
 const page = createPage();
@@ -34,7 +34,7 @@ page.onMount(({ content, signal }) => {
     }
   };
   host.addEventListener("sky:shop-home-ready", promoteHero, { signal });
-  if (host.childElementCount) promoteHero();
+  if (host.querySelector("[data-hshop-root]")) promoteHero();
 });
 
 // 首页内容 Tab 切换（记住历史状态）
@@ -50,22 +50,40 @@ page.useAlpine((Alpine) => {
     selectTab(tab) {
       if (this.tab === tab) return;
       this.tab = tab;
-      window.history.replaceState({ ...window.history.state, skyHomeTab: tab, skyHomeMoment: null }, "");
+      window.history.replaceState({ ...window.history.state, skyHomeTab: tab, skyHomeMoment: null, skyHomeFocus: null }, "");
+    },
+    moveTab(event) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key) || !event.target.matches('[role="tab"]')) return;
+      const tabs = [...event.target.parentElement.querySelectorAll('[role="tab"]')];
+      const current = tabs.indexOf(event.target);
+      const next = {
+        ArrowRight: (current + 1) % tabs.length,
+        ArrowLeft: (current + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key];
+      event.preventDefault();
+      tabs[next]?.focus();
     },
   }));
 });
 
-// 瞬间详情返回首页时恢复卡片位置
+// 返回时保留瞬间位置。键盘打开的文章或瞬间同时恢复原链接的焦点。
 page.onMount(({ content, signal }) => {
-  const panel = content.querySelector("#home-panel-moments");
-  if (!panel) return;
+  const posts = content.querySelector("#home-panel-site");
+  const moments = content.querySelector("#home-panel-moments");
+  if (!posts && !moments) return;
 
-  panel.addEventListener(
+  content.addEventListener(
     "click",
     (event) => {
-      const link = event.target.closest("a[data-home-moment-link]");
+      const link = event.target.closest("a[href]");
       if (
         !link ||
+        link.origin !== location.origin ||
+        link.hasAttribute("download") ||
+        (link.target && link.target !== "_self") ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -75,44 +93,47 @@ page.onMount(({ content, signal }) => {
       ) {
         return;
       }
-      const moment = { path: link.pathname, top: link.getBoundingClientRect().top };
-      window.history.replaceState({ ...window.history.state, skyHomeTab: "moments", skyHomeMoment: moment }, "");
+      const moment = moments?.contains(link) && link.hasAttribute("data-home-moment-link");
+      if (!moment && !posts?.contains(link)) return;
+      const keyboard = event.detail === 0 && document.activeElement === link;
+      if (!keyboard && !moment && !history.state?.skyHomeFocus) return;
+      history.replaceState({
+        ...history.state,
+        skyHomeTab: moment ? "moments" : "site",
+        skyHomeMoment: moment ? { path: link.pathname, top: link.getBoundingClientRect().top } : null,
+        skyHomeFocus: keyboard ? link.pathname : null,
+      }, "");
     },
     { signal },
   );
 
   const saved = window.history.state?.skyHomeMoment;
-  if (!saved || !Number.isFinite(saved.top)) return;
-  const link = Array.from(panel.querySelectorAll("a[data-home-moment-link]")).find(
-    (item) => item.pathname === saved.path,
+  const focusPath = window.history.state?.skyHomeFocus;
+  const path = saved?.path || focusPath;
+  if (!path) return;
+  const links = saved ? moments?.querySelectorAll("a[data-home-moment-link]") : posts?.querySelectorAll("a[href]");
+  const link = Array.from(links || []).find(
+    (item) => item.pathname === path && item.origin === location.origin && (saved || item.tabIndex >= 0),
   );
   if (!link) return;
 
-  const restore = new AbortController();
-  const cancel = () => restore.abort();
-  signal.addEventListener("abort", cancel, { once: true });
-  for (const type of ["pointerdown", "wheel", "keydown"]) {
-    window.addEventListener(type, cancel, { signal: restore.signal, passive: true, capture: true });
-  }
-  const align = () => {
-    if (restore.signal.aborted || !link.getClientRects().length) return;
-    const top = Math.max(0, Math.min(saved.top, window.innerHeight - link.offsetHeight));
-    const delta = link.getBoundingClientRect().top - top;
-    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
-  };
+  const restore = beginLinkRestore(signal, link, saved?.top);
   document.addEventListener(
     "swup:page:view",
     ({ detail: { visit } }) => {
-      if (!visit.history.popstate || visit.to.hash || new URL(visit.from.url, location.href).pathname !== saved.path) {
-        cancel();
+      if (!visit.history.popstate || visit.to.hash || new URL(visit.from.url, location.href).pathname !== path) {
+        restore.cancel();
         return;
       }
-      requestAnimationFrame(align);
+      if (saved) requestAnimationFrame(restore.align);
       document.addEventListener(
         "swup:visit:end",
         () => {
-          align();
-          cancel();
+          restore.align();
+          if (focusPath === path && (document.activeElement === content || document.activeElement === document.body)) {
+            link.focus({ preventScroll: true });
+          }
+          restore.cancel();
         },
         { once: true, signal: restore.signal },
       );
@@ -173,3 +194,23 @@ function mountTitleEffects() {
 }
 
 page.onMount(mountTitleEffects);
+
+// 只暂停首屏循环装饰，离屏后仍让一次性的文字入场正常结束。
+page.onMount(({ content, signal }) => {
+  const hero = content.querySelector(".index-hero");
+  if (!hero || typeof IntersectionObserver !== "function") return;
+
+  let visible = true;
+  const sync = () => hero.toggleAttribute("data-effects-paused", !visible || document.hidden);
+  const observer = new IntersectionObserver((entries) => {
+    if (signal.aborted) return;
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  });
+  observer.observe(hero);
+  document.addEventListener("visibilitychange", sync, { signal });
+  return () => {
+    observer.disconnect();
+    hero.removeAttribute("data-effects-paused");
+  };
+});

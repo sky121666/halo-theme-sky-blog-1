@@ -75,9 +75,20 @@ function mountDirectory(content, signal) {
 
   layoutDirectory();
   if (typeof ResizeObserver === "function") {
-    const size = new ResizeObserver(layoutDirectory);
+    // 尺寸变化后再决定展开状态。同步写 open 会改变被观察的高度，WebKit 会报 ResizeObserver loop。
+    let scheduled = 0;
+    const schedule = () => {
+      if (!scheduled) scheduled = requestAnimationFrame(() => {
+        scheduled = 0;
+        layoutDirectory();
+      });
+    };
+    const size = new ResizeObserver(schedule);
     size.observe(track.closest(".equipment-main"));
-    signal.addEventListener("abort", () => size.disconnect(), { once: true });
+    signal.addEventListener("abort", () => {
+      cancelAnimationFrame(scheduled);
+      size.disconnect();
+    }, { once: true });
   } else {
     window.addEventListener("resize", layoutDirectory, { signal });
   }
@@ -254,7 +265,11 @@ export function mountFolio({ content, signal }) {
     if (!slide) return;
     slide.bay.setAttribute("data-exhibit-reset", "");
     positionSlide(0, 0);
-    slide.timer = setTimeout(clearSlide, 220);
+    slide.timer = setTimeout(() => {
+      clearSlide();
+      // 松手时滑动标记仍阻止待机，回弹完成后再按当前交互状态选择卡片。
+      content.dispatchEvent(new Event("sky:equipment-swipe-end"));
+    }, 220);
   }
 
   function positionSlide(offset, amount) {

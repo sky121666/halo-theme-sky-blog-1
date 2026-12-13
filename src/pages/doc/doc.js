@@ -7,15 +7,13 @@ import './doc.css';
 import { mountContentDrawer } from '../../common/js/modal-focus.js';
 import { renderDocsMath } from './math.js';
 
-// 导入公共文章内容脚本
-
 // 导入 TOC 公共工具函数
 import {
   buildDynamicTocTree,
   createDynamicTocHTML,
   watchTocReadingPosition,
   smoothScrollToHeading,
-  restoreHeadingFragment,
+  restoreReadingPosition,
   isPlainTocClick
 } from '../../common/js/toc-utils.js';
 
@@ -42,6 +40,54 @@ function isDocPage() {
 function cleanupDocPage() {
   _pageAbort?.abort();
   _pageAbort = null;
+}
+
+// 鼠标在同一帧内多次移动时，只按最后的位置更新提示框光效。
+function initAdmonitionGlow() {
+  const notes = document.querySelectorAll('#article-content .admonition');
+  if (!notes.length) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = null;
+  let current;
+  let x, y;
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    current?.style.removeProperty('--glow-opacity');
+  }
+
+  function paint() {
+    frame = null;
+    if (!current?.isConnected || reduced.matches) return;
+    const rect = current.getBoundingClientRect();
+    current.style.setProperty('--glow-x', (x - rect.left) + 'px');
+    current.style.setProperty('--glow-y', (y - rect.top) + 'px');
+    if (!current.style.getPropertyValue('--glow-opacity')) current.style.setProperty('--glow-opacity', '1');
+  }
+
+  function schedule() {
+    if (current && !reduced.matches && frame === null) frame = requestAnimationFrame(paint);
+  }
+
+  for (const note of notes) {
+    const move = (event) => {
+      if (current && current !== note) stop();
+      current = note;
+      x = event.clientX;
+      y = event.clientY;
+      schedule();
+    };
+    on(note, 'mouseenter', move);
+    on(note, 'mousemove', move);
+    on(note, 'mouseleave', () => {
+      if (current !== note) return;
+      stop();
+      current = null;
+    });
+  }
+  on(reduced, 'change', () => reduced.matches ? stop() : schedule());
+  getPageSignal().addEventListener('abort', stop, { once: true });
 }
 
 /**
@@ -80,7 +126,7 @@ function initTOC() {
   // 构建树形目录结构
   const tocTree = buildDynamicTocTree(headings, minLevel);
   const tocList = createDynamicTocHTML(tocTree, {
-    onClick: (element) => smoothScrollToHeading(element, 80)
+    onClick: (element, event) => smoothScrollToHeading(element, 80, { focus: event.detail === 0 })
   });
 
   // 生成HTML结构
@@ -91,11 +137,16 @@ function initTOC() {
 
 // 版本选择器
 function initDropdowns() {
+  const selectors = document.querySelectorAll('.doc-version-selector');
+  if (!selectors.length) return;
   const currentUrl = new URL(window.location.href);
-  const selectors = Array.from(document.querySelectorAll('.doc-version-selector'));
-  const closeDropdown = (selector) => {
-    selector.querySelector('.doc-version-dropdown')?.classList.remove('show');
-    selector.querySelector('.doc-version-btn')?.setAttribute('aria-expanded', 'false');
+  let active;
+  const closeDropdown = () => {
+    if (!active) return;
+    const { button, dropdown } = active;
+    active = null;
+    dropdown.classList.remove('show');
+    button.setAttribute('aria-expanded', 'false');
   };
   selectors.forEach((selector, index) => {
     const button = selector.querySelector('.doc-version-btn');
@@ -103,18 +154,27 @@ function initDropdowns() {
     if (button && dropdown) {
       dropdown.id ||= `doc-selector-options-${index + 1}`;
       button.setAttribute('aria-controls', dropdown.id);
-      closeDropdown(selector);
       on(button, 'click', () => {
-        const open = !dropdown.classList.contains('show');
-        selectors.forEach(closeDropdown);
-        dropdown.classList.toggle('show', open);
-        button.setAttribute('aria-expanded', String(open));
+        const closing = active?.selector === selector;
+        closeDropdown();
+        if (closing) return;
+        // WebKit 点击按钮时可能仍聚焦在正文，确保 Esc 交给当前菜单。
+        if (document.activeElement !== button) button.focus({ preventScroll: true });
+        active = { selector, button, dropdown };
+        dropdown.classList.add('show');
+        button.setAttribute('aria-expanded', 'true');
+      });
+      on(selector, 'focusout', (event) => {
+        // WebKit 按下指针时可能先聚焦 Swup 外层，留给随后的 click 判断是否点在菜单内。
+        const next = event.relatedTarget;
+        if (active?.selector !== selector || !next || next.contains?.(selector)) return;
+        if (!selector.contains(next)) closeDropdown();
       });
       on(selector, 'keydown', (event) => {
-        if (event.key !== 'Escape' || event.isComposing || !dropdown.classList.contains('show')) return;
+        if (event.key !== 'Escape' || event.isComposing || active?.selector !== selector) return;
         event.preventDefault();
         event.stopPropagation();
-        closeDropdown(selector);
+        closeDropdown();
         button.focus({ preventScroll: true });
       });
     }
@@ -140,16 +200,11 @@ function initDropdowns() {
     });
   });
 
-  on(
-    document,
-    'click',
-    (e) => {
-      selectors.forEach((selector) => {
-        if (!selector.contains(e.target)) closeDropdown(selector);
-      });
-    },
-    { passive: true }
-  );
+  on(document, 'click', (event) => {
+    if (active && !active.selector.contains(event.target)) closeDropdown();
+  }, { passive: true });
+  on(window, 'blur', closeDropdown);
+  getPageSignal().addEventListener('abort', closeDropdown, { once: true });
 }
 
 // 侧边栏与 Footer 碰撞检测
@@ -173,54 +228,44 @@ function initSidebarFooterCollision() {
   }
 
   const offset = navHeight + 16; // nav + 1rem
+  // 与 doc.css 的抽屉断点一致，窄屏不为隐藏的侧栏安排滚动帧。
+  const sidebarHidden = window.matchMedia('(max-width: 1024px)');
+  const tocHidden = window.matchMedia('(max-width: 1280px)');
 
   function updateSidebarPositions() {
-    const footerRect = footer.getBoundingClientRect();
-
-    // 计算 footer 顶部距离视口顶部的距离
-    // 如果 footerRect.top < viewportHeight，说明 footer 已经进入视口（或在视口上方）
-
-    [sidebar, toc].forEach((el) => {
-      if (!el) return;
-
-      const elHeight = el.offsetHeight;
-      // 计算停止位置：Footer 顶部 - 1rem - 元素高度
-      // 这是元素 top 允许的最大值（相对于视口）
-      // footerRect.top 是 footer 顶部相对于视口的 Y 坐标
-      const stopPositionTop = footerRect.top - 16 - elHeight;
-
-      // 如果计算出的位置小于默认 offset（顶部固定位置），说明 footer 顶到了侧边栏
-      if (stopPositionTop < offset) {
-        el.style.top = `${stopPositionTop}px`;
-      } else {
-        // 否则保持在顶部固定位置
-        if (el.style.top !== `${offset}px`) {
-          el.style.top = `${offset}px`;
-        }
-      }
-    });
+    if (sidebarHidden.matches) return;
+    const footerTop = footer.getBoundingClientRect().top;
+    const nearFooter = footerTop < window.innerHeight;
+    // 让文档树在可用空间内自行滚动，展开时不推走顶部的版本入口。
+    // 剩余空间不足以放下操作区和几行目录时，再随页脚上移。
+    const minHeight = Math.min(240, Math.max(0, window.innerHeight - offset - 16));
+    const sidebarBottom = Math.floor(footerTop) - 16;
+    const sidebarTop = nearFooter ? Math.min(offset, sidebarBottom - minHeight) : offset;
+    const sidebarHeight = nearFooter ? `${sidebarBottom - sidebarTop}px` : '';
+    const tocTop = nearFooter && toc && !tocHidden.matches ? Math.min(offset, footerTop - 16 - toc.offsetHeight) : offset;
+    if (sidebar && sidebar.style.top !== `${sidebarTop}px`) sidebar.style.top = `${sidebarTop}px`;
+    if (sidebar && sidebar.style.maxHeight !== sidebarHeight) sidebar.style.maxHeight = sidebarHeight;
+    if (toc && !tocHidden.matches && toc.style.top !== `${tocTop}px`) toc.style.top = `${tocTop}px`;
   }
 
   // 使用 passive 事件和 requestAnimationFrame 优化性能，离页时取消挂起帧
   let scrollFrame = null;
   const pageSignal = getPageSignal();
-  pageSignal?.addEventListener('abort', () => {
-    if (scrollFrame !== null) {
-      window.cancelAnimationFrame(scrollFrame);
-      scrollFrame = null;
-    }
-  }, { once: true });
-  on(window, 'scroll', () => {
-    if (scrollFrame !== null) return;
+  const schedule = () => {
+    if (scrollFrame !== null || sidebarHidden.matches) return;
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = null;
       if (!pageSignal?.aborted) updateSidebarPositions();
     });
-  }, { passive: true });
+  };
 
-  // 初始化及窗口大小改变时更新
+  pageSignal.addEventListener('abort', () => {
+    if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+  }, { once: true });
+  on(window, 'scroll', schedule, { passive: true });
+  on(window, 'resize', schedule);
+
   updateSidebarPositions();
-  on(window, 'resize', updateSidebarPositions);
 }
 
 // 初始化抽屉
@@ -230,13 +275,28 @@ function initDrawers(revealCurrentToc) {
   const sidebar = mountContentDrawer({
     id: 'doc-sidebar-drawer',
     backdropId: 'doc-sidebar-overlay',
+    desktopLinks: '.doc-sidebar .doc-nav-tree a[href]',
     signal,
     beforeOpen: () => toc?.close({ restoreFocus: false }),
+  });
+  // 选择当前文档只会回到页首，不触发 Swup 离页清理。
+  on(document.getElementById('doc-sidebar-drawer'), 'click', (event) => {
+    if (!isPlainTocClick(event)) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+    sidebar?.close({ restoreFocus: false });
+    if (!event.detail && !link.hash) {
+      const heading = document.querySelector('.doc-main h1');
+      if (heading && !heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading?.focus({ preventScroll: true });
+    }
   });
 
   const toc = mountContentDrawer({
     id: 'doc-toc-drawer',
     backdropId: 'doc-toc-overlay',
+    desktopLinks: '#toc-nav .toc-link',
     signal,
     beforeOpen: () => {
       const tocNav = document.getElementById('toc-nav');
@@ -310,14 +370,15 @@ function init() {
   const revealCurrentToc = initTOC();
   initDropdowns();
   initDocNavTree();
+  initAdmonitionGlow();
   initSidebarFooterCollision();
   initDrawers(revealCurrentToc);
 }
 
-export function mount({ initial }) {
+export function mount({ initial, historyScrollTop }) {
   if (!isDocPage()) return;
   init();
-  void restoreHeadingFragment(document.getElementById('article-content'), getPageSignal());
+  void restoreReadingPosition(document.getElementById('article-content'), getPageSignal(), historyScrollTop);
   // 首屏由 Docsme 的 DOMContentLoaded 回调渲染；提前处理会让官方回调
   // 把生成后的文字再次当作 TeX。主题只补上无 DOMContentLoaded 的 站内切换路径。
   if (!initial) {

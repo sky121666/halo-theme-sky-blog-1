@@ -455,18 +455,21 @@ export async function copyText(text, container = document.body) {
     await navigator.clipboard.writeText(text);
     return true;
   }
+  const previous = document.activeElement;
   const textarea = document.createElement("textarea");
   textarea.value = text;
   textarea.setAttribute("readonly", "readonly");
   textarea.style.position = "fixed";
   textarea.style.insetInlineStart = "-9999px";
   container.appendChild(textarea);
-  textarea.select();
   try {
+    textarea.select();
     if (!document.execCommand("copy")) throw new Error("Clipboard unavailable");
     return true;
   } finally {
+    const restore = document.activeElement === textarea && previous?.isConnected;
     textarea.remove();
+    if (restore) previous.focus({ preventScroll: true });
   }
 }
 

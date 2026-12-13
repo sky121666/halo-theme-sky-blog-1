@@ -88,7 +88,7 @@
                   <div class="flex items-center gap-3 mb-3">
                     <div class="avatar">
                       <a th:if="${moment.owner?.name != null}" th:href="@{/authors/{name}(name=${moment.owner?.name})}"
-                        class="w-11 h-11 rounded-xl bg-base-200 block transition-transform active:scale-95">
+                        class="w-11 h-11 rounded-xl bg-base-200 block motion-safe:transition-transform motion-safe:active:scale-95">
                         <img th:if="${moment.owner?.avatar != null}" th:src="${moment.owner?.avatar}"
                           th:alt="${moment.owner?.displayName}" loading="lazy" decoding="async" />
                         <div th:if="${moment.owner?.avatar == null}"
@@ -157,14 +157,14 @@
                       <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
                     </button>
                     <!--/* 详情入口 */-->
-                    <a th:href="@{'/moments/' + ${moment.metadata.name}}"
+                    <a data-moment-detail th:href="@{'/moments/' + ${moment.metadata.name}}"
                       class="inline-flex items-center gap-1.5 hover:text-primary transition-colors" title="查看详情">
                       <span class="icon-[heroicons--arrow-top-right-on-square] size-5"></span>
                     </a>
                   </div>
 
                   <!--/* 评论区 */-->
-                  <div th:if="${enableComment}" th:id="'moment-comments-' + ${moment.metadata.name}" x-show="showComment" x-transition
+                  <div th:if="${enableComment}" th:id="'moment-comments-' + ${moment.metadata.name}" x-cloak x-show="showComment" x-transition
                     class="mt-3 pt-3 border-t border-base-200">
                     <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moment.metadata.name}"
                       colorScheme="system">
@@ -180,7 +180,7 @@
           <div th:if="${momentPage != null && momentPage.total > 0 && (momentPage.hasPrevious() || momentPage.hasNext())}"
             th:with="previousPage=${momentPage.page > momentPage.totalPages ? momentPage.totalPages : momentPage.page - 1},
                      previousPath=${previousPage <= 1 ? '/moments' : '/moments/page/' + previousPage}"
-            class="mt-8 flex items-center justify-center">
+            data-moments-pager class="mt-8 flex items-center justify-center">
             <div class="inline-flex items-center p-1 rounded-full bg-base-200/60 backdrop-blur-md">
               <!--/* 上一页 */-->
               <a th:if="${momentPage.hasPrevious()}" th:href="@{${previousPath}(owner=${param.owner},tag=${param.tag})}"

@@ -4,6 +4,23 @@
  */
 
 /* ==================== 分类切换按钮组 ==================== */
+/* 接管前按服务端标记折叠。脚本禁用或未能执行时保留全部链接。 */
+[data-sky-art-filters]:has([data-tag-item]) button:not([aria-expanded]) {
+  display: none;
+}
+
+[data-sky-art-filters][data-tags-pending]:not(:has(button[aria-expanded])) {
+  & [data-tag-extra]:not([aria-current]),
+  & [data-tag-boundary]:has(~ [aria-current="page"]),
+  & button > [x-show="expanded"] {
+    display: none;
+  }
+
+  & button:not([aria-expanded]) {
+    display: inline-flex;
+  }
+}
+
 body:has(.sky-wallpaper:not([data-failed])) #swup [data-sky-art-filters] {
   --sky-filter-ink: color-mix(in srgb, var(--color-base-content) 87%, var(--sky-page-surface));
   --sky-filter-accent: color-mix(in srgb, var(--color-base-content) 64%, var(--color-primary));

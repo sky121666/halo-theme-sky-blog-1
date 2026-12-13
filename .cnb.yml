@@ -20,6 +20,7 @@ main:
             pnpm run format:check
             pnpm audit
             pnpm run build
+            pnpm run verify:browser:ci
         - name: check-worktree
           script: |
             git diff --exit-code

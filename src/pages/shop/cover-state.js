@@ -209,11 +209,27 @@ export function mountHomeShowcase({ content, signal }) {
   const showcase = content.querySelector("[data-shop-home-showcase]");
   if (!showcase || signal.aborted) return;
   mountShopCovers({ content: showcase, signal });
-  if (showcase.childElementCount || showcase.dataset.shopLoading === "true" || !showcase.dataset.shopSource) return;
+  const reserve = showcase.firstElementChild?.hasAttribute("data-shop-reserve") ? showcase.firstElementChild : null;
+  if ((!reserve && showcase.childElementCount) || showcase.dataset.shopLoading === "true" || !showcase.dataset.shopSource) return;
+  // Reserve the configured grid before observing it. Without JS the host stays hidden.
+  if (reserve) showcase.hidden = false;
+
+  function settle(fragment) {
+    // WebKit can change scrollY during replaceChildren even when both grids have identical heights.
+    const anchor = reserve && (showcase.nextElementSibling || document.querySelector("[data-sky-footer]"));
+    const rect = anchor && window.scrollY > 0 ? anchor.getBoundingClientRect() : null;
+    if (fragment) showcase.replaceChildren(document.importNode(fragment, true));
+    showcase.hidden = !fragment;
+    if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
+      const delta = anchor.getBoundingClientRect().top - rect.top;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  }
 
   async function loadShowcase() {
-    if (signal.aborted || showcase.childElementCount || showcase.dataset.shopLoading === "true") return;
+    if (signal.aborted || showcase.dataset.shopLoading === "true") return;
     showcase.dataset.shopLoading = "true";
+    let fragment;
     try {
       const info = await readSharedGlobalInfo("/actuator/globalinfo");
       if (signal.aborted || info?.shopDisabled !== false) return;
@@ -232,17 +248,20 @@ export function mountHomeShowcase({ content, signal }) {
       );
       if (!response.ok) return;
       const html = await response.text();
-      if (signal.aborted || showcase.childElementCount) return;
-      const fragment = new DOMParser().parseFromString(html, "text/html").querySelector("[data-shop-home-source]");
-      if (!fragment?.content.childElementCount) return;
-      showcase.append(document.importNode(fragment.content, true));
-      showcase.hidden = false;
-      showcase.classList.add("sky-widget-reveal");
-      showcase.dispatchEvent(new CustomEvent("sky:shop-home-ready", { bubbles: false }));
+      if (signal.aborted) return;
+      const source = new DOMParser().parseFromString(html, "text/html").querySelector("[data-shop-home-source]");
+      if (source?.content.childElementCount) fragment = source.content;
     } catch {
       // Shop is optional and its status can change between the two requests.
     } finally {
       delete showcase.dataset.shopLoading;
+      if (!signal.aborted) {
+        settle(fragment);
+        if (fragment) {
+          showcase.classList.add("sky-widget-reveal");
+          showcase.dispatchEvent(new CustomEvent("sky:shop-home-ready", { bubbles: false }));
+        }
+      }
     }
   }
 

@@ -65,7 +65,7 @@
         <div class="sf-hero-content" data-reveal="fade-up">
           <!--/* 角色标签 */-->
           <div class="sf-role-badge">
-            <span class="sf-badge-dot"></span>
+            <span data-sky-loop class="sf-badge-dot"></span>
             <span th:text="${role}">Full Stack Developer</span>
           </div>
           
@@ -116,7 +116,7 @@
       <!--/* ========== 技术栈滚动条 ========== */-->
       <section th:if="${techStack != null && !techStack.isEmpty()}" class="sf-clients-section">
         <div class="sf-tech-marquee">
-          <div class="sf-marquee-track">
+          <div data-sky-loop class="sf-marquee-track">
             <!--/* 第一组 */-->
             <th:block th:each="tech : ${techStack}">
               <span class="sf-tech-tag">
@@ -215,7 +215,7 @@
                   <div class="sf-card-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
                   </div>
-                  <h3 class="sf-card-title">写作活跃度</h3>
+                  <h3 class="sf-card-title" tabindex="-1">写作活跃度</h3>
                   <span class="sf-card-badge">
                     <span id="article-count">0</span> 篇
                   </span>
@@ -235,7 +235,7 @@
                   <span class="sf-legend-dot sf-l3"></span>
                   <span>多</span>
                 </div>
-                <div class="heatmap-tooltip" id="article-tooltip"></div>
+                <div class="heatmap-tooltip" id="article-tooltip" popover="manual" role="tooltip" hidden></div>
             </div>
 
             <!--/* GitHub 热力图 - 全屏 */-->
