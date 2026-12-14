@@ -75,7 +75,7 @@ function revealCoverImage(image, signal) {
 }
 
 export function mountWidgets(root, signal) {
-  if (root.querySelector("[data-sky-dock-clearance]") && !document.querySelector("[data-sky-dock]")) {
+  if (root.querySelector("#moments-list, [data-sky-dock-clearance]") && !document.querySelector("[data-sky-dock]")) {
     watchFloatingLayout(root, signal);
   }
   for (const image of root.querySelectorAll("img[data-sky-cover-image], .sky-wallpaper[data-shared-banner] > img")) {

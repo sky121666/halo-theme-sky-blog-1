@@ -55,14 +55,16 @@
           <!--/* 标签筛选 + 发布按钮 */-->
           <div class="mb-6 flex items-center justify-between gap-4">
             <!--/* 左侧标签 */-->
-            <div th:if="${tags != null && !tags.isEmpty()}"
+            <div th:if="${tags != null && !tags.isEmpty()}" data-moment-tags
               class="flex gap-2 overflow-x-auto pb-1 scrollbar-none flex-1">
               <a th:href="${byOwner} ? @{/moments(owner=${momentOwner})} : @{/moments}" class="btn btn-sm rounded-full"
+                th:attr="aria-current=${#strings.isEmpty(momentTag) ? 'page' : null}"
                 th:classappend="${#strings.isEmpty(momentTag)} ? 'btn-primary' : 'btn-ghost'">
                 全部
               </a>
               <th:block th:each="tag : ${tags}">
                 <a th:href="${byOwner} ? @{/moments(owner=${momentOwner},tag=${tag.name})} : @{/moments(tag=${tag.name})}" class="btn btn-sm rounded-full"
+                  th:attr="aria-current=${momentTag == tag.name ? 'page' : null}"
                   th:classappend="${momentTag == tag.name} ? 'btn-primary' : 'btn-ghost'"
                   th:text="${tag.name}">标签</a>
               </th:block>
@@ -106,7 +108,7 @@
                         th:text="${moment.owner?.displayName ?: '匿名用户'}">用户名</a>
                       <span th:unless="${moment.owner?.name != null}"
                         class="font-semibold text-base-content/60 text-sm truncate">作者已注销</span>
-                      <div class="flex items-center gap-1.5 mt-0.5 text-xs text-base-content/40">
+                      <div class="flex items-center gap-1.5 mt-0.5 text-xs text-base-content/75">
                         <span th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</span>
                         <span th:if="${moment.spec.visible != null and moment.spec.visible.name() == 'PRIVATE'}"
                           class="text-warning/80" title="私密瞬间">
@@ -133,38 +135,41 @@
                   <div th:if="${moment.spec.tags != null && !moment.spec.tags.isEmpty()}"
                     class="mb-3 flex flex-wrap gap-1.5">
                     <a th:each="tag : ${moment.spec.tags}" th:href="${byOwner} ? @{/moments(owner=${momentOwner},tag=${tag})} : @{/moments(tag=${tag})}"
-                      class="badge badge-sm badge-ghost text-primary" th:text="'#' + ${tag}">#标签</a>
+                      class="moment-tag badge badge-sm badge-ghost text-primary" th:text="'#' + ${tag}">#标签</a>
                   </div>
 
                   <!--/* 互动操作 */-->
-                  <div class="flex items-center gap-4 pt-2 border-t border-base-200 text-sm text-base-content/50">
-                    <!--/* 点赞按钮 */-->
-                    <button type="button" aria-label="点赞瞬间" th:if="${enableUpvote}"
-                      class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
-                      th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
-                      data-moment-action="upvote">
-                      <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
-                      <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
-                    </button>
-                    <!--/* 评论按钮 */-->
-                    <button type="button" th:if="${enableComment}"
-                      aria-label="展开评论" :aria-label="showComment ? '收起评论' : '展开评论'"
-                      aria-expanded="false" :aria-expanded="showComment"
-                      th:attr="aria-controls='moment-comments-' + ${moment.metadata.name}"
-                      class="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
-                      @click="showComment = !showComment">
-                      <span class="icon-[heroicons--chat-bubble-left] size-5" aria-hidden="true"></span>
-                      <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
-                    </button>
-                    <!--/* 详情入口 */-->
-                    <a data-moment-detail th:href="@{'/moments/' + ${moment.metadata.name}}"
-                      class="inline-flex items-center gap-1.5 hover:text-primary transition-colors" title="查看详情">
-                      <span class="icon-[heroicons--arrow-top-right-on-square] size-5"></span>
-                    </a>
+                  <div class="border-t border-base-200 text-sm text-base-content/75">
+                    <div class="moment-actions" data-sky-dock-clearance>
+                      <!--/* 点赞按钮 */-->
+                      <button type="button" aria-label="点赞瞬间" title="点赞瞬间" th:if="${enableUpvote}"
+                        class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
+                        th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
+                        data-moment-action="upvote">
+                        <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
+                        <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
+                      </button>
+                      <!--/* 评论按钮 */-->
+                      <button type="button" th:if="${enableComment}"
+                        title="展开评论" :title="showComment ? '收起评论' : '展开评论'"
+                        aria-label="展开评论" :aria-label="showComment ? '收起评论' : '展开评论'"
+                        aria-expanded="false" :aria-expanded="showComment"
+                        th:attr="aria-controls='moment-comments-' + ${moment.metadata.name}"
+                        class="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
+                        @click="showComment = !showComment">
+                        <span class="icon-[heroicons--chat-bubble-left] size-5" aria-hidden="true"></span>
+                        <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
+                      </button>
+                      <!--/* 详情入口 */-->
+                      <a data-moment-detail th:href="@{'/moments/' + ${moment.metadata.name}}"
+                        class="inline-flex items-center gap-1.5 hover:text-primary transition-colors" title="查看详情" aria-label="查看详情">
+                        <span class="icon-[heroicons--arrow-top-right-on-square] size-5" aria-hidden="true"></span>
+                      </a>
+                    </div>
                   </div>
 
                   <!--/* 评论区 */-->
-                  <div th:if="${enableComment}" th:id="'moment-comments-' + ${moment.metadata.name}" x-cloak x-show="showComment" x-transition
+                  <div th:if="${enableComment}" th:id="'moment-comments-' + ${moment.metadata.name}" data-dock-editor x-cloak x-show="showComment" x-transition
                     class="mt-3 pt-3 border-t border-base-200">
                     <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moment.metadata.name}"
                       colorScheme="system">

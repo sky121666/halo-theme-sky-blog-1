@@ -211,6 +211,7 @@ export function initMomentPublishModal() {
       return;
     }
 
+    delete list.dataset.momentGrid;
     if (uploadedMedia.length === 0) {
       container.classList.add('hidden');
       list.className = '';
@@ -267,27 +268,12 @@ export function initMomentPublishModal() {
       return;
     }
 
-    let gridClass = 'grid-cols-3';
-    if (mediaCount === 2 || mediaCount === 4) gridClass = 'grid-cols-2 w-3/4';
-    else if (mediaCount === 5 || mediaCount === 8) gridClass = 'grid-cols-6';
-    else if (mediaCount === 7) gridClass = 'grid-cols-12';
-
-    list.className = `grid gap-1 rounded-xl overflow-hidden ${gridClass}`;
+    list.className = 'grid gap-1 rounded-xl overflow-hidden';
+    list.dataset.momentGrid = String(mediaCount);
 
     uploadedMedia.forEach((media, index) => {
       const wrapper = document.createElement('div');
-
-      let itemClass = 'aspect-square';
-      if (mediaCount === 3 && index === 0) itemClass = 'col-span-2 row-span-2 aspect-square';
-      else if (mediaCount === 3 && index > 0) itemClass = 'col-span-1 aspect-square';
-      else if (mediaCount === 5 && index < 2) itemClass = 'col-span-3 aspect-[4/3]';
-      else if (mediaCount === 5 && index >= 2) itemClass = 'col-span-2 aspect-square';
-      else if (mediaCount === 7 && index < 3) itemClass = 'col-span-4 aspect-square';
-      else if (mediaCount === 7 && index >= 3) itemClass = 'col-span-3 aspect-square';
-      else if (mediaCount === 8 && index < 2) itemClass = 'col-span-3 aspect-[4/3]';
-      else if (mediaCount === 8 && index >= 2) itemClass = 'col-span-2 aspect-square';
-
-      wrapper.className = `relative bg-base-200 overflow-hidden group ${itemClass}`;
+      wrapper.className = 'moment-grid-cell relative bg-base-200 overflow-hidden group';
 
       if (media.type === 'PHOTO') {
         const img = document.createElement('img');

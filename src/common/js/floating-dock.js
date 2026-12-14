@@ -21,7 +21,8 @@ function dockBounds(host, surface) {
 // The footer player persists across Swup visits. Measure the fixed host before
 // its own translation, so moving the ball never reverses the collision test.
 export function watchFloatingLayout(content, signal, dock) {
-  const region = content?.querySelector("[data-sky-dock-clearance]");
+  const list = content?.querySelector("#moments-list");
+  const region = list || content?.querySelector("[data-sky-dock-clearance]");
   const player = document.querySelector('[data-ncm-floating-owner="theme"]');
   const controls = player?.querySelector(".nc-shell");
   const orb = controls?.querySelector(".nc-orb");
@@ -29,6 +30,7 @@ export function watchFloatingLayout(content, signal, dock) {
   if (!dock && !(region && player)) return;
 
   const narrow = window.matchMedia("(width < 48rem)");
+  const nearby = new Set();
   let frame = 0;
   let observingPlayer = false;
   let pastThreshold = false;
@@ -41,12 +43,12 @@ export function watchFloatingLayout(content, signal, dock) {
       pastThreshold = window.scrollY >= showsDockAt;
       dock.isVisible = !editing && (pastThreshold || keyboardFocus);
     }
-    const bounds = region?.getBoundingClientRect();
+    const bounds = Array.from(nearby, element => element.getBoundingClientRect());
     // Keep the ball raised through x-show's leave transition, until display:none.
     const bar = surface && (region || player) ? dockBounds(dock.$el, surface) : null;
     const menuOpen = dock?.expanded || surface?.getAttribute("aria-expanded") === "true";
     const canYield = !keyboardFocus && !menuOpen;
-    let yieldDock = canYield && overlaps(bar, bounds);
+    let yieldDock = canYield && bounds.some(rect => overlaps(bar, rect));
     if (player) {
       const ball = player.dataset.shape === "ball";
       const left = player.offsetLeft;
@@ -63,7 +65,7 @@ export function watchFloatingLayout(content, signal, dock) {
       const box = { left, right: left + (diameter || player.offsetWidth), top: bottom - height, bottom, height };
       const lift = ball && overlaps(box, bar) ? Math.ceil(bottom - bar.top + contentClearance) : 0;
       // Protect the full path of the ball as the showcase scrolls past.
-      const yieldBall = ball && overlaps({ ...box, top: box.top - lift }, bounds) &&
+      const yieldBall = ball && bounds.some(rect => overlaps({ ...box, top: box.top - lift }, rect)) &&
         !(player.contains(focus) && focus.matches(":focus-visible"));
       if (canYield && !yieldDock && !yieldBall && bar) {
         // Keep the Dock inert until the shrinking player has actually cleared it.
@@ -93,6 +95,30 @@ export function watchFloatingLayout(content, signal, dock) {
   for (const element of [region && content, region, surface]) {
     if (element) sizes.observe(element);
   }
+  // 多条瞬间只测量视口附近的操作行，发布后重新绑定局部刷新的列表。
+  if (list) {
+    const visibility = window.IntersectionObserver && new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting && list.contains(target)) nearby.add(target);
+        else nearby.delete(target);
+      }
+      schedule();
+    }, { rootMargin: "120px 0px" });
+    const refresh = () => {
+      visibility?.disconnect();
+      nearby.clear();
+      for (const row of list.querySelectorAll("[data-sky-dock-clearance]")) {
+        if (visibility) visibility.observe(row);
+        else nearby.add(row);
+      }
+      schedule();
+    };
+    refresh();
+    document.addEventListener("sky:moments-list-refreshed", refresh, { signal });
+    signal.addEventListener("abort", () => visibility?.disconnect(), { once: true });
+  } else if (region) {
+    nearby.add(region);
+  }
   const changes = new MutationObserver(schedule);
   if (player) {
     changes.observe(player, { attributes: true, attributeFilter: ["data-shape", "style", "x-cloak"] });
@@ -103,7 +129,7 @@ export function watchFloatingLayout(content, signal, dock) {
   if (dock) changes.observe(dock.$el, { attributes: true, attributeFilter: ["data-dock-expanded"] });
   window.addEventListener("scroll", () => {
     // 没有随正文滚动的避让区时，固定控件只在跨过显示阈值时需要重新测量。
-    if (region || pastThreshold !== (window.scrollY >= showsDockAt)) schedule();
+    if (nearby.size || pastThreshold !== (window.scrollY >= showsDockAt)) schedule();
   }, { signal, passive: true });
   window.addEventListener("resize", schedule, { signal });
   document.addEventListener("focusin", schedule, { signal });

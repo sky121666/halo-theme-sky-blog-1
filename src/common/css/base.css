@@ -867,6 +867,64 @@ article img[loading="lazy"]:not(.loaded) {
   }
 }
 
+/* 瞬间卡片、首页和发布预览共用分栏。只给图片格分配比例，音视频仍可跨整行。 */
+[data-moment-grid] {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.moment-grid-cell {
+  grid-column: span 4;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+[data-moment-grid="1"] > .moment-grid-cell {
+  grid-column: 1 / -1;
+}
+
+:is([data-moment-grid="2"], [data-moment-grid="4"]) {
+  --moment-pair-limit: 28.5rem;
+  max-width: var(--moment-pair-limit);
+}
+
+:is([data-moment-grid="2"], [data-moment-grid="4"]) > .moment-grid-cell {
+  grid-column: span 6;
+}
+
+/* 双图按实际栏宽从 4:3 连续过渡到方形，达到宽度上限时每格扣除半个间隙。 */
+[data-moment-grid="2"] {
+  container-type: inline-size;
+}
+
+[data-moment-grid="2"] > .moment-grid-cell {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: calc(100cqi - (var(--moment-pair-limit) + var(--spacing)) / 2);
+}
+
+[data-moment-grid="3"] > .moment-grid-cell:first-child {
+  grid-column: span 8;
+  grid-row: span 2;
+}
+
+:is([data-moment-grid="5"], [data-moment-grid="8"]) > .moment-grid-cell:nth-child(-n + 2) {
+  grid-column: span 6;
+  aspect-ratio: 4 / 3;
+}
+
+@media (width >= 40rem) {
+  [data-moment-grid="7"] > .moment-grid-cell:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+@media (width < 40rem) {
+  [data-moment-grid="7"] > .moment-grid-cell:nth-child(-n + 4) {
+    grid-column: span 6;
+    aspect-ratio: 4 / 3;
+  }
+}
+
 /* 多图网格每个图片容器 */
 .moment-grid-item {
   position: relative;

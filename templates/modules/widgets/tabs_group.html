@@ -390,31 +390,12 @@
                     <div
                       th:if="${nonPostMedia != null and !nonPostMedia.isEmpty()}"
                       class="grid gap-1 overflow-hidden rounded-xl"
-                      th:classappend="${
-                        #lists.size(nonPostMedia) == 1 ? 'grid-cols-1' :
-                        #lists.size(nonPostMedia) == 2 ? 'grid-cols-2 w-3/4' :
-                        #lists.size(nonPostMedia) == 3 ? 'grid-cols-3' :
-                        #lists.size(nonPostMedia) == 4 ? 'grid-cols-2 w-3/4' :
-                        #lists.size(nonPostMedia) == 5 ? 'grid-cols-6' :
-                        #lists.size(nonPostMedia) == 6 ? 'grid-cols-3' :
-                        #lists.size(nonPostMedia) == 7 ? 'grid-cols-12' :
-                        #lists.size(nonPostMedia) == 8 ? 'grid-cols-6' : 'grid-cols-3'
-                      }"
+                      th:data-moment-grid="${#lists.size(nonPostMedia)}"
                     >
                       <th:block th:each="medium, mStat : ${nonPostMedia}">
                         <div
                           th:if="${medium.type.name == 'PHOTO' && mStat.index < 9}"
-                          class="moment-grid-item"
-                          th:classappend="${
-                          #lists.size(nonPostMedia) == 3 && mStat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
-                          #lists.size(nonPostMedia) == 3 && mStat.index > 0 ? 'col-span-1 aspect-square' :
-                          #lists.size(nonPostMedia) == 5 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                          #lists.size(nonPostMedia) == 5 && mStat.index >= 2 ? 'col-span-2 aspect-square' :
-                          #lists.size(nonPostMedia) == 7 && mStat.index < 3 ? 'col-span-4 aspect-square' :
-                          #lists.size(nonPostMedia) == 7 && mStat.index >= 3 ? 'col-span-3 aspect-square' :
-                          #lists.size(nonPostMedia) == 8 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                          #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
-                        }"
+                          class="moment-grid-item moment-grid-cell"
                         >
                           <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" sizes="(max-width: 640px) 44vw, 180px" />
                           <div
@@ -589,31 +570,12 @@
                       <div
                         th:if="${nonPostMedia != null and !nonPostMedia.isEmpty()}"
                         class="grid gap-1 overflow-hidden rounded-xl"
-                        th:classappend="${
-                          #lists.size(nonPostMedia) == 1 ? 'grid-cols-1' :
-                          #lists.size(nonPostMedia) == 2 ? 'grid-cols-2 w-3/4' :
-                          #lists.size(nonPostMedia) == 3 ? 'grid-cols-3' :
-                          #lists.size(nonPostMedia) == 4 ? 'grid-cols-2 w-3/4' :
-                          #lists.size(nonPostMedia) == 5 ? 'grid-cols-6' :
-                          #lists.size(nonPostMedia) == 6 ? 'grid-cols-3' :
-                          #lists.size(nonPostMedia) == 7 ? 'grid-cols-12' :
-                          #lists.size(nonPostMedia) == 8 ? 'grid-cols-6' : 'grid-cols-3'
-                        }"
+                        th:data-moment-grid="${#lists.size(nonPostMedia)}"
                       >
                         <th:block th:each="medium, mStat : ${nonPostMedia}">
                           <div
                             th:if="${medium.type.name == 'PHOTO' && mStat.index < 9}"
-                            class="moment-grid-item"
-                            th:classappend="${
-                            #lists.size(nonPostMedia) == 3 && mStat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
-                            #lists.size(nonPostMedia) == 3 && mStat.index > 0 ? 'col-span-1 aspect-square' :
-                            #lists.size(nonPostMedia) == 5 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                            #lists.size(nonPostMedia) == 5 && mStat.index >= 2 ? 'col-span-2 aspect-square' :
-                            #lists.size(nonPostMedia) == 7 && mStat.index < 3 ? 'col-span-4 aspect-square' :
-                            #lists.size(nonPostMedia) == 7 && mStat.index >= 3 ? 'col-span-3 aspect-square' :
-                            #lists.size(nonPostMedia) == 8 && mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                            #lists.size(nonPostMedia) == 8 && mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
-                          }"
+                            class="moment-grid-item moment-grid-cell"
                           >
                             <img th:src="${medium.url}" alt="瞬间图片" class="bg-base-200" loading="lazy" decoding="async" sizes="(max-width: 640px) 44vw, 240px" />
                             <div

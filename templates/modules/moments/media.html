@@ -77,16 +77,7 @@
         <div
           th:if="${gridCount > 0}"
           class="grid gap-1 rounded-xl overflow-hidden"
-          th:classappend="${
-            gridCount == 1 ? 'grid-cols-1' :
-            gridCount == 2 ? 'grid-cols-2 w-3/4' :
-            gridCount == 3 ? 'grid-cols-3' :
-            gridCount == 4 ? 'grid-cols-2 w-3/4' :
-            gridCount == 5 ? 'grid-cols-6' :
-            gridCount == 6 ? 'grid-cols-3' :
-            gridCount == 7 ? 'grid-cols-12' :
-            gridCount == 8 ? 'grid-cols-6' : 'grid-cols-3'
-          }"
+          th:data-moment-grid="${gridCount}"
         >
           <th:block
             th:each="medium, mStat : ${safeNonPost}"
@@ -98,19 +89,9 @@
               th:href="${safeUrl}"
               th:attr="data-src=${safeUrl}"
               data-no-swup
-              class="moment-grid-item"
-              th:classappend="${
-                gridCount == 3 and mStat.index == 0 ? 'col-span-2 row-span-2 aspect-square' :
-                gridCount == 3 and mStat.index > 0 ? 'col-span-1 aspect-square' :
-                gridCount == 5 and mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                gridCount == 5 and mStat.index >= 2 ? 'col-span-2 aspect-square' :
-                gridCount == 7 and mStat.index < 3 ? 'col-span-4 aspect-square' :
-                gridCount == 7 and mStat.index >= 3 ? 'col-span-3 aspect-square' :
-                gridCount == 8 and mStat.index < 2 ? 'col-span-3 aspect-[4/3]' :
-                gridCount == 8 and mStat.index >= 2 ? 'col-span-2 aspect-square' : 'aspect-square'
-              }"
+              class="moment-grid-item moment-grid-cell"
             >
-              <img th:src="${safeUrl}" th:alt="${altText ?: '瞬间图片'}" loading="lazy" decoding="async" />
+              <img th:src="${safeUrl}" th:alt="${(altText ?: '瞬间图片') + ' ' + mStat.count + ' / ' + gridCount}" loading="lazy" decoding="async" />
             </a>
             <div
               th:if="${mType == 'VIDEO' and framedMedia == true}"

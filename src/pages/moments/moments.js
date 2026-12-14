@@ -11,10 +11,38 @@ const page = createPage();
 export const { mount, registerAlpine } = page;
 page.onMount(initMomentPublishModal);
 
+function observeMomentTags(list) {
+  const rail = list.querySelector('[data-moment-tags]');
+  const active = rail?.querySelector('[aria-current="page"]');
+  if (!active) return;
+  let width = 0;
+  const reveal = () => {
+    const previous = width;
+    width = rail.clientWidth;
+    if (!width || (previous && width >= previous)) return;
+    const item = active.getBoundingClientRect();
+    const left = item.left - rail.getBoundingClientRect().left;
+    const right = left + item.width;
+    // 首次定位后，只纠正缩窄前可见的标签，保留用户主动横滑的位置。
+    if (previous && (left < -1 || right > previous + 1)) return;
+    const delta = left < 0 ? left : Math.max(0, right - width);
+    if (Math.abs(delta) > 1) rail.scrollBy({ left: delta + Math.sign(delta) * 8, behavior: 'instant' });
+  };
+  const observer = new ResizeObserver(reveal);
+  observer.observe(rail);
+  return observer;
+}
+
 // 离屏卡片恢复真实高度后，原滚动坐标未必仍对应同一位置。列表刷新也会替换分页和详情链接。
 page.onMount(({ content, signal, initial }) => {
   const list = content.querySelector('#moments-list');
   if (!list) return;
+  let tags = observeMomentTags(list);
+  let commentFrame;
+  document.addEventListener('sky:moments-list-refreshed', () => {
+    tags?.disconnect();
+    tags = observeMomentTags(list);
+  }, { signal });
   // Home 回顶时，上方卡片由占位切到真实高度，浏览器锚定会抵消一部分原生滚动。
   let homeTimer;
   const restoreAnchor = () => list.style.removeProperty('overflow-anchor');
@@ -28,6 +56,8 @@ page.onMount(({ content, signal, initial }) => {
     homeTimer = setTimeout(restoreAnchor, 600);
   }, { signal });
   signal.addEventListener('abort', () => {
+    tags?.disconnect();
+    cancelAnimationFrame(commentFrame);
     clearTimeout(homeTimer);
     restoreAnchor();
   }, { once: true });
@@ -35,6 +65,19 @@ page.onMount(({ content, signal, initial }) => {
   const selector = '[data-moments-pager] a[rel], a[data-moment-detail]';
   list.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const comment = event.target.closest('button[aria-controls^="moment-comments-"]');
+    if (comment) {
+      cancelAnimationFrame(commentFrame);
+      commentFrame = requestAnimationFrame(() => {
+        if (!comment.isConnected || comment.getAttribute('aria-expanded') !== 'true') return;
+        // 评论组件进入视口才加载。只为编辑区和底部工具栏让出空间，不等异步挂载再滚动。
+        const { top, bottom } = comment.getBoundingClientRect();
+        const { scrollMarginTop, scrollMarginBottom } = getComputedStyle(comment);
+        const delta = Math.min(top - parseFloat(scrollMarginTop), bottom + parseFloat(scrollMarginBottom) - window.innerHeight);
+        if (delta > 0) window.scrollBy({ top: delta, behavior: 'instant' });
+      });
+      return;
+    }
     const link = event.target.closest(selector);
     if (!link || link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     const anchor = {

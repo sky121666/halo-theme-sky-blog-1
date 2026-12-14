@@ -14,6 +14,49 @@
   scrollbar-width: none;
 }
 
+/* 浅色徽标的底色比卡片深，小字保留主题色并混入正文色。 */
+[data-color-scheme="light"] .moment-tag {
+  color: color-mix(in oklab, var(--color-primary) 60%, var(--color-base-content));
+}
+
+/* 图标保持原尺寸，点击区延伸到卡片留白。避让范围只包住实际操作。 */
+.moment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.375rem;
+  width: fit-content;
+  margin: 0 -0.375rem -0.5rem;
+}
+
+.moment-actions > :is(button, a) {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: 0.625rem;
+  scroll-margin-block: 5rem 8rem;
+}
+
+/* 展开后保留编辑工具栏的空间。窄屏下音乐球还会抬高到 Dock 上方。 */
+.moment-actions > button[aria-expanded="true"] {
+  scroll-margin-block-end: calc(14rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (width < 48rem) {
+  .moment-actions > button[aria-expanded="true"] {
+    scroll-margin-block-end: calc(16rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.moment-actions > :is(button, a):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.moment-actions [data-moment-action-status] {
+  order: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Alpine 的 x-transition 内联写入缩放，减弱动效时仅保留淡入淡出。 */
   #moments-list [id^="moment-comments-"] {

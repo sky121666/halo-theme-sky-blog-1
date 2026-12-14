@@ -117,6 +117,13 @@ function mountGallery(roots, signal) {
   let openRoot;
   let openSlides;
   let trigger;
+  let counter;
+
+  function updateCounter() {
+    if (!counter) return;
+    counter.textContent = `${gallery.getActiveSlideIndex() + 1} / ${openSlides.size}`;
+  }
+  gallery.on("slide_before_change", updateCounter);
 
   gallery.on("open", () => {
     // GLightbox 在移动端打开时会强制把 slideEffect 改回 slide。
@@ -127,6 +134,13 @@ function mountGallery(roots, signal) {
     dialog.querySelector(".gclose")?.setAttribute("aria-label", "关闭图片预览");
     dialog.querySelector(".gprev")?.setAttribute("aria-label", "上一张");
     dialog.querySelector(".gnext")?.setAttribute("aria-label", "下一张");
+    if (openRoot.matches(".moment-media") && openSlides.size > 1) {
+      counter = document.createElement("span");
+      counter.className = "moment-gallery-count";
+      counter.setAttribute("role", "status");
+      dialog.append(counter);
+      updateCounter();
+    }
     document.addEventListener("keydown", cycleGalleryFocus, { signal });
     dialog.focus({ preventScroll: true });
   });
@@ -142,7 +156,7 @@ function mountGallery(roots, signal) {
         }
       }
     }
-    openRoot = openSlides = trigger = undefined;
+    openRoot = openSlides = trigger = counter = undefined;
   });
 
   releasePluginGalleries(roots, signal);

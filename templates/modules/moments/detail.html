@@ -54,7 +54,7 @@
                 th:text="${moment.owner?.displayName ?: '匿名用户'}">用户名</a>
               <span th:unless="${moment.owner?.name != null}"
                 class="font-semibold text-base-content/60 text-sm truncate">作者已注销</span>
-              <div class="text-xs text-base-content/40"
+              <div class="text-xs text-base-content/75"
                 th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</div>
             </div>
           </div>
@@ -71,32 +71,34 @@
           <!--/* 标签 */-->
           <div th:if="${moment.spec.tags != null && !moment.spec.tags.isEmpty()}" class="mb-3 flex flex-wrap gap-1.5">
             <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}"
-              class="badge badge-sm badge-ghost text-primary" th:text="'#' + ${tag}">#标签</a>
+              class="moment-tag badge badge-sm badge-ghost text-primary" th:text="'#' + ${tag}">#标签</a>
           </div>
 
           <!--/* 互动操作 */-->
-          <div class="flex items-center gap-4 pt-2 border-t border-base-200 text-sm text-base-content/50">
-            <!--/* 点赞按钮 */-->
-            <button type="button" aria-label="点赞瞬间" th:if="${enableUpvote}" class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
-              th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
-              data-moment-action="upvote">
-              <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
-              <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
-            </button>
-            <!--/* 评论数 */-->
-            <div th:if="${enableComment}" class="inline-flex items-center gap-1.5">
-              <span class="icon-[heroicons--chat-bubble-left] size-5"></span>
-              <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
+          <div class="border-t border-base-200 text-sm text-base-content/75">
+            <div class="moment-actions" data-sky-dock-clearance>
+              <!--/* 点赞按钮 */-->
+              <button type="button" aria-label="点赞瞬间" title="点赞瞬间" th:if="${enableUpvote}" class="inline-flex items-center gap-1.5 hover:text-error transition-colors"
+                th:data-moment-name="${moment.metadata.name}" th:data-upvote-count="${moment.stats?.upvote ?: 0}"
+                data-moment-action="upvote">
+                <span class="icon-[heroicons--heart] size-5" aria-hidden="true"></span>
+                <span class="upvote-count" th:text="${moment.stats?.upvote ?: 0}">0</span>
+              </button>
+              <!--/* 评论数 */-->
+              <div th:if="${enableComment}" class="inline-flex items-center gap-1.5">
+                <span class="icon-[heroicons--chat-bubble-left] size-5"></span>
+                <span th:text="${moment.stats?.totalComment ?: 0}">0</span>
+              </div>
+              <!--/* 分享 */-->
+              <button type="button" aria-label="分享瞬间" title="分享瞬间" th:if="${enableShare}" x-data @click="$dispatch('open-share-modal')"
+                class="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
+                <span class="icon-[heroicons--share] size-5"></span>
+              </button>
             </div>
-            <!--/* 分享 */-->
-            <button type="button" aria-label="分享瞬间" th:if="${enableShare}" x-data @click="$dispatch('open-share-modal')"
-              class="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
-              <span class="icon-[heroicons--share] size-5"></span>
-            </button>
           </div>
 
           <!--/* 评论区 - 直接显示 */-->
-          <div th:if="${enableComment}" class="mt-3 pt-3 border-t border-base-200">
+          <div th:if="${enableComment}" data-dock-editor class="mt-3 pt-3 border-t border-base-200">
             <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moment.metadata.name}"
               colorScheme="system">
             </halo:comment>

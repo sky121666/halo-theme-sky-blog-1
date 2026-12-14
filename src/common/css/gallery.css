@@ -2,6 +2,20 @@
   display: none;
 }
 
+#glightbox-body .moment-gallery-count {
+  position: absolute;
+  z-index: 99999;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  color: var(--color-base-content);
+  background: color-mix(in oklab, var(--color-base-100) 92%, transparent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* GLightbox 在拖动结束时内联设置回弹过渡。 */
   #glightbox-body .ginner-container {
