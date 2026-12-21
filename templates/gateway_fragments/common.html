@@ -158,9 +158,8 @@
 <div th:remove="tag" th:fragment="haloLogo">
     <div class="flex justify-center mb-8">
         <a th:href="@{/}" class="flex items-center gap-3 group transition-all duration-300 hover:scale-105">
-            <!--/* Logo 图片 */-->
-            <img th:if="${site.logo != null and !site.logo.isEmpty()}" th:src="${site.logo}" th:alt="${site.title}"
-                class="w-10 h-10 rounded-xl shadow-lg" />
+            <!--/* Logo 图片（复用共用片段兼容 Halo 2.28.1+ site.darkLogo） */-->
+            <th:block th:replace="~{modules/logo :: system-image(${null}, ${site.title}, 'w-10 h-10 rounded-xl shadow-lg', ${null}, ${null}, ${null})}" />
             <!--/* 站点名称 */-->
             <span class="text-2xl font-bold text-base-content tracking-tight" th:text="${site.title}">Site Title</span>
         </a>

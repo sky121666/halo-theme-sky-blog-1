@@ -125,6 +125,15 @@ const checks = [
     match: "all",
   },
   {
+    name: "Live2D Layer",
+    plugin: "PluginLive2d",
+    path: envPath("LIVE2D_PAGE_URL", "/"),
+    // Halo Live2D 2.2.0 creates `live2d-context#plugin-live2d-root` in its
+    // client module. SSR only exposes the config payload and module entry.
+    markers: ['id="plugin-live2d-config"', "/plugins/PluginLive2d/assets/static/live2d/live2d.js"],
+    match: "all",
+  },
+  {
     name: "Dishes External Route",
     plugin: "dishes",
     independentPage: true,
@@ -154,6 +163,13 @@ function envPath(name, fallback) {
   return process.env[name] || fallback;
 }
 
+// Only the generic /maintenance route has a portable built-in default.
+// Detail routes for photos, moments, docs, and sample posts are discovered at
+// runtime; component-specific fixture pages strictly use environment variables.
+const defaultGenericFixtureUrls = {
+  MAINTENANCE_PAGE_URL: "/maintenance",
+};
+
 const optionalChecks = [
   {
     env: "PHOTO_DETAIL_URL",
@@ -165,7 +181,9 @@ const optionalChecks = [
     env: "MOMENT_DETAIL_URL",
     plugin: "PluginMoments",
     name: "Moment Detail",
-    markers: ["moment", "halo:comment", 'data-moment-action="upvote"'],
+    // Halo renders the comment tag as a mount container in SSR. The literal
+    // `halo:comment` tag is not present in the response body.
+    markers: ["moment", 'id="comment-moment-halo-run-Moment-', 'data-moment-action="upvote"'],
   },
   {
     env: "DOC_DETAIL_URL",
@@ -270,14 +288,16 @@ const deepChecks = [
   {
     name: "Docsme Catalog",
     plugin: "plugin-docsme",
-    path: envPath("DOC_CATALOG_URL", "/docs/halo-theme-sky-blog-1/theme-settings"),
-    markers: ["doc-layout", "主题配置功能详解", "var docsme = { disableThemeFunction: true }"],
+    discoverDocCatalog: true,
+    path: envPath("DOC_CATALOG_URL", null),
+    markers: ["doc-layout", "var docsme = { disableThemeFunction: true }"],
     match: "all",
   },
   {
     name: "Shiki Loader",
     plugin: "shiki",
-    path: envPath("ARTICLE_CODE_URL", "/archives/editor-feature-demo"),
+    discoverArticle: "ARTICLE_CODE_URL",
+    path: envPath("ARTICLE_CODE_URL", null),
     markers: ["plugin-shiki", "shiki-code.js?version="],
     match: "all",
   },
@@ -285,7 +305,8 @@ const deepChecks = [
     name: "Comment Widget",
     plugin: "PluginCommentWidget",
     resource: "/plugins/PluginCommentWidget/assets/static/comment-widget.js",
-    path: envPath("COMMENT_PAGE_URL", process.env.DOC_DETAIL_URL || "/archives/editor-feature-demo"),
+    discoverArticle: "COMMENT_PAGE_URL",
+    path: envPath("COMMENT_PAGE_URL", null),
     commentMount: true,
     markers: ["plugin-comment-widget", "comment-widget.js?version=", "评论交流"],
     match: "all",
@@ -482,7 +503,7 @@ if (/^(1|true|yes|on)$/i.test(process.env.BANGUMI_VALIDATE_INVALID || "")) {
 }
 
 for (const optional of optionalChecks) {
-  checks.push({ ...optional, path: process.env[optional.env] || null });
+  checks.push({ ...optional, path: process.env[optional.env] || defaultGenericFixtureUrls[optional.env] || null });
 }
 
 if (deepMode) {
@@ -729,9 +750,103 @@ function addUnexecutedResult(check, url, coverage) {
   });
 }
 
+async function fetchHtmlQuietly(pathname) {
+  try {
+    const response = await fetchWithTimeout(resolveUrl(pathname), {
+      headers: { Accept: "text/html" },
+    });
+    if (!response.ok) return "";
+    return await response.text();
+  } catch {
+    return "";
+  }
+}
+
+function firstDetailHref(html, prefix) {
+  const pattern = new RegExp(`href="(${escapeRegExp(prefix)}/[^"#?]+)"`, "g");
+  const matches = [...html.matchAll(pattern)].map((match) => match[1]);
+  return matches.find((value) => value !== prefix && value !== `${prefix}/` && !/^\/archives\/page\//.test(value)) || null;
+}
+
+function listArticleHrefs(html) {
+  const matches = [...html.matchAll(/href="(\/archives\/[^"#?]+)"/g)].map((match) => match[1]);
+  return [...new Set(matches.filter((value) => value !== "/archives" && value !== "/archives/" && !/^\/archives\/page\//.test(value)))];
+}
+
+function deepestDocHref(html) {
+  const matches = [...html.matchAll(/href="(\/docs\/[^"#?]+)"/g)].map((match) => match[1]);
+  return (
+    matches
+      .filter((value) => value !== "/docs" && value !== "/docs/")
+      .sort((left, right) => right.split("/").length - left.split("/").length)[0] || null
+  );
+}
+
+async function discoverDefaultFixtures() {
+  const findCheck = (env) => checks.find((check) => check.env === env);
+  const needsPhoto = findCheck("PHOTO_DETAIL_URL") && !findCheck("PHOTO_DETAIL_URL").path && !pluginCoverage({ plugin: "PluginPhotos" });
+  const needsMoment = findCheck("MOMENT_DETAIL_URL") && !findCheck("MOMENT_DETAIL_URL").path && !pluginCoverage({ plugin: "PluginMoments" });
+  const docDetailCheck = findCheck("DOC_DETAIL_URL");
+  const docCatalogCheck = checks.find((check) => check.discoverDocCatalog);
+  const needsDoc = !pluginCoverage({ plugin: "plugin-docsme" }) &&
+    ((docDetailCheck && !docDetailCheck.path) || (docCatalogCheck && !docCatalogCheck.path));
+  const needsArticle = deepMode && checks.some((check) => check.discoverArticle && !process.env[check.discoverArticle]);
+
+  const [photosHtml, momentsHtml, docsHtml, homeHtml] = await Promise.all([
+    needsPhoto ? fetchHtmlQuietly("/photos") : "",
+    needsMoment ? fetchHtmlQuietly("/moments") : "",
+    needsDoc ? fetchHtmlQuietly("/docs") : "",
+    needsArticle ? fetchHtmlQuietly("/") : "",
+  ]);
+
+  if (needsPhoto) findCheck("PHOTO_DETAIL_URL").path = firstDetailHref(photosHtml, "/photos");
+  if (needsMoment) findCheck("MOMENT_DETAIL_URL").path = firstDetailHref(momentsHtml, "/moments");
+
+  if (needsDoc) {
+    let docPath = deepestDocHref(docsHtml);
+    let catalogPath = docPath && docPath.split("/").length >= 4 ? docPath.split("/").slice(0, 4).join("/") : docPath;
+    if (docPath && docPath.split("/").length < 5) {
+      const nestedHtml = await fetchHtmlQuietly(docPath);
+      const deeper = deepestDocHref(nestedHtml);
+      if (deeper) {
+        catalogPath = docPath;
+        docPath = deeper;
+      }
+    }
+    if (docDetailCheck && !docDetailCheck.path) docDetailCheck.path = docPath;
+    if (docCatalogCheck && !docCatalogCheck.path) docCatalogCheck.path = catalogPath || docPath;
+  }
+
+  if (needsArticle) {
+    let candidates = listArticleHrefs(homeHtml);
+    if (!candidates.length) candidates = listArticleHrefs(await fetchHtmlQuietly("/archives"));
+    candidates = candidates.slice(0, 8);
+    const codeCheck = checks.find((check) => check.discoverArticle === "ARTICLE_CODE_URL" && !process.env.ARTICLE_CODE_URL);
+    const commentCheck = checks.find((check) => check.discoverArticle === "COMMENT_PAGE_URL" && !process.env.COMMENT_PAGE_URL);
+    for (const candidate of candidates) {
+      if ((!codeCheck || codeCheck.discovered) && (!commentCheck || commentCheck.discovered)) break;
+      const html = await fetchHtmlQuietly(candidate);
+      if (!html) continue;
+      if (codeCheck && !codeCheck.discovered && html.includes("shiki-code.js?version=")) {
+        codeCheck.path = candidate;
+        codeCheck.discovered = true;
+      }
+      if (commentCheck && !commentCheck.discovered && html.includes("comment-widget.js?version=")) {
+        commentCheck.path = candidate;
+        commentCheck.discovered = true;
+      }
+    }
+    if (candidates[0]) {
+      if (codeCheck && !codeCheck.discovered) codeCheck.path = candidates[0];
+      if (commentCheck && !commentCheck.discovered) commentCheck.path = candidates[0];
+    }
+  }
+}
+
 const results = [];
 const pluginInventory = await loadPluginStates();
 const pluginStates = pluginInventory.states;
+await discoverDefaultFixtures();
 if (deepMode && !pluginCoverage({ plugin: "PluginLinks" })) {
   await addDiscoveredLinksGroupChecks();
 }
@@ -743,7 +858,15 @@ async function verifyResource(html, check) {
       /<script\b[^>]*src=["']([^"']*\/plugins\/PluginContactForm\/assets\/static\/contact-form-loader\.iife\.js[^"']*)["']/,
     );
     const reference = bootstrap?.[1] || legacyLoader?.[1];
-    if (!reference) return { ok: false, error: "contact form bootstrap is absent" };
+    if (!reference) {
+      // PluginContactForm only injects this bootstrap when a published form
+      // enables tracking or an automatic display. An enabled plugin with no
+      // such public configuration is a valid, unconfigured state.
+      const hasContactConfiguration = /\b(?:autoContactFrom|contactFormTracking)\b/.test(html);
+      return hasContactConfiguration
+        ? { ok: false, error: "contact form bootstrap is absent" }
+        : { ok: null, outcome: "not-applicable", error: "no published contact form runtime configuration" };
+    }
     const resourceUrl = new URL(reference.replaceAll("&amp;", "&"), baseUrl);
     if (resourceUrl.origin !== new URL(baseUrl).origin)
       return { ok: false, error: "unexpected contact form resource origin" };
@@ -785,7 +908,10 @@ for (const check of checks) {
     continue;
   }
   if (!check.path) {
-    addUnexecutedResult(check, url, { outcome: "not-covered", error: `target URL is not configured: ${check.env}` });
+    addUnexecutedResult(check, url, {
+      outcome: "not-covered",
+      error: `target URL is not configured: ${check.env || check.discoverArticle || "auto-discovery"}`,
+    });
     continue;
   }
 
@@ -803,7 +929,11 @@ for (const check of checks) {
     const expectedStatus = check.expectedStatus || 200;
     const cacheAt = response.headers.get("x-halo-cache-at");
     const stalePageCache = isStalePageCache(cacheAt, check.path);
-    const ok = response.status === expectedStatus && markers.ok && resource.ok && !stalePageCache && themeIdentity.ok;
+    const resourceNotApplicable = resource.outcome === "not-applicable";
+    const baseOk = response.status === expectedStatus && (resourceNotApplicable || markers.ok) &&
+      !stalePageCache && themeIdentity.ok;
+    const ok = baseOk && (resourceNotApplicable || resource.ok);
+    const outcome = resourceNotApplicable && baseOk ? "not-applicable" : ok ? "passed" : "failed";
     results.push({
       ...check,
       url,
@@ -812,10 +942,10 @@ for (const check of checks) {
       status: response.status,
       cacheAt,
       marker: markers.foundMarkers.join(", ") || "-",
-      ok,
-      outcome: ok ? "passed" : "failed",
+      ok: resourceNotApplicable ? null : ok,
+      outcome,
       error: ok
-        ? ""
+        ? resource.error || ""
         : !themeIdentity.ok
           ? `wrong or absent theme assets: ${themeIdentity.themes.join(", ") || "none"}`
           : stalePageCache

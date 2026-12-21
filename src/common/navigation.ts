@@ -7,7 +7,7 @@ import SwupScrollPlugin from "@swup/scroll-plugin";
 
 import { skyDebug } from "./js/debug.js";
 import { mountPageEffects } from "./js/base.js";
-import { mountArticleContent } from "../static/js/article-content.js";
+import { mountArticleContent, prepareContentLazyImages } from "../static/js/article-content.js";
 import { ignoreDocumentVisit, resolveThemeUrl } from "./js/navigation-policy.js";
 import { prepareWidgets, mountWidgets } from "./js/widgets.js";
 import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "./js/plugin-page.js";
@@ -143,6 +143,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
 
   async function prepare(doc: Document, target: PageTarget, initial: boolean, sourceUrl?: URL) {
     syncCanonical(doc, sourceUrl ?? new URL(doc.URL && doc.URL !== "about:blank" ? doc.URL : window.location.href));
+    prepareContentLazyImages(doc);
     const url = resolvePageModuleUrl(assetBase, target);
     const [page, plugins] = await Promise.all([
       url ? loadPage(url) : undefined,
@@ -184,10 +185,11 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       }
     };
     try {
+      prepareContentLazyImages(document);
       disposeEffects = mountPageEffects();
       mountWidgets(content, signal);
       mountWidgets(extras, signal);
-      disposeArticle = mountArticleContent();
+      disposeArticle = mountArticleContent({ mathAsset: prepared.plugins.mathAsset });
       disposePage = prepared.page?.mount?.({ content, extras, signal, initial, historyScrollTop });
       disposePlugins = mountPluginPage(content, prepared.plugins, signal, initial);
     } catch (error) {
@@ -201,6 +203,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   if (!initial) {
     await prepareWidgets(document, alpine);
     alpine.start();
+    prepareContentLazyImages(document);
     mountPageEffects();
     mountWidgets(document, new AbortController().signal);
     mountArticleContent();

@@ -37,6 +37,7 @@ const logicalChunks = [
   "article-heatmap-data",
   "auth-common",
   "cover-state",
+  "content-math",
   "debug",
   "gallery",
   "http",

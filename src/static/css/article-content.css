@@ -1,3 +1,8 @@
+/* @halo-contract plugin=vote surface=custom:css-vars contract=1.1.3 */
+/* @halo-contract plugin=text-diagram surface=dom-selector,color-scheme contract=1.5.2 */
+/* @halo-contract plugin=editor-hyperlink-card surface=color-scheme contract=1.9.2 */
+/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.0.0 */
+/* @halo-contract plugin=lottery surface=custom:card-layout contract=1.0.2 */
 /* rich-content.css 由各页面布局通过独立 <link> 加载，避免跨入口重复打包。 */
 
 /* ===================================================
@@ -23,6 +28,77 @@
   display: inline-block;
   max-width: 100%;
   vertical-align: middle;
+}
+
+/* Lottery 1.0.x renders in the article document and reads these host variables. */
+#article-content lottery-card {
+  --lottery-bg: var(--color-base-100);
+  --lottery-border: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+  --lottery-text: var(--color-base-content);
+  --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+  --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+  --lottery-primary: var(--color-primary);
+  --lottery-primary-dark: color-mix(in srgb, var(--color-primary) 82%, var(--color-base-content));
+  --lottery-success: var(--color-success);
+}
+
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"]) #article-content lottery-card {
+  --lottery-bg: var(--color-base-100);
+  --lottery-border: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+  --lottery-text: var(--color-base-content);
+  --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 76%, transparent);
+  --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 56%, transparent);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"]) #article-content lottery-card {
+    --lottery-bg: var(--color-base-100);
+    --lottery-border: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+    --lottery-text: var(--color-base-content);
+    --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 76%, transparent);
+    --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 56%, transparent);
+    color-scheme: dark;
+  }
+}
+
+/* Hyperlink-card 1.9.2 uses inherited host variables inside its Shadow DOM. */
+#article-content :is(hyperlink-card, hyperlink-inline-card) {
+  --halo-hyperlink-card-bg-color: var(--color-base-100);
+  --halo-hyperlink-card-inline-bg-color: var(--color-base-200);
+  --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-200));
+  --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-100), var(--color-base-200));
+  --halo-hyperlink-card-title-color: var(--color-base-content);
+  --halo-hyperlink-card-inline-title-color: var(--color-base-content);
+  --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 64%, transparent);
+  --halo-hyperlink-card-link-color: var(--color-primary);
+  --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  --halo-hyperlink-card-border-hover-color: var(--color-primary);
+  --halo-hyperlink-card-skeleton-color: var(--color-base-300);
+}
+
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"]) #article-content :is(hyperlink-card, hyperlink-inline-card) {
+  --halo-hyperlink-card-bg-color: var(--color-base-200);
+  --halo-hyperlink-card-inline-bg-color: var(--color-base-300);
+  --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-base-300));
+  --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-200), var(--color-base-300));
+  --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+  --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
+  --halo-hyperlink-card-border-hover-color: var(--color-primary);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"]) #article-content :is(hyperlink-card, hyperlink-inline-card) {
+    --halo-hyperlink-card-bg-color: var(--color-base-200);
+    --halo-hyperlink-card-inline-bg-color: var(--color-base-300);
+    --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-base-300));
+    --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-200), var(--color-base-300));
+    --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+    --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
+    --halo-hyperlink-card-border-hover-color: var(--color-primary);
+    color-scheme: dark;
+  }
 }
 
 /* KaTeX 3 also saves block formulas as .katex-block with MathML output. */
@@ -193,12 +269,22 @@ halo-comment::part(comment-list),
     --vote-pk-progress-text-color: var(--color-primary-content);
 }
 
-/* 深色模式微调 */
-[data-color-scheme="dark"] {
+/* 深色模式微调。Vote 1.1.3 允许根节点使用三种暗色标记。 */
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"]) {
     --vote-border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
     --vote-shadow: 
         0 2px 12px -2px rgba(0, 0, 0, 0.4),
         0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
+}
+
+/* 跟随系统暗色时沿用 daisyUI 语义令牌，避免硬编码色值。 */
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"]) {
+    --vote-border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+    --vote-shadow:
+        0 2px 12px -2px color-mix(in srgb, var(--color-base-content) 14%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  }
 }
 
 /* Native fragment navigation and Swup's scrollIntoView share the same header

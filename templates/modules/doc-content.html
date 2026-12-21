@@ -1,3 +1,4 @@
+<!--/* @halo-contract plugin=plugin-docsme surface=fragment contract=1.7.0 */-->
 <!--/* 文档内容页 - 现代全宽文档风格 */-->
 <div th:fragment="content" class="doc-layout">
 
@@ -47,9 +48,8 @@
 
       <!--/* 文档正文内容 */-->
       <article class="doc-article">
-        <div id="article-content" class="prose prose-lg max-w-none"
-          th:utext="${docInfo.content?.content}">
-          文档内容
+        <div id="article-content" class="prose prose-lg max-w-none">
+          <th:block th:replace="~{modules/rich-content :: render(${docInfo.content?.content}, 1)}" />
         </div>
       </article>
 
@@ -70,6 +70,7 @@
                     class="group/avatar block w-10 h-10 rounded-full ring ring-primary/20 ring-offset-base-100 ring-offset-1 overflow-hidden">
                     <img th:if="${contributor?.avatar}" th:src="${contributor.avatar}"
                       th:alt="${contributor.displayName}"
+                      loading="lazy" decoding="async"
                       class="w-full h-full object-cover group-hover/avatar:scale-110 transition-transform duration-300" />
                     <div th:unless="${contributor?.avatar}"
                       class="bg-primary/10 w-full h-full flex items-center justify-center group-hover/avatar:bg-primary/20 transition-colors">
@@ -159,6 +160,7 @@
             <span>评论交流</span>
           </div>
         </div>
+        <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */-->
         <!--/* Halo 评论组件 - Docsme 1.7 使用 DocTree 作为评论关联资源 */-->
         <div class="card-body p-4 sm:p-6">
           <halo:comment group="doc.halo.run" kind="DocTree" th:attr="name=${docTree.metadata.name}"

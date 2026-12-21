@@ -16,7 +16,8 @@ export const LINK_DETAIL_API = "/apis/console.api.link.halo.run/v1alpha1/links/-
 export const LINK_FEED_DISCOVERY_API = "/apis/console.api.link.halo.run/v1alpha1/rss/discovery";
 export const LINK_AI_STATUS_API = "/apis/console.api.link.halo.run/v1alpha1/links/-/ai-status";
 export const LINK_CORE_API = "/apis/core.halo.run/v1alpha1/links";
-export const CURRENT_USER_API = "/apis/api.console.halo.run/v1alpha1/users/-";
-export const USER_PERMISSIONS_API = "/apis/api.console.halo.run/v1alpha1/users";
+// Halo 2.27 将当前用户自助查询迁移到 UC API。旧 Console 路径仍可用，已标记废弃。
+export const CURRENT_USER_API = "/apis/uc.api.halo.run/v1alpha1/users/-";
+export const USER_PERMISSIONS_API = "/apis/uc.api.halo.run/v1alpha1/users/-/permissions";
 
 export { MANAGED_QUERY_KEYS };

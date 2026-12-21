@@ -3,17 +3,47 @@ import { skyDebug } from "./debug.js";
 import { mountCommentWidgets } from "./comment-widgets.js";
 
 const contactAsset = "/plugins/PluginContactForm/assets/static/contact-form-display.iife.js";
-const contactHosts = "body > halo-contact-form-auto-loader, body > halo-contact-form-auto-display";
-const restrictionHosts = "body > content-restrict-answer-modal, body > content-restrict-mp-modal";
+/* @halo-contract plugin=dishes surface=route contract=1.0.3 */
+/* @halo-contract plugin=schedule-calendar surface=route contract=3.3.0 */
+const contactHosts = [
+  "halo-contact-form-auto-loader",
+  "halo-contact-form-auto-display",
+  "halo-contact-form-floating",
+  "halo-contact-form-popup",
+  "halo-contact-form-trigger",
+  "halo-contact-form-single",
+  "halo-contact-form-legacy",
+  "halo-contact-form-toast",
+  "halo-contact-form-toast-container",
+].map((tag) => `body > ${tag}`).join(", ");
+const restrictionHosts = [
+  "content-restrict-answer-modal",
+  "content-restrict-base-modal",
+  "content-restrict-loading",
+  "content-restrict-mp-modal",
+  "content-restrict-pay-modal",
+  "content-restrict-toast",
+  "content-restrict-toast-container",
+].map((tag) => `body > ${tag}`).join(", ");
+const voteHosts = ["vote-user-modal", "vote-toast-container"]
+  .map((tag) => `body > ${tag}`).join(", ");
 const pluginResources = [
   /^\/plugins\/PluginCommentWidget\/assets\/.*\.js$/,
   /^\/plugins\/PluginSearchWidget\/assets\/.*\.js$/,
   /^\/plugins\/restricted-reading\/assets\/static\/content-restrict-widget\.iife\.js$/,
   /^\/plugins\/ai-assistant\/assets\/static\/ai-summary\/index\.js$/,
+  /^\/plugins\/ai-assistant\/assets\/static\/rag-ui\/rag-ui\.js$/,
   /^\/plugins\/(editor-hyperlink-card|vote|lottery)\/assets\/static\/.*\.js$/,
+  /^\/plugins\/PluginContactForm\/assets\/static\/contact-form-display\.iife\.js$/,
   /^\/contact-form\/embed\.js$/,
 ];
-/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.2 */
+/* @halo-contract plugin=shiki surface=code-dom,script-injection contract=1.3.1 */
+/* @halo-contract plugin=PluginLightGallery surface=dom-selector,script-injection contract=1.2.1 */
+/* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.1.2 */
+/* @halo-contract plugin=ai-assistant surface=custom:summary,custom:rag,custom:lifecycle contract=3.1.0 */
+/* @halo-contract plugin=editor-hyperlink-card surface=script-injection contract=1.9.2 */
+/* @halo-contract plugin=restricted-reading surface=custom:answer-dialog contract=1.9.4 */
+/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.6 */
 const ncmAssets = "/plugins/plugin-ncm/assets/static/";
 const ncmScriptAttributes = new Map([
   [ncmAssets + "mini-player/appearance.js", ["data-ncm-appearance-source"]],
@@ -33,7 +63,10 @@ function ncmAttributesFor(script, pathname) {
   if (script.hasAttribute("data-music-card-api") || script.hasAttribute("data-legacy-card-api")) {
     if (script.getAttribute("data-music-card-api") !== "/music/v1/cards/" ||
         script.getAttribute("data-legacy-card-api") !== "/music/card/") return;
-    return ["data-music-card-api", "data-legacy-card-api"];
+    const attrs = ["data-music-card-api", "data-legacy-card-api"];
+    const pageEnabled = script.getAttribute("data-music-page-enabled");
+    if (pageEnabled === "true" || pageEnabled === "false") attrs.push("data-music-page-enabled");
+    return attrs;
   }
   if (script.getAttribute("data-endpoint") === "/music/card/") return ["data-ncm-card-js", "data-endpoint"];
 }
@@ -92,16 +125,26 @@ function readGallery(source) {
   }
 }
 
+function readOfficialModuleImports(source) {
+  const imports = Array.from(source.matchAll(/(?:import\s+|import\s*\()(['"])([^'"]+)\1/g), (match) => match[2]);
+  return imports.filter((path) => /^\/plugins\/ai-assistant\/assets\/static\/rag-ui\/rag-ui\.js(?:\?.*)?$/.test(path));
+}
+
 export function preparePluginPage(doc, initial) {
   let shiki;
   const galleries = [];
   const contacts = [];
   const assets = [];
+  let mathAsset;
   for (const script of doc.querySelectorAll("script")) {
     if (script.hasAttribute("src")) {
       const url = sameOriginUrl(script.getAttribute("src"));
       if (!url) continue;
       const { pathname } = url;
+      if (pathname === "/plugins/plugin-katex/assets/static/katex.min.js") {
+        mathAsset = url.href;
+        continue;
+      }
       const ncmAttributes = script.parentElement === doc.head ? ncmAttributesFor(script, pathname) : undefined;
       if (ncmAttributes && script.hasAttribute(ncmAttributes[0])) {
         const attributes = Object.fromEntries(ncmAttributes
@@ -120,13 +163,17 @@ export function preparePluginPage(doc, initial) {
     const source = script.textContent || "";
     shiki ||= readShiki(source);
     contacts.push(...readContacts(source));
+    for (const path of readOfficialModuleImports(source)) {
+      const url = sameOriginUrl(path);
+      if (url) assets.push({ url: url.href, type: "module", attributes: {} });
+    }
     const gallery = readGallery(source);
     if (gallery) galleries.push(gallery);
   }
   if (!initial && galleries.length) {
     doc.querySelectorAll('link[href*="/plugins/PluginLightGallery/assets/static/css/"]').forEach((style) => style.remove());
   }
-  return { galleries, shiki, contacts, assets };
+  return { galleries, shiki, contacts, assets, mathAsset };
 }
 
 async function renderExtraShiki(content, options, signal) {
@@ -197,7 +244,10 @@ export function mountPluginPage(content, settings, signal, initial) {
   }
 
   // The first document uses the plugin initializer, which requires IntersectionObserver.
-  const nativeComments = initial && typeof IntersectionObserver === "function";
+  // PluginCommentWidget's native initializer ignores ?comment-page=, while its mount guard
+  // (`0 === childElementCount`) prevents duplicate widgets if the theme mounts early.
+  const hasCommentPage = new URLSearchParams(location.search).has("comment-page");
+  const nativeComments = initial && typeof IntersectionObserver === "function" && !hasCommentPage;
   let disposeComments = nativeComments ? undefined : mountCommentWidgets(content, signal);
   const momentsList = content.dataset?.page === "moments" ? content.querySelector("#moments-list") : null;
   if (momentsList) {
@@ -209,7 +259,12 @@ export function mountPluginPage(content, settings, signal, initial) {
 
   const syncRestrictedTheme = () => {
     const dark = document.documentElement.dataset.colorScheme === "dark";
-    document.querySelectorAll(restrictionHosts).forEach((modal) => modal.classList.toggle("color-scheme-dark", dark));
+    document.querySelectorAll(restrictionHosts).forEach((modal) => {
+      modal.classList.toggle("color-scheme-dark", dark);
+      modal.querySelectorAll("content-restrict-base-modal").forEach((inner) => {
+        inner.classList.toggle("color-scheme-dark", dark);
+      });
+    });
   };
   const observer = new MutationObserver(syncRestrictedTheme);
   observer.observe(document.body, { childList: true });
@@ -219,7 +274,14 @@ export function mountPluginPage(content, settings, signal, initial) {
   return () => {
     disposeComments?.();
     observer.disconnect();
-    document.querySelectorAll(restrictionHosts).forEach((modal) => modal.close?.());
+    document.querySelectorAll(restrictionHosts).forEach((modal) => {
+      modal.close?.();
+      modal.remove();
+    });
+    document.querySelectorAll(voteHosts).forEach((host) => {
+      host.close?.();
+      host.remove();
+    });
     document.querySelectorAll(contactHosts).forEach((host) => host.remove());
     if ("autoContactFrom" in window) window.autoContactFrom = [];
     if ("contactFormTracking" in window) window.contactFormTracking = [];

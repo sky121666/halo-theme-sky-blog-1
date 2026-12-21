@@ -38,6 +38,17 @@ body.bg-base-300 {
   --sky-page-surface: var(--color-base-300);
 }
 
+/* Halo 2.28.1+ 深色独立站点 Logo 切换 */
+.sky-logo-dark {
+  display: none;
+}
+html[data-color-scheme="dark"] .sky-logo-light {
+  display: none;
+}
+html[data-color-scheme="dark"] .sky-logo-dark {
+  display: block;
+}
+
 .sky-footer-backdrop {
   mask-image: linear-gradient(to bottom, transparent, black clamp(1.75rem, 3.5vw, 3rem));
 }
@@ -46,6 +57,7 @@ body.bg-base-300 {
  * CSS 变量定义 - Halo 官方组件适配
  * 将 Halo 搜索和评论组件适配到 DaisyUI 5 主题系统
  * ==================================================*/
+/* @halo-contract plugin=PluginSearchWidget surface=css-vars,color-scheme contract=1.7.1 */
 :root {
   /* 基础样式变量 */
   --halo-search-widget-base-font-family:
@@ -157,6 +169,7 @@ body.bg-base-300 {
 /* Halo 评论组件样式适配                        */
 /* 全部使用 DaisyUI 5 变量，自动跟随主题         */
 /* ========================================== */
+/* @halo-contract plugin=PluginCommentWidget surface=css-vars contract=3.6.0 */
 
 /* 评论组件变量 - 使用 DaisyUI 5 变量 */
 html {
@@ -166,6 +179,7 @@ html {
   --halo-cw-primary-3-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
   --halo-cw-primary-contrast-color: var(--color-primary-content);
   --halo-cw-content-img-max-width: 100%;
+  --halo-cw-mark-bg-color: color-mix(in oklch, var(--color-warning) 32%, transparent);
 
   /* 文本色 - 使用 DaisyUI base-content */
   --halo-cw-text-1-color: var(--color-base-content);
@@ -189,12 +203,54 @@ html {
   --halo-cw-emoji-picker-color-border-over: var(--color-primary);
 }
 
+/* @halo-contract plugin=PluginContactForm surface=custom:embed contract=2.1.2 */
 /* ========================================== */
 /* Halo 联系表单旧版表单变量（2.x 仍保留）     */
 /* 全局加载，覆盖正文嵌入、贴边按钮和页面弹窗   */
 /* ========================================== */
-html body :is(halo-contact-form, halo-contact-form-single, halo-contact-form-auto-loader),
-html[data-color-scheme="dark"] body :is(halo-contact-form, halo-contact-form-single, halo-contact-form-auto-loader) {
+html body :is(
+  halo-contact-form,
+  halo-contact-form-single,
+  halo-contact-form-auto-loader,
+  halo-contact-form-auto-display,
+  halo-contact-form-floating,
+  halo-contact-form-popup,
+  halo-contact-form-trigger,
+  halo-contact-form-legacy,
+  halo-contact-form-toast,
+  halo-contact-form-toast-container
+),
+html[data-color-scheme="dark"] body :is(
+  halo-contact-form,
+  halo-contact-form-single,
+  halo-contact-form-auto-loader,
+  halo-contact-form-auto-display,
+  halo-contact-form-floating,
+  halo-contact-form-popup,
+  halo-contact-form-trigger,
+  halo-contact-form-legacy,
+  halo-contact-form-toast,
+  halo-contact-form-toast-container
+) {
+  /* PluginContactForm 2.1.2 modern Shadow DOM variables. */
+  --cf-primary: var(--color-primary);
+  --cf-on-primary: var(--color-primary-content);
+  --cf-surface: var(--color-base-100);
+  --cf-on-surface: var(--color-base-content);
+  --cf-muted: color-mix(in srgb, var(--color-base-content) 60%, transparent);
+  --cf-border: var(--color-base-300);
+  --cf-error: var(--color-error);
+  --cf-focus: var(--color-primary);
+  --cf-control-background: var(--color-base-100);
+  --cf-font-family: inherit;
+  --cf-font-size: 1rem;
+  --cf-font-weight: 400;
+  --cf-line-height: 1.5;
+  --cf-radius-field: 0.5rem;
+  --cf-radius-button: 0.5rem;
+  --cf-radius-panel: 1rem;
+
+  /* Legacy renderer variables retained for forms created by the 2.1 loader. */
   --halo-contact-form-font-family: inherit;
   --halo-contact-form-font-size: 1rem;
   --halo-contact-form-line-height: 1.5;
@@ -222,11 +278,33 @@ html[data-color-scheme="dark"] body :is(halo-contact-form, halo-contact-form-sin
   --halo-contact-form-auto-color-modal-bg: var(--color-base-100);
 }
 
-html body :is(halo-contact-form, halo-contact-form-single, halo-contact-form-auto-loader) {
+html body :is(
+  halo-contact-form,
+  halo-contact-form-single,
+  halo-contact-form-auto-loader,
+  halo-contact-form-auto-display,
+  halo-contact-form-floating,
+  halo-contact-form-popup,
+  halo-contact-form-trigger,
+  halo-contact-form-legacy,
+  halo-contact-form-toast,
+  halo-contact-form-toast-container
+) {
   color-scheme: light;
 }
 
-html[data-color-scheme="dark"] body :is(halo-contact-form, halo-contact-form-single, halo-contact-form-auto-loader) {
+html[data-color-scheme="dark"] body :is(
+  halo-contact-form,
+  halo-contact-form-single,
+  halo-contact-form-auto-loader,
+  halo-contact-form-auto-display,
+  halo-contact-form-floating,
+  halo-contact-form-popup,
+  halo-contact-form-trigger,
+  halo-contact-form-legacy,
+  halo-contact-form-toast,
+  halo-contact-form-toast-container
+) {
   color-scheme: dark;
 }
 
@@ -264,6 +342,7 @@ html[data-color-scheme="dark"],
   --halo-cw-primary-2-color: color-mix(in oklch, var(--color-primary) 80%, transparent) !important;
   --halo-cw-primary-3-color: color-mix(in oklch, var(--color-primary) 60%, transparent) !important;
   --halo-cw-primary-contrast-color: var(--color-primary-content) !important;
+  --halo-cw-mark-bg-color: color-mix(in oklch, var(--color-warning) 40%, transparent) !important;
 
   --halo-cw-text-1-color: var(--color-base-content) !important;
   --halo-cw-text-2-color: color-mix(in oklch, var(--color-base-content) 75%, transparent) !important;

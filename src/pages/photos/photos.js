@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginLightGallery surface=dom-selector contract=1.2.1 */
 /**
  * 图库页面脚本
  * - JS 物理分列瀑布流（基于宽高比预估高度）

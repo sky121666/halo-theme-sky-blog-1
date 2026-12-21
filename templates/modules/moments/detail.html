@@ -61,8 +61,8 @@
 
           <!--/* 文字内容 */-->
           <div th:if="${not #strings.isEmpty(content.html)}" class="text-sm text-base-content leading-relaxed mb-3"
-            th:utext="${content.html}">
-            今天的天气真好...
+            data-sky-lazy-content>
+            <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
           </div>
 
           <!--/* 媒体区域 */-->

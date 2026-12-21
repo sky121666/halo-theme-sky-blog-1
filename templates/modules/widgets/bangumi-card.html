@@ -1,5 +1,6 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
+  <!--/* @halo-contract plugin=plugin-bilibili-bangumi surface=template contract=1.4.0 */-->
   <th:block th:fragment="card"
     th:with="cfg=${theme.config?.['components']?.['sidebar_settings']?.['bangumi_card_config']},
              typeNum=${#strings.toString(cfg?.['type_num']) == '2' ? 2 : 1},

@@ -25,9 +25,8 @@
 
           <!--/* 文章正文内容 */-->
           <div id="article-content"
-            th:utext="${post.content?.content}"
             class="prose prose-lg max-w-none">
-
+            <th:block th:replace="~{modules/rich-content :: render(${post.content?.content}, 1)}" />
           </div>
         </div>
 

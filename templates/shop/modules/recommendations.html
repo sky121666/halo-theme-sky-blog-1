@@ -117,10 +117,10 @@
                 th:attr="data-hshop-gallery=${hasGallery ? #lists.size(galleryImgs) : null},data-hshop-own-cover=${(!#strings.isEmpty(ownCover) and !isDataCover) ? 'true' : null},data-hshop-data-cover=${isDataCover ? 'true' : null}">
                 <div class="sky-hshop-cover" data-shop-cover th:attr="data-cover-state=${hasCover ? 'loading' : 'missing'}">
                   <figure class="hover-gallery sky-hshop-hg" th:if="${hasGallery}">
-                    <img th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
-                    <img th:each="gImg : ${galleryImgs}" th:src="${gImg}" alt="" decoding="async" />
+                    <img th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" loading="lazy" decoding="async" data-shop-cover-image />
+                    <img th:each="gImg : ${galleryImgs}" th:src="${gImg}" alt="" loading="lazy" decoding="async" />
                   </figure>
-                  <img th:if="${hasCover and !hasGallery}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
+                  <img th:if="${hasCover and !hasGallery}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" loading="lazy" decoding="async" data-shop-cover-image />
                   <span class="sky-hshop-empty" th:hidden="${hasCover}" aria-hidden="true">
                     <span class="icon-[heroicons--shopping-bag]"></span>
                   </span>

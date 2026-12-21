@@ -26,6 +26,11 @@
         <span class="icon-[heroicons--exclamation-circle] w-5 h-5 shrink-0 mt-0.5"></span>
         <span>该用户名不可用</span>
     </div>
+    <div class="p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3"
+        role="alert" th:if="${error == 'unknown' and not #fields.hasAnyErrors()}">
+        <span class="icon-[heroicons--exclamation-circle] w-5 h-5 shrink-0 mt-0.5"></span>
+        <span>注册失败，请稍后重试</span>
+    </div>
 
     <!--/* 用户名 + 显示名称 */-->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -118,6 +123,52 @@
         </p>
     </div>
 
+    <!--/* 注册协议 (Halo 2.28+) */-->
+    <div class="space-y-2" th:if="${agreementPages != null and !agreementPages.isEmpty()}">
+        <div class="flex items-start gap-3">
+            <input
+                type="checkbox"
+                id="agreedToTerms"
+                name="agreedToTerms"
+                value="true"
+                required
+                th:checked="${form?.agreedToTerms == true}"
+                th:attr="aria-invalid=${#fields.hasErrors('agreedToTerms') ? 'true' : null},aria-describedby=${#fields.hasErrors('agreedToTerms') ? 'agreedToTerms-error' : null}"
+                class="mt-0.5 w-5 h-5 shrink-0 rounded-md border-2 border-base-content/20 text-primary focus:ring-primary focus:ring-offset-0 cursor-pointer"
+            />
+            <label for="agreedToTerms" class="text-sm leading-6 text-base-content/70 cursor-pointer select-none">
+                <span th:text="${#messages.msgOrNull('form.agreedToTerms.label') ?: '我已阅读并同意'}">我已阅读并同意</span>
+                <th:block
+                    th:each="page, iterStat : ${agreementPages}"
+                    th:with="rawAgreementHref=${page['permalink'] != null ? #strings.trim(#strings.toString(page['permalink'])) : ''},
+                             safeAgreementHref=${rawAgreementHref.matches('(?i)(?:https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*)') ? rawAgreementHref : ''}"
+                >
+                    <a
+                        th:if="${!#strings.isEmpty(safeAgreementHref)}"
+                        th:href="@{${safeAgreementHref}}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="auth-link font-medium hover:underline"
+                        th:text="${page['title']}"
+                    ></a>
+                    <span
+                        th:if="${#strings.isEmpty(safeAgreementHref)}"
+                        class="font-medium text-base-content"
+                        th:text="${page['title']}"
+                    ></span>
+                    <span th:if="${!iterStat.last}" th:text="${#strings.startsWith(#locale.toLanguageTag, 'zh') ? '、' : ', '}">、</span>
+                </th:block>
+            </label>
+        </div>
+    </div>
+    <p
+        id="agreedToTerms-error"
+        role="alert"
+        class="text-xs text-error"
+        th:if="${#fields.hasErrors('agreedToTerms')}"
+        th:text="${#messages.msgOrNull('signup.error.agreed-to-terms.required') ?: #fields.errors('agreedToTerms')[0]}"
+    ></p>
+
     <!--/* Altcha 验证码 */-->
     <div halo:captcha class="w-full"></div>
 
@@ -128,10 +179,37 @@
         </button>
     </div>
 
-    <!--/* 密码确认脚本 */-->
+    <!--/* 密码确认、注册协议校验与字段去空白脚本 */-->
     <script th:inline="javascript">
         document.addEventListener("DOMContentLoaded", function () {
             setupPasswordConfirmation("password", "confirmPassword");
+
+            const agreedToTerms = document.getElementById("agreedToTerms");
+            const agreedToTermsRequiredMessage = /*[[${#messages.msgOrNull('signup.error.agreed-to-terms.required') ?: '请阅读并同意相关协议'}]]*/ "请阅读并同意相关协议";
+            if (agreedToTerms) {
+                agreedToTerms.addEventListener("invalid", function () {
+                    if (agreedToTerms.validity.valueMissing) {
+                        agreedToTerms.setCustomValidity(agreedToTermsRequiredMessage);
+                    }
+                });
+                agreedToTerms.addEventListener("change", function () {
+                    agreedToTerms.setCustomValidity("");
+                });
+            }
+
+            const form = document.getElementById("signup-form");
+            if (form) {
+                form.addEventListener("submit", function () {
+                    const usernameInput = document.getElementById("username");
+                    const displayNameInput = document.getElementById("displayName");
+                    if (usernameInput) {
+                        usernameInput.value = usernameInput.value.trim();
+                    }
+                    if (displayNameInput) {
+                        displayNameInput.value = displayNameInput.value.trim();
+                    }
+                });
+            }
         });
     </script>
 

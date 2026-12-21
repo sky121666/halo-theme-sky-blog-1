@@ -14,21 +14,61 @@ function prepare(attributes, file = "card.js") {
   return preparePluginPage({ head, querySelectorAll: (selector) => selector === "script" ? [script] : [] }, false);
 }
 
+function prepareDocument(scripts) {
+  const head = {};
+  return {
+    head,
+    querySelectorAll(selector) {
+      return selector === "script" ? scripts : [];
+    },
+  };
+}
+
+function sourceScript(source, { src, parent } = {}) {
+  const attrs = src ? { src } : {};
+  return {
+    parentElement: parent,
+    textContent: source,
+    hasAttribute: (name) => Object.hasOwn(attrs, name),
+    getAttribute: (name) => attrs[name],
+    remove() {},
+  };
+}
+
 test("Swup preserves the two generations of music card attributes and player options", (t) => {
   t.after(() => { delete globalThis.location; delete globalThis.window; });
   let reloads = 0;
   globalThis.location = new URL("https://theme.example/");
   globalThis.window = { location: { reload() { reloads++; } }, __haloMusicCard: true };
   const current = { "data-music-card-api": "/music/v1/cards/", "data-legacy-card-api": "/music/card/" };
+  const currentWithPageFlag = { ...current, "data-music-page-enabled": "false" };
+  const currentWithPageEnabled = { ...current, "data-music-page-enabled": "true" };
   const legacy = { "data-ncm-card-js": "", "data-endpoint": "/music/card/" };
-  for (const attrs of [current, legacy]) {
+  for (const attrs of [current, currentWithPageFlag, currentWithPageEnabled, legacy]) {
     const settings = prepare(attrs);
     assert.deepEqual(settings.assets[0].attributes, attrs);
     mountPluginPage({ querySelector: () => ({}) }, settings, {}, false);
   }
-  assert.equal(reloads, 2);
+  assert.equal(reloads, 4);
+  assert.deepEqual(prepare({ ...current, "data-music-page-enabled": "invalid" }).assets[0].attributes, current);
   assert.equal(prepare({ ...current, "data-legacy-card-api": "/wrong/" }).assets.length, 0);
   assert.equal(prepare({ ...legacy, "data-endpoint": "/wrong/" }).assets.length, 0);
   const player = { "data-ncm-mini-player": "true", "data-resume": "true", "data-brand-title": "Music" };
   assert.deepEqual(prepare(player, "mini-player/index.js").assets[0].attributes, player);
+});
+
+test("plugin page preparation retains the official KaTeX and AI RAG resources", (t) => {
+  globalThis.location = new URL("https://theme.example/");
+  t.after(() => { delete globalThis.location; });
+  const head = {};
+  const katex = sourceScript("", {
+    src: "/plugins/plugin-katex/assets/static/katex.min.js?version=3.0.0",
+    parent: head,
+  });
+  const rag = sourceScript('import "/plugins/ai-assistant/assets/static/rag-ui/rag-ui.js?v=3.1.0";');
+  const settings = preparePluginPage(prepareDocument([katex, rag]), false);
+  assert.equal(settings.mathAsset, "https://theme.example/plugins/plugin-katex/assets/static/katex.min.js?version=3.0.0");
+  assert.deepEqual(settings.assets.map(({ url, type }) => ({ url, type })), [
+    { url: "https://theme.example/plugins/ai-assistant/assets/static/rag-ui/rag-ui.js?v=3.1.0", type: "module" },
+  ]);
 });

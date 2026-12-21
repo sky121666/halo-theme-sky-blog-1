@@ -1,5 +1,6 @@
 <th:block th:fragment="docs(context)">
-  <!--/* 兼容基线：plugin-docsme v1.7.0；Finder >=1.4.0；0 篇文档项目不生成详情链接。 */-->
+  <!--/* @halo-contract plugin=plugin-docsme surface=finder,template contract=1.7.0 */-->
+  <!--/* 接口基线：plugin-docsme v1.7.0；适配验证版本 v1.11.0；Finder >=1.4.0；0 篇文档项目不生成详情链接。 */-->
   <th:block
     th:with="docsSettings = ${theme.config.pages.index.docs_settings},
              rawSubtitle = ${docsSettings?.docs_subtitle != null ? #strings.trim(#strings.toString(docsSettings.docs_subtitle)) : ''},

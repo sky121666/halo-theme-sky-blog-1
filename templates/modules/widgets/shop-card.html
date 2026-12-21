@@ -51,7 +51,7 @@
                        priceRange=${product.minPrice != null and product.maxPrice != null and product.maxPrice > product.minPrice},
                        free=${product.minPrice != null and product.minPrice == 0 and !priceRange}">
               <span class="sky-shop-side-thumb" data-shop-cover th:attr="data-cover-state=${hasCover ? null : 'missing'}">
-                <img th:if="${hasCover}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" decoding="async" data-shop-cover-image />
+                <img th:if="${hasCover}" th:src="${cover}" th:attr="data-fallback-src=${altFallback}" alt="" loading="lazy" decoding="async" data-shop-cover-image />
                 <span aria-hidden="true" th:hidden="${hasCover}" class="sky-shop-side-ph icon-[heroicons--shopping-bag]"></span>
               </span>
               <span class="sky-shop-side-body">

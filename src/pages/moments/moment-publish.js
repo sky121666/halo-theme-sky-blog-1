@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.16.1 */
 import { mountEmojiSelector } from "../../static/emoji/emoji-selector.js";
 import { createModalFocus } from '../../common/js/modal-focus.js';
 import { skyDebug } from '../../common/js/debug.js';
@@ -150,9 +151,9 @@ export function initMomentPublishModal() {
     canPublish = false;
     syncPublishControls();
     try {
-      // Halo WebFlux 的 #authorization 仅支持登录状态；UI 权限由当前用户权限接口提供。
+      // Halo 2.27 起当前用户权限接口迁移到 UC API。UI 权限由当前用户权限接口提供。
       const response = await fetchWithTimeout(
-        '/apis/api.console.halo.run/v1alpha1/users/-/permissions',
+        '/apis/uc.api.halo.run/v1alpha1/users/-/permissions',
         {
           signal,
           cache: 'no-store',

@@ -21,11 +21,8 @@
       <div class="divider"></div>
 
       <!--/* 文章内容 */-->
-      <div
-        id="article-content"
-        th:utext="${singlePage.content?.content}"
-      >
-        <p>页面内容...</p>
+      <div id="article-content">
+        <th:block th:replace="~{modules/rich-content :: render(${singlePage.content?.content}, 1)}" />
       </div>
 
       <!--/* 底部分割线 */-->

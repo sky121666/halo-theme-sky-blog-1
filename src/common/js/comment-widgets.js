@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */
 import { skyDebug } from "./debug.js";
 
 // Halo renders a container followed by the comment plugin's module declaration.
@@ -69,10 +70,12 @@ export function mountCommentWidgets(content, signal) {
 
   const followCommentLink = () => {
     const hash = location.hash;
-    if (!new URLSearchParams(hash.slice(1)).has("halo-comment")) return;
+    const hasCommentHash = new URLSearchParams(hash.slice(1)).has("halo-comment");
+    const hasCommentPage = new URLSearchParams(location.search).has("comment-page");
+    if (!hasCommentHash && !hasCommentPage) return;
     if (hash === "#halo-comment" && linkedHost.firstElementChild) {
       linkedHost.scrollIntoView({ block: "start" });
-    } else {
+    } else if (!linkedHost.firstElementChild) {
       void mount(linkedHost);
     }
   };

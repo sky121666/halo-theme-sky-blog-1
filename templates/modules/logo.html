@@ -24,15 +24,10 @@
            logoTitle=${#strings.isEmpty(logo?.custom_logo_title) ? site.title : logo.custom_logo_title},
            logoPx=${#strings.contains(sizeClass ?: '', 'w-10') ? 40 : (#strings.contains(sizeClass ?: '', 'w-6') ? 24 : 32)},
            logoLazy=${#strings.contains(sizeClass ?: '', 'w-10') ? 'lazy' : null}">
-  <!--/* 系统设置类型 */-->
-  <img th:if="${logoType == 'system' && !#strings.isEmpty(site.logo)}"
-    th:src="${site.logo}"
-    th:alt="${logoTitle}"
-    th:width="${logoPx}"
-    th:height="${logoPx}"
-    th:loading="${logoLazy}"
-    decoding="async"
-    th:class="${sizeClass} + ' object-contain'" />
+  <!--/* 系统设置类型（统一复用 system-image 片段以兼容 Halo 2.28.1+ site.darkLogo） */-->
+  <th:block th:if="${logoType == 'system' && !#strings.isEmpty(site.logo)}">
+    <th:block th:replace="~{modules/logo :: system-image(${null}, ${logoTitle}, ${sizeClass} + ' object-contain', ${logoPx}, ${logoPx}, ${logoLazy})}" />
+  </th:block>
 
   <!--/* Iconify 图标选择器类型 - 兼容对象与字符串格式 */-->
   <span
@@ -63,6 +58,41 @@
     decoding="async"
     th:class="${sizeClass} + ' object-contain'" />
 </span>
+
+<!--/* 系统站点 Logo（兼容 Halo 2.28.1+ site.darkLogo，2.28.0 下短路不求值） */-->
+<th:block th:fragment="system-image(customSrc, altText, imgClass, widthPx, heightPx, loadingAttr)"
+  th:with="useSiteLogo=${#strings.isEmpty(customSrc)},
+           hasDarkLogo=${useSiteLogo and site != null and #strings.contains(site.toString(), 'darkLogo=')},
+           resolvedDarkLogo=${hasDarkLogo ? site.darkLogo : site?.logo},
+           hasDistinctDarkLogo=${useSiteLogo and !#strings.isEmpty(resolvedDarkLogo) and resolvedDarkLogo != site?.logo},
+           resolvedSrc=${useSiteLogo ? site?.logo : customSrc}">
+  <th:block th:if="${!#strings.isEmpty(resolvedSrc)}">
+    <img th:unless="${hasDistinctDarkLogo}"
+      th:src="${resolvedSrc}"
+      th:alt="${altText}"
+      th:width="${widthPx}"
+      th:height="${heightPx}"
+      th:loading="${loadingAttr}"
+      decoding="async"
+      th:class="${imgClass}" />
+    <img th:if="${hasDistinctDarkLogo}"
+      th:src="${site.logo}"
+      th:alt="${altText}"
+      th:width="${widthPx}"
+      th:height="${heightPx}"
+      th:loading="${loadingAttr}"
+      decoding="async"
+      th:class="${#strings.isEmpty(imgClass) ? 'sky-logo-light' : imgClass + ' sky-logo-light'}" />
+    <img th:if="${hasDistinctDarkLogo}"
+      th:src="${resolvedDarkLogo}"
+      th:alt="${altText}"
+      th:width="${widthPx}"
+      th:height="${heightPx}"
+      th:loading="${loadingAttr}"
+      decoding="async"
+      th:class="${#strings.isEmpty(imgClass) ? 'sky-logo-dark' : imgClass + ' sky-logo-dark'}" />
+  </th:block>
+</th:block>
 
 <!--/* Logo 标题渲染片段 */-->
 <span th:fragment="title" th:with="logo=${theme.config?.get('components')?.get('nav')?.get('logo_settings')}"

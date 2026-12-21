@@ -9,43 +9,69 @@
         "src/apps/links/application.js": "LINK_APPLICATION_API",
         "templates/modules/links/feed.html": "feed"
       },
-      "checks": ["20261213-source", "20261213-links", "20261213-links-friends"],
-      "checkedDigest": "89fe82275aa4cdb25072b33e4dc4405314787b1facf29721d25701b805bc8b89"
+      "checks": [
+        "20261213-source",
+        "20261213-links",
+        "20261213-links-friends",
+        "20261221-contract-sync",
+        "20261221-halo2281-links"
+      ],
+      "checkedDigest": "7b4a86b9ea911a109eb893b1a28dfa9d7895bcfd3766962d1dea0bd2c403f5cf"
     },
     {
       "plugin": "PluginPhotos",
       "surface": "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
       "interfaces": ["route", "template"],
-      "sources": { "templates/photos.html": "modules/photos/layout", "templates/photo.html": "photo" },
-      "checks": ["20261213-source", "20261213-photos", "20261213-photos-detail"],
-      "checkedDigest": "29c43e91052ed1e1b75934882c7fccc3c7f34d98af9ce03afa893130e03bfe0e"
+      "sources": {
+        "templates/photos.html": "modules/photos/layout",
+        "templates/photo.html": "photo"
+      },
+      "checks": [
+        "20261213-source",
+        "20261213-photos",
+        "20261213-photos-detail",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages"
+      ],
+      "checkedDigest": "c12ddba2ad32b18bb1c32810c8aa892b9f755fd55e8c65e739b12c1ed7dc55e1"
     },
     {
       "plugin": "PluginMoments",
-      "surface": "瞬间列表/详情、媒体与作者降级；前台发布按官方UC权限/审核契约，真实发布待验",
+      "surface": "瞬间列表/详情、媒体与作者降级；UC API 创建/公开读取/清理已验，前台发布弹窗交互待验",
       "interfaces": ["route", "template", "rest-api"],
       "sources": {
         "templates/moments.html": "modules/moments/layout",
         "src/pages/moments/moment-publish.js": "initMomentPublishModal"
       },
-      "checks": ["20261213-source", "20261213-moments", "20261213-moments-detail"],
-      "checkedDigest": "3af90728494971d2a9720f66257682f39068066cccb0ba61957468b38acc0391"
+      "checks": [
+        "20261213-source",
+        "20261213-moments",
+        "20261213-moments-detail",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-moments-live"
+      ],
+      "checkedDigest": "f2ed4f3141481a7a595d57752fd087b76c2d1a36d73c8c70e69fd420a918f26f"
     },
     {
       "plugin": "seo-tools",
       "surface": "Head 单一所有权、canonical、社交元数据、结构化数据和主题 SSR 降级",
       "interfaces": ["custom:head-ownership"],
-      "sources": { "templates/modules/seo-head.html": "canonical" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "2a2732b507aba3d623880a3b8819d1fa465c9b442da960c5791849a5980567e1"
+      "sources": {
+        "templates/modules/seo-head.html": "canonical"
+      },
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-halo2281-seo"],
+      "checkedDigest": "e794202aec77a931fd3f06e0020cb289c77d80fd6f54c00d9c36081d8bd76346"
     },
     {
       "plugin": "PluginFeed",
       "surface": "Head 中的 RSS 自动发现链接与 /feed.xml 路由",
       "interfaces": ["route", "rss-feed"],
-      "sources": { "templates/modules/seo-head.html": "feed.xml" },
-      "checks": ["20261213-source", "20261213-rss"],
-      "checkedDigest": "b00b62f0383a0efb7451b964575583d408287cd74278c6cca396c9dccc58eb51"
+      "sources": {
+        "templates/modules/seo-head.html": "feed.xml"
+      },
+      "checks": ["20261213-source", "20261213-rss", "20261221-contract-sync"],
+      "checkedDigest": "6a46254f26c3a39ee12432383b4eb2e96a217c687ed49007bf8bcc5f42c83887"
     },
     {
       "plugin": "plugin-docsme",
@@ -55,8 +81,15 @@
         "templates/docs.html": "modules/docs-content",
         "templates/modules/doc-content.html": "halo:comment"
       },
-      "checks": ["20261213-source", "20261213-docs", "20261213-docs-detail"],
-      "checkedDigest": "0c137cf87b9a3eaa7c5caaba8683927d183a14211f3043a76edb0005661e025f"
+      "checks": [
+        "20261213-source",
+        "20261213-docs",
+        "20261213-docs-detail",
+        "20261221-contract-sync",
+        "20261221-halo2281-docsme",
+        "20261221-halo2281-plugin-pages"
+      ],
+      "checkedDigest": "737357c35833a65a333c119a102821aa648bffdc359996830fa7a7e1377f69a7"
     },
     {
       "plugin": "plugin-bilibili-bangumi",
@@ -66,24 +99,29 @@
         "templates/bangumis.html": "sidebarRequest",
         "templates/modules/widgets/bangumi-card.html": "/bangumis"
       },
-      "checks": ["20261213-source", "20261213-bangumis"],
-      "checkedDigest": "ed685dcf72fde922b42622c14a15137bcb7bddf10a79b28dc0a06be8993a23f4"
+      "checks": ["20261213-source", "20261213-bangumis", "20261221-contract-sync"],
+      "checkedDigest": "80c9d327c6c96123ead22cea88be6b6254c982cc2bc67cd56dd912bcbd7e36ae"
     },
     {
       "plugin": "steam",
       "surface": "Steam 页面、侧边栏可用性门控、空封面和下架状态",
       "interfaces": ["route", "template", "rest-api"],
-      "sources": { "templates/steam.html": "modules/steam/layout", "src/pages/steam/steam.js": "steam" },
-      "checks": ["20261213-source", "20261213-steam"],
-      "checkedDigest": "7244aef622d5400ec803347980441b6e90ecdbf884e2ed3bbade5503f30214cb"
+      "sources": {
+        "templates/steam.html": "modules/steam/layout",
+        "src/pages/steam/steam.js": "steam"
+      },
+      "checks": ["20261213-source", "20261213-steam", "20261221-contract-sync"],
+      "checkedDigest": "ed2c444052f239b44e2d51659b141d419cdb06e7f36c5d439c56694394f0fc58"
     },
     {
       "plugin": "equipment",
       "surface": "装备官方分组/分页路由与展示；不提供无官方主体的装备评论",
       "interfaces": ["route", "template"],
-      "sources": { "templates/equipments.html": "modules/equipments/layout" },
-      "checks": ["20261213-source", "20261213-equipments"],
-      "checkedDigest": "1626c14da015ddeff447505f4178288d2ca210540c59bb688cdf90809d2d61d0"
+      "sources": {
+        "templates/equipments.html": "modules/equipments/layout"
+      },
+      "checks": ["20261213-source", "20261213-equipments", "20261221-contract-sync"],
+      "checkedDigest": "8f7a81c7b62df720bdcccd5d6c17152aa2b2764dfc82a6c057db7b9e3c97dd6c"
     },
     {
       "plugin": "plugin-douban",
@@ -93,8 +131,8 @@
         "templates/douban.html": "modules/douban/layout",
         "src/apps/douban/model.js": "normalizeDoubanItem"
       },
-      "checks": ["20261213-source", "20261213-douban"],
-      "checkedDigest": "2414c7b37754ab9e322ab2d6f5d5dc629364561fa9187cdbcdd0d20b67d6052e"
+      "checks": ["20261213-source", "20261213-douban", "20261221-contract-sync"],
+      "checkedDigest": "544e2dee0f94f3f488b1fc771c8f388b31c1bd6f583a86b3744fc53b54463fc2"
     },
     {
       "plugin": "PluginSearchWidget",
@@ -104,28 +142,38 @@
         "templates/modules/nav.html": "data-sky-action=\"open-search\"",
         "src/common/main.ts": "SearchWidget?.open?.()"
       },
-      "checks": ["20261213-source", "20261213-search"],
-      "checkedDigest": "4869f43748d422347b87d6c8a3f19a19973e1667999594c51ea0368e79ab0bfc"
+      "checks": ["20261213-source", "20261213-search", "20261221-contract-sync"],
+      "checkedDigest": "fffbd24a5e724d2843ea8b7fd7d90a5cba2a47ef2495446e522c3ee9aeb39282"
     },
     {
       "plugin": "PluginCommentWidget",
-      "surface": "halo:comment 宿主、3.4 公开配色变量、懒挂载与评论主体；发布和私密回复未验",
-      "interfaces": ["template-tag", "css-vars"],
+      "surface": "halo:comment 宿主、3.6 公开配色变量（含 --halo-cw-mark-bg-color）、comment-page 分页同步与懒挂载；发布和私密回复未验",
+      "interfaces": ["template-tag", "css-vars", "permalink"],
       "sources": {
         "templates/modules/post/article-footer.html": "halo:comment",
         "templates/modules/doc-content.html": "halo:comment",
-        "src/common/css/base.css": "--halo-cw-primary-1-color"
+        "src/common/js/comment-widgets.js": "comment-page",
+        "src/common/js/navigation-policy.js": "resolveThemeUrl",
+        "src/common/css/base.css": "--halo-cw-mark-bg-color"
       },
-      "checks": ["20261213-source", "20261213-moments-detail", "20261213-docs-detail", "20261213-post-comment"],
-      "checkedDigest": "859ce91e796b5dfafad0cdfc2b1162105fc30b865e1a8a618e5ee457a214e334"
+      "checks": [
+        "20261213-source",
+        "20261213-moments-detail",
+        "20261213-docs-detail",
+        "20261213-post-comment",
+        "20261221-contract-sync"
+      ],
+      "checkedDigest": "f3100a61fc2a4d1b97d10434ab6ff8b2d3749ecb812c4f4d081e3653c9a5bab4"
     },
     {
       "plugin": "shiki",
-      "surface": "文章与文档高亮、原生代码换行、明暗及 PJAX 归一化",
+      "surface": "文章与文档高亮、simple/mac 变体、原生代码换行、明暗及 PJAX 归一化",
       "interfaces": ["code-dom", "script-injection"],
-      "sources": { "src/common/js/plugin-page.js": "shiki-code" },
-      "checks": ["20261213-source", "20261213-shiki"],
-      "checkedDigest": "c6ec04b5284bfc7e9ee00aa4cdc440e645767ee1ece8a90de89123047efa40f5"
+      "sources": {
+        "src/common/js/plugin-page.js": "shiki-code"
+      },
+      "checks": ["20261213-source", "20261213-shiki", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
+      "checkedDigest": "fdf004e2c728b2df203d57fabb06e02fa1606a1fd2a0b1a719237bd6fbeb014a"
     },
     {
       "plugin": "PluginLightGallery",
@@ -135,16 +183,18 @@
         "src/common/js/plugin-page.js": "lightGallery(node",
         "src/pages/photos/photos.js": "ensureLightGalleryImageContract"
       },
-      "checks": ["20261213-source"],
-      "checkedDigest": "6c48aba6e113d3fb63ae0e9608a48c6567773cef929f710456c0783ffe602206"
+      "checks": ["20261213-source", "20261221-contract-sync"],
+      "checkedDigest": "b597d0a9ce87ab3f31cec172e1b309b5f31bb8ff83ae8bc9afcb6ebe4cc43f68"
     },
     {
       "plugin": "auth-passkey",
-      "surface": "登录页原页 Passkey 入口、pill-items 和登录上下文；真实 WebAuthn 待验",
+      "surface": "登录页原页 Passkey 入口、pill-items 和登录上下文；WebAuthn 选项接口已验，真实凭据未配置",
       "interfaces": ["login-template", "auth-flow"],
-      "sources": { "templates/gateway_fragments/login.html": "class=\"halo-form" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "ee8b9746afb5aadb0d48bdd9708976051d96da1104c9f34d6266f00f55a97470"
+      "sources": {
+        "templates/gateway_fragments/login.html": "class=\"halo-form"
+      },
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-integration-boundaries"],
+      "checkedDigest": "3d179552b6a88790868fae3a0e5c63550900833f86dfabe6687b4ee43ed28156"
     },
     {
       "plugin": "online",
@@ -154,16 +204,18 @@
         "templates/modules/widgets/online-stats.html": "online-stats",
         "src/common/js/online-stats.js": "/v1alpha1/stats"
       },
-      "checks": ["20261213-source"],
-      "checkedDigest": "064516e8c38c215a814267523708d30a4233cb648cac17e3ad9eeda267e23aaa"
+      "checks": ["20261213-source", "20261221-contract-sync"],
+      "checkedDigest": "ff22e806f1b1b2abba7ff3ed65961f45f4fe472f0b327fd2c0b26a91f9a3f767"
     },
     {
       "plugin": "vote",
       "surface": "文章和页面内投票块的主题配色",
       "interfaces": ["custom:css-vars"],
-      "sources": { "src/static/css/article-content.css": "--vote-text-title-color" },
-      "checks": ["20261213-source", "20261213-vote"],
-      "checkedDigest": "09ff1182e44edc0a5ddef0cdf501607927a5e863ed1bed2e42a5a0b0e307ae9d"
+      "sources": {
+        "src/static/css/article-content.css": "--vote-text-title-color"
+      },
+      "checks": ["20261213-source", "20261213-vote", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
+      "checkedDigest": "3f7e721b5a98eee7c1ecb788b0a621def609751935c33df9bf2184516f026f48"
     },
     {
       "plugin": "text-diagram",
@@ -173,24 +225,35 @@
         "src/static/css/article-content.css": "text-diagram",
         "src/static/js/article-content.js": "mermaid"
       },
-      "checks": ["20261213-source"],
-      "checkedDigest": "360c85fe863ac83452edfd93d11933d95b26afe6bbf674c7f43142df17684fa0"
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
+      "checkedDigest": "c4f3abf4988fa87617ed7d2d07161db416079bdc6f4dab33363c90aab88a905c"
     },
     {
       "plugin": "PluginContactForm",
-      "surface": "form-name 正文宿主、Shadow DOM、embed 按需加载及 Swup 离页清理；提交/上传待验",
+      "surface": "form-name 正文宿主、Shadow DOM、embed/loader 按需加载及新版全局浮层离页清理；插件禁用，提交/上传不适用",
       "interfaces": ["custom:embed", "custom:lifecycle"],
-      "sources": { "src/common/js/plugin-page.js": "contact-form", "src/common/css/base.css": "contact-form" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "f3f0d1c373ff6d8c1ccd83c172bd8efd790ac32731e6eb898e538048b34032d7"
+      "sources": {
+        "src/common/js/plugin-page.js": "contact-form",
+        "src/common/css/base.css": "contact-form"
+      },
+      "checks": [
+        "20261213-source",
+        "20261221-plugin-adapters",
+        "20261221-contract-sync",
+        "20261221-halo2281-contact-static",
+        "20261221-integration-boundaries"
+      ],
+      "checkedDigest": "ab07004b19078c9be6dda2a2a49eed67471cdfc3a936e4b18131428ed7b3b9aa"
     },
     {
       "plugin": "ai-assistant",
-      "surface": "真实文章自动注入摘要宿主、既有一致快照读取、打字效果、颜色变量及 Swup 离页清理",
-      "interfaces": ["custom:summary", "custom:lifecycle"],
-      "sources": { "src/common/js/plugin-page.js": "ai-assistant" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "bb6df38010edbde636d1c442b421ec54ae8e70920675ec7769775f04f4ebc8b5"
+      "surface": "文章摘要宿主、RAG UI 官方模块、既有摘要读取、打字效果、颜色变量及 Swup 资源生命周期",
+      "interfaces": ["custom:summary", "custom:rag", "custom:lifecycle"],
+      "sources": {
+        "src/common/js/plugin-page.js": "ai-assistant"
+      },
+      "checks": ["20261213-source", "20261221-plugin-adapters", "20261221-contract-sync"],
+      "checkedDigest": "0698222414dfe8972ff8dd05ba4af66a79ebd43e15736a72efbef6e974d01af3"
     },
     {
       "plugin": "editor-hyperlink-card",
@@ -200,71 +263,171 @@
         "src/common/js/plugin-page.js": "hyperlink-card",
         "src/static/css/article-content.css": "hyperlink-card"
       },
-      "checks": ["20261213-source", "20261213-hyperlink"],
-      "checkedDigest": "db7e482391944ab8d4e346d7916c20837a111c6cae1da1fd9dcf9da5b558b19d"
+      "checks": ["20261213-source", "20261213-hyperlink", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
+      "checkedDigest": "7dbe907f7ee3ef6e73aa6cd5602256b6346ed46e60723e682ce66bf9a38bede5"
     },
     {
       "plugin": "plugin-katex",
-      "surface": "正文行内/块级数学公式与 PJAX 重执行",
+      "surface": "正文与文档行内/块级数学公式、官方 KaTeX 资源与 PJAX 重执行",
       "interfaces": ["dom-selector", "script-injection"],
-      "sources": { "src/static/css/article-content.css": ".katex", "src/pages/doc/math.js": "/plugins/plugin-katex/" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "a5ffbcfe14c870aec9ffd0bca1b7eb4d22d4eb25bccc9ea164d41b6645438a60"
+      "sources": {
+        "src/static/css/article-content.css": ".katex",
+        "src/common/js/content-math.js": "/plugins/plugin-katex/",
+        "src/pages/doc/math.js": "renderContentMath"
+      },
+      "checks": [
+        "20261213-source",
+        "20261221-plugin-adapters",
+        "20261221-contract-sync",
+        "20261221-katex-live",
+        "20261221-katex-migration"
+      ],
+      "checkedDigest": "bf6da148b979b60998cd9fcbda4d36cea78582b50385ada99223ce83d4d3ff62"
     },
     {
       "plugin": "lottery",
       "surface": "正文抽奖卡片宿主布局",
       "interfaces": ["custom:card-layout"],
-      "sources": { "src/static/css/article-content.css": "lottery-card" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "e1a64b50f36f176e91340ef4f91fcae66590771bd6da17ee6b9894ae1defb634"
+      "sources": {
+        "src/static/css/article-content.css": "lottery-card"
+      },
+      "checks": [
+        "20261213-source",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-lottery110-runtime"
+      ],
+      "checkedDigest": "f8acdf216ef752e24f90d531828cf7dacb41c96cb49d99fe39f3e6e9252c61ba"
     },
     {
       "plugin": "restricted-reading",
-      "surface": "文章/单页受限宿主、answer 弹窗暗色与 Swup 离页关闭清理；mp/pay 和解锁流程未验",
+      "surface": "文章/单页受限宿主、answer/mp/pay/base/loading/toast 弹层暗色与 Swup 离页清理；匿名口令解锁已验",
       "interfaces": ["custom:answer-dialog"],
-      "sources": { "src/common/js/plugin-page.js": "restricted-reading" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "d103659f6b985394bcf96069e999d418286e81a82be3a501afacbc006eb12681"
+      "sources": {
+        "src/common/js/plugin-page.js": "restricted-reading"
+      },
+      "checks": [
+        "20261213-source",
+        "20261221-plugin-adapters",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-restricted-reading-live"
+      ],
+      "checkedDigest": "fc144875a63385fd5612336781cc58a39eae0be4e948b90dd1dbe3b0ce125996"
     },
     {
       "plugin": "dishes",
       "surface": "独立 /dishes SPA 路由的 PJAX 绕过",
       "interfaces": ["custom:full-navigation"],
-      "sources": { "src/common/js/navigation-policy.js": "/dishes" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "eefed190b37382753af3be57b6b2d5a06aa6e90f754162b2625359d50ee602a1"
+      "sources": {
+        "src/common/js/navigation-policy.js": "/dishes"
+      },
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
+      "checkedDigest": "532cacf242961c051a2e57825463d1351f8d0cb5537a94fcdbad67df9790c66d"
     },
     {
       "plugin": "schedule-calendar",
       "surface": "独立 /schedule-calendar 路由的 PJAX 绕过",
       "interfaces": ["custom:full-navigation"],
-      "sources": { "src/common/js/navigation-policy.js": "/schedule-calendar" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "ebbf50e60a6b4f414948710737fff3757d7a0fff6791fbc50f033a6fdaeee911"
+      "sources": {
+        "src/common/js/navigation-policy.js": "/schedule-calendar"
+      },
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
+      "checkedDigest": "20c263603f78669fe0d6b44331be539bdc123d4064570163056b3a8e6d19dabb"
     },
     {
       "plugin": "maintenance",
       "surface": "独立维护页的主题模板、标题、富文本说明和返回入口",
       "interfaces": ["custom:template"],
-      "sources": { "templates/maintenance.html": "maintenance-page" },
-      "checks": ["20261213-source"],
-      "checkedDigest": "920cf4fc46f54024d81c62034c9007797ecf8eb2b212918df1e7f6f6d8804be9"
+      "sources": {
+        "templates/maintenance.html": "maintenance-page"
+      },
+      "checks": [
+        "20261213-source",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-source-boundary"
+      ],
+      "checkedDigest": "3c656637664f02c4db38b4f2e11de76e645981400d2086317eebaf2825c4d207"
     },
     {
       "plugin": "plugin-ncm",
-      "surface": "双代文章音乐卡片与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
+      "surface": "双代文章音乐卡片（含 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
       "interfaces": ["script-injection", "js-api", "css-vars"],
       "sources": {
-        "src/common/js/plugin-page.js": "data-ncm-card-js",
+        "src/common/js/plugin-page.js": "data-music-page-enabled",
         "src/common/js/ncm-theme-player.js": "ncm:theme-player-ready",
         "src/static/css/ncm-capsule.css": "ncm"
       },
-      "checks": ["20261213-source", "20261213-ncm-fixture", "20261213-music-resource"],
-      "checkedDigest": "e00e5068b623d42ca51f4299347111a4a714abd3157ab1ee1bf33dffc0a034f5"
+      "checks": [
+        "20261213-source",
+        "20261213-ncm-fixture",
+        "20261213-music-resource",
+        "20261221-contract-sync",
+        "20261221-ncm107-runtime"
+      ],
+      "checkedDigest": "ca7f81ce8ab19aa3847d3484926d7166d0315aacf119105d08a4e24c79382364"
+    },
+    {
+      "plugin": "PluginLive2d",
+      "surface": "全局看板娘节点的层级、fixed 定位与移动端悬浮控件避让",
+      "interfaces": ["custom:widget-layer"],
+      "sources": {
+        "src/common/css/base.css": "Live2D"
+      },
+      "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
+      "checkedDigest": "9fb8f93e7dc711145138579773133830ba74d96ce6f81368d91ee0e650518a02"
+    },
+    {
+      "plugin": "PluginSitemap",
+      "surface": "sitemap.xml、robots.txt 与主题 SEO Head 的站点地图入口",
+      "interfaces": ["custom:sitemap-entry"],
+      "sources": {
+        "templates/modules/seo-head.html": "canonical"
+      },
+      "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
+      "checkedDigest": "6734757a6d2d3b15918d88bd91ea5f9850c2302ef3e278e8958d05f1195fb999"
+    },
+    {
+      "plugin": "plugin-ldap-login",
+      "surface": "M5 认证网关的动态登录表单、错误提示与登录页外壳",
+      "interfaces": ["custom:auth-gateway"],
+      "sources": {
+        "templates/gateway_fragments/login.html": "authProvider.spec.authenticationUrl"
+      },
+      "checks": ["20261221-contract-sync", "20261221-source-boundary", "20261221-integration-boundaries"],
+      "checkedDigest": "6ba25097e910add5e10a902367d9e0bf5ebec288e33a69a8fba92cc717ce202e"
+    },
+    {
+      "plugin": "plugin-oauth2",
+      "surface": "OAuth2 登录入口、失败/绑定回跳提示与认证网关外壳",
+      "interfaces": ["custom:oauth2-gateway"],
+      "sources": {
+        "templates/gateway_fragments/login.html": "oauth2_error"
+      },
+      "checks": ["20261221-contract-sync", "20261221-source-boundary", "20261221-integration-boundaries"],
+      "checkedDigest": "c6a549926f62daf263b97b1171594ae27cc91ae3cbfb6efdbce0b35a1b59d605"
+    },
+    {
+      "plugin": "plugin-social-login",
+      "surface": "社交登录提供方列表、remember-me 参数转发与认证网关外壳",
+      "interfaces": ["custom:social-gateway"],
+      "sources": {
+        "templates/gateway_fragments/common.html": "socialAuthProviders"
+      },
+      "checks": ["20261221-contract-sync", "20261221-source-boundary", "20261221-integration-boundaries"],
+      "checkedDigest": "14b96f72c766a3b96deaadaaa906ea900584422e18a5b5a616a20d42b94143cb"
     }
   ],
   "checks": {
+    "20261221-plugin-inventory": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "47 项安装版本登记与 SOURCE.md 对照（33 个主题契约 + 14 个后台/存储/编辑器插件）",
+      "evidence": "历史盘点快照（原一次性校验脚本与静态快照 JSON 已移除）；主题契约唯一来源为 scripts/plugin-contracts.mjs，sourceVersion 仅表示共享技能文档基线，previousBaseline 仅表示版本矩阵中的前一记录。",
+      "exclusions": "本记录不调用 Halo API，不证明运行态启用状态、主题兼容性或后台业务验收；共享技能索引中未安装的 6 项单列排除。"
+    },
     "20261213-source": {
       "date": "2026-12-13",
       "kind": "static",
@@ -438,6 +601,158 @@
       "evidence": "本地 Halo 2.27.4，Chromium 1440×1000，匿名 preview-theme，入口 js/main.js SHA-256 1870949ee7d4f1363fc16b3aefba72fb5c84d44e1632b6ad7af7504eeca7f44d 与本地已生成资源相同。两篇文章都引用 plugin-ncm 资源，版本参数为 1.0.4，高于已知共享基线 1.0.2。",
       "exclusions": "仅资源标识，不能推断实际安装版本、卡片接口及续播通过。",
       "assetVersion": "1.0.4"
+    },
+    "20261220-halo228-runtime": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "历史 Halo Pro 2.28.0 运行态记录，不作为当前版本证据",
+      "evidence": "插件版本核对为 47 个已登记插件，其中 44 个 STARTED。当前启停状态下，配置完整夹具的深度冒烟为 43 项通过、4 项因插件禁用跳过、0 项未覆盖、0 项失败。临时启用 3 个禁用插件并加入全部页面夹具后，组合验收为 49 项通过、0 项跳过、0 项未覆盖、0 项失败。详情页、公式页、投票、文本图表、联系表单挂载、抽奖卡、限制阅读和维护页均已提供入口。抽奖卡、限制阅读和联系表单使用现有文章临时追加组件标签，发布后验证再逐字恢复原正文。/console/theme/settings/components 实测 2.28 数组 DOM，规则编辑弹窗打开/取消正常，Swup 从首页切换到文章后 AI Summary、Shiki 和评论宿主均存在，复验结束后插件状态和文章内容均恢复。",
+      "exclusions": "历史记录。当前运行态已升级至 Halo 2.28.1，需以 20261221-halo2281-runtime 为准。"
+    },
+    "20261221-plugin-adapters": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "官方插件资源在首屏/Swup 切页后的主题生命周期",
+      "evidence": "Chromium 与 WebKit 各通过 8 项回归。KaTeX 公式首屏和切页均渲染，PluginContactForm 与 restricted-reading 的新版全局宿主均在离页后清理，插件页面准备保留 AI RAG 官方模块。",
+      "exclusions": "使用官方资源路径的本地浏览器夹具，不代替真实联系表单提交、限制阅读支付或生产文章迁移。"
+    },
+    "20261221-contract-sync": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "Halo 2.28.0/2.28.1 核心兼容、33 项插件契约绑定与 25 项共享技能 @halo-contract 印章同步",
+      "evidence": "全量核对 33 项主题契约绑定与来源锚点（含补齐 PluginLive2d、PluginSitemap、plugin-ldap-login、plugin-oauth2、plugin-social-login），25 项共享技能插件源码印章与矩阵对齐；升级 PluginCommentWidget 3.6.0（--halo-cw-mark-bg-color、comment-page 保留与懒挂载）、plugin-ncm 1.0.7（data-music-page-enabled 透传及实际播放复验）、PluginContactForm 2.1.2（印章与契约对齐，保持 confirmed）、Halo 商城版 2.28.0（契约基线对齐），并调整 PluginSitemap 为 confirmed；完成主题 lint、format:check、typecheck、verify:core-compatibility（29/29）、verify-ncm-navigation（2/2）、verify:theme-settings（15+8）、verify:shop（13/13）、verify:seo、build-only 及 verify:site（37/37）。",
+      "exclusions": "仅记录本次静态契约、锚点、单元测试与构建产物证据；不代替真实注册完成、表单提交、支付解锁、WebAuthn、LDAP/OAuth/社交登录回调、NCM 实播或前台瞬间发布弹窗交互。ai-page-builder 未安装于本地测试站；dishes 与 PluginLive2d 上游资源 404 未修改官方 JAR。"
+    },
+    "20261221-halo2281-links": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 PluginLinks /links、/links?view=friends、访客验证码接口",
+      "evidence": "历史验证记录（临时本地脚本已清理）。两个友链页面返回 200，主题标记完整，POST /link-applications/captcha 返回 challengeId 和 PNG data URL。",
+      "exclusions": "未提交真实友链申请，未执行后台审核、RSS SQLite 故障恢复和评论写入。"
+    },
+    "20261221-halo2281-docsme": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 plugin-docsme 文档列表、目录页和深层文档详情",
+      "evidence": "历史验证记录（临时本地脚本已清理）。/docs、/docs/halo-theme-sky-blog-1/theme-settings/global 均返回 200，doc-layout、article-content、toc-nav 均存在。",
+      "exclusions": "未覆盖未授权 404／登录提示／登录跳转模式、语言版本切换和评论写入。"
+    },
+    "20261221-halo2281-seo": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 seo-tools 统一 Head 的首页、友链、文档、文章、瞬间和图库页面",
+      "evidence": "历史验证记录（临时本地脚本已清理）。6 个页面均返回 200，每页恰有 1 个 canonical，description 不超过 1 个，插件启用时无主题 SEO fallback。",
+      "exclusions": "未覆盖大小写重定向、微信／QQ 分享预览和真实生产缓存。"
+    },
+    "20261221-halo2281-contact-static": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "PluginContactForm 2.1.2 主题侧资源生命周期和暗色变量",
+      "evidence": "历史静态核查记录（临时本地脚本已清理）。核对 body > 直接子元素下 auto-loader、auto-display、floating、popup、trigger、single、legacy、toast、toast-container 9 类宿主选择器及主题变量。",
+      "exclusions": "PluginContactForm 当前禁用，未执行真实挂载、提交、上传和离页浏览器回归。"
+    },
+    "20261221-halo2281-runtime": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 当前本地运行态、主题相关插件版本和公开页面冒烟",
+      "evidence": "Halo 首页 generator 为 2.28.1。pnpm run verify:plugin-versions 显示 47 个插件、33 个主题契约均达到登记版本。历史高风险适配器核查为 runtimePassed=36、staticPassed=12、1 跳过、0 失败（临时本地脚本已清理）；verify:plugins:deep 在无私有默认路径下自动发现详情路由，组件专属页依赖环境变量。",
+      "exclusions": "ai-assistant 3.1.0 因缺少 run.halo.aifoundation.schema.JsonSchema$Builder 启动失败。PluginContactForm、dishes、PluginLive2d 当前禁用。真实表单、支付、WebAuthn、登录回调、前台瞬间发布弹窗和详情组件交互仍需单独验收。"
+    },
+    "20261221-halo2281-plugin-pages": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下已配置本地样例的插件详情与内容渲染场景",
+      "evidence": "pnpm run verify:plugins 使用本地默认样例通过 21 项总检查中的 9 个详情/内容目标，覆盖 /photos/photo-lglk3ors、/moments/dev-acceptance-20261026-comments、/docs/halo-theme-sky-blog-1/theme-settings/global、/archives/editor-feature-demo、/archives/CNnnwQh7、/archives/sky3-sample-icons、/archives/ijhJxHtw 与 /maintenance。HTTP、主题标记、插件宿主和资源版本均通过。",
+      "exclusions": "PluginContactForm 与 ai-assistant 当前禁用。限制阅读没有真实 separator 内容块，保持 NOT-COVERED，未将资源加载误记为通过。此记录是 HTML/资源级深度冒烟，不代替真实表单提交、投票写入或业务交互。"
+    },
+    "20261221-halo2281-ai-startup": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "failed",
+      "scope": "Halo Pro 2.28.1 启动 ai-assistant 3.1.0 与 ai-foundation 1.5.0",
+      "evidence": "docker logs halo 显示 ai-assistant 在解析 run.halo.ai.editor.agent.tool.EditorGrepTool 时抛出 NoClassDefFoundError，缺少 run.halo.aifoundation.schema.JsonSchema$Builder。ai-foundation 随后才进入 STARTED。",
+      "exclusions": "失败发生在插件 Spring context 初始化阶段，尚未进入主题摘要或 RAG UI 页面。未修改任何官方插件 JAR。"
+    },
+    "20261221-halo2281-uc-api": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "Halo 2.27 用户 API 迁移在瞬间发布权限与友链能力读取中的主题适配",
+      "evidence": "将瞬间发布权限、友链当前用户和权限读取从已废弃的 Console 用户 API 迁移至 UC API；Halo Pro 2.28.1 本地两组 UC API 均返回 200 且保留 uiPermissions，lint、typecheck、build-only 和 verify:site 全部通过。",
+      "exclusions": "未执行真实瞬间发布、友链申请或登录回调。"
+    },
+    "20261221-ncm107-runtime": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 plugin-ncm 1.0.7 文章页、瞬间页、播放器、歌词胶囊与队列交互",
+      "evidence": "Playwright 访问 /archives/sky3-sample-icons?verifyNcm107=1 与 /moments。两页均加载 plugin-ncm 1.0.7 资源，播放器与歌词胶囊存在。文章页点击播放后按钮变为“暂停”，歌词内容出现，播放面板提供“歌词”和“队列”入口；未发现主题宿主错误。",
+      "exclusions": "未把第三方 api.amll.dev 歌词 404 归因于主题；未验证生产账号的续播、登录限制或后台曲目配置。"
+    },
+    "20261221-lottery110-runtime": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 lottery 1.1.0 的 lottery-card 资源、宿主和无效活动空态",
+      "evidence": "Playwright 访问 /archives/ijhJxHtw。页面加载 /plugins/lottery/assets/static/lottery-card.js?version=1.1.0 与 CSS，<lottery-card> 成功升级，活动不存在时显示插件空态，主题正文结构未破坏。",
+      "exclusions": "测试文章引用的活动已不存在，未执行真实参与、验证码、开奖或后台活动配置。"
+    },
+    "20261221-katex-live": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 真实文章中的 plugin-katex 3.0.0 行内与块级公式渲染",
+      "evidence": "临时发布本地回归文章，浏览器访问 /archives/codex-katex-live-1797832133650?verifyKatex=live，页面返回 200，行内与块级公式均生成 .katex，displayMode 分别为 false/true，未出现 pageerror。验证后已删除临时文章。",
+      "exclusions": "临时文章不保留为站点内容。旧文章格式迁移仍按插件配置和内容数据另行处理。"
+    },
+    "20261221-source-boundary": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "8 个没有专属活跃 SOURCE.md 的主题契约本地登记边界",
+      "evidence": "PluginLive2d、PluginSitemap、dishes、maintenance、plugin-ldap-login、plugin-oauth2、plugin-social-login、schedule-calendar 均已在 scripts/plugin-contracts.mjs、docs/plugin-surfaces.json 和适配文档中登记，记录为静态主题契约，不宣称共享 SOURCE 已覆盖。",
+      "exclusions": "共享技能目录没有对应活跃 SOURCE.md，无法把该记录伪装成上游 SOURCE 证据，也不扩展插件自身业务验证。"
+    },
+    "20261221-restricted-reading-live": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 restricted-reading 1.9.4 的真实 separator、口令组件与匿名解锁",
+      "evidence": "历史实测记录（临时本地脚本已清理）：临时发布带 restrict_type=answer 和 <separator> 的公开文章。浏览器确认 separator 转为 content-restrict-widget，点击查看更多后填写正确口令，受限内容恢复，模态框和组件均移除。测试文章在 finally 中删除，删除后路由返回 404。",
+      "exclusions": "只验证匿名口令方式与主题宿主。登录、评论、微信公众号验证、付费阅读和生产文章迁移仍未验。"
+    },
+    "20261221-moments-live": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 PluginMoments 1.19.0 真实瞬间发布、公开详情和列表",
+      "evidence": "历史实测记录（临时本地脚本已清理）：临时通过 UC API 创建公开瞬间，读取公开详情并在 /moments 检出内容。浏览器无 pageerror，测试瞬间在 finally 中删除，删除后接口返回 404。",
+      "exclusions": "仅验证当前登录用户发布与公开读取。匿名发布、审核队列、媒体上传和真实评论写入不属于主题契约。"
+    },
+    "20261221-katex-migration": {
+      "date": "2026-12-21",
+      "kind": "static",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 已发布文章、单页及公开瞬间的 KaTeX 2.x/3.0 迁移格式扫描",
+      "evidence": "历史扫描记录（临时本地脚本已清理）：剥离 script/style/shiki-code/pre/code 后扫描 56 篇已发布文章、3 个单页和 29 条公开瞬间：v3MathmlNodes=0、v2AttrCandidates=0、thirdPartyClassCandidates=0、rawDollarCandidates=0、migrationCandidates=0。",
+      "exclusions": "扫描不改写内容；未覆盖 Docsme 文档与未发布草稿，插件后台配置仍需单独核对。"
+    },
+    "20261221-integration-boundaries": {
+      "date": "2026-12-21",
+      "kind": "render",
+      "result": "passed",
+      "scope": "Passkey、LDAP、OAuth2、社交登录、联系表单和支付的当前本地边界",
+      "evidence": "历史边界核查记录（临时本地脚本已清理）：Passkey options 返回 challenge/rpId/sessionId，当前 registeredCredentials=0；LDAP source=0；OAuth2 registrations=4、社交 registrations=10 但未配置可用凭据；paymentProviders=6、paymentMethods=3（enabledPaymentMethods=3）；PluginContactForm 为 disabled。",
+      "exclusions": "此记录验证主题接入边界与本地配置，不伪造第三方登录、邮箱验证码、WebAuthn 凭据、表单提交或支付回调成功。"
     }
   }
 }

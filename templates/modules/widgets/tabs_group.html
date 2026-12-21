@@ -326,9 +326,9 @@
                   <div
                     th:if="${content.html != null and !#strings.isEmpty(content.html)}"
                     class="text-base-content/80 line-clamp-4 text-sm leading-relaxed [&_a.tag]:hidden"
-                    th:utext="${content.html}"
+                    data-sky-lazy-content
                   >
-                    内容...
+                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
                   </div>
 
                   <!--/* 标签 */-->
@@ -509,9 +509,9 @@
                   <div
                     th:if="${content?.html != null and !#strings.isEmpty(content.html)}"
                     class="text-base-content/80 mb-2 text-base leading-relaxed [&_a.tag]:hidden"
-                    th:utext="${content.html}"
+                    data-sky-lazy-content
                   >
-                    内容...
+                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
                   </div>
 
                   <!--/* 标签 */-->

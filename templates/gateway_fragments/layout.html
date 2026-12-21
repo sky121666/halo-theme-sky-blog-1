@@ -1,4 +1,7 @@
 <!doctype html>
+<!--/* @halo-contract plugin=plugin-ldap-login surface=login-template,auth-flow contract=1.3.0 */-->
+<!--/* @halo-contract plugin=plugin-oauth2 surface=login-template,auth-flow contract=1.7.2 */-->
+<!--/* @halo-contract plugin=plugin-social-login surface=login-template,auth-flow contract=1.7.0 */-->
 <html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)" th:with="authCfg = ${theme.config?.['pages']?.['auth']?.['auth_settings']},
                rawAuthLayout = ${authCfg?.['auth_layout'] != null ? #strings.trim(#strings.toString(authCfg['auth_layout'])) : ''},
                authLayout = ${rawAuthLayout == 'split' or rawAuthLayout == 'centered' ? rawAuthLayout : 'default'},
@@ -55,11 +58,10 @@
     <th:block th:if="${authLayout == 'default'}">
         <div class="auth-page-default">
             <div data-glow-owner="system" class="sky-glow-card auth-card-default">
-                <!--/* Logo */-->
+                <!--/* Logo（复用共用片段兼容 Halo 2.28.1+ site.darkLogo） */-->
                 <div class="auth-logo-default">
                     <a th:href="@{/}" class="flex items-center justify-center gap-3 group">
-                        <img th:if="${site.logo != null and !site.logo.isEmpty()}" th:src="${site.logo}"
-                            th:alt="${site.title}" class="w-10 h-10 rounded-xl shadow-md" />
+                        <th:block th:replace="~{modules/logo :: system-image(${null}, ${site.title}, 'w-10 h-10 rounded-xl shadow-md', ${null}, ${null}, ${null})}" />
                         <span class="text-2xl font-bold auth-brand-text" th:text="${site.title}">Site</span>
                     </a>
                 </div>
@@ -102,9 +104,7 @@
                 <div th:if="${authSideImage}" class="auth-brand-overlay"></div>
                 <div class="features-content">
                     <div class="features-logo">
-                        <img th:if="${not #strings.isEmpty(authLogo) or not #strings.isEmpty(site.logo)}"
-                            th:src="${not #strings.isEmpty(authLogo) ? authLogo : site.logo}"
-                            th:alt="${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}" />
+                        <th:block th:replace="~{modules/logo :: system-image(${authLogo}, ${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}, ${null}, ${null}, ${null}, ${null})}" />
                         <p class="features-logo-title" th:text="${not #strings.isEmpty(authSiteTitle) ? authSiteTitle : site.title}">Site</p>
                     </div>
                     <p class="features-title" th:text="${featuresWelcome}">欢迎来到</p>

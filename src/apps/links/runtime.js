@@ -529,10 +529,7 @@ export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDi
         const user = payload?.user || payload;
         const username = stringValue(user?.metadata?.name);
         if (!username || username === "anonymousUser" || user?.spec?.disabled === true) return null;
-        const permissionUrl = new URL(
-          `${USER_PERMISSIONS_API}/${encodeURIComponent(username)}/permissions`,
-          window.location.origin,
-        );
+        const permissionUrl = new URL(USER_PERMISSIONS_API, window.location.origin);
         const permissionResponse = await fetch(permissionUrl, {
           credentials: "same-origin",
           cache: "no-store",

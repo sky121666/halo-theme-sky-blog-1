@@ -26,8 +26,9 @@
           <img th:src="${currentUser.avatar}"
             th:if="${currentUser.avatar != null and !#strings.isEmpty(currentUser.avatar)}"
             th:alt="|${currentUser.displayName} 头像|" width="40" height="40" class="w-full h-full object-cover" loading="lazy" decoding="async" />
-          <img th:src="${site.logo}" th:unless="${currentUser.avatar != null and !#strings.isEmpty(currentUser.avatar)}"
-            alt="站点头像" width="40" height="40" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <th:block th:unless="${currentUser.avatar != null and !#strings.isEmpty(currentUser.avatar)}">
+            <th:block th:replace="~{modules/logo :: system-image(${null}, '站点头像', 'w-full h-full object-cover', 40, 40, 'lazy')}" />
+          </th:block>
         </div>
         <!--/* 在线状态点 */-->
         <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-success rounded-full ring-2 ring-base-100"></div>
@@ -63,8 +64,7 @@
       <div class="relative shrink-0">
         <div
           class="w-10 h-10 rounded-xl overflow-hidden bg-base-200 ring-2 ring-base-content/5 group-hover:ring-primary/30 transition-all">
-          <img th:src="${profile?.avatar != null and !profile.avatar.isEmpty()} ? ${profile.avatar} : ${site.logo}"
-            th:alt="|${profile?.nickname ?: site.title} 头像|" width="40" height="40" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <th:block th:replace="~{modules/logo :: system-image(${profile?.avatar != null and !profile.avatar.isEmpty() ? profile.avatar : null}, |${profile?.nickname ?: site.title} 头像|, 'w-full h-full object-cover', 40, 40, 'lazy')}" />
         </div>
         <!--/* 装饰点 */-->
         <div class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-primary/60 rounded-full ring-2 ring-base-100"></div>

@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginCommentWidget surface=permalink contract=3.6.0 */
 // @ts-check
 
 // /shop 由主题布局整页渲染：官方组件脚本没有 PJAX 生命周期，Swup 不拦截商城地址。

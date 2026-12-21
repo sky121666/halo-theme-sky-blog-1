@@ -1,4 +1,5 @@
 <!doctype html>
+<!--/* @halo-contract plugin=maintenance surface=route,template contract=1.1.0 */-->
 <html th:lang="${#locale.toLanguageTag}" xmlns:th="http://www.thymeleaf.org" class="h-full">
   <head>
     <meta charset="UTF-8" />
@@ -231,9 +232,9 @@
         <div
           id="maintenance-description"
           class="maintenance-description"
-          th:utext="${#strings.defaultString(description, '我们正在进行短暂维护，请稍后再来。')}"
+          data-sky-lazy-content
         >
-          我们正在进行短暂维护，请稍后再来。
+          <th:block th:replace="~{modules/rich-content :: render(${#strings.defaultString(description, '我们正在进行短暂维护，请稍后再来。')}, 0)}" />
         </div>
         <div class="maintenance-actions">
           <button id="maintenance-retry-btn" type="button" class="maintenance-retry">重新检查</button>

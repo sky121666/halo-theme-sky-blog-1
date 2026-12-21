@@ -19,7 +19,7 @@
 | 文档首页、目录页、正文页 | 跟随 Docsme 官方模板变量和页面协议 |
 | 首页“文档中心”模块       | `plugin-docsme >= 1.4.0`           |
 | 原接口契约（历史）       | `plugin-docsme v1.7.0`             |
-| 2026-10-27 核对与测试版本   | `plugin-docsme v1.10.2` / Halo Pro `2.27.1` |
+| 2026-12-20 核对与测试版本   | `plugin-docsme v1.11.0` / Halo Pro `2.28.0` |
 
 版本与语言选择器在桌面侧栏和手机抽屉中共用同一片段。切换时通过 `currentVersion.status.permalink` / `currentLanguage.link` 识别当前根路径并保留正文后缀；路径不匹配或缺少元数据时保留插件原链接。契约基线见 [插件适配状态](../../system/adaptation/plugin-adaptation.md)。
 

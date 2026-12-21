@@ -65,6 +65,15 @@ html[data-color-scheme="dark"] {
     color: var(--auth-link-hover);
 }
 
+/* 兼容 Halo 2.28 未覆写内置网关片段（oauth2_select / complete_profile / switch-user / totp）的变量契约 */
+.auth-form-container {
+    --color-text: var(--color-base-content);
+    --color-border: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+    --color-link: var(--auth-link-color);
+    --rounded-lg: 0.75rem;
+    --text-sm: 0.875rem;
+}
+
 .auth-title {
     font-size: 2.5rem;
     font-weight: 800;
@@ -472,6 +481,32 @@ html[data-color-scheme="dark"] {
     color: var(--color-error);
 }
 
+.halo-form .alert-warning {
+    background: color-mix(in oklab, var(--color-warning) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-warning) 35%, transparent);
+    color: color-mix(in oklab, var(--color-warning) 78%, var(--color-base-content));
+}
+
+.halo-form a.cancel-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
+    background: color-mix(in oklab, var(--color-base-200) 55%, transparent);
+    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.halo-form a.cancel-link:hover {
+    background: color-mix(in oklab, var(--color-base-200) 85%, transparent);
+    color: var(--color-base-content);
+    text-decoration: none;
+}
+
 /* 普通链接按钮 */
 .halo-form a:not(.form-item-extra-link) {
     display: inline-flex;
@@ -486,6 +521,43 @@ html[data-color-scheme="dark"] {
 .halo-form a:not(.form-item-extra-link):hover {
     color: var(--auth-link-hover);
     text-decoration: underline;
+}
+
+/* Passkey 2.0 独立登录页主操作入口（保留 .pill-items 供 login-context.js 接管，外观与 .premium-btn 一致） */
+.pill-items.auth-passkey-action {
+    display: block;
+}
+
+.halo-form .pill-items.auth-passkey-action a.auth-passkey-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: auto;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 1rem;
+    color: var(--color-primary-content);
+    background-color: var(--auth-btn-bg-start);
+    background-image: linear-gradient(135deg, var(--auth-btn-bg-start) 0%, var(--auth-btn-bg-end) 100%);
+    text-decoration: none;
+    box-shadow: 0 4px 15px color-mix(in oklab, var(--color-primary) 40%, transparent);
+}
+
+.halo-form .pill-items.auth-passkey-action a.auth-passkey-trigger:hover {
+    color: var(--color-primary-content);
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px color-mix(in oklab, var(--color-primary) 50%, transparent);
+}
+
+.halo-form .pill-items.auth-passkey-action a.auth-passkey-trigger[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+    transform: none;
 }
 
 /* 输入框组 (验证码输入 + 发送按钮) */

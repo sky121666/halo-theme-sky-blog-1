@@ -23,7 +23,9 @@
     th:classappend="${bgConfig?.['enable_custom'] == true and (surface == 'grid' or surface == 'base-100') ? 'bg-base-100' : (bgConfig?.['enable_custom'] == true and surface == 'base-300' ? 'bg-base-300' : 'bg-base-200')}">
     <div class="relative z-10 flex min-h-screen flex-1 flex-col">
       <th:block th:replace="~{modules/nav :: navbar}" />
-      <main id="swup" data-page="page" th:attr="data-page=${skyPageId ?: 'page'}" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8" data-plugin-page-layout>
+      <main id="swup" data-page="page" th:attr="data-page=${skyPageId ?: 'page'}"
+        th:class="${_templateId == 'plugin:ai-page-builder:ai-page-builder' ? 'w-full flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8'}"
+        data-plugin-page-layout>
         <th:block th:replace="${content}" />
       </main>
       <!--/* The shared footer owns the single halo:footer injection. */-->

@@ -124,8 +124,9 @@
 
                   <!--/* 文字内容 */-->
                   <div th:if="${not #strings.isEmpty(content.html)}"
-                    class="text-sm text-base-content leading-relaxed mb-3 [&_a.tag]:hidden" th:utext="${content.html}">
-                    今天的天气真好...
+                    class="text-sm text-base-content leading-relaxed mb-3 [&_a.tag]:hidden"
+                    data-sky-lazy-content>
+                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
                   </div>
 
                   <!--/* 媒体区域 */-->
@@ -263,7 +264,7 @@
               <div class="avatar">
                 <div class="w-10 h-10 rounded-full ring ring-primary/20 ring-offset-base-100 ring-offset-1">
                   <img th:if="${hasCurrentAvatar}" th:src="${currentUser.avatar}"
-                    th:alt="|${currentDisplayName} 头像|" />
+                    th:alt="|${currentDisplayName} 头像|" loading="lazy" decoding="async" />
                   <div th:unless="${hasCurrentAvatar}"
                     class="w-full h-full bg-primary flex items-center justify-center text-primary-content font-bold"
                     th:text="${#strings.substring(currentDisplayName, 0, 1)}">U</div>

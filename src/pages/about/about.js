@@ -508,6 +508,7 @@ import { annualWindow, fetchAnnualPublicPosts, localDateKey } from '../../common
     const image = document.createElement('img');
     image.className = 'sf-location-map-preview';
     image.alt = name + '的位置地图';
+    image.loading = 'lazy';
     image.decoding = 'async';
     image.hidden = true;
     const controller = new AbortController();

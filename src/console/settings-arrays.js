@@ -2,11 +2,15 @@ import { getNode } from "@formkit/core";
 import { keepControlVisible, mountKeyboardOrder } from "./settings-order.js";
 
 const listSelector = "[data-sky-settings-array]";
-const cardSelector = ".drag-handle + div";
+// Halo 2.28 renders the editable row as `drag-handle + button`. Keep the
+// previous div shape for older Halo installations that still use it.
+const cardSelector = ".drag-handle + :is(div, button)";
 const editorSelector = '[role="dialog"]:has(form[id^="array-item-form-"])';
 const editSelector = "[data-sky-settings-array-edit]";
 const addSelector = "[data-sky-settings-array-add]";
 const removeSelector = "[data-sky-settings-array-remove]";
+const nativeRemoveSelector =
+  'button[aria-label="删除"], button[aria-label="Delete"], button[aria-label="Remove"], button[data-action="delete"], button[data-action="remove"], svg[disabled]';
 const actions = `${editSelector}, ${addSelector}, ${removeSelector}`;
 const postListHosts = new Map([
   ["index", "首页"],
@@ -103,20 +107,27 @@ export function mountSettingsArrays(form) {
       list.querySelectorAll(cardSelector).forEach((card, index) => {
         if (!card.matches(editSelector)) {
           card.setAttribute("data-sky-settings-array-edit", "");
-          card.setAttribute("role", "button");
+          if (card.localName !== "button") {
+            card.setAttribute("role", "button");
+            card.tabIndex = 0;
+          }
           card.setAttribute("aria-haspopup", "dialog");
-          card.tabIndex = 0;
         }
         if (list.hasAttribute("data-sky-dock-rules")) syncMenu(card, rules[index], menus);
         syncPostListSummary(card, rules[index], list.dataset.skySettingsArray);
 
-        // Halo 2.27 mounts the remove glyph beside the editable item.
+        // Halo 2.27 mounted a disabled SVG beside the editable item. Halo 2.28
+        // uses a real delete button, so support both shapes and normalize the
+        // keyboard contract on the element that actually receives the click.
         const remove = card.nextElementSibling;
-        if (!remove?.matches("svg[disabled]")) return;
+        if (!remove?.matches(nativeRemoveSelector) && !remove?.matches(removeSelector)) return;
         const title = [...card.querySelectorAll("span")].map((label) => label.textContent.trim()).find(Boolean);
-        const disabled = remove.getAttribute("disabled") === "true";
+        const isNativeButton = remove.localName === "button";
+        const disabled = isNativeButton
+          ? remove.disabled === true
+          : remove.getAttribute("disabled") === "true" || remove.getAttribute("disabled") === "";
         remove.setAttribute("data-sky-settings-array-remove", "");
-        remove.setAttribute("role", "button");
+        if (!isNativeButton) remove.setAttribute("role", "button");
         remove.setAttribute("aria-label", `删除 ${title || `第 ${index + 1} 项`}`);
         remove.setAttribute("aria-disabled", String(disabled));
         remove.setAttribute("tabindex", disabled ? "-1" : "0");

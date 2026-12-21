@@ -69,12 +69,16 @@ export function loadEnvFile(file) {
   for (const rawLine of readFileSync(resolved, "utf8").split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith("#")) continue;
-    const index = line.indexOf("=");
+    const withoutExport = line.startsWith("export ") ? line.slice("export ".length).trim() : line;
+    const index = withoutExport.indexOf("=");
     if (index === -1) continue;
-    const key = line.slice(0, index).trim();
-    let value = line.slice(index + 1).trim();
+    const key = withoutExport.slice(0, index).trim();
+    let value = withoutExport.slice(index + 1).trim();
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
+    } else {
+      const commentIndex = value.search(/\s+#/);
+      if (commentIndex !== -1) value = value.slice(0, commentIndex).trim();
     }
     if (key && process.env[key] == null) process.env[key] = value;
   }

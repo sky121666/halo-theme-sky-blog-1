@@ -8,9 +8,17 @@ import { runInNewContext } from "node:vm";
 const readTemplate = (name) => readFileSync(new URL(`../templates/${name}`, import.meta.url), "utf8");
 const common = readTemplate("gateway_fragments/common.html");
 const login = readTemplate("gateway_fragments/login.html");
+const signup = readTemplate("gateway_fragments/signup.html");
+const logo = readTemplate("modules/logo.html");
+const gatewayLayout = readTemplate("gateway_fragments/layout.html");
 const loginPage = readTemplate("login.html");
 const authScript = readFileSync(new URL("../src/pages/auth/auth-common.js", import.meta.url), "utf8");
 const illustrationScript = readFileSync(new URL("../src/pages/auth/themes/illustration.js", import.meta.url), "utf8");
+const authCommonCss = readFileSync(new URL("../src/pages/auth/auth-common.css", import.meta.url), "utf8");
+const settingsArraysScript = readFileSync(new URL("../src/console/settings-arrays.js", import.meta.url), "utf8");
+const pluginPage = readFileSync(new URL("../src/common/js/plugin-page.js", import.meta.url), "utf8");
+const articleCss = readFileSync(new URL("../src/static/css/article-content.css", import.meta.url), "utf8");
+const articleScript = readFileSync(new URL("../src/static/js/article-content.js", import.meta.url), "utf8");
 const socialScript = [...common.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
   .map((match) => match[1])
   .find((script) => script.includes('document.querySelectorAll(".social-auth-provider-form")'));
@@ -347,10 +355,167 @@ test("核心登录错误都有可见提示，包括 OAuth 过期和 Halo 2.27 �
   }
 });
 
+test("注册页兼容 Halo 2.28 注册协议、安全外链、校验提示与字段去空白", () => {
+  assert.match(signup, /th:if="\$\{agreementPages != null and !agreementPages\.isEmpty\(\)\}"/);
+  assert.match(signup, /id="agreedToTerms"[^>]*name="agreedToTerms"[^>]*value="true"[^>]*required/);
+  assert.match(signup, /th:href="@\{\$\{safeAgreementHref\}\}"/);
+  assert.match(signup, /target="_blank"\s+rel="noopener noreferrer"/);
+  assert.match(signup, /th:if="\$\{#strings\.isEmpty\(safeAgreementHref\)\}"/);
+  assert.match(
+    signup,
+    /id="agreedToTerms-error"[^>]*role="alert"[^>]*th:if="\$\{#fields\.hasErrors\('agreedToTerms'\)\}"[^>]*th:text="\$\{#messages\.msgOrNull\('signup\.error\.agreed-to-terms\.required'\)\s*\?:\s*#fields\.errors\('agreedToTerms'\)\[0\]\}"/,
+  );
+  assert.match(signup, /th:if="\$\{error == 'unknown' and not #fields\.hasAnyErrors\(\)\}"/);
+  assert.doesNotMatch(signup, /th:text="\$\{!#strings\.isEmpty\(errorMessage\)/);
+
+  const agreedIndex = signup.indexOf('id="agreedToTerms"');
+  const errorIndex = signup.indexOf('id="agreedToTerms-error"');
+  const captchaIndex = signup.indexOf("halo:captcha");
+  assert.ok(agreedIndex > 0 && errorIndex > agreedIndex && captchaIndex > errorIndex);
+
+  // 客户端协议校验提示与用户名/显示名称 trim 行为
+  const signupScript = [...signup.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1])
+    .find((script) => script.includes("setupPasswordConfirmation"));
+  assert.ok(signupScript, "注册页应包含协议校验与去空白脚本");
+  let customMessage = "";
+  const agreedInput = Object.assign(new EventTarget(), {
+    validity: { valueMissing: true },
+    setCustomValidity(msg) {
+      customMessage = msg;
+    },
+  });
+  const usernameInput = { value: "  alice  " };
+  const displayNameInput = { value: "  Alice Wang  " };
+  const form = new EventTarget();
+  const doc = Object.assign(new EventTarget(), {
+    getElementById: (id) =>
+      id === "agreedToTerms"
+        ? agreedInput
+        : id === "signup-form"
+          ? form
+          : id === "username"
+            ? usernameInput
+            : id === "displayName"
+              ? displayNameInput
+              : null,
+  });
+  runInNewContext(signupScript, { document: doc, setupPasswordConfirmation: () => {} });
+  doc.dispatchEvent(new Event("DOMContentLoaded"));
+  agreedInput.dispatchEvent(new Event("invalid"));
+  assert.match(customMessage, /请阅读并同意/);
+  agreedInput.dispatchEvent(new Event("change"));
+  assert.equal(customMessage, "");
+  form.dispatchEvent(new Event("submit"));
+  assert.equal(usernameInput.value, "alice");
+  assert.equal(displayNameInput.value, "Alice Wang");
+});
+
+test("站点与网关 Logo 在 Halo 2.28.0 下短路保护，在 2.28.1 下支持独立深色 Logo", () => {
+  assert.ok(logo.includes('th:fragment="system-image('), "modules/logo.html 应提供统一的 system-image 片段");
+  assert.ok(
+    logo.includes("#strings.contains(site.toString(), 'darkLogo=')"),
+    "modules/logo.html 必须先检查 darkLogo 字段是否存在，避免 Halo 2.28.0 报 EL1008E",
+  );
+  assert.ok(logo.includes("sky-logo-light") && logo.includes("sky-logo-dark"), "modules/logo.html 应输出明暗双 Logo");
+  for (const [name, template] of [
+    ["gateway_fragments/common.html", common],
+    ["gateway_fragments/layout.html", gatewayLayout],
+    ["modules/widgets/author-card.html", readTemplate("modules/widgets/author-card.html")],
+  ]) {
+    assert.ok(
+      template.includes("modules/logo :: system-image("),
+      `${name} 应复用 modules/logo :: system-image，避免重复拷贝 darkLogo 探测逻辑`,
+    );
+    assert.ok(
+      !template.includes("#strings.contains(site.toString(), 'darkLogo=')"),
+      `${name} 不应内联复制 darkLogo 探测逻辑`,
+    );
+    assert.ok(!template.includes('th:src="${site.logo}"'), `${name} 不应绕过 system-image 直接输出 site.logo`);
+  }
+});
+
+test("认证网关样式兼容 Halo 2.28 未覆写内置片段变量与告警/取消样式", () => {
+  for (const token of ["--color-text:", "--color-border:", "--color-link:", "--rounded-lg:", "--text-sm:"]) {
+    assert.ok(authCommonCss.includes(token), `auth-common.css 应定义 ${token} 以兼容内置网关片段`);
+  }
+  assert.match(authCommonCss, /\.auth-form-container\s*\{[\s\S]*--color-text:/);
+  assert.match(authCommonCss, /\.halo-form \.alert-warning\s*\{[\s\S]*var\(--color-warning\)/);
+  assert.match(authCommonCss, /\.halo-form a\.cancel-link\s*\{/);
+});
+
+test("online-stats 共享请求在写入缓存和记录失败前均检查 abort 与 flight 归属", () => {
+  const onlineStats = readFileSync(new URL("../src/common/js/online-stats.js", import.meta.url), "utf8");
+  const guards = onlineStats.match(/if \(flight\.controller\?\.signal\.aborted \|\| entry\.flight !== flight\) return;/g) || [];
+  assert.ok(guards.length >= 2, "online-stats.js 成功和失败路径均需校验 flight 归属与 abort 状态");
+});
+
+test("首屏带 comment-page 参数时交由主题立即挂载评论组件", () => {
+  assert.match(pluginPage, /const hasCommentPage = new URLSearchParams\(location\.search\)\.has\("comment-page"\);/);
+  assert.match(
+    pluginPage,
+    /const nativeComments = initial && typeof IntersectionObserver === "function" && !hasCommentPage;/,
+  );
+});
+
 test("认证方式入口保留 Passkey 2.0 选择器和 Halo 预览链接", () => {
   const providers = common.slice(common.indexOf('th:fragment="formAuthProviders"'));
   assert.match(providers, /class="auth-provider-grid pill-items"/);
   assert.ok(providers.includes('th:href="@{/login(method=${provider.metadata.name})}"'));
+  assert.match(login, /delegatedPasskey=.*pluginFinder\.available\('auth-passkey', '2\.0\.0'\)/);
+  assert.match(login, /class="pill-items auth-passkey-action pt-2" th:if="\$\{delegatedPasskey\}"/);
+  assert.match(login, /class="premium-btn auth-passkey-trigger"/);
+  assert.match(login, /typeof window\.PublicKeyCredential !== "undefined"/);
+  assert.match(login, /id="passkey-warn"|getElementById\("passkey-warn"\)/);
+  assert.match(login, /class="pt-2" th:unless="\$\{delegatedPasskey\}"/);
+  assert.match(authCommonCss, /\.pill-items\.auth-passkey-action\s*\{\s*display:\s*block;/);
+  assert.match(authCommonCss, /\.halo-form \.pill-items\.auth-passkey-action a\.auth-passkey-trigger\s*\{/);
+  assert.match(authCommonCss, /a\.auth-passkey-trigger\[aria-disabled="true"\]\s*\{/);
+});
+
+test("设置数组删除按钮避免 aria-disabled 自锁并兼容 Halo 2.27 svg[disabled=false]", () => {
+  assert.doesNotMatch(settingsArraysScript, /remove\.getAttribute\("aria-disabled"\)\s*===\s*"true"/);
+  assert.doesNotMatch(settingsArraysScript, /remove\.hasAttribute\("disabled"\)/);
+  assert.match(settingsArraysScript, /remove\.localName\s*===\s*"button"/);
+  assert.match(settingsArraysScript, /remove\.getAttribute\("disabled"\)\s*===\s*"true"/);
+  assert.match(settingsArraysScript, /if \(!isNativeButton\) remove\.setAttribute\("role", "button"\);/);
+});
+
+test("Vote 全局宿主在 Swup 离页时关闭并移除，且仅监听 body 直接子节点", () => {
+  assert.match(pluginPage, /const voteHosts = \["vote-user-modal", "vote-toast-container"\]/);
+  assert.match(pluginPage, /\.map\(\(tag\) => `body > \$\{tag\}`\)/);
+  assert.doesNotMatch(pluginPage, /body :is\(\$\{tag\}\)/);
+  assert.doesNotMatch(pluginPage, /observe\(document\.body,\s*\{\s*childList:\s*true,\s*subtree:\s*true\s*\}\)/);
+  const cleanup = pluginPage.slice(pluginPage.lastIndexOf("return () => {"));
+  assert.match(cleanup, /querySelectorAll\(voteHosts\)/);
+  assert.match(cleanup, /host\.close\?\.\(\)/);
+  assert.match(cleanup, /host\.remove\(\)/);
+});
+
+test("Vote 1.1.3 配色变量覆盖暗色、显式暗色和跟随系统入口且无硬编码色值", () => {
+  assert.match(articleCss, /:is\(\.dark, \.color-scheme-dark, \[data-color-scheme="dark"\]\)/);
+  const autoBlock = articleCss.match(/@media \(prefers-color-scheme: dark\)\s*\{[\s\S]*?:is\(\.color-scheme-auto, \[data-color-scheme="auto"\]\)\s*\{([\s\S]*?)\}/);
+  assert.ok(autoBlock, "应保留 .color-scheme-auto 暗色媒体查询入口");
+  assert.doesNotMatch(autoBlock[1], /#[0-9a-fA-F]{3,8}\b/, "Vote 暗色覆写不得硬编码十六进制色值");
+  assert.match(articleCss, /--vote-text-title-color:/);
+  assert.match(articleCss, /--vote-background-primary-color:/);
+  assert.match(articleCss, /--halo-hyperlink-card-bg-gradient:/);
+  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*hyperlink-card/);
+  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*lottery-card/);
+});
+
+test("Text Diagram 1.5.2 采用插件注入的 mermaid_selector，仅主题不一致时重绘且不破坏无 data-content 的 SVG", () => {
+  assert.match(articleScript, /readTextDiagramSelector/);
+  assert.match(articleScript, /readTextDiagramSource/);
+  assert.match(articleScript, /pluginMatchedDarkTheme/);
+  assert.match(articleScript, /if \(node\.getAttribute\('data-processed'\) \|\| node\.querySelector\('svg'\)\) return null;/);
+  assert.match(articleScript, /processedDiagram && isDarkTextDiagramTheme\(\) !== pluginMatchedDarkTheme\(articleContent\)/);
+  assert.match(articleScript, /querySelector\\s\*:\\s\*\[/);
+  assert.match(articleScript, /mermaid\.run/);
+  assert.match(articleScript, /\[data-processed\]/);
+  assert.match(articleScript, /rerenderTextDiagramsForTheme\(\)/);
+  assert.match(articleScript, /isDarkTextDiagramTheme/);
+  assert.match(articleScript, /attributeFilter: \['data-color-scheme', 'data-theme', 'class'\]/);
 });
 
 test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份", () => {

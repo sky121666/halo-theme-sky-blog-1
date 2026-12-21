@@ -220,7 +220,9 @@
                     <!--/* 文本 */-->
                     <div th:if="${not #strings.isEmpty(content.html)}"
                       class="prose prose-sm max-w-none text-base-content/80 mb-4 prose-a:text-primary hover:prose-a:text-primary-focus leading-relaxed [&_a.tag]:hidden"
-                      th:utext="${content.html}"></div>
+                      data-sky-lazy-content>
+                      <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
+                    </div>
                     <!--/* 多媒体 */-->
                     <th:block
                       th:replace="~{modules/moments/media :: galleryStyled(${content.medium}, ${author.spec.displayName + ' 的瞬间图片'}, 'mb-4 mt-1', true)}"

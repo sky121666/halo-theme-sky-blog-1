@@ -89,7 +89,9 @@
                 <!--/* 瞬间内容 */-->
                 <div class="max-h-12 flex-1 overflow-hidden text-sm leading-snug *:m-0 *:p-0 md:max-h-16 md:text-base">
                   <!--/* 有文本内容时显示文本 */-->
-                  <div th:if="${not #strings.isEmpty(content?.html)}" th:utext="${content.html}"></div>
+                  <div th:if="${not #strings.isEmpty(content?.html)}" data-sky-lazy-content>
+                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
+                  </div>
                   <div th:if="${#strings.isEmpty(content?.html) and not #strings.isEmpty(content?.raw)}" th:text="${content.raw}"></div>
                   <!--/* 只有媒体时显示媒体提示 */-->
                   <span th:unless="${hasText}" class="flex items-center gap-2 text-white/70">

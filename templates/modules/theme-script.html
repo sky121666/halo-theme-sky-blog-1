@@ -7,6 +7,7 @@
   <th:block th:fragment="inline-script">
     <th:block th:replace="~{modules/theme-script :: theme-bootstrap}" />
     <th:block th:replace="~{modules/ncm-player :: styles}" />
+    <!--/* @halo-contract plugin=PluginLive2d surface=global-layer contract=2.2.0 */-->
     <style data-sky-live2d-layer>
       /* 小屏上的看板娘低于阅读工具和悬浮按钮。 */
       @media (max-width: 640px) {

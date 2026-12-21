@@ -1,3 +1,4 @@
+/* @halo-contract plugin=steam surface=rest-api contract=1.0.0 */
 /**
  * Steam 游戏库页面脚本
  * 

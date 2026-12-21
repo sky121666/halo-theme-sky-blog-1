@@ -359,8 +359,9 @@
             <h2 class="sf-section-title">详细介绍</h2>
           </div>
           <div data-glow-owner="personal" class="sky-glow-card sf-content-card sf-content-visible">
-            <div id="article-content" class="sf-prose"
-                 th:utext="${pageContent}"></div>
+            <div id="article-content" class="sf-prose">
+              <th:block th:replace="~{modules/rich-content :: render(${pageContent}, 0)}" />
+            </div>
           </div>
         </div>
       </section>

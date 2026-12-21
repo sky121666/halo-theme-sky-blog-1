@@ -1,3 +1,4 @@
+/* @halo-contract plugin=plugin-douban surface=rest-api contract=1.2.6 */
 /** Douban 1.2.6 exposes flat DTOs; older releases wrap these fields in spec/faves. */
 export function normalizeDoubanItem(item) {
   const entry = item && typeof item === "object" ? item : {};

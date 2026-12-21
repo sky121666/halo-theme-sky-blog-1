@@ -379,8 +379,8 @@ export function mount({ initial, historyScrollTop }) {
   if (!isDocPage()) return;
   init();
   void restoreReadingPosition(document.getElementById('article-content'), getPageSignal(), historyScrollTop);
-  // 首屏由 Docsme 的 DOMContentLoaded 回调渲染；提前处理会让官方回调
-  // 把生成后的文字再次当作 TeX。主题只补上无 DOMContentLoaded 的 站内切换路径。
+  // 正文通用挂载负责首屏公式，文档页保留这里的补跑以覆盖 Docsme 的
+  // 文档切换路径。渲染器会跳过已生成的节点，不会重复把公式当作 TeX。
   if (!initial) {
     void renderDocsMath({ signal: getPageSignal() });
   }

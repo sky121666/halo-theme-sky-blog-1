@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginSearchWidget surface=js-api contract=1.7.1 */
 import "./css/tailwind.css";
 import "./css/nav-enhancements.css";
 import "./css/base.css";

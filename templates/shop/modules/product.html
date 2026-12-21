@@ -135,7 +135,9 @@
       <section class="sky-shop-compact-detail sky-glow-card" data-glow-owner="integration"
         data-glow-interaction="hover" th:if="${compactContent}">
         <h2 class="shop-product-content__heading">商品说明</h2>
-        <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
+        <div class="shop-product-content__description sky-rich-content">
+          <th:block th:replace="~{modules/rich-content :: render(${product.content}, 0)}" />
+        </div>
       </section>
     </div>
   </div>
@@ -179,7 +181,9 @@
       th:if="${hasContent}"
     >
       <h2 class="shop-product-content__heading">商品详情</h2>
-      <div class="shop-product-content__description sky-rich-content" th:utext="${product.content}"></div>
+      <div class="shop-product-content__description sky-rich-content">
+        <th:block th:replace="~{modules/rich-content :: render(${product.content}, 0)}" />
+      </div>
     </section>
 
     <section

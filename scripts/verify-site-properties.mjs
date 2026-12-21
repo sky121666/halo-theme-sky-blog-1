@@ -1455,6 +1455,22 @@ test("SITE-PBT 15. Swup localQueryKeys 与页面局部状态键一致且保留�
     }
     fullEq.searchParams.set("piece", `gear-${i}`);
     assert.equal(resolveThemeUrl(fullEq.toString(), origin), resolveThemeUrl(baseEq.toString(), origin));
+
+    // PluginCommentWidget 3.5.1+ 评论分页参数 comment-page 必须随固定链接保留，
+    // 供组件双向同步分页与浏览器前进/后退。
+    const postBase = new URL(`/archives/post-${i}`, origin);
+    const postCommentPage = new URL(`/archives/post-${i}`, origin);
+    for (const [k, v] of ext) {
+      postBase.searchParams.set(k, v);
+      postCommentPage.searchParams.set(k, v);
+    }
+    const commentPage = String(rng.int(1, 20));
+    postBase.searchParams.set("comment-page", commentPage);
+    postCommentPage.searchParams.set("comment-page", commentPage);
+    postBase.searchParams.sort();
+    postCommentPage.searchParams.sort();
+    const resolvedCommentUrl = new URL(resolveThemeUrl(postCommentPage.toString(), origin), origin);
+    assert.equal(resolvedCommentUrl.pathname + resolvedCommentUrl.search, postBase.pathname + postBase.search);
   }
 });
 
@@ -2118,6 +2134,7 @@ test("在线访客离屏、隐藏和销毁均暂停，榜单弹层及返回按�
   let observe;
   let disconnected = false;
   const calls = [];
+  const requestSignals = [];
   const globals = {
     document: page,
     location: new URL("https://example.test/"),
@@ -2131,9 +2148,10 @@ test("在线访客离屏、隐藏和销毁均暂停，榜单弹层及返回按�
     },
   };
   installWidgetGlobals(t, globals);
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
     const summary = url.endsWith("/summary");
     calls.push(summary ? "summary" : "ranking");
+    requestSignals.push(options?.signal);
     return { ok: true, json: async () => summary ? { total: 1 } : [{ uri: "/", count: 1 }] };
   });
   const advance = async (ms) => {
@@ -2184,8 +2202,69 @@ test("在线访客离屏、隐藏和销毁均暂停，榜单弹层及返回按�
   assert.equal(calls.length, 10);
   card.destroy();
   assert.equal(disconnected, true);
+  assert.ok(requestSignals.length > 0 && requestSignals.every((signal) => signal instanceof AbortSignal));
   await advance(60_000);
   assert.equal(calls.length, 10);
+});
+
+test("在线访客共享请求仅在最后等待者离页时取消，且同 tick 新页不会误显示错误态", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1_800_001_000_000 });
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  const dialog = Object.assign(new EventTarget(), { open: false });
+  const globals = {
+    document: page,
+    location: new URL("https://example.test/"),
+    IntersectionObserver: undefined,
+  };
+  installWidgetGlobals(t, globals);
+  const pendingRequests = [];
+  t.mock.method(globalThis, "fetch", (url, options) => {
+    return new Promise((resolve, reject) => {
+      const record = { url, signal: options?.signal, aborted: false, resolve };
+      options?.signal?.addEventListener("abort", () => {
+        record.aborted = true;
+        reject(new DOMException("Aborted", "AbortError"));
+      }, { once: true });
+      pendingRequests.push(record);
+    });
+  });
+
+  const makeCard = () => {
+    const card = onlineStats();
+    card.$el = { dataset: { showHotPages: "false" }, querySelector: () => dialog };
+    card.$refs = { rankingDialog: dialog };
+    return card;
+  };
+
+  // 1. 两个实例共用进行中请求：仅销毁 A 不会中断 B
+  const cardA = makeCard();
+  const cardB = makeCard();
+  const loadA = cardA.loadSummary();
+  const loadB = cardB.loadSummary();
+  assert.equal(pendingRequests.length, 1);
+  cardA.destroy();
+  assert.equal(pendingRequests[0].aborted, false, "仍有等待者 B 时不应取消共享请求");
+  pendingRequests[0].resolve({ ok: true, json: async () => ({ total: 5 }) });
+  await Promise.all([loadA, loadB]);
+  assert.equal(cardB.total, 5);
+  assert.equal(cardB.error, false);
+  cardB.destroy();
+
+  // 2. 唯一等待者 C 在请求进行中销毁触发取消；同 tick 挂载 D 发起全新请求并成功展示
+  t.mock.timers.tick(60_000);
+  const cardC = makeCard();
+  const loadC = cardC.loadSummary();
+  assert.equal(pendingRequests.length, 2);
+  cardC.destroy();
+  assert.equal(pendingRequests[1].aborted, true, "最后等待者销毁时应立即取消进行中请求");
+  const cardD = makeCard();
+  const loadD = cardD.loadSummary();
+  assert.equal(pendingRequests.length, 3, "同 tick 新页应发起全新请求而非复用已取消请求");
+  pendingRequests[2].resolve({ ok: true, json: async () => ({ total: 8 }) });
+  await Promise.all([loadC, loadD]);
+  assert.equal(cardD.total, 8);
+  assert.equal(cardD.error, false);
+  cardD.destroy();
 });
 
 test("SITE-PBT 18. ttl-cache 隐私模式 SecurityError/边界语义与 links createTaskSignal 超时判别", async () => {
@@ -2678,4 +2757,105 @@ test("SITE-PBT 22. 在线统计的布局选项、预览资源与服务端分发�
     assert.ok(existsSync(join("src/static/previews/online-stats", file)));
     assert.ok(widget.includes(`'${value}': 'modules/widgets/online-stats/layouts/${value}'`));
   }
+});
+
+test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，且商城橱窗/侧栏图片显式懒加载", () => {
+  const richContent = readText("templates/modules/rich-content.html");
+  assert.ok(richContent.includes("script|style|textarea|template|noscript"), "rich-content.html 必须跳过 noscript 块");
+  assert.equal(/T\(java\.util\.Arrays\)/.test(richContent), false, "rich-content.html 不得使用 Thymeleaf 3.1.7 ACL 禁止的 T(java.util.Arrays)");
+
+  const blockSplit = /(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=<\/(?:script|style|textarea|template|noscript)>)/is;
+  const protectedRe = /^<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*/is;
+  const lazyRe = /^<img(?=[\s/>])(?=(?:\s+(?!(?:loading|data-no-lazy)(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
+  const asyncRe = /^<img(?=(?:\s+[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*?\s+loading\s*=\s*(?:"lazy"|'lazy'|lazy)(?:[\s/>]|$))(?=(?:\s+(?!decoding(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
+  const transform = (rawHtml, skipLead = 1) => {
+    const blocks = rawHtml.split(blockSplit);
+    const out = [];
+    for (let i = 0; i < blocks.length; i += 1) {
+      const block = blocks[i];
+      if (!block || protectedRe.test(block) || !/<img/i.test(block)) {
+        out.push(block);
+        continue;
+      }
+      const priorText = blocks
+        .slice(0, i)
+        .join("")
+        .replace(/<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*?<\/(?:script|style|textarea|template|noscript)\s*>/gis, "");
+      const priorImgs = priorText.split(/(?=<img[\s/>])/i).length - 1;
+      const blockSkip = Math.max(0, skipLead - priorImgs);
+      const chunks = block.split(/(?=<img[\s/>])/i);
+      out.push(
+        chunks
+          .map((chunk, idx) =>
+            idx <= blockSkip
+              ? chunk
+              : chunk
+                  .replace(lazyRe, '<img loading="lazy"')
+                  .replace(asyncRe, '<img decoding="async"'),
+          )
+          .join(""),
+      );
+    }
+    return out.join("");
+  };
+  const rendered = transform(
+    '<noscript><img src="/fallback.png" alt="fb"></noscript><p><img src="/hero.png" alt="hero"></p><p><img\n  class="second"\n  src="/second.png"></p>',
+    1,
+  );
+  assert.ok(rendered.includes('<noscript><img src="/fallback.png" alt="fb"></noscript>'), "noscript 内 img 不应被改写");
+  assert.ok(rendered.includes('<img src="/hero.png" alt="hero">'), "noscript 后的首张正文图应保持 eager");
+  assert.match(rendered, /<img\s+decoding="async"\s+loading="lazy"[\s\S]*src="\/second\.png"/, "后续跨行 img 应注入 loading=lazy 与 decoding=async");
+
+  for (const file of ["templates/shop/modules/recommendations.html", "templates/modules/widgets/shop-card.html"]) {
+    const html = readText(file);
+    const imgTags = [...html.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+    assert.ok(imgTags.length > 0, `${file} 应包含 img 标签`);
+    for (const tag of imgTags) {
+      assert.ok(tag.includes('loading="lazy"'), `${file} 图片应显式声明 loading="lazy": ${tag}`);
+    }
+  }
+
+  for (const [file, minCount] of [
+    ["templates/modules/moments/content.html", 1],
+    ["templates/modules/moments/detail.html", 1],
+    ["templates/modules/author/content.html", 1],
+    ["templates/modules/widgets/tabs_group.html", 2],
+    ["templates/modules/index/header/moments.html", 1],
+    ["templates/maintenance.html", 1],
+  ]) {
+    const html = readText(file);
+    const renderCalls = (html.match(/modules\/rich-content :: render\(/g) || []).length;
+    const markers = (html.match(/data-sky-lazy-content/g) || []).length;
+    assert.ok(renderCalls >= minCount, `${file} 应至少 ${minCount} 处调用 modules/rich-content :: render(...)`);
+    assert.ok(markers >= minCount, `${file} 应至少 ${minCount} 处携带 data-sky-lazy-content`);
+    assert.equal(html.includes('th:utext="${content.html}"'), false, `${file} 不应保留裸 th:utext="\${content.html}"`);
+    assert.equal(html.includes('th:utext="${#strings.defaultString(description'), false, `${file} 维护页描述不应绕过 rich-content`);
+  }
+
+  const articleScript = readText("src/static/js/article-content.js");
+  assert.match(
+    articleScript,
+    /export function prepareContentLazyImages[\s\S]*?'#article-content, \.sky-rich-content, \[data-sky-lazy-content\]'/,
+    "prepareContentLazyImages 应覆盖 [data-sky-lazy-content]",
+  );
+  assert.match(
+    articleScript,
+    /const richContainers = Array\.from\(document\.querySelectorAll\('#article-content, \.sky-rich-content'\)\);/,
+    "mountArticleContent 的 richContainers 不应误包含 [data-sky-lazy-content]",
+  );
+
+  const momentContent = readText("templates/modules/moments/content.html");
+  assert.match(
+    momentContent,
+    /th:if="\$\{hasCurrentAvatar\}"[\s\S]*?loading="lazy" decoding="async"/,
+    "瞬间发布弹窗当前用户头像应显式声明 loading=\"lazy\" decoding=\"async\"",
+  );
+  const docContent = readText("templates/modules/doc-content.html");
+  assert.match(
+    docContent,
+    /th:if="\$\{contributor\?\.avatar\}"[\s\S]*?loading="lazy" decoding="async"/,
+    "文档贡献者头像应显式声明 loading=\"lazy\" decoding=\"async\"",
+  );
+  const aboutScript = readText("src/pages/about/about.js");
+  assert.match(aboutScript, /image\.loading = 'lazy';/, "关于页位置静态地图应显式设置 image.loading = 'lazy'");
 });

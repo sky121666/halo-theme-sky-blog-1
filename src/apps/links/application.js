@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginLinks surface=rest-api,application-form contract=2.3.0 */
 // PluginLinks 2.3 public application API. Guest requests deliberately omit cookies.
 export const LINK_APPLICATION_API = "/apis/api.link.halo.run/v1alpha1/link-applications";
 

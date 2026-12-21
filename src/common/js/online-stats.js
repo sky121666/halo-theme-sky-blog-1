@@ -1,3 +1,4 @@
+/* @halo-contract plugin=online surface=rest-api contract=1.0.5 */
 import { fetchWithTimeout } from "./http.js";
 
 const API = "/apis/online-user.zyx2012.cn/v1alpha1/stats";
@@ -89,37 +90,79 @@ function snapshot(entry) {
   };
 }
 
-function readStats(path, validate) {
+function readStats(path, validate, signal) {
   let entry = requests.get(path);
   if (!entry) {
-    entry = { data: null, fetchedAt: 0, refreshAt: 0, pending: null, failures: 0, failed: false };
+    entry = { data: null, fetchedAt: 0, refreshAt: 0, pending: null, flight: null, failures: 0, failed: false };
     requests.set(path, entry);
+  }
+  if (signal?.aborted) {
+    const current = snapshot(entry);
+    return { current, result: Promise.resolve(current) };
   }
   const startedAt = Date.now();
   if (!entry.pending && startedAt >= entry.refreshAt) {
+    const flight = {
+      controller: typeof AbortController === "function" ? new AbortController() : null,
+      waiters: new Set(),
+    };
+    entry.flight = flight;
     entry.pending = (async () => {
       let retryResponse = null;
       try {
-        retryResponse = await fetchWithTimeout(path, {}, 8000);
+        retryResponse = await fetchWithTimeout(path, { signal: flight.controller?.signal }, 8000);
         if (!retryResponse.ok) throw new Error(`Online stats request failed: ${retryResponse.status}`);
         const data = validate(await retryResponse.json());
         if (data === null) throw new TypeError("Unexpected online stats payload");
+        if (flight.controller?.signal.aborted || entry.flight !== flight) return;
         entry.data = data;
         entry.fetchedAt = Date.now();
         entry.failed = false;
         entry.failures = 0;
         entry.refreshAt = startedAt + refreshInterval;
       } catch {
+        if (flight.controller?.signal.aborted || entry.flight !== flight) return;
         entry.failed = true;
         entry.refreshAt = refreshAfter(retryResponse, ++entry.failures);
       }
     })().finally(() => {
-      entry.pending = null;
+      if (entry.flight === flight) {
+        entry.pending = null;
+        entry.flight = null;
+      }
     });
   }
 
+  const activeFlight = entry.flight;
+  const activePending = entry.pending;
+  let detachAbort = null;
+  if (activePending && activeFlight && signal) {
+    const token = Symbol("online-stats-waiter");
+    activeFlight.waiters.add(token);
+    const onAbort = () => {
+      activeFlight.waiters.delete(token);
+      if (activeFlight.waiters.size === 0) {
+        if (entry.flight === activeFlight) {
+          entry.pending = null;
+          entry.flight = null;
+        }
+        activeFlight.controller?.abort();
+      }
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    detachAbort = () => {
+      activeFlight.waiters.delete(token);
+      signal.removeEventListener("abort", onAbort);
+    };
+  }
+
   const current = snapshot(entry);
-  const result = entry.pending ? entry.pending.then(() => snapshot(entry)) : Promise.resolve(current);
+  const result = activePending
+    ? activePending.then(() => {
+        detachAbort?.();
+        return snapshot(entry);
+      })
+    : Promise.resolve(current);
   return { current, result };
 }
 
@@ -157,6 +200,8 @@ export function onlineStats() {
   let lastRanking;
   let stopPolling;
   let canRefresh = () => true;
+  const requestController = typeof AbortController === "function" ? new AbortController() : null;
+  const requestSignal = requestController?.signal;
   return {
     loading: true,
     error: false,
@@ -277,6 +322,7 @@ export function onlineStats() {
 
     destroy() {
       this._destroyed = true;
+      requestController?.abort();
       stopPolling?.();
       this.closeRanking();
     },
@@ -290,7 +336,7 @@ export function onlineStats() {
 
     async loadSummary() {
       const wasMasked = this.detailMasked;
-      const request = readStats(`${API}/summary`, validateSummary);
+      const request = readStats(`${API}/summary`, validateSummary, requestSignal);
       this.applySummary(request.current);
       if (request.current.pending) this.applySummary(await request.result);
       if (wasMasked && !this.detailMasked && this.showHotPages && canRefresh()) await this.loadHotPages();
@@ -320,7 +366,7 @@ export function onlineStats() {
     },
 
     async loadHotPages() {
-      const request = readStats(API, validateHotPages);
+      const request = readStats(API, validateHotPages, requestSignal);
       this.applyHotPages(request.current);
       if (request.current.pending) this.applyHotPages(await request.result);
     },
