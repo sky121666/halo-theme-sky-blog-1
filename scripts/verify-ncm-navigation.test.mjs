@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { rememberDocumentPluginScript } from "../src/common/js/plugin-assets.js";
 import { mountPluginPage, preparePluginPage } from "../src/common/js/plugin-page.js";
 
 function prepare(attributes, file = "card.js") {
@@ -35,25 +36,41 @@ function sourceScript(source, { src, parent } = {}) {
   };
 }
 
-test("Swup preserves the two generations of music card attributes and player options", (t) => {
-  t.after(() => { delete globalThis.location; delete globalThis.window; });
+test("Swup accepts plugin-ncm 1.0.7 assets without reloading and rejects old scripts", (t) => {
+  t.after(() => {
+    delete globalThis.location;
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.MutationObserver;
+  });
   let reloads = 0;
   globalThis.location = new URL("https://theme.example/");
-  globalThis.window = { location: { reload() { reloads++; } }, __haloMusicCard: true };
+  globalThis.location.reload = () => { reloads++; };
+  globalThis.window = { location: globalThis.location, __haloMusicCard: true };
+  globalThis.document = { body: {}, documentElement: { dataset: {} }, querySelectorAll: () => [] };
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+  const content = { querySelector: () => ({}), querySelectorAll: () => [] };
   const current = { "data-music-card-api": "/music/v1/cards/", "data-legacy-card-api": "/music/card/" };
   const currentWithPageFlag = { ...current, "data-music-page-enabled": "false" };
   const currentWithPageEnabled = { ...current, "data-music-page-enabled": "true" };
   const legacy = { "data-ncm-card-js": "", "data-endpoint": "/music/card/" };
-  for (const attrs of [current, currentWithPageFlag, currentWithPageEnabled, legacy]) {
+  for (const attrs of [current, currentWithPageFlag, currentWithPageEnabled]) {
     const settings = prepare(attrs);
     assert.deepEqual(settings.assets[0].attributes, attrs);
-    mountPluginPage({ querySelector: () => ({}) }, settings, {}, false);
+    rememberDocumentPluginScript(settings.assets[0].url);
+    const dispose = mountPluginPage(content, settings, new AbortController().signal, false);
+    dispose?.();
   }
-  assert.equal(reloads, 4);
+  assert.equal(reloads, 0);
+  assert.equal(prepare(legacy).assets.length, 0);
   assert.deepEqual(prepare({ ...current, "data-music-page-enabled": "invalid" }).assets[0].attributes, current);
   assert.equal(prepare({ ...current, "data-legacy-card-api": "/wrong/" }).assets.length, 0);
   assert.equal(prepare({ ...legacy, "data-endpoint": "/wrong/" }).assets.length, 0);
   const player = { "data-ncm-mini-player": "true", "data-resume": "true", "data-brand-title": "Music" };
+  assert.equal(prepare(player, "mini-player/player.js").assets.length, 0);
   assert.deepEqual(prepare(player, "mini-player/index.js").assets[0].attributes, player);
 });
 

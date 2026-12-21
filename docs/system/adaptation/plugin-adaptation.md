@@ -1,6 +1,6 @@
 # 插件适配状态
 
-记录主题与 Halo 插件的契约基线与验收命令。当前运行态按 Halo Pro `2.28.1` 和当前已安装插件版本审查。Halo `2.28.0` 仍是主题与相关插件的最低支持版本。本轮只给出最新版运行结论，不包含旧版降级兼容结论。历史 2.2.x / 早期运行态原始 JSON 与阶段报告归档于 `v3.0.6` 及更早 Git 标签。
+唯一支持基线为 Halo Pro `2.28.1` 与下表插件契约版本，不兼容旧版。历史 2.2.x / 早期运行态原始 JSON 与阶段报告归档于 `v3.0.6` 及更早 Git 标签。
 
 ## 适配原则
 
@@ -22,8 +22,8 @@
 | `restricted-reading 1.9.4`  | 暗色同步和离页清理覆盖 answer、mp、pay、base、loading、toast 宿主                                                                                          | 已实现，真实 separator 与匿名口令解锁通过     |
 | `ai-assistant 3.1.0`        | 仅保留摘要宿主与资源加载静态适配（未实现 RAG 路径离页清理）                                                                                                | 插件已移出本轮范围（Halo 2.28.1 启动失败） |
 | `PluginCommentWidget 3.6.0` | 桥接 `--halo-cw-mark-bg-color` 高亮背景变量，保留 `comment-page` 分页参数并在带参时立即挂载评论宿主                                                        | 已实现，契约升级至 `3.6.0`                    |
-| `plugin-ncm 1.0.7`          | Swup 切页保留 `card.js` 的 `data-music-page-enabled` 降级属性（关闭独立 `/music` 页时不产生 404 链接）                                                     | 已实现，基线 `1.0.6`，`1.0.7` 实测通过       |
-| Halo `2.28.1`               | 注册页兼容原生 `agreementPages` 勾选框、安全外链与校验提示（#48）；跨版本安全适配 `site.darkLogo`；长图文 SSR + Swup 非首屏图片原生懒加载与灯箱协同（#47） | 已实现，构建与核心兼容测试通过                |
+| `plugin-ncm 1.0.7`          | Swup 切页保留 `card.js` 的 `data-music-page-enabled` 降级属性（关闭独立 `/music` 页时不产生 404 链接）                                                     | 已实现，`1.0.7` 实测通过       |
+| Halo `2.28.1`               | 注册页兼容原生 `agreementPages` 勾选框、安全外链与校验提示（#48）；直接读取 `site.darkLogo`；长图文 SSR + Swup 非首屏图片原生懒加载与灯箱协同（#47） | 已实现，构建与核心兼容测试通过                |
 | `ai-page-builder 1.3.0`     | `templates/layout.html` 保留 `layout :: html(head, content)` 签名并对 `plugin:ai-page-builder:ai-page-builder` 放开通栏宽度限制                            | 未安装静态预留，不计入 33 项已装主题契约与 47 项站点库存 |
 
 其余版本增量经核对属于前台契约未变化、插件内部修复或后台能力。主题不重复实现插件自身逻辑，也不修改官方插件 JAR。
@@ -36,20 +36,20 @@
 
 | 插件                      | 适配面                                                                                             | 契约版本 | 实测版本 | 状态                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------- | -------- | -------- | ---------------------------------------------------------- |
-| `Halo 商城版`             | 目录、详情、购物车、结算、收银台、订单与首页 Bento / 侧栏小卡                                      | `2.28.0` | -        | `confirmed`，2.28.1 模板/边界已复验，历史 2.27.4 完整建单，游客下单和第三方支付回调待验 |
-| `PluginLinks`             | 五套目录布局、RSS 动态、访客申请、留言与状态                                                       | `2.3.0`  | `2.6.0`  | `compatible-tested`，2.28.1 公开接口复验                   |
-| `PluginPhotos`            | 图库瀑布流、无限滚动、详情与 GLightbox                                                             | `2.1.1`  | `2.1.2`  | `compatible-tested`                                        |
-| `PluginMoments`           | 列表/详情、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验）                                            | `1.16.1` | `1.19.0` | `compatible-tested`                                        |
-| `plugin-docsme`           | 文档中心、目录、正文与 `DocTree` 评论主体                                                          | `1.7.0`  | `1.11.0` | `compatible-tested`，2.28.1 列表与详情复验                 |
-| `plugin-bilibili-bangumi` | 追番页与侧栏卡片                                                                                   | `1.4.0`  | `1.4.1`  | `compatible-tested`                                        |
-| `plugin-douban`           | 展馆/目录、筛选与历史恢复（兼容扁平/旧 DTO）                                                       | `1.2.6`  | `1.2.7`  | `compatible-tested`                                        |
+| `Halo 商城版`             | 目录、详情、购物车、结算、收银台、订单与首页 Bento / 侧栏小卡                                      | `2.28.1` | -        | `confirmed`，2.28.1 模板/边界已复验，历史 2.27.4 完整建单，游客下单和第三方支付回调待验 |
+| `PluginLinks`             | 五套目录布局、RSS 动态、访客申请、留言与状态                                                       | `2.6.0`  | `2.6.0`  | `compatible-tested`，2.28.1 公开接口复验                   |
+| `PluginPhotos`            | 图库瀑布流、无限滚动、详情与 GLightbox                                                             | `2.1.2`  | `2.1.2`  | `compatible-tested`                                        |
+| `PluginMoments`           | 列表/详情、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验）                                            | `1.19.0` | `1.19.0` | `compatible-tested`                                        |
+| `plugin-docsme`           | 文档中心、目录、正文与 `DocTree` 评论主体                                                          | `1.11.0`  | `1.11.0` | `compatible-tested`，2.28.1 列表与详情复验                 |
+| `plugin-bilibili-bangumi` | 追番页与侧栏卡片                                                                                   | `1.4.1`  | `1.4.1`  | `compatible-tested`                                        |
+| `plugin-douban`           | 展馆/目录、筛选与历史恢复（扁平 DTO）                                                       | `1.2.7`  | `1.2.7`  | `compatible-tested`                                        |
 | `equipment`               | 官方分组/分页与双面 3D 卡片（无装备评论）                                                          | `1.1.1`  | -        | `confirmed`                                                |
 | `steam`                   | 游戏库、热力图、空封面与 `delisted` 状态                                                           | `1.0.0`  | -        | `inferred`                                                 |
-| `seo-tools`               | Head 单一所有权与 SSR 降级                                                                         | `1.10.1` | `1.12.0` | `compatible-tested`，2.28.1 Head 复验                      |
+| `seo-tools`               | Head 单一所有权与 SSR 降级                                                                         | `1.12.0` | `1.12.0` | `compatible-tested`，2.28.1 Head 复验                      |
 | `PluginFeed`              | RSS 自动发现与 `/feed.xml`                                                                         | `1.5.0`  | `1.5.0`  | `compatible-tested`                                        |
-| `PluginSearchWidget`      | 顶部导航搜索入口                                                                                   | `1.7.1`  | `1.8.0`  | `compatible-tested`                                        |
+| `PluginSearchWidget`      | 顶部导航搜索入口                                                                                   | `1.8.0`  | `1.8.0`  | `compatible-tested`                                        |
 | `PluginCommentWidget`     | `halo:comment` 宿主、3.6 配色变量（含 `--halo-cw-mark-bg-color`）、`comment-page` 分页同步与懒挂载 | `3.6.0`  | `3.6.0`  | `compatible-tested`                                        |
-| `shiki`                   | 代码高亮、simple/mac 变体、换行、明暗切换与切页归一化                                              | `1.3.1`  | `1.5.2`  | `compatible-tested`                                        |
+| `shiki`                   | 代码高亮、simple/mac 变体、换行、明暗切换与切页归一化                                              | `1.5.2`  | `1.5.2`  | `compatible-tested`                                        |
 | `PluginLightGallery`      | 文章、图库、瞬间、文档图片灯箱（GLightbox 接管）                                                   | `1.2.1`  | `1.2.1`  | `compatible-tested`                                        |
 | `auth-passkey`            | 登录页 Passkey 2.0 入口与认证选项接口（真实凭据未配置）                                                      | `2.0.0`  | -        | `confirmed`                                                |
 | `online`                  | 侧栏在线统计与离页取消                                                                             | `1.0.5`  | -        | `confirmed`                                                |
@@ -59,11 +59,11 @@
 | `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块与既有摘要读取（RAG 离页清理未实现）                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
 | `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.9.2`  | -        | `confirmed`                                                |
 | `plugin-katex`            | 正文/文档行内与块级公式、官方资源和切页重执行                                                      | `3.0.0`  | `3.0.0`  | `compatible-tested`                                        |
-| `lottery`                 | `<lottery-card>` 宿主布局                                                                          | `1.0.2`  | `1.1.0`  | `compatible-tested`，无效活动空态通过                       |
+| `lottery`                 | `<lottery-card>` 宿主布局                                                                          | `1.1.0`  | `1.1.0`  | `compatible-tested`，无效活动空态通过                       |
 | `restricted-reading`      | answer/mp/pay/base/loading/toast 弹层暗色与离页清理（匿名口令解锁已验）                                | `1.9.4`  | `1.9.4`  | `compatible-tested`                                        |
-| `dishes`                  | `/dishes` 独立 SPA（整页导航）                                                                     | `1.0.3`  | `1.0.5`  | `compatible-tested`                                        |
-| `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.3.0`  | `3.5.0`  | `compatible-tested`                                        |
-| `plugin-ncm`              | 新旧音乐卡片、播放器脚本、歌词胶囊、播放队列和 Swup 交接                                      | `1.0.6`  | `1.0.7`  | `compatible-tested`                                        |
+| `dishes`                  | `/dishes` 独立 SPA（整页导航）                                                                     | `1.0.5`  | `1.0.5`  | `compatible-tested`                                        |
+| `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.5.0`  | `3.5.0`  | `compatible-tested`                                        |
+| `plugin-ncm`              | 音乐卡片、播放器脚本、歌词胶囊、播放队列和 Swup 交接                                      | `1.0.7`  | `1.0.7`  | `compatible-tested`                                        |
 | `maintenance`             | 独立维护页模板                                                                                     | `1.1.0`  | -        | `confirmed`                                                |
 | `PluginLive2d`            | 全局看板娘层级、fixed 定位与移动端悬浮控件避让                                                     | `2.2.0`  | `2.2.0`  | `compatible-tested`                                        |
 | `PluginSitemap`           | `/sitemap.xml`、`/robots.txt` 与 SEO Head 入口                                                     | `1.3.0`  | -        | `confirmed`，静态契约已登记，运行态业务未验                |
@@ -71,11 +71,11 @@
 | `plugin-oauth2`           | OAuth2 回跳提示与认证网关外壳                                                                      | `1.7.2`  | -        | `confirmed`                                                |
 | `plugin-social-login`     | 社交登录提供方、remember-me 转发与认证网关外壳                                                     | `1.7.0`  | -        | `confirmed`                                                |
 
-## Halo 2.28 适配结论
+## Halo Pro 2.28.1 适配结论
 
 | 项目         | 结论                                                                                                                                                                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 核心版本     | 本地 Halo Pro `2.28.1` 已启动，主题页面与公开插件页面按当前运行态复验；已补齐 Halo `2.28.0` 注册协议勾选与校验（#48）及 `site.darkLogo` 跨版本安全探测                                                |
+| 核心版本     | 本地 Halo Pro `2.28.1` 已启动，主题页面与公开插件页面按当前运行态复验；支持注册协议校验（#48）、独立深色 Logo 与 ALTCHA 3.2.3                                                |
 | 主题设置数组 | `/console/theme/settings/components` 已确认 2.28 的 `拖拽图标 + button + 删除 button` 结构，主题增强已兼容数组项编辑、删除标记和焦点回收                                                              |
 | 主题侧改动   | 主题使用 SSR 模板、公开插件 API 与 Web Component 宿主，没有直接依赖 Halo Console 的 `VDropdown`、`VTooltip`、`VPageHeader` 等组件，本轮无需改官方插件包                                               |
 | Console UI   | `ui-plugin` 使用当前可用的 `@halo-dev/ui-plugin-bundler-kit 2.28.0`，构建输出使用 Halo 2.28 host snapshot。未发现还需迁移的 Console API。Halo 2.28 的 CSS layer、设计令牌和组件行为变化由插件自身负责 |
@@ -151,41 +151,15 @@
 
 ## 新版本标记规则
 
-项目插件技能要求把“接口基线”和“实际回归版本”分开记录。
+| 字段 | 更新规则 |
+| --- | --- |
+| `contractVersion` | 采用当前运行态版本，同步模板标记、版本门槛、页面检查与契约矩阵 |
+| `testedVersion` | 仅记录有实际回归证据的版本，历史记录保留原版本 |
+| `status` | 按源码核对和运行证据标记，禁用或未验业务单列 |
 
-| 字段              | 含义                   | 新版更新时的处理                                                                                                           |
-| ----------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `contractVersion` | 主题依赖的最低接口基线 | 只有插件接口、路由、Finder、Web Component 或公开变量变化时才更新                                                           |
-| `testedVersion`   | 已实际回归的插件版本   | 新版本完成冒烟和浏览器回归后更新                                                                                           |
-| `status`          | 契约完成度             | `compatible-tested` 表示当前 `testedVersion` 有运行证据，`confirmed` 表示只有源码契约证据，`inferred` 表示需要继续实机确认 |
+升级时先运行 `pnpm run verify:plugin-versions`，核对路由、资源、API、组件和切页行为，再运行 `pnpm run verify:plugins:deep` 并补充浏览器回归。页面门槛与契约一致，如 `PluginLinks>=2.6.0`、`PluginMoments>=1.19.0`。
 
-标准流程如下：
-
-1. 先运行 `pnpm run verify:plugin-versions`。
-2. 输出 `newer` 时，先核对新版路由、资源、API、Web Component 和切页生命周期。
-3. 跑 `pnpm run verify:plugins:deep`，必要时补真实浏览器回归。
-4. 通过后更新 [plugin-contracts.mjs](../../../scripts/plugin-contracts.mjs) 的 `testedVersion` 和 `status`。
-5. 接口基线发生变化时，再同步更新模板契约标记和 `contractVersion`。
-6. 最后同步 [verify-plugin-pages.mjs](../../../scripts/verify-plugin-pages.mjs)、运行审计和本文件。
-
-模板标记沿用以下格式：
-
-```html
-<!-- plugin-contract: PluginId; contract-version: X.Y.Z; tested-version: A.B.C; status: compatible-tested; source: docs/system/adaptation/plugin-adaptation.md -->
-```
-
-页面根元素也可以使用 `data-plugin-*-contract`。标记的是主题消费的接口契约，不是简单把插件安装版本写进每个页面。安装版本统一以 `testedVersion` 和版本巡检结果为准。
-
-### 是否每次升级都要改页面标记
-
-不需要把安装版本机械地写进所有页面。页面标记只回答“主题依赖哪个插件接口”，版本巡检和 `testedVersion` 才回答“当前安装版本是否已经实际回归”。
-
-- 只有接口、路由、Finder、Web Component 或公开 CSS 变量发生变化时，才提高 `contractVersion`，并同步受影响模板的契约标记。
-- 只有插件版本提高且完成当前版本回归时，才更新 `testedVersion` 和 `status`。
-- 仅后台功能新增，且没有主题前台入口时，只登记版本，不增加模板标记。
-- `PluginLinks>=2.2.1`、`PluginMoments>=1.16.1` 这类页面属性是单个能力的最低版本门槛，可以低于插件整体的 `contractVersion`。
-
-## 当前运行态审计
+## 运行态审计（历史证据）
 
 以下数字来自本轮 Halo 2.28.1 API 读取和页面复验。
 
@@ -242,8 +216,8 @@
 
 | 插件 / 能力                    | 关键约束                                                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `PluginLinks`                  | 列表/RSS 需 `>= 2.2.1`；访客申请需 `>= 2.3.0` 且开启 `linkApplicationEnabled`。旧 `plugin-friends` 已退役，改用 `/links?view=friends`。 |
-| `PluginMoments`                | 已删除作者可能为空，模板须降级；作者页调用前检查 `>= 1.16.1`。                                                                          |
+| `PluginLinks`                  | 列表、RSS 和访客申请需 `>= 2.6.0`，申请还需开启 `linkApplicationEnabled`。旧 `plugin-friends` 已退役，改用 `/links?view=friends`。 |
+| `PluginMoments`                | 已删除作者可能为空，模板须降级；作者页调用前检查 `>= 1.19.0`。                                                                          |
 | `plugin-docsme`                | 评论主体为 `doc.halo.run/DocTree/{docTree.name}`。                                                                                      |
 | `plugin-douban`                | 封面防盗链需在插件后台配置图片代理。                                                                                                    |
 | `auth-passkey`                 | 登录表单须保留 `.halo-form` 与插件认证片段。                                                                                            |

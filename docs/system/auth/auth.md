@@ -73,8 +73,8 @@
 
 | 场景         | 建议                                                   |
 | ------------ | ------------------------------------------------------ |
-| 注册协议（Halo 2.28） | 兼容原生 `agreementPages` 勾选框、安全外链校验与前后端提示；用户名/昵称提交前去首尾空白 |
-| 独立深色 Logo | 导航栏、认证页（default / split / centered）与作者卡回退跨版本支持 Halo `2.28.1+` `site.darkLogo`（`2.28.0` 自动回退 `site.logo`） |
+| 注册协议（Halo Pro 2.28.1） | 兼容原生 `agreementPages` 勾选框、安全外链校验与前后端提示；用户名/昵称提交前去首尾空白 |
+| 独立深色 Logo | 导航栏、认证页（default / split / centered）与作者卡使用 `site.darkLogo`，只配置一张时明暗共用 |
 | Passkey 2.0 | 保留满宽入口按钮；浏览器不支持 WebAuthn 时展示警告并禁用按钮 |
 | 未覆写内置认证页 | 为 OAuth2 选择、完善资料、切换用户、TOTP 补齐 Halo 变量与 `.alert-warning` / `.cancel-link` 样式 |
 | 登录按钮异常 | 检查认证插件是否启用，再切回“系统默认”确认是否主题相关 |

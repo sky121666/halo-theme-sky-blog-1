@@ -35,20 +35,16 @@ const pluginResources = [
   /^\/plugins\/PluginContactForm\/assets\/static\/contact-form-display\.iife\.js$/,
   /^\/contact-form\/embed\.js$/,
 ];
-/* @halo-contract plugin=shiki surface=code-dom,script-injection contract=1.3.1 */
+/* @halo-contract plugin=shiki surface=code-dom,script-injection contract=1.5.2 */
 /* @halo-contract plugin=PluginLightGallery surface=dom-selector,script-injection contract=1.2.1 */
 /* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.1.2 */
 /* @halo-contract plugin=ai-assistant surface=custom:summary,custom:rag,custom:lifecycle contract=3.1.0 */
 /* @halo-contract plugin=editor-hyperlink-card surface=script-injection contract=1.9.2 */
 /* @halo-contract plugin=restricted-reading surface=custom:answer-dialog contract=1.9.4 */
-/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.6 */
+/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.7 */
 const ncmAssets = "/plugins/plugin-ncm/assets/static/";
 const ncmScriptAttributes = new Map([
   [ncmAssets + "mini-player/appearance.js", ["data-ncm-appearance-source"]],
-  [ncmAssets + "mini-player/player.js", [
-    "data-ncm-mini-player", "data-ncm-resume", "data-ncm-autoplay-on-entry", "data-ncm-floating",
-    "data-ncm-position-wide", "data-ncm-position-compact",
-  ]],
   [ncmAssets + "mini-player/index.js", [
     "data-ncm-mini-player", "data-ncm-resume", "data-ncm-autoplay-on-entry", "data-ncm-floating",
     "data-ncm-position-wide", "data-ncm-position-compact", "data-position", "data-position-compact",
@@ -58,15 +54,12 @@ const ncmScriptAttributes = new Map([
 
 function ncmAttributesFor(script, pathname) {
   if (pathname !== ncmAssets + "card.js") return ncmScriptAttributes.get(pathname);
-  if (script.hasAttribute("data-music-card-api") || script.hasAttribute("data-legacy-card-api")) {
-    if (script.getAttribute("data-music-card-api") !== "/music/v1/cards/" ||
-        script.getAttribute("data-legacy-card-api") !== "/music/card/") return;
-    const attrs = ["data-music-card-api", "data-legacy-card-api"];
-    const pageEnabled = script.getAttribute("data-music-page-enabled");
-    if (pageEnabled === "true" || pageEnabled === "false") attrs.push("data-music-page-enabled");
-    return attrs;
-  }
-  if (script.getAttribute("data-endpoint") === "/music/card/") return ["data-ncm-card-js", "data-endpoint"];
+  if (script.getAttribute("data-music-card-api") !== "/music/v1/cards/" ||
+      script.getAttribute("data-legacy-card-api") !== "/music/card/") return;
+  const attrs = ["data-music-card-api", "data-legacy-card-api"];
+  const pageEnabled = script.getAttribute("data-music-page-enabled");
+  if (pageEnabled === "true" || pageEnabled === "false") attrs.push("data-music-page-enabled");
+  return attrs;
 }
 
 function sameOriginUrl(value) {
@@ -220,13 +213,6 @@ export function mountPluginPage(content, settings, signal, initial) {
       if (!signal.aborted) skyDebug.warn("plugin", label, error);
     });
   };
-  // The released card script scans the document once. Newer builds rescan on swup:page:view.
-  if (!initial && window.__haloMusicCard === true &&
-      settings.assets.some(asset => new URL(asset.url).pathname === ncmAssets + "card.js") &&
-      content.querySelector("[data-music-card], [data-ncm-card]")) {
-    window.location.reload();
-    return;
-  }
   if (initial) {
     for (const asset of settings.assets) rememberDocumentPluginScript(asset.url);
   } else {

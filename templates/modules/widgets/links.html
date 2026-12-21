@@ -1,12 +1,12 @@
 <th:block th:fragment="links(context)">
-  <!--/* 兼容基线：PluginLinks v2.2.1；首页模块使用 groupBy()，并对主题分组筛选后的真实空集显示空态。 */-->
+  <!--/* 兼容基线：PluginLinks v2.6.0；首页模块使用 groupBy()，并对主题分组筛选后的真实空集显示空态。 */-->
   <th:block
     th:with="linksSettings = ${theme.config.pages.index.links_settings},
              rawSubtitle = ${linksSettings?.links_subtitle != null ? #strings.trim(#strings.toString(linksSettings.links_subtitle)) : ''},
              showSubtitle = ${!#strings.isEmpty(rawSubtitle) and rawSubtitle != 'Friends & Partners'}"
   >
     <section
-      th:if="${linksSettings != null and linksSettings.enable_links == true and pluginFinder.available('PluginLinks', '>=2.2.1')}"
+      th:if="${linksSettings != null and linksSettings.enable_links == true and pluginFinder.available('PluginLinks', '>=2.6.0')}"
       th:classappend="${context == 'wide'} ? 'mt-10 lg:mt-16'"
       data-glow-owner="home" data-glow-component="home-links" class="sky-glow-card card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-6 shadow-lg backdrop-blur-xl sm:p-8 lg:mb-0"
     >

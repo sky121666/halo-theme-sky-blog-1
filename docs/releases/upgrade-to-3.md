@@ -1,6 +1,6 @@
 # 3.x 升级与迁移
 
-从 2.2.x 升级前，确认 Halo 至少为 **2.28.0**，并核对已启用插件的版本要求。
+从 2.2.x 升级前，确认 Halo Pro 至少为 **2.28.1**，并核对已启用插件的版本要求。
 
 **推荐先备份，升级后重置主题设置，再按 3.x 重新配置。** 这是因为旧设置的分组、字段及部件行为变更较多。需要保留较多定制时，可选择性迁移，或使用本页的 [AI 迁移提示词](#ai-迁移提示词) 交给 AI 执行。
 
@@ -48,7 +48,7 @@ node scripts/migrate-theme-settings.mjs theme-config.before.json > theme-config.
 3. 使用已授权的 Halo 后台或管理工具，将可迁移项直接保存到该站点的 Sky Blog Theme 设置。仅更新本次迁移涉及的设置，保留新版中无关配置。跳过已移除的播放器、加载屏等字段。缺少写入能力时，交付待导入的配置或可直接填写的后台清单，并标明尚未应用。
 4. 保存后重新读取设置，报告已迁移、需人工处理的项目以及回滚备份位置。
 
-升级与迁移指南：https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.11/docs/releases/upgrade-to-3.md
+升级与迁移指南：https://github.com/sky121666/halo-theme-sky-blog-1/blob/v3.0.12/docs/releases/upgrade-to-3.md
 ```
 
 ## 3. 手动处理破坏性变更

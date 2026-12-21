@@ -2,7 +2,7 @@
 <html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
   th:with="momentOwner=${param.owner != null and !#lists.isEmpty(param.owner) ? #strings.trim(param.owner[0]) : ''},
            momentTag=${param.tag != null and !#lists.isEmpty(param.tag) ? param.tag[0] : null},
-           byOwner=${moments != null and !#strings.isEmpty(momentOwner) and pluginFinder.available('PluginMoments', '>=1.16.1')},
+           byOwner=${moments != null and !#strings.isEmpty(momentOwner) and pluginFinder.available('PluginMoments', '>=1.19.0')},
            momentPage=${byOwner ? momentFinder.list({page: moments.page, size: moments.size, owner: momentOwner, tagName: momentTag}) : moments}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
   <!--/* ========================================== */-->

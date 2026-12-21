@@ -65,8 +65,8 @@ function evaluateAttribute(value, variables) {
   return value;
 }
 
-function altchaSources(version) {
-  const variables = { site: { version } };
+function altchaSources() {
+  const variables = { site: { version: "2.28.1" } };
   return [...common.matchAll(/<script\b((?:[^"'>]|"[^"]*"|'[^']*')*)>/g)]
     .map((match) => match[1])
     .filter((tag) => tag.includes("altcha"))
@@ -123,7 +123,7 @@ function passwordControl({ illustration = false, error = false } = {}) {
     },
   });
 
-  // Halo v2.27.1 application/src/main/resources/static/js/main.js owns this behavior.
+  // Halo v2.28.1 application/src/main/resources/static/js/main.js owns this behavior.
   document.addEventListener("DOMContentLoaded", () => {
     button.addEventListener("click", () => {
       if (input.type === "password") {
@@ -281,23 +281,15 @@ test("核心认证脚本使用 Halo 版本更新缓存键", () => {
   assert.doesNotMatch(common, /\ssrc="\/js\/main\.js"/);
 });
 
-test("Halo 2.27 使用随核心提供的新 ALTCHA 组件，工具脚本随升级刷新", () => {
-  for (const version of ["2.27.0", "2.27.1"]) {
-    assert.deepEqual(altchaSources(version), [
-      "/webjars/altcha/3.2.3/dist/main/altcha.i18n.min.js",
-      `/js/altcha-utils.js?v=${version}`,
-    ]);
-  }
-});
-
-test("Halo 2.26 保留官方旧 ALTCHA 组件与计算库，不加载新版资源", () => {
-  for (const version of ["2.26.0", "2.26.1"]) {
-    assert.deepEqual(altchaSources(version), [
-      "/webjars/altcha/2.3.0/dist/altcha.i18n.js",
-      `/js/altcha-lib.iife.js?v=${version}`,
-      `/js/altcha-utils.js?v=${version}`,
-    ]);
-  }
+test("Halo 2.28.1 仅加载 ALTCHA 3.2.3 与核心工具脚本，浮层样式使用新版选择器", () => {
+  assert.doesNotMatch(common, /2\.3\.0|altcha-lib\.iife\.js/);
+  assert.deepEqual(altchaSources(), [
+    "/webjars/altcha/3.2.3/dist/main/altcha.i18n.min.js",
+    "/js/altcha-utils.js?v=2.28.1",
+  ]);
+  assert.match(authCommonCss, /\[data-display="floating"\]/);
+  assert.match(authCommonCss, /\.altcha-floating-arrow/);
+  assert.doesNotMatch(authCommonCss, /\.altcha-anchor-arrow/);
 });
 
 test("OAuth 失败重定向即使参数为空也显示可重试的中文提示", () => {
@@ -343,7 +335,7 @@ test("未配置社交登录提供方时可以初始化", () => {
   assert.equal(socialLogin(true, 0).forms.length, 0);
 });
 
-test("核心登录错误都有可见提示，包括 OAuth 过期和 Halo 2.27 身份切换失败", () => {
+test("核心登录错误都有可见提示，包括 OAuth 过期和 Halo 2.28.1 身份切换失败", () => {
   for (const error of [
     "invalid-credential",
     "rate-limit-exceeded",
@@ -432,12 +424,15 @@ test("注册页兼容 Halo 2.28 注册协议、安全外链、校验提示与字
   assert.equal(displayNameInput.value, "Alice Wang");
 });
 
-test("站点与网关 Logo 在 Halo 2.28.0 下短路保护，在 2.28.1 下支持独立深色 Logo", () => {
+test("Halo 2.28.1 直接读取深色 Logo，未配置浅色 Logo 时回退到深色图", () => {
   assert.ok(logo.includes('th:fragment="system-image('), "modules/logo.html 应提供统一的 system-image 片段");
-  assert.ok(
-    logo.includes("#strings.contains(site.toString(), 'darkLogo=')"),
-    "modules/logo.html 必须先检查 darkLogo 字段是否存在，避免 Halo 2.28.0 报 EL1008E",
-  );
+  const nav = readTemplate("modules/nav.html");
+  for (const template of [logo, nav]) {
+    assert.doesNotMatch(template, /site\.toString\(\)/);
+    assert.match(template, /site\?\.darkLogo/);
+  }
+  assert.match(logo, /lightSrc=.*!#strings\.isEmpty\(site\?\.logo\)\s*\?\s*site\.logo\s*:\s*site\?\.darkLogo/);
+  assert.match(nav, /hasGuestLogo\s*=.*!#strings\.isEmpty\(site\?\.logo\) or !#strings\.isEmpty\(site\?\.darkLogo\)/);
   assert.ok(logo.includes("sky-logo-light") && logo.includes("sky-logo-dark"), "modules/logo.html 应输出明暗双 Logo");
   for (const [name, template] of [
     ["gateway_fragments/common.html", common],
@@ -446,10 +441,10 @@ test("站点与网关 Logo 在 Halo 2.28.0 下短路保护，在 2.28.1 下支�
   ]) {
     assert.ok(
       template.includes("modules/logo :: system-image("),
-      `${name} 应复用 modules/logo :: system-image，避免重复拷贝 darkLogo 探测逻辑`,
+      `${name} 应复用 modules/logo :: system-image，统一处理深色 Logo`,
     );
     assert.ok(
-      !template.includes("#strings.contains(site.toString(), 'darkLogo=')"),
+      !template.includes("site.toString()"),
       `${name} 不应内联复制 darkLogo 探测逻辑`,
     );
     assert.ok(!template.includes('th:src="${site.logo}"'), `${name} 不应绕过 system-image 直接输出 site.logo`);
@@ -483,7 +478,7 @@ test("认证方式入口保留 Passkey 2.0 选择器和 Halo 预览链接", () =
   const providers = common.slice(common.indexOf('th:fragment="formAuthProviders"'));
   assert.match(providers, /class="auth-provider-grid pill-items"/);
   assert.ok(providers.includes('th:href="@{/login(method=${provider.metadata.name})}"'));
-  assert.match(login, /delegatedPasskey=.*pluginFinder\.available\('auth-passkey', '2\.0\.0'\)/);
+  assert.match(login, /delegatedPasskey=.*pluginFinder\.available\('auth-passkey', '>=2\.0\.0'\)/);
   assert.match(login, /class="pill-items auth-passkey-action pt-2" th:if="\$\{delegatedPasskey\}"/);
   assert.match(login, /class="premium-btn auth-passkey-trigger"/);
   assert.match(login, /typeof window\.PublicKeyCredential !== "undefined"/);
@@ -494,12 +489,10 @@ test("认证方式入口保留 Passkey 2.0 选择器和 Halo 预览链接", () =
   assert.match(authCommonCss, /a\.auth-passkey-trigger\[aria-disabled="true"\]\s*\{/);
 });
 
-test("设置数组删除按钮避免 aria-disabled 自锁并兼容 Halo 2.27 svg[disabled=false]", () => {
-  assert.doesNotMatch(settingsArraysScript, /remove\.getAttribute\("aria-disabled"\)\s*===\s*"true"/);
-  assert.doesNotMatch(settingsArraysScript, /remove\.hasAttribute\("disabled"\)/);
-  assert.match(settingsArraysScript, /remove\.localName\s*===\s*"button"/);
-  assert.match(settingsArraysScript, /remove\.getAttribute\("disabled"\)\s*===\s*"true"/);
-  assert.match(settingsArraysScript, /if \(!isNativeButton\) remove\.setAttribute\("role", "button"\);/);
+test("Halo 2.28.1 设置数组使用原生删除按钮和禁用状态", () => {
+  assert.match(settingsArraysScript, /\.drag-handle\s*\+\s*button/);
+  assert.match(settingsArraysScript, /remove\.disabled\s*===\s*true/);
+  assert.doesNotMatch(settingsArraysScript, /addEventListener\(["']keydown["']/);
 });
 
 test("Vote 全局宿主在 Swup 离页时关闭并移除，且仅监听 body 直接子节点", () => {

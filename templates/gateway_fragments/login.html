@@ -2,12 +2,12 @@
 <!--/* ========================================== */-->
 <!--/*    Gateway Fragments - Login              */-->
 <!--/*    登录表单片段 (Premium Style)            */-->
-<!--/*    Passkey：保留 1.x 表单嵌入与 .halo-form、#remember-me、公共 submit；兼容 2.0 原页认证入口。 */-->
+<!--/*    Passkey 2.0 通过原页认证入口登录。 */-->
 <!--/* ========================================== */-->
 
 <!--/* 登录表单 */-->
 <div th:fragment="form" class="space-y-5"
-    th:with="delegatedPasskey=${authProvider.metadata.name == 'passkey' and pluginFinder.available('auth-passkey', '2.0.0')}">
+    th:with="delegatedPasskey=${authProvider.metadata.name == 'passkey' and pluginFinder.available('auth-passkey', '>=2.0.0')}">
     <!--/* 错误提示 */-->
     <div class="p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3"
         role="alert" th:if="${param.error.size() > 0}" th:with="error = ${param.error[0]}">

@@ -1,4 +1,4 @@
-<!--/* 契约基线：PluginMoments 1.16.1；当前验收版本：1.19.0。首页只读取需要展示的 3 条。 */-->
+<!--/* 契约基线：PluginMoments 1.19.0。首页只读取需要展示的 3 条。 */-->
 
 <!--/* 瞬间模块 - 统一布局方案 */-->
 <div
@@ -28,7 +28,7 @@
       <div class="moment-glow-container" x-ref="momentGlow" aria-hidden="true"></div>
 
       <!--/* 未安装插件时的简单提醒 */-->
-      <th:block th:unless="${pluginFinder.available('PluginMoments', '>=1.16.1')}">
+      <th:block th:unless="${pluginFinder.available('PluginMoments', '>=1.19.0')}">
         <div class="moment-card-content p-5 text-center">
           <p class="mb-4 text-white/80">需要安装瞬间插件来展示动态内容</p>
           <a
@@ -44,7 +44,7 @@
       </th:block>
 
       <!--/* 已安装插件时显示完整功能 */-->
-      <th:block th:if="${pluginFinder.available('PluginMoments', '>=1.16.1')}">
+      <th:block th:if="${pluginFinder.available('PluginMoments', '>=1.19.0')}">
         <div class="moment-card-content p-5">
           <!--/* 标题栏 */-->
           <div class="mb-4 flex items-center justify-between md:mb-6">

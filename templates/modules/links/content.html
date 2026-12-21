@@ -7,7 +7,7 @@
              applyCfg=${rootCfg?.apply_settings},
              applyEnabled=${applyCfg?.enable == true},
              canUseComments = ${cfg?.enable_comment != false and haloCommentEnabled},
-             hasLatestLinks=${pluginFinder.available('PluginLinks', '>=2.2.1')},
+             hasLatestLinks=${pluginFinder.available('PluginLinks', '>=2.6.0')},
              showLinkFeeds=${hasLatestLinks and displayCfg?.show_link_feeds != false}">
     <th:block th:replace="${content}" />
   </th:block>
@@ -39,7 +39,7 @@
            shouldPrefetchFeeds = ${hasFeedSources and currentView == 'friends' and (#strings.isEmpty(currentFeedScope) or currentFeedScope == 'all')},
            linkFeedPage = ${!shouldPrefetchFeeds ? null : (!#strings.isEmpty(currentFeedGroup) ? linkFeedFinder.list({limit: linkFeedLimit, groupName: currentFeedGroup}) : (!#strings.isEmpty(currentFeedLink) ? linkFeedFinder.list({limit: linkFeedLimit, linkName: currentFeedLink}) : linkFeedFinder.list({limit: linkFeedLimit})))},
            feedPrefetchKey = ${linkFeedPage == null ? '' : (!#strings.isEmpty(currentFeedGroup) ? 'public:group:' + currentFeedGroup : (!#strings.isEmpty(currentFeedLink) ? 'public:link:' + currentFeedLink : 'public:all'))}"
-    data-plugin-links-contract="PluginLinks>=2.2.1"
+    data-plugin-links-contract="PluginLinks>=2.6.0"
     th:data-plugin-links-available="${hasLatestLinks}"
     th:data-plugin-links-title="${linksTitle}"
     th:data-links-directory-layout="${directoryLayout}"
@@ -48,7 +48,7 @@
     th:data-links-feeds-enabled="${showLinkFeeds}"
     th:data-links-status-enabled="${showLinkStatus}"
     th:data-links-active-view="${currentView == 'apply' ? 'apply' : (currentView == 'friends' and showLinkFeeds ? 'friends' : 'links')}"
-    th:data-link-application-enabled="${pluginFinder.available('PluginLinks', '>=2.3.0') and linkApplicationEnabled == true}"
+    th:data-link-application-enabled="${pluginFinder.available('PluginLinks', '>=2.6.0') and linkApplicationEnabled == true}"
     th:data-feed-prefetch-key="${feedPrefetchKey}"
     th:data-feed-prefetch-has-next="${linkFeedPage != null and linkFeedPage.hasNext}"
     th:data-feed-prefetch-next-published-at="${linkFeedPage != null ? linkFeedPage.nextBeforePublishedAt : ''}"

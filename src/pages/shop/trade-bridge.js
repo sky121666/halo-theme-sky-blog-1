@@ -58,7 +58,7 @@ function updateThumbnail(image) {
   image.toggleAttribute("data-shop-missing-thumbnail", image.complete && !image.naturalWidth);
 }
 
-/* Halo 2.27 没有购物车变更事件。只观察当前商城页面的同源写入结果。 */
+/* 只观察当前商城页面的同源写入结果，检测购物车变更。 */
 function observeCartWrites(signal) {
   const original = window.fetch;
   function observe(input, options) {

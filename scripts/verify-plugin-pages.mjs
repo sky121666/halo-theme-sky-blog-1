@@ -47,7 +47,7 @@ const checks = [
     path: "/links",
     markers: [
       "data-links-page",
-      'data-plugin-links-contract="PluginLinks>=2.2.1"',
+      'data-plugin-links-contract="PluginLinks>=2.6.0"',
       "data-plugin-links-title",
       "data-link-directory-index",
       "data-link-index-status",
@@ -105,7 +105,7 @@ const checks = [
     match: "all",
   },
   {
-    name: "Douban",
+    name: "plugin-douban 1.2.7",
     plugin: "plugin-douban",
     path: "/douban",
     markers: ["douban-page", "douban-grid", 'data-page="douban"'],
@@ -337,10 +337,10 @@ const deepChecks = [
     match: "all",
   },
   {
-    name: "Author Moments Gate",
+    name: "Author PluginMoments 1.19.0 Gate",
     plugin: "PluginMoments",
     path: envPath("AUTHOR_URL", "/authors/sky0821"),
-    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.16.1"', "data-plugin-moments-available="],
+    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.19.0"', "data-plugin-moments-available="],
     match: "all",
   },
   {
@@ -368,7 +368,7 @@ const deepChecks = [
 
 const deepApiChecks = [
   {
-    name: "Links 2.2.1 Public API",
+    name: "PluginLinks 2.6.0 Public API",
     plugin: "PluginLinks",
     path: "/apis/api.link.halo.run/v1alpha1/links",
     validate(data) {
@@ -393,7 +393,7 @@ const deepApiChecks = [
     },
   },
   {
-    name: "Links 2.2.1 Groups API",
+    name: "PluginLinks 2.6.0 Groups API",
     plugin: "PluginLinks",
     path: "/apis/api.link.halo.run/v1alpha1/linkgroups",
     validate(data) {
@@ -407,7 +407,7 @@ const deepApiChecks = [
     },
   },
   {
-    name: "Links 2.2.1 Feed API",
+    name: "PluginLinks 2.6.0 Feed API",
     plugin: "PluginLinks",
     path: "/apis/api.link.halo.run/v1alpha1/linkfeeds?limit=20",
     validate(data) {
@@ -421,7 +421,7 @@ const deepApiChecks = [
     },
   },
   {
-    name: "Douban Items API",
+    name: "plugin-douban 1.2.7 Items API",
     plugin: "plugin-douban",
     path: "/apis/api.douban.moony.la/v1alpha1/doubanmovies?page=1&size=20&status=done",
     validate(data) {
@@ -433,12 +433,12 @@ const deepApiChecks = [
       return {
         ok: items != null && valid,
         marker: `readable-items=${items?.length ?? 0}`,
-        error: "Douban item title/link contract is invalid",
+        error: "plugin-douban 1.2.7 item title/link contract is invalid",
       };
     },
   },
   {
-    name: "Douban Types API",
+    name: "plugin-douban 1.2.7 Types API",
     plugin: "plugin-douban",
     path: "/apis/api.douban.moony.la/v1alpha1/doubanmovies/-/types",
     validate(data) {
@@ -455,7 +455,7 @@ const deepApiChecks = [
     },
   },
   {
-    name: "Douban Genres API",
+    name: "plugin-douban 1.2.7 Genres API",
     plugin: "plugin-douban",
     path: "/apis/api.douban.moony.la/v1alpha1/doubanmovies/-/genres",
     validate(data) {

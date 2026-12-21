@@ -643,7 +643,7 @@ html[data-color-scheme="dark"] {
 }
 
 /* 浮动模式下的额外样式 - 更强阴影 */
-.altcha[data-floating] {
+.altcha[data-display="floating"] {
     z-index: 9999;
     box-shadow: 0 20px 40px -10px color-mix(in oklab, var(--color-base-content) 30%, transparent) !important;
 }
@@ -660,13 +660,13 @@ html[data-color-scheme="dark"] {
 }
 
 /* 标签文字 */
-.altcha .altcha-label {
+.altcha .altcha-checkbox-wrap > label {
     color: var(--color-base-content) !important;
     font-size: 0.875rem !important;
 }
 
 /* Logo 容器 */
-.altcha .altcha-logo-container {
+.altcha .altcha-logo {
     opacity: 0.5;
 }
 
@@ -689,10 +689,10 @@ html[data-color-scheme="dark"] {
 }
 
 /* 箭头指示器 */
-.altcha .altcha-anchor-arrow {
+.altcha .altcha-floating-arrow {
     border-color: var(--color-base-100) transparent transparent transparent !important;
 }
 
-.altcha[data-floating="bottom"] .altcha-anchor-arrow {
+.altcha[data-floating-position="bottom"] .altcha-floating-arrow {
     border-color: transparent transparent var(--color-base-100) transparent !important;
 }

@@ -12,7 +12,7 @@
 
 | 设置项           | 字段                | 说明                                     |
 | ---------------- | ------------------- | ---------------------------------------- |
-| 顶部 Logo 来源   | `logo_type`         | 默认使用站点 Logo（Halo `2.28.1+` 配置 `site.darkLogo` 时深色自动切换，`2.28.0` 自动回退）；也可隐藏或使用 Iconify、SVG、图片 |
+| 顶部 Logo 来源   | `logo_type`         | 默认使用站点 Logo（深色模式使用 `site.darkLogo`，只配置一张时明暗共用）；也可隐藏或使用 Iconify、SVG、图片 |
 | Logo 图标        | `logo_icon`         | 使用 Iconify 图标名                      |
 | Logo SVG 代码    | `logo_icon_html`    | 直接渲染自定义 SVG                       |
 | Logo 图片        | `logo_image`        | 上传或填写图片 Logo                      |
@@ -37,7 +37,7 @@
 
 | 设置项       | 字段                | 说明                       |
 | ------------ | ------------------- | -------------------------- |
-| 搜索按钮     | `show_search`       | `PluginSearchWidget >= 1.7.1` 可用时显示站内搜索入口 |
+| 搜索按钮     | `show_search`       | `PluginSearchWidget >= 1.8.0` 可用时显示站内搜索入口 |
 | 搜索按钮图标 | `search_icon`       | 自定义搜索按钮图标         |
 | 账号入口     | `show_user_actions` | 显示 Halo 账号系统的登录按钮或用户菜单 |
 | 未登录时的图标 | `login_icon`      | 自定义登录按钮图标         |

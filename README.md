@@ -1,8 +1,8 @@
 # Sky Blog Theme
 
-Halo `2.28.0+` 博客主题（按 Halo Pro `2.28.1` 核对）。Swup 4 局部切页、35 套 daisyUI 明暗配色、适配主流内容/收藏插件与 Halo 商城版。
+Halo Pro `2.28.1` 博客主题。Swup 4 局部切页、35 套 daisyUI 明暗配色、适配主流内容/收藏插件与 Halo 商城版。
 
-[![Halo](https://img.shields.io/badge/Halo-2.28.0+-blue)](https://halo.run)
+[![Halo](https://img.shields.io/badge/Halo_Pro-2.28.1-blue)](https://halo.run)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green)](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/LICENSE)
 
 [在线演示](https://5ee.net) · [Halo 应用市场](https://www.halo.run/store/apps/app-squauk4h) · [Releases](https://github.com/sky121666/halo-theme-sky-blog-1/releases) · [文档](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/README.md) · [在线手册](https://5ee.net/docs/halo-theme-sky-blog-1/jianjie)
@@ -13,14 +13,14 @@ Halo `2.28.0+` 博客主题（按 Halo Pro `2.28.1` 核对）。Swup 4 局部切
 | --- | --- |
 | ![友链目录](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/links-desktop.webp) | ![豆瓣展馆](https://raw.githubusercontent.com/sky121666/halo-theme-sky-blog-1/main/docs/assets/showcase/v3.0.2/douban-exhibit.webp) |
 
-[v3.0.11 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.11.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
+[v3.0.12 更新说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.12.md) · [完整截图](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-gallery.md) · [3.x 架构说明](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/releases/v3.0.2-details.md)
 
 ## 安装
 
 | 依赖 | 最低版本 | 说明 |
 | --- | --- | --- |
-| Halo | `2.28.0+` | 已按 Halo Pro `2.28.1` 核对 |
-| Halo 商城版 | `2.28.0+` | 仅商城页面需要，普通版不受影响 |
+| Halo Pro | `2.28.1` | 唯一支持基线，不兼容旧版 |
+| Halo 商城版 | `2.28.1` | 仅商城页面需要，普通版不受影响 |
 
 1. 在「外观 → 主题」从应用市场安装，或上传 [Releases](https://github.com/sky121666/halo-theme-sky-blog-1/releases) 中的 ZIP。
 2. 在「视觉系统」配置配色、壁纸、字体与光晕。
@@ -32,7 +32,7 @@ Halo `2.28.0+` 博客主题（按 Halo Pro `2.28.1` 核对）。Swup 4 局部切
 
 | 模块 | 核心能力 |
 | --- | --- |
-| Halo 2.28 适配 | 注册协议（`agreementPages`）、独立深色 Logo（`site.darkLogo`）、Passkey 2.0 满宽入口与降级、Console 2.28 设置数组兼容 |
+| Halo Pro 2.28.1 适配 | 注册协议（`agreementPages`）、独立深色 Logo（`site.darkLogo`）、Passkey 2.0 满宽入口与降级、Console 原生数组按钮 |
 | 全站图片懒加载 | 文章、单页、Docsme、关于页、商品详情、瞬间（全位置）与维护页 SSR + Swup 原生懒加载；文章 / 文档 / 单页首图保持立即加载 |
 | 首页与天气微世界 | 模块按需开关与拖拽排序；4 套列表与导航规则；单画布懒加载 V5 天气微世界与离线天文推演 |
 | 视觉与配色 | 35 套 daisyUI 明暗主题 WCAG AA 对比度校准、全站/分页面壁纸、统一光晕与按需异步字体 |

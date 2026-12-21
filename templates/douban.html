@@ -1,8 +1,11 @@
 <!doctype html>
-<html xmlns:th="https://www.thymeleaf.org">
-  <!--/* @halo-contract plugin=plugin-douban surface=route,template contract=1.2.6 */-->
+<html xmlns:th="https://www.thymeleaf.org" th:with="doubanAvailable=${pluginFinder.available('plugin-douban', '>=1.2.7')}">
+  <!--/* @halo-contract plugin=plugin-douban surface=route,template contract=1.2.7 */-->
   <!--/* 页面：豆瓣记录（/douban）*/-->
-  <!--/* plugin-douban v1.2.6：页面壳消费 title/templateId，列表兼容扁平 DTO 和旧 spec/faves。 */-->
+  <!--/* 页面壳消费 title/templateId。 */-->
 
-  <th:block th:replace="~{modules/douban/layout :: html (~{modules/douban/content :: douban-content})}" />
+  <th:block th:if="${doubanAvailable}">
+    <th:block th:replace="~{modules/douban/layout :: html (~{modules/douban/content :: douban-content})}" />
+  </th:block>
+  <p th:unless="${doubanAvailable}">请启用豆瓣插件 1.2.7 或更高版本。</p>
 </html>

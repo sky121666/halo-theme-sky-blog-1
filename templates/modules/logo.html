@@ -24,8 +24,8 @@
            logoTitle=${#strings.isEmpty(logo?.custom_logo_title) ? site.title : logo.custom_logo_title},
            logoPx=${#strings.contains(sizeClass ?: '', 'w-10') ? 40 : (#strings.contains(sizeClass ?: '', 'w-6') ? 24 : 32)},
            logoLazy=${#strings.contains(sizeClass ?: '', 'w-10') ? 'lazy' : null}">
-  <!--/* 系统设置类型（统一复用 system-image 片段以兼容 Halo 2.28.1+ site.darkLogo） */-->
-  <th:block th:if="${logoType == 'system' && !#strings.isEmpty(site.logo)}">
+  <!--/* 系统 Logo 可仅配置浅色或深色图片 */-->
+  <th:block th:if="${logoType == 'system' && (!#strings.isEmpty(site?.logo) || !#strings.isEmpty(site?.darkLogo))}">
     <th:block th:replace="~{modules/logo :: system-image(${null}, ${logoTitle}, ${sizeClass} + ' object-contain', ${logoPx}, ${logoPx}, ${logoLazy})}" />
   </th:block>
 
@@ -59,16 +59,15 @@
     th:class="${sizeClass} + ' object-contain'" />
 </span>
 
-<!--/* 系统站点 Logo（兼容 Halo 2.28.1+ site.darkLogo，2.28.0 下短路不求值） */-->
+<!--/* 系统 Logo 缺图时互用，仅在两张图不同的情况下按明暗模式切换 */-->
 <th:block th:fragment="system-image(customSrc, altText, imgClass, widthPx, heightPx, loadingAttr)"
   th:with="useSiteLogo=${#strings.isEmpty(customSrc)},
-           hasDarkLogo=${useSiteLogo and site != null and #strings.contains(site.toString(), 'darkLogo=')},
-           resolvedDarkLogo=${hasDarkLogo ? site.darkLogo : site?.logo},
-           hasDistinctDarkLogo=${useSiteLogo and !#strings.isEmpty(resolvedDarkLogo) and resolvedDarkLogo != site?.logo},
-           resolvedSrc=${useSiteLogo ? site?.logo : customSrc}">
-  <th:block th:if="${!#strings.isEmpty(resolvedSrc)}">
+           lightSrc=${useSiteLogo ? (!#strings.isEmpty(site?.logo) ? site.logo : site?.darkLogo) : customSrc},
+           darkSrc=${useSiteLogo ? (!#strings.isEmpty(site?.darkLogo) ? site.darkLogo : site?.logo) : customSrc},
+           hasDistinctDarkLogo=${useSiteLogo and !#strings.isEmpty(lightSrc) and !#strings.isEmpty(darkSrc) and lightSrc != darkSrc}">
+  <th:block th:if="${!#strings.isEmpty(lightSrc)}">
     <img th:unless="${hasDistinctDarkLogo}"
-      th:src="${resolvedSrc}"
+      th:src="${lightSrc}"
       th:alt="${altText}"
       th:width="${widthPx}"
       th:height="${heightPx}"
@@ -76,7 +75,7 @@
       decoding="async"
       th:class="${imgClass}" />
     <img th:if="${hasDistinctDarkLogo}"
-      th:src="${site.logo}"
+      th:src="${lightSrc}"
       th:alt="${altText}"
       th:width="${widthPx}"
       th:height="${heightPx}"
@@ -84,7 +83,7 @@
       decoding="async"
       th:class="${#strings.isEmpty(imgClass) ? 'sky-logo-light' : imgClass + ' sky-logo-light'}" />
     <img th:if="${hasDistinctDarkLogo}"
-      th:src="${resolvedDarkLogo}"
+      th:src="${darkSrc}"
       th:alt="${altText}"
       th:width="${widthPx}"
       th:height="${heightPx}"

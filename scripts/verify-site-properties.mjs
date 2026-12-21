@@ -2667,7 +2667,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
   const widgets = [
     {
       file: "templates/modules/widgets/docs.html",
-      plugin: "pluginFinder.available('plugin-docsme', '>=1.4.0')",
+      plugin: "pluginFinder.available('plugin-docsme', '>=1.11.0')",
       finder: "docsmeProjectsFinder.list(",
       legacy: "Documentation",
       subtitle: "docs_subtitle",
@@ -2678,7 +2678,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
     },
     {
       file: "templates/modules/widgets/links.html",
-      plugin: "pluginFinder.available('PluginLinks', '>=2.2.1')",
+      plugin: "pluginFinder.available('PluginLinks', '>=2.6.0')",
       finder: "linkFinder.groupBy()",
       legacy: "Friends & Partners",
       subtitle: "links_subtitle",
@@ -2689,7 +2689,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
     },
     {
       file: "templates/modules/widgets/gallery.html",
-      plugin: "pluginFinder.available('PluginPhotos', '>=2.1.1')",
+      plugin: "pluginFinder.available('PluginPhotos', '>=2.1.2')",
       finder: "photoFinder.groupBy()",
       legacy: "Focus Moments",
       subtitle: "gallery_subtitle",

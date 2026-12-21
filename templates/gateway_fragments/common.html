@@ -135,12 +135,8 @@
     <!--/* Altcha Captcha Scripts (Halo Pro only, guarded for open-source compatibility) */-->
     <th:block th:if="${globalInfo != null and #strings.contains(globalInfo.toString(), 'captchaProvider')}">
     <th:block th:if="${#strings.equalsIgnoreCase(globalInfo.captchaProvider, 'ALTCHA')}">
-        <!--/* Halo 2.26 ships ALTCHA 2.3.0; 2.27 replaces it and removes the separate solver library. */-->
-        <script th:if="${#strings.startsWith(site.version, '2.26.')}" async defer
-            src="/webjars/altcha/2.3.0/dist/altcha.i18n.js" type="module"></script>
-        <script th:if="${#strings.startsWith(site.version, '2.26.')}"
-            th:src="|/js/altcha-lib.iife.js?v=${site.version}|"></script>
-        <script th:unless="${#strings.startsWith(site.version, '2.26.')}" async defer type="module"
+        <!--/* Halo Pro 2.28.1 内置 ALTCHA 3.2.3。 */-->
+        <script async defer type="module"
             src="/webjars/altcha/3.2.3/dist/main/altcha.i18n.min.js"></script>
         <script th:src="|/js/altcha-utils.js?v=${site.version}|"></script>
     </th:block>

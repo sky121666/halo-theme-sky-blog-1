@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.19.0 */
 import { mountEmojiSelector } from "../../static/emoji/emoji-selector.js";
 import { createModalFocus } from '../../common/js/modal-focus.js';
 import { skyDebug } from '../../common/js/debug.js';

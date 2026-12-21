@@ -3,7 +3,7 @@
   th:fragment="shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)">
 <html th:lang="${#locale.toLanguageTag}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
-  <!--/* Halo 2.26+ public layout: callers provide only head/content (or shell parameters), never post/singlePage. */-->
+  <!--/* Public layout: callers provide only head/content (or shell parameters), never post/singlePage. */-->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

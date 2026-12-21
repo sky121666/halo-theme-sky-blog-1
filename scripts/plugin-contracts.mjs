@@ -2,7 +2,7 @@ export const pluginContracts = [
   {
     plugin: "PluginLinks",
     aliases: ["PluginLinks"],
-    contractVersion: "2.3.0",
+    contractVersion: "2.6.0",
     testedVersion: "2.6.0",
     status: "compatible-tested",
     surface: "友链目录布局、RSS、验证码申请与后台审核、留言和 AI 状态",
@@ -12,7 +12,7 @@ export const pluginContracts = [
   {
     plugin: "PluginPhotos",
     aliases: ["PluginPhotos"],
-    contractVersion: "2.1.1",
+    contractVersion: "2.1.2",
     testedVersion: "2.1.2",
     status: "compatible-tested",
     surface: "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
@@ -22,7 +22,7 @@ export const pluginContracts = [
   {
     plugin: "PluginMoments",
     aliases: ["PluginMoments"],
-    contractVersion: "1.16.1",
+    contractVersion: "1.19.0",
     status: "compatible-tested",
     surface: "瞬间列表/详情、媒体与作者降级；UC API 创建/公开读取/清理已验，前台发布弹窗交互待验",
     evidence:
@@ -32,7 +32,7 @@ export const pluginContracts = [
   {
     plugin: "seo-tools",
     aliases: ["seo-tools"],
-    contractVersion: "1.10.1",
+    contractVersion: "1.12.0",
     status: "compatible-tested",
     surface: "Head 单一所有权、canonical、社交元数据、结构化数据和主题 SSR 降级",
     evidence: "templates/modules/seo-head.html; scripts/verify-seo-contracts.mjs",
@@ -50,7 +50,7 @@ export const pluginContracts = [
   {
     plugin: "plugin-docsme",
     aliases: ["plugin-docsme"],
-    contractVersion: "1.7.0",
+    contractVersion: "1.11.0",
     status: "compatible-tested",
     surface: "文档中心、目录、正文、DocTree 评论 subject",
     evidence: "templates/docs.html; templates/doc.html; templates/modules/doc-content.html",
@@ -59,7 +59,7 @@ export const pluginContracts = [
   {
     plugin: "plugin-bilibili-bangumi",
     aliases: ["plugin-bilibili-bangumi"],
-    contractVersion: "1.4.0",
+    contractVersion: "1.4.1",
     testedVersion: "1.4.1",
     status: "compatible-tested",
     surface: "追番页面和侧边栏卡片",
@@ -85,16 +85,16 @@ export const pluginContracts = [
   {
     plugin: "plugin-douban",
     aliases: ["plugin-douban"],
-    contractVersion: "1.2.6",
+    contractVersion: "1.2.7",
     status: "compatible-tested",
-    surface: "豆瓣扁平 DTO 与旧格式兼容、海报网格、类型/题材筛选及历史恢复",
+    surface: "豆瓣扁平 DTO、海报网格、类型/题材筛选及历史恢复",
     evidence: "templates/douban.html; src/pages/douban/douban.js; src/apps/douban/model.js",
     testedVersion: "1.2.7",
   },
   {
     plugin: "PluginSearchWidget",
     aliases: ["PluginSearchWidget"],
-    contractVersion: "1.7.1",
+    contractVersion: "1.8.0",
     testedVersion: "1.8.0",
     status: "compatible-tested",
     surface: "导航搜索入口",
@@ -114,7 +114,7 @@ export const pluginContracts = [
   {
     plugin: "shiki",
     aliases: ["plugin-shiki", "shiki"],
-    contractVersion: "1.3.1",
+    contractVersion: "1.5.2",
     testedVersion: "1.5.2",
     status: "compatible-tested",
     surface: "文章与文档高亮、simple/mac 变体、原生代码换行、明暗及 PJAX 归一化",
@@ -201,7 +201,7 @@ export const pluginContracts = [
   {
     plugin: "lottery",
     aliases: ["lottery", "plugin-lottery"],
-    contractVersion: "1.0.2",
+    contractVersion: "1.1.0",
     testedVersion: "1.1.0",
     status: "compatible-tested",
     surface: "正文抽奖卡片宿主布局",
@@ -220,7 +220,7 @@ export const pluginContracts = [
   {
     plugin: "dishes",
     aliases: ["dishes", "plugin-dishes"],
-    contractVersion: "1.0.3",
+    contractVersion: "1.0.5",
     testedVersion: "1.0.5",
     status: "compatible-tested",
     surface: "独立 /dishes SPA 路由的 PJAX 绕过",
@@ -229,7 +229,7 @@ export const pluginContracts = [
   {
     plugin: "schedule-calendar",
     aliases: ["schedule-calendar", "plugin-schedule-calendar"],
-    contractVersion: "3.3.0",
+    contractVersion: "3.5.0",
     testedVersion: "3.5.0",
     status: "compatible-tested",
     surface: "独立 /schedule-calendar 路由的 PJAX 绕过",
@@ -290,11 +290,11 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "1.0.6",
+    contractVersion: "1.0.7",
     testedVersion: "1.0.7",
     status: "compatible-tested",
     surface:
-      "双代文章音乐卡片（含 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
+      "文章音乐卡片（含 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
     evidence:
       "src/common/js/plugin-page.js; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
   },
@@ -302,7 +302,7 @@ export const pluginContracts = [
     // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。
     plugin: "Halo Commerce Edition storefront",
     aliases: [],
-    contractVersion: "2.28.0",
+    contractVersion: "2.28.1",
     status: "confirmed",
     surface:
       "商品列表、商品详情、购物车、结算、支付、订单六个内容模块与页面外壳覆盖；主题 SEO/noindex、导航购物车入口与实时角标、商城设置、商品推荐、订单进度；购买、购物车、结算及支付由 Halo 内置组件处理",

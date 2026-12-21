@@ -1,13 +1,13 @@
 <th:block th:fragment="docs(context)">
-  <!--/* @halo-contract plugin=plugin-docsme surface=finder,template contract=1.7.0 */-->
-  <!--/* 接口基线：plugin-docsme v1.7.0；适配验证版本 v1.11.0；Finder >=1.4.0；0 篇文档项目不生成详情链接。 */-->
+  <!--/* @halo-contract plugin=plugin-docsme surface=finder,template contract=1.11.0 */-->
+  <!--/* 接口基线：plugin-docsme v1.11.0；Finder >=1.11.0；0 篇文档项目不生成详情链接。 */-->
   <th:block
     th:with="docsSettings = ${theme.config.pages.index.docs_settings},
              rawSubtitle = ${docsSettings?.docs_subtitle != null ? #strings.trim(#strings.toString(docsSettings.docs_subtitle)) : ''},
              showSubtitle = ${!#strings.isEmpty(rawSubtitle) and rawSubtitle != 'Documentation'}"
   >
     <section
-      th:if="${docsSettings != null and docsSettings.enable_docs == true and pluginFinder.available('plugin-docsme', '>=1.4.0')}"
+      th:if="${docsSettings != null and docsSettings.enable_docs == true and pluginFinder.available('plugin-docsme', '>=1.11.0')}"
       data-glow-owner="home" data-glow-component="home-docs" class="sky-glow-card card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-5 shadow-lg backdrop-blur-xl sm:p-6 lg:mb-0"
     >
       <th:block th:replace="~{modules/widgets/module-heading :: heading(null, ${docsSettings?.docs_title ?: '文档中心'},
