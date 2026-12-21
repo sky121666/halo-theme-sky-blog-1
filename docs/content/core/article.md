@@ -30,6 +30,8 @@
 | 设置项       | 字段           | 说明                     |
 | ------------ | -------------- | ------------------------ |
 | 显示文章摘要 | `show_excerpt` | 正文前显示 Halo 文章摘要。启用动画时以打字效果呈现，设备要求减少动态效果时直接显示完整摘要。使用 AI 摘要时可关闭以避免重复。 |
+| 图片懒加载 | 内置 | 首图立即加载，其余正文图 SSR + Swup 预注入 `loading="lazy" decoding="async"`；跳过 `script/style/textarea/template/noscript` |
+| 评论分页直达 | 内置 | `PluginCommentWidget 3.6.0` 带 `?comment-page=` 直达长文时立即挂载评论宿主，滚动后不重复挂载 |
 
 ## 默认版权声明 `copyright_notice`
 

@@ -12,7 +12,7 @@
 
 | 设置项           | 字段                | 说明                                     |
 | ---------------- | ------------------- | ---------------------------------------- |
-| 顶部 Logo 来源   | `logo_type`         | 默认使用站点 Logo。也可隐藏或使用 Iconify、SVG、图片 |
+| 顶部 Logo 来源   | `logo_type`         | 默认使用站点 Logo（Halo `2.28.1+` 配置 `site.darkLogo` 时深色自动切换，`2.28.0` 自动回退）；也可隐藏或使用 Iconify、SVG、图片 |
 | Logo 图标        | `logo_icon`         | 使用 Iconify 图标名                      |
 | Logo SVG 代码    | `logo_icon_html`    | 直接渲染自定义 SVG                       |
 | Logo 图片        | `logo_image`        | 上传或填写图片 Logo                      |
