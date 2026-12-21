@@ -56,7 +56,7 @@
 | `vote`                    | 正文投票块配色变量                                                                                 | `1.1.3`  | -        | `confirmed`                                                |
 | `text-diagram`            | Mermaid / PlantUML 容器与暗色重绘                                                                  | `1.5.2`  | -        | `confirmed`                                                |
 | `PluginContactForm`       | 正文宿主、Shadow DOM、embed/loader 与新版全局浮层离页清理（插件禁用）                         | `2.1.2`  | -        | `confirmed`，插件当前禁用                                  |
-| `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块、既有摘要读取与离页资源生命周期                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
+| `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块与既有摘要读取（RAG 离页清理未实现）                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
 | `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.9.2`  | -        | `confirmed`                                                |
 | `plugin-katex`            | 正文/文档行内与块级公式、官方资源和切页重执行                                                      | `3.0.0`  | `3.0.0`  | `compatible-tested`                                        |
 | `lottery`                 | `<lottery-card>` 宿主布局                                                                          | `1.0.2`  | `1.1.0`  | `compatible-tested`，无效活动空态通过                       |

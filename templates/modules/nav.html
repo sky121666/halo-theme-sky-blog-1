@@ -20,7 +20,8 @@
              shopCartIcon=${navRight?.['shop_cart_icon']},
              hasShopCartIcon=${shopCartIcon != null and !#strings.isEmpty(#strings.toString(shopCartIcon))},
              guestCartBadge=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_guest_cart_badge']?.toString() != 'false'},
-             navSettings=|${navCfg} ${visualCfg?.['theme_settings']} ${visualCfg?.['components']} ${site.title} ${site.logo}|"
+             siteDarkLogo=${site != null and #strings.contains(site.toString(), 'darkLogo=') ? site.darkLogo : ''},
+             navSettings=|${navCfg} ${visualCfg?.['theme_settings']} ${visualCfg?.['components']} ${site.title} ${site.logo} ${siteDarkLogo}|"
     th:data-sky-nav-settings="${navSettings.hashCode()}"
     class="drawer nav-wrapper sticky top-0 z-50"
     x-data="navbarController"

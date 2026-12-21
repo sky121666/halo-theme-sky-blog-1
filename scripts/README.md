@@ -13,6 +13,8 @@
 | `verify-shop-properties.mjs`       | 校验商城属性不变量与状态边界                                      | `pnpm verify:shop`                                  |
 | `verify-site-properties.mjs`       | 校验全站 CSS 前缀、外链、SpEL、零内联事件、断链与 ZIP 排除        | `pnpm verify:site`                                  |
 | `verify-lifecycle.test.mjs`        | 友链离页、附件上传失败和天气初始化异常的清理                      | `pnpm verify:site`                                  |
+| `verify-ncm-navigation.test.mjs`   | 校验 NCM 降级、KaTeX 与 AI RAG 相关回归                          | `pnpm verify:site`                                  |
+| `verify-links-ui-live.mjs`         | 本地友链界面交互手动验收脚本                                    | 按需手动执行                                        |
 | `browser/regression.test.mjs`      | Chromium 和 WebKit 在固定样本上执行已构建的主题脚本与样式         | `pnpm verify:browser`                               |
 | `browser/performance.test.mjs`     | 连续切页与滚轮回调、热力图分页复用、后台动画、瞬间提示计时器      | `pnpm verify:browser`                               |
 | `verify-seo-contracts.mjs`         | 校验 Head/SEO 契约与 `--archive` 发布包范围                       | `pnpm verify:seo` / `verify:seo:package`            |

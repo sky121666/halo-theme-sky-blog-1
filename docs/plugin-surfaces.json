@@ -143,7 +143,7 @@
         "src/common/main.ts": "SearchWidget?.open?.()"
       },
       "checks": ["20261213-source", "20261213-search", "20261221-contract-sync"],
-      "checkedDigest": "fffbd24a5e724d2843ea8b7fd7d90a5cba2a47ef2495446e522c3ee9aeb39282"
+      "checkedDigest": "bd07bd7aece2688bb884d8f5c76c8490b5cde794c29adf080bca5d2b6cdc8c61"
     },
     {
       "plugin": "PluginCommentWidget",
@@ -161,9 +161,10 @@
         "20261213-moments-detail",
         "20261213-docs-detail",
         "20261213-post-comment",
-        "20261221-contract-sync"
+        "20261221-contract-sync",
+        "20261221-dryrun-live-qa"
       ],
-      "checkedDigest": "f3100a61fc2a4d1b97d10434ab6ff8b2d3749ecb812c4f4d081e3653c9a5bab4"
+      "checkedDigest": "e4c7392900eeeebcf5fe0be3f940e24435147fa935a49a3589ec4a81ddc425b4"
     },
     {
       "plugin": "shiki",
@@ -172,8 +173,14 @@
       "sources": {
         "src/common/js/plugin-page.js": "shiki-code"
       },
-      "checks": ["20261213-source", "20261213-shiki", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
-      "checkedDigest": "fdf004e2c728b2df203d57fabb06e02fa1606a1fd2a0b1a719237bd6fbeb014a"
+      "checks": [
+        "20261213-source",
+        "20261213-shiki",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-dryrun-live-qa"
+      ],
+      "checkedDigest": "5b7dc3403566ccaaf75c9ecb8d95f27453a24f9056a85cdac68eeacb142d59a2"
     },
     {
       "plugin": "PluginLightGallery",
@@ -183,8 +190,8 @@
         "src/common/js/plugin-page.js": "lightGallery(node",
         "src/pages/photos/photos.js": "ensureLightGalleryImageContract"
       },
-      "checks": ["20261213-source", "20261221-contract-sync"],
-      "checkedDigest": "b597d0a9ce87ab3f31cec172e1b309b5f31bb8ff83ae8bc9afcb6ebe4cc43f68"
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-dryrun-live-qa"],
+      "checkedDigest": "7d2815b4b98ce7cc864bc4d9244e0064e2a7a872a6df6541216461a2b03ffee3"
     },
     {
       "plugin": "auth-passkey",
@@ -225,8 +232,13 @@
         "src/static/css/article-content.css": "text-diagram",
         "src/static/js/article-content.js": "mermaid"
       },
-      "checks": ["20261213-source", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
-      "checkedDigest": "c4f3abf4988fa87617ed7d2d07161db416079bdc6f4dab33363c90aab88a905c"
+      "checks": [
+        "20261213-source",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-dryrun-live-qa"
+      ],
+      "checkedDigest": "b9dd50daee55c984f5918bd6b6b996e1afd4ddb86283bf7658ec8045fe619d22"
     },
     {
       "plugin": "PluginContactForm",
@@ -243,7 +255,7 @@
         "20261221-halo2281-contact-static",
         "20261221-integration-boundaries"
       ],
-      "checkedDigest": "ab07004b19078c9be6dda2a2a49eed67471cdfc3a936e4b18131428ed7b3b9aa"
+      "checkedDigest": "3bce0e7cf96eb7c06220e8a45144b8368c73ff716c6f01f700e0ef2c25fd6d19"
     },
     {
       "plugin": "ai-assistant",
@@ -253,7 +265,7 @@
         "src/common/js/plugin-page.js": "ai-assistant"
       },
       "checks": ["20261213-source", "20261221-plugin-adapters", "20261221-contract-sync"],
-      "checkedDigest": "0698222414dfe8972ff8dd05ba4af66a79ebd43e15736a72efbef6e974d01af3"
+      "checkedDigest": "4a260128ad98a81e59661036980b7ae50ee015b2ce02408d4bd8667df89c824a"
     },
     {
       "plugin": "editor-hyperlink-card",
@@ -263,8 +275,14 @@
         "src/common/js/plugin-page.js": "hyperlink-card",
         "src/static/css/article-content.css": "hyperlink-card"
       },
-      "checks": ["20261213-source", "20261213-hyperlink", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
-      "checkedDigest": "7dbe907f7ee3ef6e73aa6cd5602256b6346ed46e60723e682ce66bf9a38bede5"
+      "checks": [
+        "20261213-source",
+        "20261213-hyperlink",
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-dryrun-live-qa"
+      ],
+      "checkedDigest": "f25c534c98fe1f12653aa92c00f0f126855efffbc505c3c413bbf9471e453c61"
     },
     {
       "plugin": "plugin-katex",
@@ -313,7 +331,7 @@
         "20261221-halo2281-plugin-pages",
         "20261221-restricted-reading-live"
       ],
-      "checkedDigest": "fc144875a63385fd5612336781cc58a39eae0be4e948b90dd1dbe3b0ce125996"
+      "checkedDigest": "8ab4d54a5387df990e894979ad483fe7740e295108c70b0aaf5155c9cdfeceab"
     },
     {
       "plugin": "dishes",
@@ -323,7 +341,7 @@
         "src/common/js/navigation-policy.js": "/dishes"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
-      "checkedDigest": "532cacf242961c051a2e57825463d1351f8d0cb5537a94fcdbad67df9790c66d"
+      "checkedDigest": "afa122895439c27d8e3702c4f62cdd4dabc49f02502ce8c428ef82957a2c6332"
     },
     {
       "plugin": "schedule-calendar",
@@ -333,7 +351,7 @@
         "src/common/js/navigation-policy.js": "/schedule-calendar"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
-      "checkedDigest": "20c263603f78669fe0d6b44331be539bdc123d4064570163056b3a8e6d19dabb"
+      "checkedDigest": "43e4ee95ce3ee699e4d74027d4cb7d9f6f9075cd03a63286a9dd99e75b883993"
     },
     {
       "plugin": "maintenance",
@@ -364,9 +382,10 @@
         "20261213-ncm-fixture",
         "20261213-music-resource",
         "20261221-contract-sync",
-        "20261221-ncm107-runtime"
+        "20261221-ncm107-runtime",
+        "20261221-dryrun-live-qa"
       ],
-      "checkedDigest": "ca7f81ce8ab19aa3847d3484926d7166d0315aacf119105d08a4e24c79382364"
+      "checkedDigest": "a78624d8f7733ef9ac339588b8d74be55e0342b933f0ec87df5254eb53c29b3b"
     },
     {
       "plugin": "PluginLive2d",
@@ -753,6 +772,14 @@
       "scope": "Passkey、LDAP、OAuth2、社交登录、联系表单和支付的当前本地边界",
       "evidence": "历史边界核查记录（临时本地脚本已清理）：Passkey options 返回 challenge/rpId/sessionId，当前 registeredCredentials=0；LDAP source=0；OAuth2 registrations=4、社交 registrations=10 但未配置可用凭据；paymentProviders=6、paymentMethods=3（enabledPaymentMethods=3）；PluginContactForm 为 disabled。",
       "exclusions": "此记录验证主题接入边界与本地配置，不伪造第三方登录、邮箱验证码、WebAuthn 凭据、表单提交或支付回调成功。"
+    },
+    "20261221-dryrun-live-qa": {
+      "date": "2026-12-21",
+      "kind": "browser",
+      "result": "passed",
+      "scope": "Halo Pro 2.28.1 下 theme-sky-blog-1 v3.0.10 演练修复后的 18 路由双视口（1440×900 / 390×844）只读 QA",
+      "evidence": "独立 Codex Playwright 实测：36/36 HTTP 200、横向溢出 0、pageerror 0、同源未预期 4xx/5xx 0；?comment-page=2 在 scrollY=0 首屏立即挂载（桌面 251 ms、移动 149 ms，滚动后仍为 1）；Mermaid SVG 浅→深→浅重绘 255,255,222 → 71,73,73 → 255,255,222；Shiki 背景 #23262E → #07090F；NCM 1.0.7 从 /archives/sky3-sample-icons 经 Swup 切入 /moments 文档导航计数 1→1、同一胶囊 DOM 续播（桌面 12→15s、移动 8→10s）；GLightbox 文章与瞬间 1→2→关闭正常。",
+      "exclusions": "PluginContactForm、ai-assistant、PluginLive2d、dishes 当前禁用；未执行真实登录/注册/评论/投票/下单。"
     }
   }
 }

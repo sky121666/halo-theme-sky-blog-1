@@ -378,6 +378,8 @@ test("注册页兼容 Halo 2.28 注册协议、安全外链、校验提示与字
     .map((match) => match[1])
     .find((script) => script.includes("setupPasswordConfirmation"));
   assert.ok(signupScript, "注册页应包含协议校验与去空白脚本");
+  assert.match(signup, /form\.reportValidity\(\)/);
+  assert.match(signup, /event\.preventDefault\(\)/);
   let customMessage = "";
   const agreedInput = Object.assign(new EventTarget(), {
     validity: { valueMissing: true },
@@ -385,9 +387,18 @@ test("注册页兼容 Halo 2.28 注册协议、安全外链、校验提示与字
       customMessage = msg;
     },
   });
-  const usernameInput = { value: "  alice  " };
+  let usernameMessage = "";
+  const usernameInput = Object.assign(new EventTarget(), {
+    value: "  alice  ",
+    minLength: 4,
+    setCustomValidity(msg) {
+      usernameMessage = msg;
+    },
+  });
   const displayNameInput = { value: "  Alice Wang  " };
-  const form = new EventTarget();
+  const form = Object.assign(new EventTarget(), {
+    reportValidity: () => !agreedInput.validity.valueMissing && !usernameMessage,
+  });
   const doc = Object.assign(new EventTarget(), {
     getElementById: (id) =>
       id === "agreedToTerms"
@@ -406,8 +417,18 @@ test("注册页兼容 Halo 2.28 注册协议、安全外链、校验提示与字
   assert.match(customMessage, /请阅读并同意/);
   agreedInput.dispatchEvent(new Event("change"));
   assert.equal(customMessage, "");
-  form.dispatchEvent(new Event("submit"));
-  assert.equal(usernameInput.value, "alice");
+  assert.equal(form.dispatchEvent(new Event("submit", { cancelable: true })), false);
+  agreedInput.validity.valueMissing = false;
+  usernameInput.value = "  a  ";
+  assert.equal(form.dispatchEvent(new Event("submit", { cancelable: true })), false);
+  assert.equal(usernameInput.value, "a");
+  assert.match(usernameMessage, /4/);
+  usernameInput.dispatchEvent(new Event("input"));
+  assert.equal(usernameMessage, "");
+  usernameInput.value = "  abcd  ";
+  displayNameInput.value = "  Alice Wang  ";
+  assert.equal(form.dispatchEvent(new Event("submit", { cancelable: true })), true);
+  assert.equal(usernameInput.value, "abcd");
   assert.equal(displayNameInput.value, "Alice Wang");
 });
 
@@ -510,7 +531,28 @@ test("Text Diagram 1.5.2 采用插件注入的 mermaid_selector，仅主题不�
   assert.match(articleScript, /pluginMatchedDarkTheme/);
   assert.match(articleScript, /if \(node\.getAttribute\('data-processed'\) \|\| node\.querySelector\('svg'\)\) return null;/);
   assert.match(articleScript, /processedDiagram && isDarkTextDiagramTheme\(\) !== pluginMatchedDarkTheme\(articleContent\)/);
-  assert.match(articleScript, /querySelector\\s\*:\\s\*\[/);
+  const helpers = articleScript.match(/ {2}function pluginMatchedDarkTheme\(content\)[\s\S]*?function readTextDiagramSelector\(content\)[\s\S]*?\n {2}\}/)?.[0];
+  assert.ok(helpers);
+  assert.equal(helpers.split(String.raw`(['"])((?:\\.|(?!\1).)+)\1`).length - 1, 2);
+  assert.equal(helpers.split(String.raw`match[2].replace(/\\(['"])/g, '$1')`).length - 1, 2);
+  for (const [literal, expected] of [
+    [`'html[data-theme="night"]'`, 'html[data-theme="night"]'],
+    [`"html[data-theme='dark']"`, "html[data-theme='dark']"],
+    [String.raw`"html[data-theme=\"night\"]"`, 'html[data-theme="night"]'],
+    [String.raw`'html[data-theme=\'dark\']'`, "html[data-theme='dark']"],
+  ]) {
+    const textContent = `document.querySelector(${literal}); mermaid.run({querySelector: ${literal}});`;
+    const content = {
+      querySelectorAll: () => [{ textContent }],
+      querySelector: (selector) => selector === expected,
+    };
+    const { pluginMatchedDarkTheme, readTextDiagramSelector } = runInNewContext(
+      `${helpers}\n({ pluginMatchedDarkTheme, readTextDiagramSelector })`,
+      { document: content },
+    );
+    assert.equal(pluginMatchedDarkTheme(content), true, literal);
+    assert.equal(readTextDiagramSelector(content), expected, literal);
+  }
   assert.match(articleScript, /mermaid\.run/);
   assert.match(articleScript, /\[data-processed\]/);
   assert.match(articleScript, /rerenderTextDiagramsForTheme\(\)/);

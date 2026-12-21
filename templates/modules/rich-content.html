@@ -7,7 +7,7 @@
       <th:block
         th:if="${#strings.containsIgnoreCase(rawHtml, '<' + 'img')}"
         th:with="safeSkip=${skipLead != null and skipLead >= 0 ? skipLead : 0},
-                 rawBlocks=${rawHtml.split('(?is)(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=</(?:script|style|textarea|template|noscript)>)', -1)},
+                 rawBlocks=${rawHtml.split('(?is)(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=</(?:script|style|textarea|template|noscript)\s{0,16}>)', -1)},
                  protectedPattern=${'(?is)^<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*'},
                  lazyImgPattern=${'^(?is)<' + 'img(?=[\s/>])(?=(?:\s++(?!(?:loading|data-no-lazy)(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*+\s*+/?>)'},
                  asyncImgPattern=${'^(?is)<' + 'img(?=(?:\s++[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*?\s++loading\s*+=\s*+(?:\x22lazy\x22|\x27lazy\x27|lazy)(?:[\s/>]|$))(?=(?:\s++(?!decoding(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*+\s*+/?>)'}"
@@ -20,14 +20,16 @@
           <th:block
             th:if="${!#strings.isEmpty(block) and !block.matches(protectedPattern) and #strings.containsIgnoreCase(block, '<' + 'img')}"
             th:with="priorText=${safeSkip > 0 and blockStat.index > 0 ? #strings.listJoin(#lists.toList(rawBlocks).subList(0, blockStat.index), '').replaceAll('(?is)<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*?</(?:script|style|textarea|template|noscript)\s*+>', '') : ''},
-                     priorImgs=${safeSkip > 0 and !#strings.isEmpty(priorText) ? priorText.split('(?i)(?=<' + 'img[\s/>])', -1).length - 1 : 0},
+                     priorImgs=${safeSkip > 0 and !#strings.isEmpty(priorText) ? (' ' + priorText).split('(?i)(?=<' + 'img[\s/>])', -1).length - 1 : 0},
                      blockSkip=${safeSkip > priorImgs ? safeSkip - priorImgs : 0},
+                     blockStartsWithImg=${block.matches('(?is)^<' + 'img[\s/>].*')},
+                     imgOffset=${blockStartsWithImg ? 0 : 1},
                      imgChunks=${block.split('(?i)(?=<' + 'img[\s/>])', -1)}"
           >
             <th:block th:each="chunk, chunkStat : ${imgChunks}">
-              <th:block th:if="${chunkStat.index <= blockSkip}" th:utext="${chunk}"></th:block>
+              <th:block th:if="${chunkStat.index < blockSkip + imgOffset}" th:utext="${chunk}"></th:block>
               <th:block
-                th:if="${chunkStat.index > blockSkip}"
+                th:if="${chunkStat.index >= blockSkip + imgOffset}"
                 th:utext="${chunk.replaceFirst(lazyImgPattern, '<' + 'img loading=&quot;lazy&quot;').replaceFirst(asyncImgPattern, '<' + 'img decoding=&quot;async&quot;')}"
               ></th:block>
             </th:block>

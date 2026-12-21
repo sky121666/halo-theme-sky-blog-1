@@ -2764,7 +2764,7 @@ test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，�
   assert.ok(richContent.includes("script|style|textarea|template|noscript"), "rich-content.html 必须跳过 noscript 块");
   assert.equal(/T\(java\.util\.Arrays\)/.test(richContent), false, "rich-content.html 不得使用 Thymeleaf 3.1.7 ACL 禁止的 T(java.util.Arrays)");
 
-  const blockSplit = /(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=<\/(?:script|style|textarea|template|noscript)>)/is;
+  const blockSplit = /(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=<\/(?:script|style|textarea|template|noscript)\s{0,16}>)/is;
   const protectedRe = /^<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*/is;
   const lazyRe = /^<img(?=[\s/>])(?=(?:\s+(?!(?:loading|data-no-lazy)(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
   const asyncRe = /^<img(?=(?:\s+[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*?\s+loading\s*=\s*(?:"lazy"|'lazy'|lazy)(?:[\s/>]|$))(?=(?:\s+(?!decoding(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
@@ -2781,13 +2781,15 @@ test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，�
         .slice(0, i)
         .join("")
         .replace(/<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*?<\/(?:script|style|textarea|template|noscript)\s*>/gis, "");
-      const priorImgs = priorText.split(/(?=<img[\s/>])/i).length - 1;
+      const priorImgs = (" " + priorText).split(/(?=<img[\s/>])/i).length - 1;
       const blockSkip = Math.max(0, skipLead - priorImgs);
+      const blockStartsWithImg = /^<img[\s/>]/i.test(block);
+      const imgOffset = blockStartsWithImg ? 0 : 1;
       const chunks = block.split(/(?=<img[\s/>])/i);
       out.push(
         chunks
           .map((chunk, idx) =>
-            idx <= blockSkip
+            idx < blockSkip + imgOffset
               ? chunk
               : chunk
                   .replace(lazyRe, '<img loading="lazy"')
@@ -2798,6 +2800,17 @@ test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，�
     }
     return out.join("");
   };
+  const first = '<img src="/a.png">';
+  const second = '<img src="/b.png">';
+  const lazyFirst = '<img decoding="async" loading="lazy" src="/a.png">';
+  const lazySecond = '<img decoding="async" loading="lazy" src="/b.png">';
+  assert.equal(transform(first, 0), lazyFirst);
+  assert.equal(transform(first + second, 1), first + lazySecond);
+  const style = "<style>p { color: red }</style >";
+  assert.equal(transform(style + first, 0), style + lazyFirst);
+  assert.equal(transform(first + style + second, 1), first + style + lazySecond);
+  assert.match(readText("templates/modules/nav.html"), /navSettings=\|[^|]*\$\{siteDarkLogo\}[^|]*\|/);
+
   const rendered = transform(
     '<noscript><img src="/fallback.png" alt="fb"></noscript><p><img src="/hero.png" alt="hero"></p><p><img\n  class="second"\n  src="/second.png"></p>',
     1,

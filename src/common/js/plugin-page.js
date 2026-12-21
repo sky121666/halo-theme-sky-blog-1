@@ -3,8 +3,6 @@ import { skyDebug } from "./debug.js";
 import { mountCommentWidgets } from "./comment-widgets.js";
 
 const contactAsset = "/plugins/PluginContactForm/assets/static/contact-form-display.iife.js";
-/* @halo-contract plugin=dishes surface=route contract=1.0.3 */
-/* @halo-contract plugin=schedule-calendar surface=route contract=3.3.0 */
 const contactHosts = [
   "halo-contact-form-auto-loader",
   "halo-contact-form-auto-display",

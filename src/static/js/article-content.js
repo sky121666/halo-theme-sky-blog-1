@@ -59,10 +59,10 @@ export function mountArticleContent({ mathAsset } = {}) {
     const injected = Array.from(content.querySelectorAll('script'))
       .map(function(script) { return script.textContent || ''; })
       .find(function(source) { return source.includes('mermaid.run') && source.includes('querySelector'); });
-    const match = injected?.match(/document\.querySelector\s*\(\s*['"]([^'"]+)['"]\s*\)/);
+    const match = injected?.match(/document\.querySelector\s*\(\s*(['"])((?:\\.|(?!\1).)+)\1\s*\)/);
     if (!match) return false;
     try {
-      return Boolean(document.querySelector(match[1]));
+      return Boolean(document.querySelector(match[2].replace(/\\(['"])/g, '$1')));
     } catch {
       return false;
     }
@@ -72,11 +72,12 @@ export function mountArticleContent({ mathAsset } = {}) {
     const injected = Array.from(content.querySelectorAll('script'))
       .map(function(script) { return script.textContent || ''; })
       .find(function(source) { return source.includes('mermaid.run') && source.includes('querySelector'); });
-    const match = injected?.match(/querySelector\s*:\s*['"]([^'"]+)['"]/);
+    const match = injected?.match(/querySelector\s*:\s*(['"])((?:\\.|(?!\1).)+)\1/);
     if (!match) return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
     try {
-      content.querySelector(match[1]);
-      return match[1];
+      const selector = match[2].replace(/\\(['"])/g, '$1');
+      content.querySelector(selector);
+      return selector;
     } catch {
       return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
     }
