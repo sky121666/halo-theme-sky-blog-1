@@ -167,7 +167,7 @@ export const pluginContracts = [
   {
     plugin: "PluginContactForm",
     aliases: ["PluginContactForm", "plugin-contact-form", "contact-form"],
-    contractVersion: "2.1.2",
+    contractVersion: "2.1.3",
     status: "confirmed",
     surface: "form-name 正文宿主、Shadow DOM、embed/loader 按需加载及新版全局浮层离页清理；插件禁用，提交/上传不适用",
     evidence: "src/common/css/base.css; src/common/js/plugin-page.js; docs/system/adaptation/plugin-adaptation.md",
@@ -290,8 +290,8 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "1.0.7",
-    testedVersion: "1.0.7",
+    contractVersion: "1.0.9",
+    testedVersion: "1.0.9",
     status: "compatible-tested",
     surface:
       "文章音乐卡片（含 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",

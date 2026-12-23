@@ -37,11 +37,11 @@ const pluginResources = [
 ];
 /* @halo-contract plugin=shiki surface=code-dom,script-injection contract=1.5.2 */
 /* @halo-contract plugin=PluginLightGallery surface=dom-selector,script-injection contract=1.2.1 */
-/* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.1.2 */
+/* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.1.3 */
 /* @halo-contract plugin=ai-assistant surface=custom:summary,custom:rag,custom:lifecycle contract=3.1.0 */
 /* @halo-contract plugin=editor-hyperlink-card surface=script-injection contract=1.9.2 */
 /* @halo-contract plugin=restricted-reading surface=custom:answer-dialog contract=1.9.4 */
-/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.7 */
+/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.9 */
 const ncmAssets = "/plugins/plugin-ncm/assets/static/";
 const ncmScriptAttributes = new Map([
   [ncmAssets + "mini-player/appearance.js", ["data-ncm-appearance-source"]],

@@ -169,7 +169,7 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "63f8a619083a84335c89f0ab83896f885b26d08c0efa04505ca0687ea6dad6e3"
+      "checkedDigest": "7a83934b4795572dae1f1d920a9f32f8c7fb47233e4fad92f961ce719b6e2134"
     },
     {
       "plugin": "shiki",
@@ -186,7 +186,7 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "3aa5b7d4108e47dd4282ef2a5558e27c67b24497fc63c7b92c7a6b2a739dff99"
+      "checkedDigest": "737f6ac7380c9d482efb52d3d068c7e40460a371f17fb8a710cd4c4450ddb289"
     },
     {
       "plugin": "PluginLightGallery",
@@ -197,7 +197,7 @@
         "src/pages/photos/photos.js": "ensureLightGalleryImageContract"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-dryrun-live-qa", "20261221-latest-only-qa"],
-      "checkedDigest": "280fbc3b808619136fe9575e59dd56aa0fa74434575c338e88cd22f848ad5a91"
+      "checkedDigest": "32aad0758f377a92c0a8f7a441d6362feb893a71e6649b876f949df9eeb33e83"
     },
     {
       "plugin": "auth-passkey",
@@ -265,9 +265,10 @@
         "20261221-plugin-adapters",
         "20261221-contract-sync",
         "20261221-halo2281-contact-static",
-        "20261221-integration-boundaries"
+        "20261221-integration-boundaries",
+        "20261223-contact213-static"
       ],
-      "checkedDigest": "4b967b98d8d7d018f436f4337a4989ef2a519f586876c5553a57cc90929bc6a6"
+      "checkedDigest": "9879345d22dcf1c581f183358a66ef19a82b11407ec95509798ea7ec00181235"
     },
     {
       "plugin": "ai-assistant",
@@ -277,7 +278,7 @@
         "src/common/js/plugin-page.js": "ai-assistant"
       },
       "checks": ["20261213-source", "20261221-plugin-adapters", "20261221-contract-sync"],
-      "checkedDigest": "688258fa0d1c656212aaf087841224170396f5c19e7562128434a5133909837b"
+      "checkedDigest": "8e1d5abc59871efd443a3287a7bca25bf0690cd50fb8c4d525dc078e01643e21"
     },
     {
       "plugin": "editor-hyperlink-card",
@@ -295,7 +296,7 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "4a162fb3c8070fb822e6cd8dd0a00163ae0a0cc41bb16fde0f90528b46a738c7"
+      "checkedDigest": "c0c9cdd0d4acb5b5004d9f7447e94c1456d5ee5fff3c877d7c5c77275a802e54"
     },
     {
       "plugin": "plugin-katex",
@@ -344,7 +345,7 @@
         "20261221-halo2281-plugin-pages",
         "20261221-restricted-reading-live"
       ],
-      "checkedDigest": "c0b9de5ad5dee94f9fdaa57214cc3645d452f650e4d53c4169db2495cab139ed"
+      "checkedDigest": "8b1892266250538077b76dc908c983b374a408ca56144677b8102db29b329f94"
     },
     {
       "plugin": "dishes",
@@ -398,9 +399,10 @@
         "20261221-contract-sync",
         "20261221-ncm107-runtime",
         "20261221-dryrun-live-qa",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261223-ncm109-runtime"
       ],
-      "checkedDigest": "2a188d538a19ad25b47d14ac65d45f8bb533d0bd9a291575be9be9896a7a1391"
+      "checkedDigest": "4418c748844ddc7c9b075340ecd195f904fd97b98c69811269b7cd42eda49bb8"
     },
     {
       "plugin": "PluginLive2d",
@@ -410,7 +412,7 @@
         "src/common/css/base.css": "Live2D"
       },
       "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
-      "checkedDigest": "b2d23a06678a34e57c94c40dd185eabf7b9148d850ed2e402b7c1b567f0ebd43"
+      "checkedDigest": "4aef8141b90fa02bc68f8d25d44027a3fab9012c2faa9442a446b7493170039f"
     },
     {
       "plugin": "PluginSitemap",
@@ -803,6 +805,23 @@
       "scope": "Halo Pro 2.28.1 唯一基线（移除旧兼容兜底后）19 路由双视口（1440×900 / 390×844）只读 QA",
       "evidence": "独立 Codex Playwright 实测：38/38 HTTP 200、横向溢出 0px、pageerror 0、4xx/5xx 0；/ 五模块与深色 Logo 正常；?comment-page=2 在 scrollY=0 首屏立即挂载且滚动后仍为 1；Mermaid 浅→深→浅正常；NCM 1.0.7 从 /archives/sky3-sample-icons 经 Swup 切 /moments 导航计数 1→1、无 reload、同胶囊 DOM 续播（9→12s）；/douban 扁平 DTO 9/9 标题非空且筛选 2→1→9；/signup 加载 ALTCHA 3.2.3（旧 2.3.0 与 altcha-lib.iife.js 0 请求）且短用户名/全空格拦截正常。",
       "exclusions": "仅只读与浏览器拦截模拟，未真实登录/注册/评论/投票/下单；4 个禁用插件与未安装 ai-page-builder 未运行态实测。"
+    },
+    "20261223-ncm109-runtime": {
+      "date": "2026-12-23",
+      "kind": "browser",
+      "result": "passed",
+      "assetVersion": "1.0.9",
+      "scope": "Halo Pro 2.28.1 下 plugin-ncm 1.0.9 四项必测回归（兼容性、双全局 API 与 /music 联动、Swup 续播、文章卡片亮暗渲染与 data-music-page-enabled 降级）",
+      "evidence": "本地 Halo Pro 2.28.1（theme.yaml requires >=2.28.1）注入资源均为 ?v=1.0.9-*；/music 返回 200 且含 #halo-music-config、meta description=1，/music/v1/providers 返回 5 音源、/music/v1/featured 返回 2 精选歌单；window.MusicPlayer（12 方法）与 window.NcmThemePlayer v1（12 方法）就绪，主题胶囊接管让位正常且默认悬浮黑胶未重复抢占；调用 playPlaylist 起播返回 success（227 首，track=想念（Rehearsal Version）），经 Swup 从 / 切入 /moments 文档导航计数保持 1、同胶囊与播放器实例续播（3.03s→6.11s）、侧栏卡片标题同步；/music 弹窗交接打开 dialog[data-ncm-folia-view] 且 #swup 存活，全程 0 pageerror；文章卡片亮/暗色（--ncm-card-accent #ec4141 / #f05a5a，底色与文字色随模式切换）正常；data-music-page-enabled=false 在直开与 Swup 切入下均将有效卡片标题降级为 SPAN、无 /music 链接且外链回退保留 rel=\"noopener noreferrer\"。",
+      "exclusions": "文章音乐卡片与 data-music-page-enabled=false 通过 Playwright 只读路由注入公开歌单响应验证，未写入数据库；未覆盖网易云 Cookie 导入、免解绑更新、失效通知投递及个人中心登录绑定流程。"
+    },
+    "20261223-contact213-static": {
+      "date": "2026-12-23",
+      "kind": "static",
+      "result": "passed",
+      "scope": "PluginContactForm 2.1.3 契约核对、Shadow DOM 变量与 9 类全局宿主离页清理静态复核",
+      "evidence": "对照 halo-plugin-contact-form SOURCE.md 与 contract.md（2.1.3，requiresHalo >=2.26.0）：公开嵌入脚本、宿主标签与 CSS 变量无声明变化；主题 src/common/css/base.css 与 src/common/js/plugin-page.js 印章与 Shadow DOM 变量注释已对齐至 2.1.3，离页清理覆盖 9 类 body > 全局宿主。",
+      "exclusions": "本机 Halo Pro 2.28.1 开发站仍安装 PluginContactForm 2.1.2 且处于 DISABLED 状态、无已发布表单；遵守本地开发站禁升级规则未升级插件，未执行单选选中校验、表单提交、附件上传与验证码运行态验证。"
     }
   }
 }

@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=js-api contract=1.0.7 */
+/* @halo-contract plugin=plugin-ncm surface=js-api contract=1.0.9 */
 // The plugin owns the audio session. Reconnecting a theme control only observes it.
 export function subscribeNcmPlayer(signal, render) {
   let current, unsubscribe;

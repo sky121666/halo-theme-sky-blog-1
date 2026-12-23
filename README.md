@@ -51,7 +51,7 @@ Halo Pro `2.28.1` 博客主题。Swup 4 局部切页、35 套 daisyUI 明暗配�
 | 收藏插件 | 豆瓣展馆、双面 3D 装备卡、追番海报、Steam 热力图 | [收藏](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/collections/README.md) |
 | 网抑云 | `/music` 独立页、悬浮黑胶、歌词胶囊、侧栏播放控制 | [网抑云](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/integration/ncm.md) |
 | 在线统计 | 三套访客卡片、在线会话与热门页面 | [在线统计](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/theme/enhancements/online-stats.md) |
-| 正文与集成 | 搜索、评论 `3.6.0`、Shiki、KaTeX `3.0.0`、联系表单 `2.1.2`、AI 摘要、受限阅读 | [总览](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/integration/overview.md) |
+| 正文与集成 | 搜索、评论 `3.6.0`、Shiki、KaTeX `3.0.0`、联系表单 `2.1.3`、AI 摘要、受限阅读 | [总览](https://github.com/sky121666/halo-theme-sky-blog-1/blob/main/docs/plugins/integration/overview.md) |
 
 ## 开发
 
