@@ -18,7 +18,7 @@ export function createThemeToggle() {
     init() {
       this.lightTheme = this.$el.dataset.lightTheme || "light";
       this.darkTheme = this.$el.dataset.darkTheme || "dark";
-      const defaultTheme = this.$el.dataset.defaultTheme || "dark_theme";
+      const defaultTheme = this.$el.dataset.defaultTheme || "auto";
 
       const savedTheme = window.SkyThemePreference?.read();
       const effectiveMode = savedTheme || defaultTheme;
@@ -114,13 +114,17 @@ export function createThemeToggle() {
       // 系统变化可能已由首屏脚本写入配色，仍需临时关闭过渡以防闪烁。
       const changeName = html.dataset.theme !== themeName;
       const changeMode = html.dataset.colorScheme !== themeMode;
-      if (!systemChanged && !changeName && !changeMode) return;
+      const changeDarkClass =
+        html.classList.contains("color-scheme-dark") !== this.isDark || html.classList.contains("dark") !== this.isDark;
+      if (!systemChanged && !changeName && !changeMode && !changeDarkClass) return;
 
       this.cancelTransitionFrames();
       html.classList.add("theme-transitioning");
 
       if (changeName) html.setAttribute("data-theme", themeName);
       if (changeMode) html.setAttribute("data-color-scheme", themeMode);
+      html.classList.toggle("color-scheme-dark", this.isDark);
+      html.classList.toggle("dark", this.isDark);
 
       this._transitionFrameOuter = requestAnimationFrame(() => {
         this._transitionFrameOuter = null;

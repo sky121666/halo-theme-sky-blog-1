@@ -339,7 +339,8 @@ const deepChecks = [
   {
     name: "Author PluginMoments 1.19.0 Gate",
     plugin: "PluginMoments",
-    path: envPath("AUTHOR_URL", "/authors/sky0821"),
+    env: "AUTHOR_URL",
+    path: envPath("AUTHOR_URL", ""),
     markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.19.0"', "data-plugin-moments-available="],
     match: "all",
   },
@@ -714,14 +715,19 @@ async function loadPluginStates() {
   }
 }
 
+function resolvePluginState(pluginId) {
+  if (!pluginId || !pluginStates) return null;
+  const contract = pluginContracts.find((entry) => entry.plugin === pluginId);
+  const candidateIds = [pluginId, ...(Array.isArray(contract?.aliases) ? contract.aliases : [])];
+  return candidateIds.map((id) => pluginStates.get(id)).find(Boolean) || null;
+}
+
 function pluginCoverage(check) {
   if (!check.plugin) return null;
   if (!pluginStates) {
     return { outcome: "not-covered", error: pluginInventory.error, runtimeIdentityMissing: true };
   }
-  const contract = pluginContracts.find((entry) => entry.plugin === check.plugin);
-  const candidateIds = [check.plugin, ...(Array.isArray(contract?.aliases) ? contract.aliases : [])];
-  const state = candidateIds.map((id) => pluginStates.get(id)).find(Boolean);
+  const state = resolvePluginState(check.plugin);
   if (!state) return { outcome: "not-applicable", error: `plugin ${check.plugin} is not installed` };
   if (state.enabled === false) {
     return { outcome: "not-applicable", error: `plugin ${check.plugin} is disabled` };
@@ -790,17 +796,23 @@ async function discoverDefaultFixtures() {
   const docCatalogCheck = checks.find((check) => check.discoverDocCatalog);
   const needsDoc = !pluginCoverage({ plugin: "plugin-docsme" }) &&
     ((docDetailCheck && !docDetailCheck.path) || (docCatalogCheck && !docCatalogCheck.path));
+  const authorCheck = findCheck("AUTHOR_URL");
+  const needsAuthor = Boolean(authorCheck && !authorCheck.path && !pluginCoverage({ plugin: "PluginMoments" }));
   const needsArticle = deepMode && checks.some((check) => check.discoverArticle && !process.env[check.discoverArticle]);
+  const needsHome = needsArticle || needsAuthor;
 
   const [photosHtml, momentsHtml, docsHtml, homeHtml] = await Promise.all([
     needsPhoto ? fetchHtmlQuietly("/photos") : "",
     needsMoment ? fetchHtmlQuietly("/moments") : "",
     needsDoc ? fetchHtmlQuietly("/docs") : "",
-    needsArticle ? fetchHtmlQuietly("/") : "",
+    needsHome ? fetchHtmlQuietly("/") : "",
   ]);
 
   if (needsPhoto) findCheck("PHOTO_DETAIL_URL").path = firstDetailHref(photosHtml, "/photos");
   if (needsMoment) findCheck("MOMENT_DETAIL_URL").path = firstDetailHref(momentsHtml, "/moments");
+  if (needsAuthor) {
+    authorCheck.path = firstDetailHref(homeHtml, "/authors") || firstDetailHref(momentsHtml, "/authors") || "";
+  }
 
   if (needsDoc) {
     let docPath = deepestDocHref(docsHtml);
@@ -888,7 +900,7 @@ async function verifyResource(html, check) {
   }
   if (!check.resource) return { ok: true, error: "" };
   const references = [...html.matchAll(new RegExp(`${escapeRegExp(check.resource)}\\?version=([^\\s"'<>]+)`, "g"))];
-  const expectedVersion = pluginStates?.get(check.plugin)?.version;
+  const expectedVersion = resolvePluginState(check.plugin)?.version;
   const versions = new Set(references.map((match) => match[1]));
   if (versions.size !== 1 || (expectedVersion && !versions.has(expectedVersion))) {
     return { ok: false, error: "plugin resources are missing, mixed, or differ from the installed version" };

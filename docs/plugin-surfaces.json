@@ -33,7 +33,8 @@
         "20261213-photos-detail",
         "20261221-contract-sync",
         "20261221-halo2281-plugin-pages",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261225-contract-sync"
       ],
       "checkedDigest": "f968d747e2bd8a584eedf848c40e626b1049071c7d8a9dbe5d3b3fef768cc04b"
     },
@@ -54,7 +55,7 @@
         "20261221-moments-live",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "cf575875ea1677465a40a993d6c6f660532496e6b31b50c522bba50b1a8f26f4"
+      "checkedDigest": "b46b8afef90f62b05b14ed48805e3b80be9dfe33ba82281a87cec82b686f886d"
     },
     {
       "plugin": "seo-tools",
@@ -64,7 +65,7 @@
         "templates/modules/seo-head.html": "canonical"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-halo2281-seo"],
-      "checkedDigest": "489adb95440fcd55db306034501a1313b4648440854fb3063bc63cae36c1dbc0"
+      "checkedDigest": "c40f8e54caadac6faf49e7efbe04753b2d334d59d7b38d4204667fcc8fed9a3e"
     },
     {
       "plugin": "PluginFeed",
@@ -74,7 +75,7 @@
         "templates/modules/seo-head.html": "feed.xml"
       },
       "checks": ["20261213-source", "20261213-rss", "20261221-contract-sync"],
-      "checkedDigest": "678ee69c0a845b5b589703134825b7418b1e1c585b85d52df357ac831344ce0d"
+      "checkedDigest": "de456de0373238e4c606d3d934d34db8d080c1d7df7e197073d8b5b812764388"
     },
     {
       "plugin": "plugin-docsme",
@@ -91,7 +92,8 @@
         "20261221-contract-sync",
         "20261221-halo2281-docsme",
         "20261221-halo2281-plugin-pages",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261225-contract-sync"
       ],
       "checkedDigest": "4041421c194d53373be17b8bbdac59f40f6363d90ded4c55b1d21ba895aabd4e"
     },
@@ -156,6 +158,7 @@
       "sources": {
         "templates/modules/post/article-footer.html": "halo:comment",
         "templates/modules/doc-content.html": "halo:comment",
+        "templates/modules/photos/detail.html": "halo:comment",
         "src/common/js/comment-widgets.js": "comment-page",
         "src/common/js/navigation-policy.js": "resolveThemeUrl",
         "src/common/css/base.css": "--halo-cw-mark-bg-color"
@@ -167,9 +170,10 @@
         "20261213-post-comment",
         "20261221-contract-sync",
         "20261221-dryrun-live-qa",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261225-contract-sync"
       ],
-      "checkedDigest": "7a83934b4795572dae1f1d920a9f32f8c7fb47233e4fad92f961ce719b6e2134"
+      "checkedDigest": "b3b69beb7e5a31dc2f7008b69d06cc1edd0e783d5ea92564dc9eb54fedfa50c0"
     },
     {
       "plugin": "shiki",
@@ -186,7 +190,7 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "737f6ac7380c9d482efb52d3d068c7e40460a371f17fb8a710cd4c4450ddb289"
+      "checkedDigest": "0f191ac45e8abb92c5fbd44ae7a5eb144622357d1add18997503fe208f5a9acd"
     },
     {
       "plugin": "PluginLightGallery",
@@ -197,7 +201,7 @@
         "src/pages/photos/photos.js": "ensureLightGalleryImageContract"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-dryrun-live-qa", "20261221-latest-only-qa"],
-      "checkedDigest": "32aad0758f377a92c0a8f7a441d6362feb893a71e6649b876f949df9eeb33e83"
+      "checkedDigest": "a03ae4422c0dbc9c03a2680060718b57befbebbdeacf03a2c2a4d864f6eb1baf"
     },
     {
       "plugin": "auth-passkey",
@@ -233,7 +237,7 @@
         "src/static/css/article-content.css": "--vote-text-title-color"
       },
       "checks": ["20261213-source", "20261213-vote", "20261221-contract-sync", "20261221-halo2281-plugin-pages"],
-      "checkedDigest": "9fa6c0f44faf0cb2dbe54c2e0b855f2dccb294c10573ee5f018300655424ac32"
+      "checkedDigest": "da3134de79e3d89f3f0ebc99ea98c2b7347678b5c9305e829bb051e34abac1ce"
     },
     {
       "plugin": "text-diagram",
@@ -250,7 +254,7 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa"
       ],
-      "checkedDigest": "e53643f50aee4418e9413394601d29790e132d1366e2b149ecc644ec3e0be61b"
+      "checkedDigest": "c56d3fad3d88dd3e7d3269aac899a8c920bf88c8818c14e5abd2d1ae2f381cf2"
     },
     {
       "plugin": "PluginContactForm",
@@ -268,7 +272,7 @@
         "20261221-integration-boundaries",
         "20261223-contact213-static"
       ],
-      "checkedDigest": "9879345d22dcf1c581f183358a66ef19a82b11407ec95509798ea7ec00181235"
+      "checkedDigest": "d7217dd1d1243aad88c9667f344ff0c43a38c4f5286a32c12c43cd9029918eac"
     },
     {
       "plugin": "ai-assistant",
@@ -278,7 +282,7 @@
         "src/common/js/plugin-page.js": "ai-assistant"
       },
       "checks": ["20261213-source", "20261221-plugin-adapters", "20261221-contract-sync"],
-      "checkedDigest": "8e1d5abc59871efd443a3287a7bca25bf0690cd50fb8c4d525dc078e01643e21"
+      "checkedDigest": "ed52f97aefeda1b0b77c3fe77d875706026b2b544686a10777aa235a1a1f40a5"
     },
     {
       "plugin": "editor-hyperlink-card",
@@ -294,9 +298,10 @@
         "20261221-contract-sync",
         "20261221-halo2281-plugin-pages",
         "20261221-dryrun-live-qa",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261225-contract-sync"
       ],
-      "checkedDigest": "c0c9cdd0d4acb5b5004d9f7447e94c1456d5ee5fff3c877d7c5c77275a802e54"
+      "checkedDigest": "77d38754302d169954f6cc4fa1e3b66e52dd62ae40f1c6cb864868531f8b0d9f"
     },
     {
       "plugin": "plugin-katex",
@@ -314,7 +319,7 @@
         "20261221-katex-live",
         "20261221-katex-migration"
       ],
-      "checkedDigest": "2c16bf241d66f38a2ad734f1f158a443169930affc92264627542277185e1eef"
+      "checkedDigest": "49399754b373dc35f23722b7ad1ae4eb904d18347fa66ed6751294e943a241ed"
     },
     {
       "plugin": "lottery",
@@ -329,7 +334,7 @@
         "20261221-halo2281-plugin-pages",
         "20261221-lottery110-runtime"
       ],
-      "checkedDigest": "cfb4782b422bb95884c74c7df941a6582f944f72e4c796f93ba6a3a9038ac0b3"
+      "checkedDigest": "6eca0d4a2fd1007161ebe49ff15d41a856f7ce510ae53d12f2824a8b8c059546"
     },
     {
       "plugin": "restricted-reading",
@@ -345,7 +350,7 @@
         "20261221-halo2281-plugin-pages",
         "20261221-restricted-reading-live"
       ],
-      "checkedDigest": "8b1892266250538077b76dc908c983b374a408ca56144677b8102db29b329f94"
+      "checkedDigest": "45deb303e09c1f3d04e5edfad040229a66e902f80546155419e06818fec1d90d"
     },
     {
       "plugin": "dishes",
@@ -355,17 +360,17 @@
         "src/common/js/navigation-policy.js": "/dishes"
       },
       "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
-      "checkedDigest": "ab79c502e6a3302579600d92a9123e7c395b11d11df36b2d1beb724149e5c606"
+      "checkedDigest": "c17426e186f9e57bb4846383067f5c5783c4011099342a87c6bf8cb1c5aa9d1a"
     },
     {
       "plugin": "schedule-calendar",
       "surface": "独立 /schedule-calendar 路由的 PJAX 绕过",
-      "interfaces": ["custom:full-navigation"],
+      "interfaces": ["route"],
       "sources": {
         "src/common/js/navigation-policy.js": "/schedule-calendar"
       },
-      "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary"],
-      "checkedDigest": "5aaa83c4efec139adab2d390006202199680c686a444e918270fcd0ef0809386"
+      "checks": ["20261213-source", "20261221-contract-sync", "20261221-source-boundary", "20261225-contract-sync"],
+      "checkedDigest": "e7d87bb4695cb1a921ae906a982d65b6ccc97c49d0f78d533b97168cc6a41fc8"
     },
     {
       "plugin": "maintenance",
@@ -402,7 +407,7 @@
         "20261221-latest-only-qa",
         "20261223-ncm109-runtime"
       ],
-      "checkedDigest": "4418c748844ddc7c9b075340ecd195f904fd97b98c69811269b7cd42eda49bb8"
+      "checkedDigest": "740eda5c18c30a323692574ae93f5ad91b386ff0706cfa4599c4715612f2f270"
     },
     {
       "plugin": "PluginLive2d",
@@ -412,27 +417,37 @@
         "src/common/css/base.css": "Live2D"
       },
       "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
-      "checkedDigest": "4aef8141b90fa02bc68f8d25d44027a3fab9012c2faa9442a446b7493170039f"
+      "checkedDigest": "ba0d88d6b8f2f8c9d1b399f49c79b7984425c80c71d9bd3f6e54f05b4544314c"
     },
     {
       "plugin": "PluginSitemap",
       "surface": "sitemap.xml、robots.txt 与主题 SEO Head 的站点地图入口",
-      "interfaces": ["custom:sitemap-entry"],
+      "interfaces": ["route", "plugin-sdk"],
       "sources": {
         "templates/modules/seo-head.html": "canonical"
       },
-      "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
-      "checkedDigest": "00a89c58557b982d75df06b436aaafa731f58af73fdc409d637f3a47f18b9358"
+      "checks": [
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-source-boundary",
+        "20261225-contract-sync"
+      ],
+      "checkedDigest": "c7f05fe3c8d9cf08e687e793f1b7946227c25abe9566e0f2bfc07d7586da848b"
     },
     {
       "plugin": "plugin-ldap-login",
       "surface": "M5 认证网关的动态登录表单、错误提示与登录页外壳",
-      "interfaces": ["custom:auth-gateway"],
+      "interfaces": ["auth-flow"],
       "sources": {
         "templates/gateway_fragments/login.html": "authProvider.spec.authenticationUrl"
       },
-      "checks": ["20261221-contract-sync", "20261221-source-boundary", "20261221-integration-boundaries"],
-      "checkedDigest": "d8b55ac11c4e9ef9168e0c60b12c573d0409faedbbed9abb0eed9b95d3f3fb2a"
+      "checks": [
+        "20261221-contract-sync",
+        "20261221-source-boundary",
+        "20261221-integration-boundaries",
+        "20261225-contract-sync"
+      ],
+      "checkedDigest": "ebe865240cbd15ea7b0fa2a668e35f11b8822c6cedc486f7afacc7dfc0ed069b"
     },
     {
       "plugin": "plugin-oauth2",
@@ -456,14 +471,6 @@
     }
   ],
   "checks": {
-    "20261221-plugin-inventory": {
-      "date": "2026-12-21",
-      "kind": "static",
-      "result": "passed",
-      "scope": "47 项安装版本登记与 SOURCE.md 对照（33 个主题契约 + 14 个后台/存储/编辑器插件）",
-      "evidence": "历史盘点快照（原一次性校验脚本与静态快照 JSON 已移除）；主题契约唯一来源为 scripts/plugin-contracts.mjs，sourceVersion 仅表示共享技能文档基线，previousBaseline 仅表示版本矩阵中的前一记录。",
-      "exclusions": "本记录不调用 Halo API，不证明运行态启用状态、主题兼容性或后台业务验收；共享技能索引中未安装的 6 项单列排除。"
-    },
     "20261213-source": {
       "date": "2026-12-13",
       "kind": "static",
@@ -638,14 +645,6 @@
       "exclusions": "仅资源标识，不能推断实际安装版本、卡片接口及续播通过。",
       "assetVersion": "1.0.4"
     },
-    "20261220-halo228-runtime": {
-      "date": "2026-12-21",
-      "kind": "render",
-      "result": "passed",
-      "scope": "历史 Halo Pro 2.28.0 运行态记录，不作为当前版本证据",
-      "evidence": "插件版本核对为 47 个已登记插件，其中 44 个 STARTED。当前启停状态下，配置完整夹具的深度冒烟为 43 项通过、4 项因插件禁用跳过、0 项未覆盖、0 项失败。临时启用 3 个禁用插件并加入全部页面夹具后，组合验收为 49 项通过、0 项跳过、0 项未覆盖、0 项失败。详情页、公式页、投票、文本图表、联系表单挂载、抽奖卡、限制阅读和维护页均已提供入口。抽奖卡、限制阅读和联系表单使用现有文章临时追加组件标签，发布后验证再逐字恢复原正文。/console/theme/settings/components 实测 2.28 数组 DOM，规则编辑弹窗打开/取消正常，Swup 从首页切换到文章后 AI Summary、Shiki 和评论宿主均存在，复验结束后插件状态和文章内容均恢复。",
-      "exclusions": "历史记录。当前运行态已升级至 Halo 2.28.1，需以 20261221-halo2281-runtime 为准。"
-    },
     "20261221-plugin-adapters": {
       "date": "2026-12-21",
       "kind": "browser",
@@ -694,14 +693,6 @@
       "evidence": "历史静态核查记录（临时本地脚本已清理）。核对 body > 直接子元素下 auto-loader、auto-display、floating、popup、trigger、single、legacy、toast、toast-container 9 类宿主选择器及主题变量。",
       "exclusions": "PluginContactForm 当前禁用，未执行真实挂载、提交、上传和离页浏览器回归。"
     },
-    "20261221-halo2281-runtime": {
-      "date": "2026-12-21",
-      "kind": "render",
-      "result": "passed",
-      "scope": "Halo Pro 2.28.1 当前本地运行态、主题相关插件版本和公开页面冒烟",
-      "evidence": "Halo 首页 generator 为 2.28.1。pnpm run verify:plugin-versions 显示 47 个插件、33 个主题契约均达到登记版本。历史高风险适配器核查为 runtimePassed=36、staticPassed=12、1 跳过、0 失败（临时本地脚本已清理）；verify:plugins:deep 在无私有默认路径下自动发现详情路由，组件专属页依赖环境变量。",
-      "exclusions": "ai-assistant 3.1.0 因缺少 run.halo.aifoundation.schema.JsonSchema$Builder 启动失败。PluginContactForm、dishes、PluginLive2d 当前禁用。真实表单、支付、WebAuthn、登录回调、前台瞬间发布弹窗和详情组件交互仍需单独验收。"
-    },
     "20261221-halo2281-plugin-pages": {
       "date": "2026-12-21",
       "kind": "render",
@@ -709,22 +700,6 @@
       "scope": "Halo Pro 2.28.1 下已配置本地样例的插件详情与内容渲染场景",
       "evidence": "pnpm run verify:plugins 使用本地默认样例通过 21 项总检查中的 9 个详情/内容目标，覆盖 /photos/photo-lglk3ors、/moments/dev-acceptance-20261026-comments、/docs/halo-theme-sky-blog-1/theme-settings/global、/archives/editor-feature-demo、/archives/CNnnwQh7、/archives/sky3-sample-icons、/archives/ijhJxHtw 与 /maintenance。HTTP、主题标记、插件宿主和资源版本均通过。",
       "exclusions": "PluginContactForm 与 ai-assistant 当前禁用。限制阅读没有真实 separator 内容块，保持 NOT-COVERED，未将资源加载误记为通过。此记录是 HTML/资源级深度冒烟，不代替真实表单提交、投票写入或业务交互。"
-    },
-    "20261221-halo2281-ai-startup": {
-      "date": "2026-12-21",
-      "kind": "render",
-      "result": "failed",
-      "scope": "Halo Pro 2.28.1 启动 ai-assistant 3.1.0 与 ai-foundation 1.5.0",
-      "evidence": "docker logs halo 显示 ai-assistant 在解析 run.halo.ai.editor.agent.tool.EditorGrepTool 时抛出 NoClassDefFoundError，缺少 run.halo.aifoundation.schema.JsonSchema$Builder。ai-foundation 随后才进入 STARTED。",
-      "exclusions": "失败发生在插件 Spring context 初始化阶段，尚未进入主题摘要或 RAG UI 页面。未修改任何官方插件 JAR。"
-    },
-    "20261221-halo2281-uc-api": {
-      "date": "2026-12-21",
-      "kind": "static",
-      "result": "passed",
-      "scope": "Halo 2.27 用户 API 迁移在瞬间发布权限与友链能力读取中的主题适配",
-      "evidence": "将瞬间发布权限、友链当前用户和权限读取从已废弃的 Console 用户 API 迁移至 UC API；Halo Pro 2.28.1 本地两组 UC API 均返回 200 且保留 uiPermissions，lint、typecheck、build-only 和 verify:site 全部通过。",
-      "exclusions": "未执行真实瞬间发布、友链申请或登录回调。"
     },
     "20261221-ncm107-runtime": {
       "date": "2026-12-21",
@@ -822,6 +797,14 @@
       "scope": "PluginContactForm 2.1.3 契约核对、Shadow DOM 变量与 9 类全局宿主离页清理静态复核",
       "evidence": "对照 halo-plugin-contact-form SOURCE.md 与 contract.md（2.1.3，requiresHalo >=2.26.0）：公开嵌入脚本、宿主标签与 CSS 变量无声明变化；主题 src/common/css/base.css 与 src/common/js/plugin-page.js 印章与 Shadow DOM 变量注释已对齐至 2.1.3，离页清理覆盖 9 类 body > 全局宿主。",
       "exclusions": "本机 Halo Pro 2.28.1 开发站仍安装 PluginContactForm 2.1.2 且处于 DISABLED 状态、无已发布表单；遵守本地开发站禁升级规则未升级插件，未执行单选选中校验、表单提交、附件上传与验证码运行态验证。"
+    },
+    "20261225-contract-sync": {
+      "date": "2026-12-25",
+      "kind": "static",
+      "result": "passed",
+      "scope": "契约升版（editor-hyperlink-card 1.10.0、PluginSitemap 1.4.0、schedule-calendar 3.6.0）、印章 surface 对齐及模板缺口补齐",
+      "evidence": "同步 scripts/plugin-contracts.mjs、docs/plugin-surfaces.json 与 docs/system/adaptation/plugin-adaptation.md；修正 plugin-ldap-login（auth-flow）与 PluginSitemap（route,plugin-sdk）源码印章与接口声明；为照片详情页接入 core.halo.run/Photo 评论区并在 doc.js 桥接 Swup 软切页的 Docsme 插件脚本；刷新受影响绑定的 checkedDigest。",
+      "exclusions": "本次为静态契约、模板与脚本桥接对齐，不包含真实站点运行态与浏览器交互回归。"
     }
   }
 }

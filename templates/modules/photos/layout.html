@@ -1,79 +1,44 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
-  th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
-  <!--/* ========================================== */-->
-  <!--/*        图库页面布局                         */-->
-  <!--/* 自定义模板：page_photos.html                */-->
-  <!--/* ========================================== */-->
-
-  <head
-    th:with="isDetail=${_templateId == 'photo'},
-             pageNumber=${photos?.page ?: 1},
-             totalPages=${photos?.totalPages ?: 0},
-             rawSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
-             validSize=${rawSize.matches('^[1-9][0-9]{0,2}$') ? rawSize : null},
-             isValidPaged=${!isDetail and pageNumber > 1 and pageNumber <= totalPages},
-             pageTitle=${isDetail ? (photo?.spec?.displayName ?: '照片详情') : (theme.config?.['plugins']?.['photos']?.['page_title'] ?: (title ?: '图库'))},
-             documentTitle=${pageTitle + (isValidPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
-             pageCanonical=${isDetail ? photo?.permalink : (isValidPaged ? ('/photos?page=' + pageNumber + (validSize != null ? '&size=' + validSize : '')) : '/photos')},
-             pageDescription=${isDetail ? photo?.spec?.description : theme.config?.['plugins']?.['photos']?.['page_description']},
-             pageImage=${isDetail and photo?.spec?.url != null ? photo.spec.url : site.logo}"
-  >
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, ${isDetail ? 'article' : 'website'})}"
-    />
-
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/photos.css?v={version}(version=${theme.spec.version})}" />
-
-  </head>
-
-  <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'},
-                 collectionPage = ${photos?.page ?: 1},
-                 collectionPages = ${photos?.totalPages ?: 0},
-                 rawCollectionSize = ${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
-                 collectionSize = ${rawCollectionSize.matches('^[1-9][0-9]{0,2}$') ? rawCollectionSize : null}"
-    th:class="'min-h-screen text-base-content ' + ${bgClass} + ' relative'"
-  >
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容区域 */-->
-      <main id="swup" data-page="photos" class="mt-6 flex-1 md:mt-8"
-        th:attr="data-collection-base=${photos != null ? '/photos' : null},data-collection-mode=${photos != null ? 'photos' : null},data-collection-page=${collectionPage},data-collection-total-pages=${collectionPages},data-collection-size=${collectionSize}">
-        <th:block th:replace="${content}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
-      <!--/* 悬浮 Dock 控制栏 */-->
-      <th:block th:replace="~{modules/photos/content :: dock}" />
-    </div>
-
-    <!--/* JavaScript */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-  </body>
-</html>
+<!--/* 图库页面布局（自定义模板：page_photos.html） */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)">
+  <th:block th:replace="~{layout :: pageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    skyDockHost = null,
+    skyDockActions = null,
+    skyDock = ~{modules/photos/content :: dock},
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block
+        th:with="isDetail=${_templateId == 'photo'},
+                 pageNumber=${photos?.page ?: 1},
+                 totalPages=${photos?.totalPages ?: 0},
+                 rawSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+                 validSize=${rawSize.matches('^[1-9][0-9]{0,2}$') ? rawSize : null},
+                 isValidPaged=${!isDetail and pageNumber > 1 and pageNumber <= totalPages},
+                 pageTitle=${isDetail ? (photo?.spec?.displayName ?: '照片详情') : (theme.config?.['plugins']?.['photos']?.['page_title'] ?: (title ?: '图库'))},
+                 documentTitle=${pageTitle + (isValidPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
+                 pageCanonical=${isDetail ? photo?.permalink : (isValidPaged ? ('/photos?page=' + pageNumber + (validSize != null ? '&size=' + validSize : '')) : '/photos')},
+                 pageDescription=${isDetail ? photo?.spec?.description : theme.config?.['plugins']?.['photos']?.['page_description']},
+                 pageImage=${isDetail and photo?.spec?.url != null ? photo.spec.url : site.logo}"
+      >
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, ${isDetail ? 'article' : 'website'})}"
+        />
+      </th:block>
+      <link rel="stylesheet" th:href="@{/assets/css/photos.css?v={version}(version=${theme.spec.version})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="photos" class="mt-6 flex-1 md:mt-8"
+      th:with="collectionPage=${photos?.page ?: 1},
+               collectionPages=${photos?.totalPages ?: 0},
+               rawCollectionSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+               collectionSize=${rawCollectionSize.matches('^[1-9][0-9]{0,2}$') ? rawCollectionSize : null}"
+      th:attr="data-collection-base=${photos != null ? '/photos' : null},data-collection-mode=${photos != null ? 'photos' : null},data-collection-page=${collectionPage},data-collection-total-pages=${collectionPages},data-collection-size=${collectionSize}">
+      <th:block th:replace="${content}" />
+    </main>
+  </th:block>
+</th:block>

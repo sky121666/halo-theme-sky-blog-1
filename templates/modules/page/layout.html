@@ -1,63 +1,29 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
-  <!--/* ========================================== */-->
-  <!--/*     单页面布局 - 隐私条例/使用条款等           */-->
-  <!--/* ========================================== */-->
-
-  <head th:with="documentTitle=${singlePage.spec.title + ' - ' + site.title}">
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${singlePage.status.excerpt}, ${singlePage.status.permalink}, ${!#strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : site.logo}, 'article')}"
-    />
-
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
-    <!--/* 页面样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/page.css?v={version}(version=${theme.spec.version})}" />
-
-  </head>
-
-  <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen relative flex flex-col ' + ${bgClass}"
-  >
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容 */-->
-      <main id="swup" data-page="page" class="flex-1">
-        <th:block th:replace="${content}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
-      <!--/* 悬浮 Dock */-->
-      <th:block th:replace="~{modules/floating-dock :: dock}" />
-    </div>
-
-    <!--/* JavaScript - 使用 ES Module */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-  </body>
-</html>
+<!--/* 单页面布局 - 隐私条例/使用条款等 */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)">
+  <th:block th:replace="~{layout :: pageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen relative flex flex-col',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    skyDockHost = null,
+    skyDockActions = null,
+    skyDock = null,
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block th:with="documentTitle=${singlePage.spec.title + ' - ' + site.title}">
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${singlePage.status.excerpt}, ${singlePage.status.permalink}, ${!#strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : site.logo}, 'article')}"
+        />
+      </th:block>
+      <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
+      <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
+      <link rel="stylesheet" th:href="@{/assets/css/page.css?v={version}(version=${theme.spec.version})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="page" class="flex-1">
+      <th:block th:replace="${content}" />
+    </main>
+  </th:block>
+</th:block>

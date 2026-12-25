@@ -41,6 +41,7 @@ import {
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
 import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
+import { pluginContracts } from "./plugin-contracts.mjs";
 
 const SEED = resolveSeed(0x517e2026);
 const htmlTemplates = () => walk("templates", (p) => p.endsWith(".html") && !p.includes("/assets/"));
@@ -1020,7 +1021,7 @@ test("SITE-PBT 8. Tailwind @source 不反向扫描构建产物且 settings.yaml 
   for (const entry of ["post", "page", "doc", "about"]) {
     const built = readText(`templates/assets/css/${entry}.css`);
     assert.equal(built.includes(".sky-rich-content"), false, `${entry}.css must not re-inline rich-content.css`);
-    assert.equal(built.includes("--halo-comment-btn-primary-color"), false, `${entry}.css must not re-inline article-content.css`);
+    assert.equal(built.includes("--halo-hyperlink-card-bg-color"), false, `${entry}.css must not re-inline article-content.css`);
   }
   for (const layout of ["default", "centered", "split"]) {
     assert.equal(
@@ -1651,7 +1652,7 @@ test("SITE-PBT 16. 动态 URL 白名单、天气缓存零 SVG 直写与 35 主�
       new RegExp(`\\.admonition-${variant}\\s*\\{[^}]*--admonition-fg:\\s*var\\(--color-${token}-content\\)`, "s"),
     );
   }
-  assert.match(readText("src/static/css/article-content.css"), /--halo-comment-btn-primary-color:\s*var\(--color-primary-content\)/);
+  assert.match(readText("src/common/css/base.css"), /--halo-cw-primary-contrast-color:\s*var\(--color-primary-content\)/);
   assert.match(readText("src/pages/steam/steam.css"), /\.steam-pagination-btn:hover\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
   assert.match(readText("src/pages/auth/themes/split.css"), /\.features-content\s*\{[^}]*color:\s*var\(--color-primary-content\)/s);
   const authCommonCss = readText("src/pages/auth/auth-common.css");
@@ -2871,4 +2872,112 @@ test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，�
   );
   const aboutScript = readText("src/pages/about/about.js");
   assert.match(aboutScript, /image\.loading = 'lazy';/, "关于页位置静态地图应显式设置 image.loading = 'lazy'");
+});
+
+test("SITE-PBT 24. 插件契约印章、pluginFinder 版本门槛与 plugin-surfaces 台账防漂移", () => {
+  const contractsByPlugin = new Map(pluginContracts.map((entry) => [entry.plugin, entry]));
+  const findContract = (pluginId) =>
+    contractsByPlugin.get(pluginId) ||
+    pluginContracts.find((entry) => Array.isArray(entry.aliases) && entry.aliases.includes(pluginId));
+
+  // (a) templates/ 与 src/ 中全部 @halo-contract 印章与 scripts/plugin-contracts.mjs 100% 一致
+  const stampFiles = [
+    ...htmlTemplates(),
+    ...walk("src", (p) => /\.(?:js|ts|mjs|cjs|css|html)$/.test(p) && !p.endsWith(".min.js") && !p.endsWith(".min.css")),
+  ];
+  let stampCount = 0;
+  for (const file of stampFiles) {
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(/@halo-contract\b([^\n*]*)/g)) {
+      stampCount += 1;
+      const body = match[1];
+      const pluginMatch = body.match(/\bplugin=([^\s]+)/);
+      const versionMatch = body.match(/\bcontract=([^\s]+)/);
+      assert.ok(pluginMatch && versionMatch, `${rel(file)}: malformed @halo-contract stamp: ${match[0].trim()}`);
+      const pluginId = pluginMatch[1];
+      const stampVersion = versionMatch[1];
+      const contract = contractsByPlugin.get(pluginId);
+      assert.ok(contract, `${rel(file)}: @halo-contract references unknown plugin "${pluginId}"`);
+      assert.equal(
+        stampVersion,
+        contract.contractVersion,
+        `${rel(file)}: @halo-contract version drift for "${pluginId}" (${stampVersion} !== ${contract.contractVersion})`,
+      );
+    }
+  }
+  assert.ok(stampCount > 0, "expected at least one @halo-contract stamp in templates/ or src/");
+
+  // (b) templates/ 中所有 pluginFinder.available(id, range) 必须带版本区间且最低版本与契约一致
+  let availableCallCount = 0;
+  for (const file of htmlTemplates()) {
+    const html = readFileSync(file, "utf8");
+    for (const match of html.matchAll(/pluginFinder\.available\s*\(([^)]*)\)/g)) {
+      availableCallCount += 1;
+      const rawArgs = match[1];
+      const parsed = rawArgs.match(/^\s*(['"])([^'"]+)\1\s*(?:,\s*(['"])([^'"]+)\3\s*)?$/);
+      assert.ok(parsed, `${rel(file)}: unparseable pluginFinder.available(${rawArgs})`);
+      const pluginId = parsed[2];
+      const range = parsed[4];
+      assert.ok(
+        range,
+        `${rel(file)}: bare pluginFinder.available('${pluginId}') without version range is forbidden`,
+      );
+      const contract = findContract(pluginId);
+      assert.ok(contract, `${rel(file)}: pluginFinder.available references unknown plugin "${pluginId}"`);
+      const minMatch = range.match(/^>=\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)(?:\s|$)/);
+      assert.ok(minMatch, `${rel(file)}: pluginFinder.available('${pluginId}', '${range}') must specify >=<minVersion>`);
+      assert.equal(
+        minMatch[1],
+        contract.contractVersion,
+        `${rel(file)}: pluginFinder.available('${pluginId}', '${range}') min version !== contract ${contract.contractVersion}`,
+      );
+    }
+  }
+  assert.ok(availableCallCount > 0, "expected at least one pluginFinder.available(...) call in templates/");
+
+  // (c) docs/plugin-surfaces.json 中 bindings、sources 与 checks 完整性校验
+  const surfaces = JSON.parse(readText("docs/plugin-surfaces.json"));
+  assert.ok(Array.isArray(surfaces.bindings) && surfaces.bindings.length > 0, "docs/plugin-surfaces.json bindings must be non-empty");
+  assert.ok(surfaces.checks && typeof surfaces.checks === "object", "docs/plugin-surfaces.json checks must be an object");
+
+  const definedChecks = new Set(Object.keys(surfaces.checks));
+  const referencedChecks = new Set();
+  const seenBindingPlugins = new Set();
+
+  for (const binding of surfaces.bindings) {
+    assert.ok(
+      contractsByPlugin.has(binding.plugin),
+      `docs/plugin-surfaces.json: binding "${binding.plugin}" not found in scripts/plugin-contracts.mjs`,
+    );
+    assert.equal(
+      seenBindingPlugins.has(binding.plugin),
+      false,
+      `docs/plugin-surfaces.json: duplicate binding "${binding.plugin}"`,
+    );
+    seenBindingPlugins.add(binding.plugin);
+
+    const sources = binding.sources && typeof binding.sources === "object" ? Object.keys(binding.sources) : [];
+    assert.ok(sources.length > 0, `docs/plugin-surfaces.json: binding "${binding.plugin}" has no sources`);
+    for (const sourcePath of sources) {
+      assert.ok(
+        existsSync(resolve(ROOT, sourcePath)),
+        `docs/plugin-surfaces.json: binding "${binding.plugin}" references missing source file "${sourcePath}"`,
+      );
+    }
+
+    for (const checkId of binding.checks || []) {
+      assert.ok(
+        definedChecks.has(checkId),
+        `docs/plugin-surfaces.json: binding "${binding.plugin}" references undefined check "${checkId}"`,
+      );
+      referencedChecks.add(checkId);
+    }
+  }
+
+  const orphanChecks = [...definedChecks].filter((checkId) => !referencedChecks.has(checkId));
+  assert.deepEqual(
+    orphanChecks,
+    [],
+    `docs/plugin-surfaces.json: unreferenced orphan checks found: ${orphanChecks.join(", ")}`,
+  );
 });

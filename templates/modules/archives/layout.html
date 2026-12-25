@@ -1,5 +1,6 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
+<!--/* 路由：普通、年、月归档及热力图的 ?date=YYYY-MM-DD */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)"
   th:with="archiveRoot=${site.routes?.archivesUri ?: '/archives'},
            archiveBase=${archives?.prevUrl != null and archives.prevUrl.contains('/page/') ? archives.prevUrl.substring(0, archives.prevUrl.indexOf('/page/')) : archives?.prevUrl},
            hasYearMonth=${archiveBase != null and archiveBase.matches('.*/[0-9]{4}/[0-9]{2}$')},
@@ -14,61 +15,31 @@
            yearNumber=${dateShape ? T(java.lang.Integer).parseInt(dayYear) : 0},
            byDay=${dateShape and (!dateInput.endsWith('-02-29') or (yearNumber % 4 == 0 and (yearNumber % 100 != 0 or yearNumber % 400 == 0)))},
            archiveLabel=${byDay ? dayYear + ' 年 ' + dayMonth + ' 月 ' + dayNumber + ' 日文章归档' : (hasYearMonth ? archiveYear + ' 年 ' + archiveMonth + ' 月文章归档' : (hasYear ? archiveYear + ' 年文章归档' : '文章归档'))}">
-  <!--/* 路由：普通、年、月归档及热力图的 ?date=YYYY-MM-DD */-->
-  <head
-    th:with="pageNumber=${byDay ? 1 : (archives?.page ?: 1)},
-             pageCanonical=${byDay ? archiveRoot + '?date=' + dateInput : (archiveBase != null ? (pageNumber > 1 ? archiveBase + '/page/' + pageNumber : archiveBase) : archiveRoot)},
-             documentTitle=${archiveLabel + (pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title}"
-  >
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${'按时间浏览 ' + site.title + ' 的' + archiveLabel}, ${pageCanonical}, ${site.logo}, 'website')}"
-    />
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/archives.css?v={version}(version=${theme.spec.version})}" />
-
-  </head>
-
-  <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
-  >
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容区域 */-->
-      <main id="swup" data-page="archives" th:data-archive-month="${byDay ? dayYear + '/' + dayMonth : null}" class="mt-6 flex-1 md:mt-8">
-        <th:block th:replace="~{modules/component-settings :: sidebar('archive', ${content})}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
-      <!--/* 悬浮 Dock 控制栏 */-->
-      <th:block th:replace="~{modules/floating-dock :: dockWithConfig('archive', 'comment')}" />
-    </div>
-
-    <!--/* JavaScript */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-  </body>
-</html>
+  <th:block th:replace="~{layout :: pageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    skyDockHost = 'archive',
+    skyDockActions = null,
+    skyDock = null,
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block
+        th:with="pageNumber=${byDay ? 1 : (archives?.page ?: 1)},
+                 pageCanonical=${byDay ? archiveRoot + '?date=' + dateInput : (archiveBase != null ? (pageNumber > 1 ? archiveBase + '/page/' + pageNumber : archiveBase) : archiveRoot)},
+                 documentTitle=${archiveLabel + (pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title}"
+      >
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${'按时间浏览 ' + site.title + ' 的' + archiveLabel}, ${pageCanonical}, ${site.logo}, 'website')}"
+        />
+      </th:block>
+      <link rel="stylesheet" th:href="@{/assets/css/archives.css?v={version}(version=${theme.spec.version})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="archives" th:data-archive-month="${byDay ? dayYear + '/' + dayMonth : null}" class="mt-6 flex-1 md:mt-8">
+      <th:block th:replace="~{modules/component-settings :: sidebar('archive', ${content})}" />
+    </main>
+  </th:block>
+</th:block>

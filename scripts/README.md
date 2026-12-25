@@ -17,11 +17,13 @@
 | `verify-links-ui-live.mjs`         | 本地友链界面交互手动验收脚本                                    | 按需手动执行                                        |
 | `browser/regression.test.mjs`      | Chromium 和 WebKit 在固定样本上执行已构建的主题脚本与样式         | `pnpm verify:browser`                               |
 | `browser/performance.test.mjs`     | 连续切页与滚轮回调、热力图分页复用、后台动画、瞬间提示计时器      | `pnpm verify:browser`                               |
+| `browser/moments.test.mjs`         | 瞬间多图网格排布、标签横滑、评论展开防遮挡、灯箱与 Dock 避让      | `pnpm verify:browser`                               |
 | `verify-seo-contracts.mjs`         | 校验 Head/SEO 契约与 `--archive` 发布包范围                       | `pnpm verify:seo` / `verify:seo:package`            |
 | `verify-plugin-pages.mjs`          | 本地 Halo 插件路由与 API 只读冒烟                                 | `pnpm verify:plugins` / `verify:plugins:deep`       |
 | `check-plugin-versions.mjs`        | 对比站点已装插件版本与 `plugin-contracts.mjs`                     | `pnpm verify:plugin-versions`                       |
 | `migrate-theme-settings.mjs`       | 将 2.x 或旧版 ConfigMap 迁移为 3.x 结构                           | `node scripts/migrate-theme-settings.mjs <in.json>` |
 | `generate-theme-previews.js`       | 从本地 `daisyui` 生成 35 套主题 SVG 预览（40×20）                 | `node scripts/generate-theme-previews.js`           |
+| `prune-theme-package.mjs`          | 打包后剔除发布 ZIP 中误打入的开发期 YAML（`.cnb.yml`、`pnpm-*`）  | 由 `pnpm build` 自动调用                            |
 | `resume-halo-appstore-release.mjs` | CD 阶段恢复或确认 Halo 应用市场发布与 README 同步                 | 由 `.github/workflows/cd.yaml` 调用                 |
 
 内部共用模块：`plugin-contracts.mjs`、`plugin-preview.mjs`、`theme-code-identity.mjs`、`version-utils.mjs`、`lib/`。

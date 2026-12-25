@@ -503,8 +503,8 @@ function verifySharedSeoHead(context) {
     fail(`${seoHeadFile}：应恰好拥有 1 个 <title>，实际 ${titleTags.length} 个`);
   }
 
-  if (!/pluginFinder\.available\(\s*["']seo-tools["']\s*\)/.test(masked)) {
-    fail(`${seoHeadFile}：缺少 seo-tools 可用性门控`);
+  if (!/pluginFinder\.available\(\s*["']seo-tools["']\s*,\s*["']>=[^"']+["']\s*\)/.test(masked)) {
+    fail(`${seoHeadFile}：缺少带版本下限的 seo-tools 可用性门控`);
   }
 
   const fallbackMatch = /th:unless\s*=\s*["']\$\{seoPluginAvailable\}["']/i.exec(masked);

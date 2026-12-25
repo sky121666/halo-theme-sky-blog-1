@@ -6,10 +6,9 @@
 <!--/* 兼容基线：plugin-equipment v1.1.1；路由注入 groups/equipments，公开 API 仅作 headless 备用。 */-->
 <!--/* ========================================== */-->
 
-<th:block th:replace="~{plugin:equipment:modules/style}"></th:block>
-
 <div class="equipment-page relative" th:fragment="equipment-content" data-layout="tech"
     th:with="cfg = ${theme.config.plugins.equipment}">
+    <th:block th:replace="~{plugin:equipment:modules/style}"></th:block>
     <div th:if="${wallpaperGrid}"
         class="equipment-header-grid bg-grid-pattern" aria-hidden="true"></div>
     <div th:if="${!#lists.isEmpty(groups) and !#lists.isEmpty(equipments?.items)}"

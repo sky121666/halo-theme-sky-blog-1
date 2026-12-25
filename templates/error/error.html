@@ -14,7 +14,6 @@
       <title th:text="${error.status} + ' - ' + ${#strings.defaultString(error.title, '页面访问错误')} + ' - ' + ${site.title}">
         页面访问错误
       </title>
-      <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
       <style>
         .error-page {
           min-block-size: 62svh;

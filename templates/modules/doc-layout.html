@@ -55,7 +55,9 @@
       <!--/* 主要内容 */-->
       <section id="swup" data-page="doc" class="w-full flex-1">
         <th:block th:replace="${content}" />
-        <th:block th:if="${scripts != null}" th:replace="${scripts}" />
+        <div th:if="${scripts != null}" data-doc-plugin-scripts hidden>
+          <th:block th:replace="${scripts}" />
+        </div>
       </section>
 
       <!--/* 主题页脚 */-->

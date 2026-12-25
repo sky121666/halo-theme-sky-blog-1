@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from "./http.js";
-import { readSharedGlobalInfo } from "../../pages/shop/cover-state.js";
+import { readSharedGlobalInfo } from "./shop-shared.js";
 
 const SHOP_CONFIG = "/apis/uc.api.ecommerce.halo.run/v1alpha1/ecommerceconfigs/shop";
 let indicatorStarted = false;

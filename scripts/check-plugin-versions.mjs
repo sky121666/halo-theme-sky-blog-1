@@ -283,12 +283,12 @@ function buildResultRow(contract, plugin) {
     if (belowContract) {
       note += "; installed version is also below theme contract";
     }
-  } else if (contract.testedVersion && compareToTested === 0) {
-    result = "version-match";
-    note = "matches historical tested version only; Halo/build/configuration require a matching test record";
   } else if (compareToContract < 0) {
     result = "older";
     note = "installed version is below theme contract";
+  } else if (contract.testedVersion && compareToTested === 0) {
+    result = "version-match";
+    note = "matches historical tested version only; Halo/build/configuration require a matching test record";
   } else if (contract.testedVersion && compareToTested > 0) {
     result = "newer";
     note = "newer than historical tested version; strict rejects drift; runtime compatibility is unverified";

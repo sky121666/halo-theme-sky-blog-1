@@ -2,7 +2,7 @@ import { bindHeatmapTooltip } from './article-heatmap-tooltip.js';
 import { fetchAnnualPublicPosts, localDateKey, annualWindow } from './article-heatmap-data.js';
 import { fetchWithTimeout } from './http.js';
 import { fetchSteamCached, steamCache, steamGameHeaderUrl } from './steam-api.js';
-import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from '../../pages/shop/cover-state.js';
+import { mountShopCovers, observeNearViewport, readSharedGlobalInfo } from './shop-shared.js';
 
 export function registerGithubHeatmap(Alpine) {
   Alpine.data('githubHeatmap', () => ({

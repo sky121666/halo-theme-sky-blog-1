@@ -189,6 +189,31 @@
           </section>
         </aside>
       </div>
+
+      <!--/* 评论卡片 */-->
+      <section
+        id="photo-comments"
+        th:if="${pluginFinder.available('PluginCommentWidget', '>=3.6.0')}"
+        data-glow-owner="personal"
+        class="sky-glow-card card bg-base-100/80 border-base-content/5 mt-8 overflow-hidden rounded-2xl border shadow-lg backdrop-blur-xl"
+      >
+        <div class="border-base-content/5 bg-base-200/30 flex items-center justify-between border-b px-4 py-3 sm:px-6">
+          <h2 id="photo-comments-title" tabindex="-1" class="text-base-content scroll-mt-24 flex items-center gap-2 text-sm font-semibold">
+            <span class="icon-[heroicons--chat-bubble-left-right] text-primary h-4 w-4" aria-hidden="true"></span>
+            <span>评论交流</span>
+          </h2>
+        </div>
+
+        <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */-->
+        <div class="card-body p-4 sm:p-6" data-dock-editor>
+          <halo:comment
+            group="core.halo.run"
+            kind="Photo"
+            th:attr="name=${photo.metadata.name}"
+            colorScheme="system"
+          ></halo:comment>
+        </div>
+      </section>
     </div>
   </th:block>
 

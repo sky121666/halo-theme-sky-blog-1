@@ -503,7 +503,7 @@ test("PBT 9. 精选数量钳制、布局对齐、图标、死样式与缓存单�
   assert.ok(readText("src/common/js/widget-components.js").includes("mountShopCovers("));
 
   const cacheOwners = walk("src", (p) => /\.(js|ts)$/.test(p)).filter((f) => readFileSync(f, "utf8").includes("sky.shop.globalInfoCache")).map(rel);
-  assert.deepEqual(cacheOwners, ["src/pages/shop/cover-state.js"]);
+  assert.deepEqual(cacheOwners, ["src/common/js/shop-shared.js"]);
 
   for (let i = 0; i < 200; i += 1) {
     const raw = rng.bool(0.5) ? rng.pick(["-1", "0", "1", "2", "4", "8", "9", "4.0", " 5 ", "", "null", "abc", "２"]) : String(rng.int(-20, 40));

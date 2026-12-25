@@ -554,13 +554,15 @@ export function initMomentPublishModal() {
       if (signal.aborted || version !== refreshVersion) return;
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
-      const listHtml = doc.getElementById('moments-list')?.innerHTML;
-      // 临时文档中的音视频会被 Chromium 的 RemotePlayback 持有。
-      for (const media of doc.querySelectorAll('video, audio')) media.remove();
+      const nextList = doc.getElementById('moments-list');
       const currentList = getElement('moments-list');
 
-      if (listHtml !== undefined && currentList) {
-        currentList.innerHTML = listHtml;
+      if (nextList && currentList) {
+        window.Alpine?.destroyTree?.(currentList);
+        currentList.replaceChildren(...nextList.childNodes);
+        // 临时文档中的其余音视频会被 Chromium 的 RemotePlayback 持有。
+        for (const media of doc.querySelectorAll('video, audio')) media.remove();
+        window.Alpine?.initTree?.(currentList);
         syncPublishControls();
         document.dispatchEvent(new Event('sky:moments-list-refreshed'));
         refreshStatus?.classList.add('hidden');
@@ -570,6 +572,7 @@ export function initMomentPublishModal() {
           if (!signal.aborted && version === refreshVersion) publishStatus?.classList.add('hidden');
         }, 4000);
       } else {
+        for (const media of doc.querySelectorAll('video, audio')) media.remove();
         throw new Error('未找到瞬间列表');
       }
     } catch (error) {

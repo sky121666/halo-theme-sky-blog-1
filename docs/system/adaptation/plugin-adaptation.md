@@ -38,7 +38,7 @@
 | ------------------------- | -------------------------------------------------------------------------------------------------- | -------- | -------- | ---------------------------------------------------------- |
 | `Halo 商城版`             | 目录、详情、购物车、结算、收银台、订单与首页 Bento / 侧栏小卡                                      | `2.28.1` | -        | `confirmed`，2.28.1 模板/边界已复验，历史 2.27.4 完整建单，游客下单和第三方支付回调待验 |
 | `PluginLinks`             | 五套目录布局、RSS 动态、访客申请、留言与状态                                                       | `2.6.0`  | `2.6.0`  | `compatible-tested`，2.28.1 公开接口复验                   |
-| `PluginPhotos`            | 图库瀑布流、无限滚动、详情与 GLightbox                                                             | `2.1.2`  | `2.1.2`  | `compatible-tested`                                        |
+| `PluginPhotos`            | 图库瀑布流、无限滚动、详情（含 `core.halo.run/Photo` 评论区）与 GLightbox                             | `2.1.2`  | `2.1.2`  | `compatible-tested`                                        |
 | `PluginMoments`           | 列表/详情、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验）                                            | `1.19.0` | `1.19.0` | `compatible-tested`                                        |
 | `plugin-docsme`           | 文档中心、目录、正文与 `DocTree` 评论主体                                                          | `1.11.0`  | `1.11.0` | `compatible-tested`，2.28.1 列表与详情复验                 |
 | `plugin-bilibili-bangumi` | 追番页与侧栏卡片                                                                                   | `1.4.1`  | `1.4.1`  | `compatible-tested`                                        |
@@ -57,16 +57,16 @@
 | `text-diagram`            | Mermaid / PlantUML 容器与暗色重绘                                                                  | `1.5.2`  | -        | `confirmed`                                                |
 | `PluginContactForm`       | 正文宿主、Shadow DOM、embed/loader 与新版全局浮层离页清理（插件禁用，本地已装 `2.1.2`）        | `2.1.3`  | -        | `confirmed`，插件当前禁用                                  |
 | `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块与既有摘要读取（RAG 离页清理未实现）                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
-| `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.9.2`  | -        | `confirmed`                                                |
+| `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.10.0` | -        | `confirmed`                                                |
 | `plugin-katex`            | 正文/文档行内与块级公式、官方资源和切页重执行                                                      | `3.0.0`  | `3.0.0`  | `compatible-tested`                                        |
 | `lottery`                 | `<lottery-card>` 宿主布局                                                                          | `1.1.0`  | `1.1.0`  | `compatible-tested`，无效活动空态通过                       |
 | `restricted-reading`      | answer/mp/pay/base/loading/toast 弹层暗色与离页清理（匿名口令解锁已验）                                | `1.9.4`  | `1.9.4`  | `compatible-tested`                                        |
 | `dishes`                  | `/dishes` 独立 SPA（整页导航）                                                                     | `1.0.5`  | `1.0.5`  | `compatible-tested`                                        |
-| `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.5.0`  | `3.5.0`  | `compatible-tested`                                        |
+| `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.6.0`  | `3.5.0`  | `compatible-tested`                                        |
 | `plugin-ncm`              | 音乐卡片、播放器脚本、歌词胶囊、播放队列和 Swup 交接                                      | `1.0.9`  | `1.0.9`  | `compatible-tested`                                        |
 | `maintenance`             | 独立维护页模板                                                                                     | `1.1.0`  | -        | `confirmed`                                                |
 | `PluginLive2d`            | 全局看板娘层级、fixed 定位与移动端悬浮控件避让                                                     | `2.2.0`  | `2.2.0`  | `compatible-tested`                                        |
-| `PluginSitemap`           | `/sitemap.xml`、`/robots.txt` 与 SEO Head 入口                                                     | `1.3.0`  | -        | `confirmed`，静态契约已登记，运行态业务未验                |
+| `PluginSitemap`           | `/sitemap.xml`、`/robots.txt` 与 SEO Head 入口                                                     | `1.4.0`  | -        | `confirmed`，静态契约已登记，运行态业务未验                |
 | `plugin-ldap-login`       | 认证网关动态登录表单与主题外壳                                                                     | `1.3.0`  | -        | `confirmed`                                                |
 | `plugin-oauth2`           | OAuth2 回跳提示与认证网关外壳                                                                      | `1.7.2`  | -        | `confirmed`                                                |
 | `plugin-social-login`     | 社交登录提供方、remember-me 转发与认证网关外壳                                                     | `1.7.0`  | -        | `confirmed`                                                |
@@ -101,12 +101,13 @@
 | `PluginPhotos`               | `2.1.1 → 2.1.2`                             | 修复特定条件下图库页面渲染异常                                                                                          | 已适配                                                        |
 | `PluginSearchWidget`         | `1.7.1 → 1.8.0`                             | 修复搜索框打开时页面抖动和关闭后的焦点归还                                                                              | 已适配                                                        |
 | `plugin-bilibili-bangumi`    | `1.4.0 → 1.4.1`                             | 追番页面和侧栏卡片入口                                                                                                  | 已适配                                                        |
-| `schedule-calendar`          | `3.3.0 → 3.5.0`                             | 独立页面入口和整页导航                                                                                                  | 已适配                                                        |
+| `schedule-calendar`          | `3.5.0 → 3.6.0`                             | 独立页面入口和整页导航；前台路由契约保持不变                                                                            | 契约升至 `3.6.0`，整页导航已适配                              |
 | `PluginContactForm`          | `2.1.2 → 2.1.3`                             | 修复单选选中时仍提示未选择（延续 `2.1.2` 复选框与数量校验修复），公开宿主与样式变量无声明变化 | 主题宿主变量与离页清理已对齐 `2.1.3` 静态契约；本地插件当前禁用（已装 `2.1.2`），单选交互、提交与上传待实站验收 |
 | `dishes`                     | `1.0.3 → 1.0.5`                             | 公开 API、CSRF 重试、域名白名单、数据备份和前端标题能力在 1.0.4 增加，1.0.5 修复 HTML 误当 JSON                         | 主题入口已适配，插件 Logo 路径自身 404                        |
 | `PluginLive2d`               | `2.1.0 → 2.2.0`                             | AI 对话结果支持 Markdown，支持移动端展示并优化右侧工具栏                                                                | 主题层级和移动端 Web Component 已适配，插件提示 JSON 自身 404 |
 | `ai-assistant`               | `3.0.0 → 3.1.0`                             | 主题消费摘要宿主与官方 RAG UI；本地 Halo 2.28.1 启动时缺少 `JsonSchema$Builder`                                         | 主题契约已登记；插件启动阻塞不归因于主题适配                  |
-| `PluginSitemap`              | `1.3.0 → 1.3.0`                             | `/sitemap.xml`、`/robots.txt` 与 Head 入口未见前台契约变化                                                              | 首次纳入当前矩阵；静态契约已登记，运行态业务未验              |
+| `PluginSitemap`              | `1.3.0 → 1.4.0`                             | `/sitemap.xml`、`/robots.txt` 与 Head 入口（`route, plugin-sdk`）未见破坏性前台契约变化                                 | 契约升至 `1.4.0`，静态契约已对齐，运行态业务未验              |
+| `editor-hyperlink-card`      | `1.9.2 → 1.10.0`                            | 块级/行内超链接卡片宿主与暗色变量契约同步                                                                               | 契约升至 `1.10.0`，静态契约已对齐                             |
 | `plugin-ldap-login`          | `1.3.0 → 1.3.0`                             | 认证网关外壳和动态登录表单未见前台契约变化                                                                              | 主题外壳已适配；本地无 LDAP source，真实登录不适用            |
 | `plugin-oauth2`              | `1.7.1 → 1.7.2`                             | OAuth2 入口与回跳提示保持认证网关外壳                                                                                   | 主题外壳已适配；本地未配置 client secret，真实回调不适用     |
 | `plugin-social-login`        | `1.7.0 → 1.7.0`                             | 社交提供方列表与 remember-me 参数转发未见主题契约变化                                                                   | 主题外壳已适配；本地未配置提供方凭据，真实登录不适用            |
@@ -169,7 +170,7 @@
 - 临时启用当前禁用插件做前台边界复验后，`dishes 1.0.5` 的 `/dishes` 应用、`PluginLive2d 2.2.0` 的看板娘 Web Component 可挂载，`PluginContactForm 2.1.2` 的 loader 可加载，但测试站没有已发布表单。`PluginLive2d` 使用带查询参数的独立请求规避既有页面缓存，复验结束后三者均恢复禁用。浏览器同时记录到插件自身资源 `/plugins/dishes/assets/dishes-frontend/logo.png` 与 `/plugins/PluginLive2d/assets/static/live2d-tips.json` 返回 404，这两项均属于插件资源路径问题，主题不修改插件包。
 - Halo 2.28 后台主题设置页面已实际打开「公共组件」，规则项编辑弹窗可打开并取消，11 组数组容器中已渲染的项均带有编辑和删除增强标记。保存写入未执行，避免改变当前主题配置。
 - 4 个本地 JAR 未被 Halo 注册：`flow-post 1.1.4`、`plugin-mail-template 1.1.6`、`plugin-thyuu-embed 1.1.4`、`static-pages 1.0.0-alpha.7`。它们属于本地插件目录清理项，本轮不修改、不升级，也不纳入主题适配结论。
-- 本轮已补齐详情页、投票、文本图表、Shiki、超链接卡片、Lottery 组件和维护页的本地默认测试目标，并完成真实瞬间发布、KaTeX 公式页、KaTeX 全量迁移扫描和限制阅读 separator/匿名口令解锁。主题侧没有剩余可直接补齐项。Lottery 参与、Passkey/WebAuthn、限制阅读登录/微信/付费授权、支付回调属于真实账号、验证码、凭据或第三方沙箱依赖。LDAP、OAuth2、社交登录和联系表单因本地未配置或已禁用，标记为不适用。NCM 1.0.7 已完成实际播放、歌词胶囊和队列入口复验。
+- 本轮已补齐详情页、投票、文本图表、Shiki、超链接卡片、Lottery 组件和维护页的本地默认测试目标，并完成真实瞬间发布、KaTeX 公式页、KaTeX 全量迁移扫描和限制阅读 separator/匿名口令解锁。主题侧没有剩余可直接补齐项。Lottery 参与、Passkey/WebAuthn、限制阅读登录/微信/付费授权、支付回调属于真实账号、验证码、凭据或第三方沙箱依赖。LDAP、OAuth2、社交登录和联系表单因本地未配置或已禁用，标记为不适用。NCM 1.0.9 已完成实际播放、歌词胶囊、队列入口与文章卡片亮暗/降级复验。
 - 本轮追加 Chromium 与 WebKit 浏览器回归新增 4 项/浏览器（覆盖长文懒加载与灯箱、KaTeX 首屏/切页、联系表单与限制阅读新版全局宿主清理、`?comment-page=` 首屏立即挂载且滚动防重），全量 `verify:browser` 含瞬间/性能/回归套件合计 `38 passed / 0 failed`。另已完成临时瞬间发布读取清理与 KaTeX 全量内容格式扫描（一次性本地脚本已移除）。
 
 ## 后台与编辑器插件登记
@@ -197,7 +198,7 @@
 
 ### 共享技能 SOURCE.md 边界
 
-当前 47 项中有 26 项能在最新共享技能 `SOURCE.md` 找到对应文档基线。`sourceVersion` 只表示技能文档版本，不能替代 `contractVersion`、`testedVersion` 或站点运行态。8 个主题契约（`dishes`、`schedule-calendar`、`maintenance`、`PluginLive2d`、`PluginSitemap`、`plugin-ldap-login`、`plugin-oauth2`、`plugin-social-login`）没有专属活跃 SOURCE，本地登记已补齐并明确为静态契约，不能标记为共享 SOURCE 已覆盖。技能索引中另有 6 项尚未安装，分别为 `ai-page-builder`（模板层保留静态预留，不计入 33 项已装主题契约）、`plugin-friends`、`PluginHighlightJS`、`link-submit`、`steamview`、`PluginUmami`，均不计入 47 项站点库存。
+当前 33 项主题契约中有 25 项能在最新共享技能 `SOURCE.md` 找到对应文档基线（另 4 项后台/编辑器插件仅有旧版增量证据，见下文）。`sourceVersion` 只表示技能文档版本，不能替代 `contractVersion`、`testedVersion` 或站点运行态。8 个主题契约（`dishes`、`schedule-calendar`、`maintenance`、`PluginLive2d`、`PluginSitemap`、`plugin-ldap-login`、`plugin-oauth2`、`plugin-social-login`）没有专属活跃 SOURCE，本地登记已补齐并明确为静态契约，不能标记为共享 SOURCE 已覆盖。技能索引中另有 6 项尚未安装，分别为 `ai-page-builder`（模板层保留静态预留，不计入 33 项已装主题契约）、`plugin-friends`、`PluginHighlightJS`、`link-submit`、`steamview`、`PluginUmami`，均不计入 47 项站点库存。
 
 `mcp-server`、`content-tools`、`data-studio` 和 `PluginBytemd` 的共享增量证据分别只覆盖到 `1.3.3`、`1.9.0`、`1.0.0` 和 `1.10.0`，当前登记版本更高。这里保留“证据范围”和“已装版本”的差异，不把未核查的后续版本写成主题适配结论。
 

@@ -30,7 +30,7 @@
 
     <!--/* 页脚内容区域 */-->
     <div class="relative mx-auto max-w-7xl px-6 lg:px-8"
-      th:with="footerSettings=|${theme.config?.['components']?.['footer']} ${site.title} ${site.logo} ${site.subtitle}|"
+      th:with="footerSettings=|${theme.config?.['components']?.['footer']} ${site.title} ${site.logo} ${site?.darkLogo} ${site.subtitle}|"
       th:data-sky-footer-settings="${footerSettings.hashCode()}">
       <!--/* 主要内容区域 */-->
       <div class="pt-12 pb-8">

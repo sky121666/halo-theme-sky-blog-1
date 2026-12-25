@@ -3,9 +3,19 @@
 
 // /shop 由主题布局整页渲染：官方组件脚本没有 PJAX 生命周期，Swup 不拦截商城地址。
 /* @halo-contract plugin=dishes surface=route contract=1.0.5 */
-/* @halo-contract plugin=schedule-calendar surface=route contract=3.5.0 */
-const documentRoutes = ["/login", "/signup", "/logout", "/password-reset", "/uc", "/console",
-  "/dishes", "/schedule-calendar", "/maintenance", "/shop"];
+/* @halo-contract plugin=schedule-calendar surface=route contract=3.6.0 */
+const documentRoutes = [
+  "/login",
+  "/signup",
+  "/logout",
+  "/password-reset",
+  "/uc",
+  "/console",
+  "/dishes",
+  "/schedule-calendar",
+  "/maintenance",
+  "/shop",
+];
 
 /** @type {Partial<Record<string, readonly string[]>>} */
 const localQueryKeys = {

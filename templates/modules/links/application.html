@@ -6,7 +6,7 @@
       th:with="applyTarget=${#strings.trim(applyCfg?.apply_url)},
                hasApplyTarget=${applyTarget != null and applyTarget != '/#' and applyTarget.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*|/(?!/)[^\s\\]*|#[^\s\\]+')},
                siteName=${applyCfg?.blogger_title ?: site.title},
-               siteLogo=${applyCfg?.blogger_logo ?: site.logo},
+               siteLogo=${applyCfg?.blogger_logo ?: (site.logo ?: site.darkLogo)},
                siteFields=${ {
                  {'label': '站点名称', 'value': siteName},
                  {'label': '网址', 'value': site.url},

@@ -10,202 +10,234 @@ spec:
         - $el: style
           attrs: { hidden: true }
           children: &sky_settings_segments_css |
-            .sky-setting-segments > .formkit-fieldset {
-              min-width: 0;
-              max-width: none;
-              padding: 0;
-              border: 0;
-            }
-            .sky-setting-segments .formkit-legend { padding: 0; }
-            .sky-setting-segments .formkit-help { margin: 8px 0 0; padding: 0; }
-            .sky-setting-segments .formkit-options {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 8px;
-              margin: 8px 0 0;
-            }
-            .sky-setting-segments .formkit-wrapper {
-              position: relative;
-              display: flex;
-              align-items: center;
-              min-height: 36px;
-              margin: 0;
-              padding: 4px 12px;
-              border: 1px solid #d1d5db;
-              border-radius: 6px;
-            }
-            .sky-setting-segments .formkit-input {
-              position: absolute;
-              width: 1px;
-              height: 1px;
-              margin: 0;
-              clip-path: inset(50%);
-            }
-            .sky-setting-segments .formkit-wrapper:hover { border-color: #6b7280; }
-            .sky-setting-segments .formkit-wrapper:has(input:checked) {
-              border-color: #4ccba0;
-              background: #ebf9f3;
-              color: #146846;
-            }
-            .sky-setting-segments .formkit-wrapper:has(input:focus-visible) {
-              outline: 2px solid #2563eb;
-              outline-offset: 2px;
-            }
-            .sky-settings-note {
-              max-width: 32rem;
-              margin: 0;
-              padding: 8px 0;
-              color: #4b5563;
-              font-size: 13px;
-              line-height: 1.5;
-            }
-            .sky-settings-group > legend + .sky-settings-note { padding-block-start: 0; }
-            form:is(#general, #visual, #components, #pages, #plugins, [id^="array-item-form-"]) .formkit-fieldset {
-              min-inline-size: 0;
-            }
-            .sky-settings-subnav .formkit-wrapper {
-              min-height: 34px;
-              padding-inline: 8px;
-            }
-            @media (max-width: 767px) {
-              form:is(#general, #visual, #components, #pages, #plugins) + .sticky-element {
-                bottom: calc(52px + env(safe-area-inset-bottom, 0px));
-                z-index: 1;
+            @layer halo-plugins.sky-settings.schema {
+              :root,
+              :host {
+                --sky-settings-surface-subtle: var(--ui-color-surface-subtle, #f8fafc);
+                --sky-settings-text: var(--ui-color-foreground, #1f2937);
+                --sky-settings-text-muted: var(--ui-color-foreground-muted, #4b5563);
+                --sky-settings-border: var(--ui-color-border, #dfe3e8);
+                --sky-settings-border-input: var(--ui-color-input, #d1d5db);
+                --sky-settings-border-hover: var(--ui-color-foreground-subtle, #6b7280);
+                --sky-settings-border-muted: var(--ui-color-foreground-subtle, #9ca3af);
+                --sky-settings-ring: var(--ui-color-ring, #2563eb);
+                --sky-settings-accent: var(--ui-color-primary, #4ccba0);
+                --sky-settings-accent-soft: var(--ui-color-primary-soft, #ebf9f3);
+                --sky-settings-accent-text: var(--ui-color-primary-strong, #146846);
               }
-            }
-            @media (max-width: 390px) {
-              .sky-settings-subnav .formkit-options { gap: 4px; }
-              .sky-settings-subnav .formkit-wrapper { padding-inline: 6px; }
-            }
-            .sky-settings-details {
-              max-width: 32rem;
-              margin-block: 8px;
-            }
-            .sky-settings-details > summary,
-            .sky-settings-disclosure {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 8px;
-              min-height: 40px;
-              margin: 0;
-              padding: 8px 12px;
-              border: 1px solid #dfe3e8;
-              border-radius: 6px;
-              background: #f8fafc;
-              cursor: pointer;
-              font-size: 14px;
-              font-weight: 500;
-            }
-            .sky-settings-disclosure {
-              width: 100%;
-              max-width: 32rem;
-              margin-block: 8px;
-              text-align: start;
-            }
-            .sky-settings-details > summary {
-              list-style: none;
-              overflow-wrap: anywhere;
-            }
-            .sky-settings-details > summary::-webkit-details-marker { display: none; }
-            .sky-settings-details > summary::after,
-            .sky-settings-disclosure::after {
-              content: "";
-              flex: none;
-              width: 7px;
-              height: 7px;
-              margin: 0 3px 3px 0;
-              border-right: 1.5px solid #4b5563;
-              border-bottom: 1.5px solid #4b5563;
-              transform: rotate(45deg);
-            }
-            .sky-settings-details[open] > summary::after,
-            .sky-settings-disclosure[aria-expanded="true"]::after {
-              margin-bottom: -3px;
-              transform: rotate(225deg);
-            }
-            .sky-settings-details > summary:hover,
-            .sky-settings-disclosure:hover { border-color: #9ca3af; }
-            .sky-settings-details > summary:focus-visible,
-            .sky-settings-disclosure:focus-visible {
-              outline: 2px solid #2563eb;
-              outline-offset: 2px;
-            }
-            .sky-settings-swatches .formkit-label {
-              display: flex;
-              align-items: center;
-              gap: 6px;
-            }
-            .sky-settings-swatch {
-              width: 14px;
-              height: 14px;
-              border: 1px solid #9ca3af;
-              border-radius: 50%;
-            }
-            .sky-settings-preview > fieldset { min-width: 0; }
-            .sky-settings-preview .formkit-options {
-              display: grid;
-              grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-              gap: 8px;
-              max-width: 32rem;
-              padding: 3px;
-            }
-            .sky-settings-preview .formkit-wrapper {
-              position: relative;
-              display: flex;
-              height: 100%;
-              min-width: 0;
-              margin: 0;
-              padding: 6px;
-              border: 1px solid #d1d5db;
-              border-radius: 6px;
-            }
-            .sky-settings-preview .formkit-inner {
-              position: absolute;
-              inset: 0;
-            }
-            .sky-settings-preview input[type="radio"] {
-              width: 100%;
-              height: 100%;
-              margin: 0;
-              opacity: 0;
-              cursor: pointer;
-            }
-            .sky-settings-preview .formkit-label {
-              display: grid;
-              width: 100%;
-              gap: 5px;
-              align-content: start;
-              font-size: 12px;
-              line-height: 1.3;
-              text-align: center;
-            }
-            .sky-settings-preview img {
-              display: block;
-              width: 100%;
-              height: 46px;
-              border-radius: 3px;
-              object-fit: contain;
-            }
-            form#pages .sky-login-panel > fieldset,
-            form#pages .sky-login-previews > fieldset { padding: 0; border: 0; }
-            form#pages .sky-login-panel > fieldset > legend { display: none; }
-            form#pages .sky-login-previews .formkit-options {
-              grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-            }
-            form#pages .sky-login-previews img { height: 72px; }
-            .sky-equipment-navigation .formkit-options {
-              grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-            }
-            .sky-equipment-navigation .formkit-label img { height: auto; aspect-ratio: 9 / 4; object-fit: cover; }
-            .sky-settings-preview .formkit-wrapper:hover { border-color: #6b7280; }
-            .sky-settings-preview .formkit-wrapper:has(input:checked) {
-              border-color: #4ccba0;
-              background: #ebf9f3;
-            }
-            .sky-settings-preview .formkit-wrapper:has(input:focus-visible) {
-              outline: 2px solid #2563eb;
-              outline-offset: 1px;
+              :root[data-theme="dark"],
+              [data-theme="dark"] {
+                --sky-settings-surface-subtle: var(--ui-color-surface-subtle, #202024);
+                --sky-settings-text: var(--ui-color-foreground, #f4f4f5);
+                --sky-settings-text-muted: var(--ui-color-foreground-muted, #a1a1aa);
+                --sky-settings-border: var(--ui-color-border, #3f3f46);
+                --sky-settings-border-input: var(--ui-color-input, #52525b);
+                --sky-settings-border-hover: var(--ui-color-foreground-subtle, #71717a);
+                --sky-settings-border-muted: var(--ui-color-foreground-subtle, #71717a);
+                --sky-settings-ring: var(--ui-color-ring, #60a5fa);
+                --sky-settings-accent: var(--ui-color-primary, #4ccba0);
+                --sky-settings-accent-soft: var(--ui-color-primary-soft, rgb(76 203 160 / 0.16));
+                --sky-settings-accent-text: var(--ui-color-primary-strong, #6ee7b7);
+              }
+              .sky-setting-segments > .formkit-fieldset {
+                min-width: 0;
+                max-width: none;
+                padding: 0;
+                border: 0;
+              }
+              .sky-setting-segments .formkit-legend { padding: 0; }
+              .sky-setting-segments .formkit-help { margin: 8px 0 0; padding: 0; }
+              .sky-setting-segments .formkit-options {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 8px 0 0;
+              }
+              .sky-setting-segments .formkit-wrapper {
+                position: relative;
+                display: flex;
+                align-items: center;
+                min-height: 36px;
+                margin: 0;
+                padding: 4px 12px;
+                border: 1px solid var(--sky-settings-border-input);
+                border-radius: 6px;
+              }
+              .sky-setting-segments .formkit-input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: 0;
+                clip-path: inset(50%);
+              }
+              .sky-setting-segments .formkit-wrapper:hover { border-color: var(--sky-settings-border-hover); }
+              .sky-setting-segments .formkit-wrapper:has(input:checked) {
+                border-color: var(--sky-settings-accent);
+                background: var(--sky-settings-accent-soft);
+                color: var(--sky-settings-accent-text);
+              }
+              .sky-setting-segments .formkit-wrapper:has(input:focus-visible) {
+                outline: 2px solid var(--sky-settings-ring);
+                outline-offset: 2px;
+              }
+              .sky-settings-note {
+                max-width: 32rem;
+                margin: 0;
+                padding: 8px 0;
+                color: var(--sky-settings-text-muted);
+                font-size: 13px;
+                line-height: 1.5;
+              }
+              .sky-settings-group > legend + .sky-settings-note { padding-block-start: 0; }
+              form:is(#general, #visual, #components, #pages, #plugins, [id^="array-item-form-"]) .formkit-fieldset {
+                min-inline-size: 0;
+              }
+              .sky-settings-subnav .formkit-wrapper {
+                min-height: 34px;
+                padding-inline: 8px;
+              }
+              @media (max-width: 767px) {
+                form:is(#general, #visual, #components, #pages, #plugins) + .sticky-element {
+                  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+                  z-index: 1;
+                }
+              }
+              @media (max-width: 390px) {
+                .sky-settings-subnav .formkit-options { gap: 4px; }
+                .sky-settings-subnav .formkit-wrapper { padding-inline: 6px; }
+              }
+              .sky-settings-details {
+                max-width: 32rem;
+                margin-block: 8px;
+              }
+              .sky-settings-details > summary,
+              .sky-settings-disclosure {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                min-height: 40px;
+                margin: 0;
+                padding: 8px 12px;
+                border: 1px solid var(--sky-settings-border);
+                border-radius: 6px;
+                background: var(--sky-settings-surface-subtle);
+                color: var(--sky-settings-text);
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+              }
+              .sky-settings-disclosure {
+                width: 100%;
+                max-width: 32rem;
+                margin-block: 8px;
+                text-align: start;
+              }
+              .sky-settings-details > summary {
+                list-style: none;
+                overflow-wrap: anywhere;
+              }
+              .sky-settings-details > summary::-webkit-details-marker { display: none; }
+              .sky-settings-details > summary::after,
+              .sky-settings-disclosure::after {
+                content: "";
+                flex: none;
+                width: 7px;
+                height: 7px;
+                margin: 0 3px 3px 0;
+                border-right: 1.5px solid var(--sky-settings-text-muted);
+                border-bottom: 1.5px solid var(--sky-settings-text-muted);
+                transform: rotate(45deg);
+              }
+              .sky-settings-details[open] > summary::after,
+              .sky-settings-disclosure[aria-expanded="true"]::after {
+                margin-bottom: -3px;
+                transform: rotate(225deg);
+              }
+              .sky-settings-details > summary:hover,
+              .sky-settings-disclosure:hover { border-color: var(--sky-settings-border-muted); }
+              .sky-settings-details > summary:focus-visible,
+              .sky-settings-disclosure:focus-visible {
+                outline: 2px solid var(--sky-settings-ring);
+                outline-offset: 2px;
+              }
+              .sky-settings-swatches .formkit-label {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+              }
+              .sky-settings-swatch {
+                width: 14px;
+                height: 14px;
+                border: 1px solid var(--sky-settings-border-muted);
+                border-radius: 50%;
+              }
+              .sky-settings-preview > fieldset { min-width: 0; }
+              .sky-settings-preview .formkit-options {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+                gap: 8px;
+                max-width: 32rem;
+                padding: 3px;
+              }
+              .sky-settings-preview .formkit-wrapper {
+                position: relative;
+                display: flex;
+                height: 100%;
+                min-width: 0;
+                margin: 0;
+                padding: 6px;
+                border: 1px solid var(--sky-settings-border-input);
+                border-radius: 6px;
+              }
+              .sky-settings-preview .formkit-inner {
+                position: absolute;
+                inset: 0;
+              }
+              .sky-settings-preview input[type="radio"] {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                opacity: 0;
+                cursor: pointer;
+              }
+              .sky-settings-preview .formkit-label {
+                display: grid;
+                width: 100%;
+                gap: 5px;
+                align-content: start;
+                font-size: 12px;
+                line-height: 1.3;
+                text-align: center;
+              }
+              .sky-settings-preview img {
+                display: block;
+                width: 100%;
+                height: 46px;
+                border-radius: 3px;
+                object-fit: contain;
+              }
+              form#pages .sky-login-panel > fieldset,
+              form#pages .sky-login-previews > fieldset { padding: 0; border: 0; }
+              form#pages .sky-login-panel > fieldset > legend { display: none; }
+              form#pages .sky-login-previews .formkit-options {
+                grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+              }
+              form#pages .sky-login-previews img { height: 72px; }
+              .sky-equipment-navigation .formkit-options {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+              }
+              .sky-equipment-navigation .formkit-label img { height: auto; aspect-ratio: 9 / 4; object-fit: cover; }
+              .sky-settings-preview .formkit-wrapper:hover { border-color: var(--sky-settings-border-hover); }
+              .sky-settings-preview .formkit-wrapper:has(input:checked) {
+                border-color: var(--sky-settings-accent);
+                background: var(--sky-settings-accent-soft);
+                color: var(--sky-settings-accent-text);
+              }
+              .sky-settings-preview .formkit-wrapper:has(input:focus-visible) {
+                outline: 2px solid var(--sky-settings-ring);
+                outline-offset: 1px;
+              }
             }
         - $formkit: radio
           id: sky_general_section
@@ -246,7 +278,7 @@ spec:
                 - $formkit: text
                   name: nickname
                   label: 昵称
-                  __raw__outer-class: &sky_settings_paired_field "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-paired-field"
+                  __raw__outer-class: &sky_settings_paired_field "sky-settings-paired-field"
                   placeholder: "留空则使用站点名称"
                 - $formkit: text
                   name: role
@@ -498,7 +530,7 @@ spec:
                       id: sky_palette_preview_mode
                       label: 编辑配色
                       # 样式类复用标量锚点，避免占用 Halo 的集合别名额度。
-                      __raw__outer-class: &sky_settings_choice_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-setting-segments sky-settings-choice-row"
+                      __raw__outer-class: &sky_settings_choice_outer_class "sky-setting-segments sky-settings-choice-row"
                       fieldset-class: &sky_settings_choice_fieldset_class "$reset sky-settings-choice-layout"
                       __raw__legend-class: &sky_settings_choice_legend_class "$remove:px-2 sky-settings-choice-label"
                       options-class: &sky_settings_choice_options_class sky-settings-choice-options
@@ -514,7 +546,7 @@ spec:
                       children:
                         - $formkit: radio
                           id: sky_palette_light
-                          __raw__outer-class: &sky_settings_palette_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview"
+                          __raw__outer-class: &sky_settings_palette_outer_class "sky-settings-preview"
                           fieldset-class: &sky_settings_preview_fieldset_class "$reset sky-settings-preview-layout"
                           legend-class: "$reset sr-only"
                           options-class: &sky_settings_palette_options_class sky-settings-palette-options
@@ -1090,7 +1122,7 @@ spec:
               attrs: { class: "sky-glow-fields sky-glow-basics" }
               children:
                 - $formkit: radio
-                  __raw__outer-class: "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-setting-segments sky-settings-paired-field"
+                  __raw__outer-class: "sky-setting-segments sky-settings-paired-field"
                   id: card_glow_site_color
                   name: color_mode
                   label: 光晕颜色
@@ -1653,8 +1685,22 @@ spec:
                             #visual_glow_category .formkit-options {
                               --sky-visual-glow-edge-width: 18px;
                               --sky-visual-glow-edge-color: rgb(0 0 0 / 0.18);
+                              --sky-visual-glow-surface: var(--ui-color-surface-elevated, var(--ui-color-surface, Canvas));
+                              --sky-visual-glow-accent: var(--sky-settings-accent, var(--ui-color-primary, #4ccba0));
+                              --sky-visual-glow-accent-soft: var(--sky-settings-accent-soft, var(--ui-color-primary-soft, #ebf9f3));
+                              --sky-visual-glow-accent-text: var(--sky-settings-accent-text, var(--ui-color-primary-strong, #146846));
+                              --sky-visual-glow-ring: var(--sky-settings-ring, var(--ui-color-ring, #2563eb));
                               column-gap: 6px;
                               scroll-padding-inline: 4px;
+                            }
+
+                            :is(:root[data-theme="dark"], [data-theme="dark"]) #visual_glow_category .formkit-options {
+                              --sky-visual-glow-edge-color: rgb(0 0 0 / 0.45);
+                              --sky-visual-glow-surface: var(--ui-color-surface-elevated, var(--ui-color-surface, #18181b));
+                              --sky-visual-glow-accent: var(--sky-settings-accent, var(--ui-color-primary, #4ccba0));
+                              --sky-visual-glow-accent-soft: var(--sky-settings-accent-soft, var(--ui-color-primary-soft, rgb(76 203 160 / 0.16)));
+                              --sky-visual-glow-accent-text: var(--sky-settings-accent-text, var(--ui-color-primary-strong, #6ee7b7));
+                              --sky-visual-glow-ring: var(--sky-settings-ring, var(--ui-color-ring, #60a5fa));
                             }
 
                             #visual_glow_category input[type="radio"] { margin-inline-end: 5px; }
@@ -1682,12 +1728,12 @@ spec:
                                 opacity: 0;
                               }
                               #visual_glow_category label:has(input:checked) {
-                                border-color: #4ccba0;
-                                background: #ebf9f3;
+                                border-color: var(--sky-visual-glow-accent);
+                                background: var(--sky-visual-glow-accent-soft);
                               }
-                              #visual_glow_category label:has(input:checked) .formkit-label { color: #146846; }
+                              #visual_glow_category label:has(input:checked) .formkit-label { color: var(--sky-visual-glow-accent-text); }
                               #visual_glow_category label:has(input:focus-visible) {
-                                outline: 2px solid #2563eb;
+                                outline: 2px solid var(--sky-visual-glow-ring);
                                 outline-offset: -2px;
                               }
                             }
@@ -1733,8 +1779,8 @@ spec:
                               #visual_glow_category .formkit-options {
                                 /* The local layers cover the hints at the scroll boundaries. */
                                 background:
-                                  linear-gradient(to right, Canvas 50%, transparent) left / calc(2 * var(--sky-visual-glow-edge-width)) 100% local no-repeat,
-                                  linear-gradient(to left, Canvas 50%, transparent) right / calc(2 * var(--sky-visual-glow-edge-width)) 100% local no-repeat,
+                                  linear-gradient(to right, var(--sky-visual-glow-surface) 50%, transparent) left / calc(2 * var(--sky-visual-glow-edge-width)) 100% local no-repeat,
+                                  linear-gradient(to left, var(--sky-visual-glow-surface) 50%, transparent) right / calc(2 * var(--sky-visual-glow-edge-width)) 100% local no-repeat,
                                   linear-gradient(to right, var(--sky-visual-glow-edge-color), transparent) left / var(--sky-visual-glow-edge-width) 100% scroll no-repeat,
                                   linear-gradient(to left, var(--sky-visual-glow-edge-color), transparent) right / var(--sky-visual-glow-edge-width) 100% scroll no-repeat;
                               }
@@ -1893,7 +1939,7 @@ spec:
                           attrs: { class: "sky-glow-fields sky-glow-basics" }
                           children:
                             - $formkit: radio
-                              __raw__outer-class: "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-setting-segments sky-settings-paired-field"
+                              __raw__outer-class: "sky-setting-segments sky-settings-paired-field"
                               id: visual_glow_component_color
                               name: color_mode
                               label: 光晕颜色
@@ -2168,7 +2214,7 @@ spec:
                     - $formkit: number
                       name: popular_posts_count
                       label: 热门文章数量
-                      __raw__outer-class: &sky_settings_number_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-number-row"
+                      __raw__outer-class: &sky_settings_number_outer_class "sky-settings-number-row"
                       wrapper-class: &sky_settings_number_wrapper_class "$reset sky-settings-number-wrapper"
                       __raw__inner-class: &sky_settings_number_inner_class "$remove:w-full $remove:sm:max-w-lg $remove:transition-all sky-settings-number-control"
                       __raw__input-class: &sky_settings_number_input_class "$remove:px-3 sky-settings-number-input"
@@ -2245,7 +2291,7 @@ spec:
                           name: layout
                           id: sky_online_stats_layout
                           label: 展示样式
-                          __raw__outer-class: &sky_settings_preview_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker"
+                          __raw__outer-class: &sky_settings_preview_outer_class "sky-settings-preview sky-settings-style-picker"
                           fieldset-class: *sky_settings_preview_fieldset_class
                           __raw__legend-class: &sky_settings_preview_legend_class "$remove:px-2"
                           options-class: &sky_settings_preview_options_class sky-settings-preview-options
@@ -3389,7 +3435,7 @@ spec:
                   label: 导航样式
                   help: 用于首页栏目、分类和标签的页面内切换。
                   value: chips
-                  __raw__outer-class: &sky_settings_navigation_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-preview sky-settings-style-picker sky-settings-navigation-picker"
+                  __raw__outer-class: &sky_settings_navigation_outer_class "sky-settings-preview sky-settings-style-picker sky-settings-navigation-picker"
                   fieldset-class: *sky_settings_list_display_fieldset_class
                   __raw__legend-class: *sky_settings_preview_legend_class
                   options-class: *sky_settings_preview_options_class
@@ -5346,7 +5392,7 @@ spec:
                                   id: show_posts_tab
                                   name: show_posts
                                   label: 显示文章
-                                  __raw__outer-class: &sky_settings_inline_switch_outer_class "$remove:py-4 $remove:first:pt-0 $remove:last:pb-0 sky-settings-inline-switch"
+                                  __raw__outer-class: &sky_settings_inline_switch_outer_class "sky-settings-inline-switch"
                                   wrapper-class: &sky_settings_inline_switch_wrapper_class "$reset sky-settings-inline-switch-wrapper"
                                   value: true
                                 - $formkit: number
@@ -7389,7 +7435,6 @@ spec:
               enable_share: true
               enable_toc_drawer: true
               enable_sidebar_drawer: true
-            docs_settings: {}
             doc_catalog_settings:
               enable_sidebar_drawer: true
           children:

@@ -20,8 +20,8 @@ if (!fs.existsSync(zipPath)) {
   process.exit(1);
 }
 
-// @halo-dev/theme-package-cli 会自动打入根目录 *.yaml，这里剔除开发元数据。
-const disallowedEntries = [".cnb.yml", "pnpm-lock.yaml", "pnpm-workspace.yaml"];
+// @halo-dev/theme-package-cli 会自动打入根目录 *.yaml，这里兜底剔除开发元数据及 macOS .DS_Store。
+const disallowedEntries = [".cnb.yml", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".DS_Store", "*/.DS_Store"];
 
 try {
   execFileSync("zip", ["-qd", zipPath, ...disallowedEntries], { stdio: "pipe" });
@@ -32,4 +32,4 @@ try {
   }
 }
 
-console.log(`已清理主题包开发期 YAML：${path.relative(rootDir, zipPath)}`);
+console.log(`已清理主题包开发期 YAML 与 .DS_Store：${path.relative(rootDir, zipPath)}`);

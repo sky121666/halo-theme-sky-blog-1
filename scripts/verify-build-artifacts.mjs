@@ -36,8 +36,8 @@ const logicalChunks = [
   "Swup.modern",
   "article-heatmap-data",
   "auth-common",
-  "cover-state",
-  "content-math",
+  "shop-shared",
+  "plugin-assets",
   "debug",
   "gallery",
   "http",
@@ -70,7 +70,14 @@ const copiedTopLevelCss = [
 ];
 const deferredStyles = ["gallery"];
 const linksModes = ["land", "silk", "avatars", "editorial", "stars"];
-const sharedCssEntries = ["rich-content", "article-content", "auth-common", "shop-catalog", "shop-detail", "shop-trade"];
+const sharedCssEntries = [
+  "rich-content",
+  "article-content",
+  "auth-common",
+  "shop-catalog",
+  "shop-detail",
+  "shop-trade",
+];
 const cssEntries = [
   ...logicalEntries.filter((entry) => entry !== "links"),
   ...sharedCssEntries,
@@ -336,7 +343,10 @@ function verifyLinksLayoutResources() {
   if (directoryModules.some((source) => source.includes("atlas-optics"))) failures.push("友链入口仍包含天体图谱代码");
   for (const file of walk(build)) {
     const relative = path.posix.relative(build, file);
-    if (/^assets\/(?:nebula|folio)-.*\.webp$/.test(relative) || /^previews\/links\/(?:modern\.svg|celestial\.svg|folio\.webp)$/.test(relative)) {
+    if (
+      /^assets\/(?:nebula|folio)-.*\.webp$/.test(relative) ||
+      /^previews\/links\/(?:modern\.svg|celestial\.svg|folio\.webp)$/.test(relative)
+    ) {
       failures.push(`发现已移除的友链布局产物：${file}`);
     }
   }
@@ -608,7 +618,8 @@ function verifyCacheContracts(packageVersion) {
     (file) => file.endsWith(".html") && !file.startsWith("templates/assets/"),
   );
 
-  const assetLinkExprRe = /[@][{](?:'\/assets\/[^']*'(?:[^{}]|\$\{[^}]*\})*|\/assets\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+(?:[^{}]|\{[^}]*\})*)[}]/g;
+  const assetLinkExprRe =
+    /[@][{](?:'\/assets\/[^']*'(?:[^{}]|\$\{[^}]*\})*|\/assets\/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+(?:[^{}]|\{[^}]*\})*)[}]/g;
   for (const templateFile of templateFiles) {
     const lines = stripHtmlComments(read(templateFile)).split(/\r?\n/);
     lines.forEach((line, index) => {

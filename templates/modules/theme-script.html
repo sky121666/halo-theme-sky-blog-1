@@ -7,7 +7,7 @@
   <th:block th:fragment="inline-script">
     <th:block th:replace="~{modules/theme-script :: theme-bootstrap}" />
     <th:block th:replace="~{modules/ncm-player :: styles}" />
-    <!--/* @halo-contract plugin=PluginLive2d surface=global-layer contract=2.2.0 */-->
+    <!--/* @halo-contract plugin=PluginLive2d surface=script-injection,js-api,rest-api contract=2.2.0 */-->
     <style data-sky-live2d-layer>
       /* 小屏上的看板娘低于阅读工具和悬浮按钮。 */
       @media (max-width: 640px) {
@@ -160,14 +160,17 @@
 
       function applyColors(mode) {
         const dark = mode === "auto" ? prefersDark.matches : mode === "dark_theme";
-        document.documentElement.setAttribute("data-theme", dark ? appearance.darkTheme : appearance.lightTheme);
-        document.documentElement.setAttribute("data-color-scheme", dark ? "dark" : "light");
+        const html = document.documentElement;
+        html.setAttribute("data-theme", dark ? appearance.darkTheme : appearance.lightTheme);
+        html.setAttribute("data-color-scheme", dark ? "dark" : "light");
+        html.classList.toggle("color-scheme-dark", dark);
+        html.classList.toggle("dark", dark);
       }
 
       function syncAppearance(config) {
         const current = {
           showThemeToggle: config.showThemeToggle !== "false",
-          defaultTheme: config.defaultTheme || "dark_theme",
+          defaultTheme: config.defaultTheme || "auto",
           lightTheme: config.lightTheme || "light",
           darkTheme: config.darkTheme || "dark",
           bodyFont: /^font-[\w-]+$/.test(config.bodyFont) ? config.bodyFont : "font-default",

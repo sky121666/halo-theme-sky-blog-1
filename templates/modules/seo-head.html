@@ -5,7 +5,7 @@
     th:with="pageDescription=${!#strings.isEmpty(description) ? description : (!#strings.isEmpty(site.seo?.description) ? site.seo.description : site.subtitle)},
              pageType=${!#strings.isEmpty(type) ? type : 'website'},
              coreDescriptionAvailable=${(_templateId == 'index' and !#strings.isEmpty(site.seo?.description)) or _templateId == 'post' or _templateId == 'page' or docTree != null},
-             seoPluginAvailable=${pluginFinder.available('seo-tools')},
+             seoPluginAvailable=${pluginFinder.available('seo-tools', '>=1.12.0')},
              themeCanonicalOverride=${theme.config?.['general']?.['seo_settings']?.['theme_canonical'] == true},
              rawCanonical=${canonical != null ? canonical.toString() : ''},
              rawImage=${image != null ? image.toString() : ''},
@@ -18,7 +18,7 @@
 
     <!--/* @halo-contract plugin=seo-tools surface=custom:head-ownership contract=1.12.0 */-->
     <!--/* @halo-contract plugin=PluginFeed surface=route,rss-feed contract=1.5.0 */-->
-    <!--/* @halo-contract plugin=PluginSitemap surface=route,rest-api contract=1.3.0 */-->
+    <!--/* @halo-contract plugin=PluginSitemap surface=route,plugin-sdk contract=1.4.0 */-->
     <!--/* Halo 会按 meta[name] 去重；标准描述由主题补齐，插件继续独占 canonical/OG/JSON-LD。 */-->
     <meta
       th:if="${!coreDescriptionAvailable and !#strings.isEmpty(pageDescription)}"
@@ -110,7 +110,7 @@
 
     <!-- plugin-contract: PluginFeed; contract-version: 1.5.0; tested-version: 1.5.0; status: compatible-tested; source: docs/system/adaptation/plugin-adaptation.md -->
     <link
-      th:if="${pluginFinder.available('PluginFeed')}"
+      th:if="${pluginFinder.available('PluginFeed', '>=1.5.0')}"
       rel="alternate"
       type="application/rss+xml"
       title="RSS"

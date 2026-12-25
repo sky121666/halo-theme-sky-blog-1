@@ -283,7 +283,7 @@ export const { mount, registerAlpine } = page;
             // 优先复制侧边栏目录
             const tocNav = document.getElementById('toc-nav');
             if (tocNav && tocNav.innerHTML.trim()) {
-                drawerNav.innerHTML = tocNav.innerHTML;
+                drawerNav.replaceChildren(...Array.from(tocNav.childNodes, (n) => n.cloneNode(true)));
                 this.bindTocDrawerEvents(drawerNav);
                 return;
             }

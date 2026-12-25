@@ -4,16 +4,35 @@ import { skyDebug } from "./debug.js";
 // Halo renders a container followed by the comment plugin's module declaration.
 // Extract the subject and asset without evaluating the script.
 const declaration = new RegExp([
-  String.raw`^\s*import\s*\{\s*init\s*\}\s*from\s*"(?<asset>/plugins/PluginCommentWidget/assets/static/comment-widget\.js\?version=[\w.+-]+)"\s*;`,
-  String.raw`\s*init\s*\(\s*"#(?<id>comment-[\w-]+)"\s*,\s*\{`,
-  String.raw`\s*group:\s*"(?<group>[\w.-]*)"\s*,\s*kind:\s*"(?<kind>[\w-]+)"\s*,`,
-  String.raw`\s*name:\s*"(?<name>[\w.-]+)"\s*,?\s*\}\s*,?\s*\)\s*;?\s*$`,
+  String.raw`^\s*import\s*\{\s*init\s*\}\s*from\s*(?<aq>['"])(?<asset>/plugins/PluginCommentWidget/assets/static/comment-widget\.js(?:\?version=[\w.+-]+)?)\k<aq>\s*;?`,
+  String.raw`\s*init\s*\(\s*(?<iq>['"])#(?<id>comment-[\w-]+)\k<iq>\s*,\s*\{(?<body>[^{}]*)\}\s*,?\s*\)\s*;?\s*$`,
 ].join(""));
+
+const optionField = /(?:^|,)\s*(?:(['"])(?<qkey>group|kind|name)\1|(?<key>group|kind|name))\s*:\s*(?<q>['"])(?<value>[\w.-]*)\k<q>/g;
+
+function readCommentConfig(source) {
+  const match = declaration.exec(source);
+  if (!match?.groups) return null;
+  const { asset, id, body } = match.groups;
+  const fields = {};
+  for (const entry of body.matchAll(optionField)) {
+    const key = entry.groups.qkey || entry.groups.key;
+    fields[key] = entry.groups.value;
+  }
+  if (
+    typeof fields.group !== "string" ||
+    !/^[\w-]+$/.test(fields.kind || "") ||
+    !/^[\w.-]+$/.test(fields.name || "")
+  ) {
+    return null;
+  }
+  return { asset, id, group: fields.group, kind: fields.kind, name: fields.name };
+}
 
 export function mountCommentWidgets(content, signal) {
   const hosts = new Map();
   for (const script of content.querySelectorAll('script[type="module"][data-pjax]:not([src])')) {
-    const config = declaration.exec(script.textContent)?.groups;
+    const config = readCommentConfig(script.textContent || "");
     const host = script.previousElementSibling;
     if (config && host?.localName === "div" && host.id === config.id && !host.firstElementChild) {
       hosts.set(host, config);

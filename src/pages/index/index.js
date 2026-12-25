@@ -5,7 +5,7 @@
 
 import "./index.css";
 import { beginLinkRestore, createPage } from "../../common/js/page.js";
-import { mountHomeShowcase } from "../shop/cover-state.js";
+import { mountHomeShowcase } from "../../common/js/shop-shared.js";
 
 const page = createPage();
 export const { mount, registerAlpine } = page;

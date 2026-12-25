@@ -183,7 +183,7 @@ export const pluginContracts = [
   {
     plugin: "editor-hyperlink-card",
     aliases: ["editor-hyperlink-card", "plugin-editor-hyperlink-card"],
-    contractVersion: "1.9.2",
+    contractVersion: "1.10.0",
     status: "confirmed",
     surface: "正文块级与行内超链接卡片的宿主布局、暗色和 PJAX 资源生命周期",
     evidence: "src/static/css/article-content.css; src/common/js/plugin-page.js",
@@ -229,7 +229,7 @@ export const pluginContracts = [
   {
     plugin: "schedule-calendar",
     aliases: ["schedule-calendar", "plugin-schedule-calendar"],
-    contractVersion: "3.5.0",
+    contractVersion: "3.6.0",
     testedVersion: "3.5.0",
     status: "compatible-tested",
     surface: "独立 /schedule-calendar 路由的 PJAX 绕过",
@@ -255,7 +255,7 @@ export const pluginContracts = [
   {
     plugin: "PluginSitemap",
     aliases: ["PluginSitemap", "plugin-sitemap"],
-    contractVersion: "1.3.0",
+    contractVersion: "1.4.0",
     status: "confirmed",
     surface: "sitemap.xml、robots.txt 与主题 SEO Head 的站点地图入口",
     evidence: "templates/modules/seo-head.html; settings.yaml; scripts/verify-plugin-pages.mjs",

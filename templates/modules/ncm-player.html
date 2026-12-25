@@ -1,7 +1,7 @@
 <th:block
   xmlns:th="https://www.thymeleaf.org"
   th:fragment="styles"
-  th:if="${pluginFinder.available('plugin-ncm')}"
+  th:if="${pluginFinder.available('plugin-ncm', '>=1.0.9')}"
   th:with="ncm=${theme.config?.['plugins']?.['ncm']}, ncmColorSource=${ncm?.color_source ?: 'theme'}"
 >
   <style data-sky-ncm-layer>

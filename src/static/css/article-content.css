@@ -1,8 +1,9 @@
 /* @halo-contract plugin=vote surface=custom:css-vars contract=1.1.3 */
 /* @halo-contract plugin=text-diagram surface=dom-selector,color-scheme contract=1.5.2 */
-/* @halo-contract plugin=editor-hyperlink-card surface=color-scheme contract=1.9.2 */
+/* @halo-contract plugin=editor-hyperlink-card surface=color-scheme contract=1.10.0 */
 /* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.0.0 */
 /* @halo-contract plugin=lottery surface=custom:card-layout contract=1.1.0 */
+/* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.9 */
 /* rich-content.css 由各页面布局通过独立 <link> 加载，避免跨入口重复打包。 */
 
 /* ===================================================
@@ -62,7 +63,7 @@
   }
 }
 
-/* Hyperlink-card 1.9.2 uses inherited host variables inside its Shadow DOM. */
+/* Hyperlink-card 1.10.0 uses inherited host variables inside its Shadow DOM. */
 #article-content :is(hyperlink-card, hyperlink-inline-card) {
   --halo-hyperlink-card-bg-color: var(--color-base-100);
   --halo-hyperlink-card-inline-bg-color: var(--color-base-200);
@@ -77,7 +78,9 @@
   --halo-hyperlink-card-skeleton-color: var(--color-base-300);
 }
 
-:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"]) #article-content :is(hyperlink-card, hyperlink-inline-card) {
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"])
+  #article-content
+  :is(hyperlink-card, hyperlink-inline-card) {
   --halo-hyperlink-card-bg-color: var(--color-base-200);
   --halo-hyperlink-card-inline-bg-color: var(--color-base-300);
   --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-base-300));
@@ -97,6 +100,53 @@
     --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
     --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
     --halo-hyperlink-card-border-hover-color: var(--color-primary);
+    color-scheme: dark;
+  }
+}
+
+/* Plugin NCM 1.0.9 article music card variables (light & dark adaptive). */
+#article-content :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+  --ncm-card-accent: var(--color-primary);
+  --ncm-card-bg: var(--color-base-100);
+  --ncm-card-text: var(--color-base-content);
+  --ncm-card-muted: color-mix(in oklab, var(--color-base-content) 64%, transparent);
+  --ncm-card-line: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  --ncm-card-hover: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-200));
+  --ncm-card-radius: var(--radius-box, 0.75rem);
+  --ncm-card-shadow:
+    0 2px 10px -2px color-mix(in oklab, var(--color-base-content) 10%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  --ncm-card-cover: var(--color-base-200);
+}
+
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"])
+  #article-content
+  :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+  --ncm-card-accent: var(--color-primary);
+  --ncm-card-bg: var(--color-base-200);
+  --ncm-card-text: var(--color-base-content);
+  --ncm-card-muted: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  --ncm-card-line: color-mix(in oklab, var(--color-base-content) 18%, transparent);
+  --ncm-card-hover: color-mix(in oklab, var(--color-primary) 18%, var(--color-base-300));
+  --ncm-card-shadow:
+    0 4px 16px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  --ncm-card-cover: var(--color-base-300);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"])
+    #article-content
+    :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+    --ncm-card-accent: var(--color-primary);
+    --ncm-card-bg: var(--color-base-200);
+    --ncm-card-text: var(--color-base-content);
+    --ncm-card-muted: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    --ncm-card-line: color-mix(in oklab, var(--color-base-content) 18%, transparent);
+    --ncm-card-hover: color-mix(in oklab, var(--color-primary) 18%, var(--color-base-300));
+    --ncm-card-shadow:
+      0 4px 16px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    --ncm-card-cover: var(--color-base-300);
     color-scheme: dark;
   }
 }
@@ -121,10 +171,19 @@
 }
 
 @keyframes heart-beat {
-  0%, 100% { transform: scale(1); }
-  25% { transform: scale(1.3); }
-  50% { transform: scale(1.1); }
-  75% { transform: scale(1.2); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.3);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  75% {
+    transform: scale(1.2);
+  }
 }
 
 /* 目录导航 (.toc-*) 已由 main.css 中的 src/common/css/toc.css 全局提供。 */
@@ -132,19 +191,6 @@
 /* ===================================================
  * 26. Halo 评论组件
  * ==================================================*/
-halo-comment {
-  --halo-comment-bg: transparent !important;
-  --halo-comment-card-bg: color-mix(in srgb, var(--color-base-100) 50%, transparent) !important;
-  --halo-comment-border-color: color-mix(in srgb, var(--color-base-content) 10%, transparent) !important;
-  --halo-comment-font-family: inherit !important;
-  --halo-comment-text-color: var(--color-base-content) !important;
-  --halo-comment-secondary-text-color: color-mix(in srgb, var(--color-base-content) 60%, transparent) !important;
-  --halo-comment-input-bg: color-mix(in srgb, var(--color-base-200) 80%, transparent) !important;
-  --halo-comment-input-border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent) !important;
-  --halo-comment-btn-primary-bg: var(--color-primary) !important;
-  --halo-comment-btn-primary-color: var(--color-primary-content) !important;
-}
-
 halo-comment::part(container),
 halo-comment::part(comment-list),
 .halo-comment-widget {
@@ -209,72 +255,70 @@ halo-comment::part(comment-list),
  * 使用 daisyUI 语义化颜色，自动适配所有主题
  * ==================================================*/
 
-
 :root {
-    /* ========== 文本颜色 - 参考目录层次 ========== */
-    /* 标题：完整 base-content */
-    --vote-text-title-color: var(--color-base-content);
-    /* 描述：60% 透明度，与目录默认文字一致 */
-    --vote-text-description-color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
-    /* 选中状态：primary 色 */
-    --vote-text-selected-color: var(--color-primary);
-    /* 已投票：与选中状态一致 */
-    --vote-text-voted-color: var(--color-primary);
-    /* 错误：error 色 */
-    --vote-text-error-color: var(--color-error);
-    /* 按钮文字 */
-    --vote-text-button-color: var(--color-primary-content);
-    /* 图标：50% 透明度 */
-    --vote-icon-color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+  /* ========== 文本颜色 - 参考目录层次 ========== */
+  /* 标题：完整 base-content */
+  --vote-text-title-color: var(--color-base-content);
+  /* 描述：60% 透明度，与目录默认文字一致 */
+  --vote-text-description-color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
+  /* 选中状态：primary 色 */
+  --vote-text-selected-color: var(--color-primary);
+  /* 已投票：与选中状态一致 */
+  --vote-text-voted-color: var(--color-primary);
+  /* 错误：error 色 */
+  --vote-text-error-color: var(--color-error);
+  /* 按钮文字 */
+  --vote-text-button-color: var(--color-primary-content);
+  /* 图标：50% 透明度 */
+  --vote-icon-color: color-mix(in srgb, var(--color-base-content) 50%, transparent);
 
-    /* ========== 背景颜色 - 参考目录层次 ========== */
-    /* 主容器背景 - 使用 base-200 作为卡片底色 */
-    --vote-background-primary-color: var(--color-base-200);
-    /* 选项默认背景 - base-100，比容器浅，形成凸起效果 */
-    --vote-background-secondary-color: var(--color-base-100);
-    /* 选项悬停背景 - 10% primary */
-    --vote-background-tertiary-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-base-100));
-    /* 已选择背景 - 18% primary，比悬停稍深 */
-    --vote-background-selected-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
-    /* 已投票背景 - 与选中状态一致 */
-    --vote-background-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
-    /* 进度条默认背景 */
-    --vote-background-progress-color: var(--color-base-300);
-    /* 进度条已投票背景 - 与选中背景一致 */
-    --vote-background-progress-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
-    /* 提交按钮背景 */
-    --vote-background-button-color: var(--color-primary);
-    /* 提交按钮悬停背景 */
-    --vote-background-button-hover-color: color-mix(in srgb, var(--color-primary) 85%, var(--color-base-content));
-    /* 信息标签背景 */
-    --vote-background-tag-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
-    /* 已投票标签背景 */
-    --vote-background-voted-tag-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  /* ========== 背景颜色 - 参考目录层次 ========== */
+  /* 主容器背景 - 使用 base-200 作为卡片底色 */
+  --vote-background-primary-color: var(--color-base-200);
+  /* 选项默认背景 - base-100，比容器浅，形成凸起效果 */
+  --vote-background-secondary-color: var(--color-base-100);
+  /* 选项悬停背景 - 10% primary */
+  --vote-background-tertiary-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-base-100));
+  /* 已选择背景 - 18% primary，比悬停稍深 */
+  --vote-background-selected-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
+  /* 已投票背景 - 与选中状态一致 */
+  --vote-background-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
+  /* 进度条默认背景 */
+  --vote-background-progress-color: var(--color-base-300);
+  /* 进度条已投票背景 - 与选中背景一致 */
+  --vote-background-progress-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
+  /* 提交按钮背景 */
+  --vote-background-button-color: var(--color-primary);
+  /* 提交按钮悬停背景 */
+  --vote-background-button-hover-color: color-mix(in srgb, var(--color-primary) 85%, var(--color-base-content));
+  /* 信息标签背景 */
+  --vote-background-tag-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  /* 已投票标签背景 */
+  --vote-background-voted-tag-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
 
-    /* ========== 边框颜色 ========== */
-    /* 默认边框 - 15% base-content */
-    --vote-border-color: color-mix(in srgb, var(--color-base-content) 15%, transparent);
-    /* 选中边框 - primary */
-    --vote-border-selected-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
-    /* 已投票边框 - 与选中状态一致 */
-    --vote-border-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
-    /* ========== 阴影 ========== */
-    --vote-shadow: 
-        0 2px 8px -2px color-mix(in srgb, var(--color-base-content) 12%, transparent),
-        0 0 0 1px color-mix(in srgb, var(--color-base-content) 6%, transparent);
+  /* ========== 边框颜色 ========== */
+  /* 默认边框 - 15% base-content */
+  --vote-border-color: color-mix(in srgb, var(--color-base-content) 15%, transparent);
+  /* 选中边框 - primary */
+  --vote-border-selected-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
+  /* 已投票边框 - 与选中状态一致 */
+  --vote-border-voted-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-base-100));
+  /* ========== 阴影 ========== */
+  --vote-shadow:
+    0 2px 8px -2px color-mix(in srgb, var(--color-base-content) 12%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-base-content) 6%, transparent);
 
-    /* ========== PK 模式 ========== */
-    --vote-pk-option1-bg: var(--color-primary);
-    --vote-pk-option2-bg: var(--color-secondary);
-    --vote-pk-progress-text-color: var(--color-primary-content);
+  /* ========== PK 模式 ========== */
+  --vote-pk-option1-bg: var(--color-primary);
+  --vote-pk-option2-bg: var(--color-secondary);
+  --vote-pk-progress-text-color: var(--color-primary-content);
 }
 
 /* 深色模式微调。Vote 1.1.3 允许根节点使用三种暗色标记。 */
 :is(.dark, .color-scheme-dark, [data-color-scheme="dark"]) {
-    --vote-border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
-    --vote-shadow: 
-        0 2px 12px -2px rgba(0, 0, 0, 0.4),
-        0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  --vote-border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+  --vote-shadow:
+    0 2px 12px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
 }
 
 /* 跟随系统暗色时沿用 daisyUI 语义令牌，避免硬编码色值。 */
@@ -282,8 +326,8 @@ halo-comment::part(comment-list),
   :is(.color-scheme-auto, [data-color-scheme="auto"]) {
     --vote-border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
     --vote-shadow:
-        0 2px 12px -2px color-mix(in srgb, var(--color-base-content) 14%, transparent),
-        0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
+      0 2px 12px -2px color-mix(in srgb, var(--color-base-content) 14%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-base-content) 10%, transparent);
   }
 }
 
