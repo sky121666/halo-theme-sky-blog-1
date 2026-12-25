@@ -12,19 +12,8 @@ allowBuilds:
 
 overrides:
   # Halo renders the theme with Thymeleaf. The Console extension uses host Vue and needs no local SSR runtime.
-  "vue@3.5.41>@vue/server-renderer": "-"
+  "vue@3.5.48>@vue/server-renderer": "-"
   # Security fixes scoped to verified build-tool callers; remove when upstream adopts them.
   "archiver-utils@5.0.2>glob": 14.0.7
-  "@humanfs/node@0.16": 0.16.8
-  "brace-expansion@2": 2.1.7
-  "brace-expansion@5": 5.0.12
+  "css-select@6": 7.0.0
   "css-what@7": 8.1.0
-  "fflate@0.8": 0.8.3
-  "flatted@3": 3.4.4
-  "js-yaml@4": 4.3.2
-  "lodash@4": 4.18.1
-  "minimatch@5": 5.1.9
-  "nanoid@3": 3.3.19
-  "source-map-js@1": 1.2.2
-  "svgo@4": 4.1.0
-  "yaml@2": 2.9.1
