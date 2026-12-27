@@ -24,6 +24,8 @@
 | `plugin-katex 3.1.0`        | 契约与印章升至 `3.1.0`，保留预渲染 `span.katex-inline` / `div.katex-block` 内联间距 `style` 与 MathML                                                     | 本机 `3.1.0` 资源与夹具通过；`testedVersion` 维持 `3.0.0` |
 | `restricted-reading 1.10.0` | 契约与印章升至 `1.10.0`，确认 7 类 `body > content-restrict-*` 宿主与 `.color-scheme-dark` 类同步未变                                                     | 本机 `1.10.0` 资源与暗色同步通过；`testedVersion` 维持 `1.9.4` |
 | `plugin-ncm 1.0.10`         | 契约/门槛/印章升至 `1.0.10`，`article-content.css` 统一覆盖 `.music-card[data-music-card]` 水合前选择器                                                   | 本机 `1.0.10` `/music`、卡片变量与 Swup 续播通过 |
+| `PluginPhotos 2.2.0`        | 契约/门槛/印章升至 `2.2.0`，`/photos` 优先消费新增 `group` 模型变量并兼容回退，确认根模板优先覆写插件 `2.2.0` 内置模板与 EXIF 判空                       | 已实现静态契约与门控对齐；`testedVersion` 维持 `2.1.2` |
+| `plugin-bilibili-bangumi 1.5.1` | 契约/门槛/印章升至 `1.5.1`，保留 `referrerpolicy="no-referrer"` 与 SQLite 缓存路由消费，按 `>=1.5.1` 门控展示可选 `myScore`/`myRemark`               | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.4.1` |
 | `PluginContactForm 2.1.3`   | 离页清理新版 floating、popup、trigger、single、legacy 全局宿主，对齐 `2.1.3` 静态契约                                                                       | 已实现静态适配，插件当前禁用，单选校验与运行态待验 |
 | `ai-assistant 3.1.0`        | 仅保留摘要宿主与资源加载静态适配（未实现 RAG 路径离页清理）                                                                                                | 插件当前禁用，未纳入本轮运行态验收 |
 | `PluginCommentWidget 3.6.0` | 桥接 `--halo-cw-mark-bg-color` 高亮背景变量，保留 `comment-page` 分页参数并在带参时立即挂载评论宿主                                                        | 已实现，契约与实测均为 `3.6.0`                |
@@ -42,10 +44,10 @@
 | ------------------------- | -------------------------------------------------------------------------------------------------- | -------- | -------- | ---------------------------------------------------------- |
 | `Halo 商城版`             | 目录、详情、购物车、结算、收银台、订单与首页 Bento / 侧栏小卡                                      | `2.28.1` | -        | `confirmed`，2.28.1 模板/边界已复验，历史 2.27.4 完整建单，游客下单和第三方支付回调待验 |
 | `PluginLinks`             | 五套目录布局、RSS 动态、访客申请、留言与状态                                                       | `2.6.0`  | `2.6.0`  | `compatible-tested`，2.28.1 公开接口复验                   |
-| `PluginPhotos`            | 图库瀑布流、无限滚动、详情（含 `core.halo.run/Photo` 评论区）与 GLightbox                             | `2.1.2`  | `2.1.2`  | `compatible-tested`                                        |
+| `PluginPhotos`            | 图库瀑布流、无限滚动、详情（含 `core.halo.run/Photo` 评论区）与 GLightbox                             | `2.2.0`  | `2.1.2`  | `compatible-tested`                                        |
 | `PluginMoments`           | 列表/详情、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验）                                            | `1.19.0` | `1.19.0` | `compatible-tested`                                        |
 | `plugin-docsme`           | 文档中心、目录、正文、`DocTree` 评论主体与站点地图来源（`/sitemaps/docsme-1.xml`）                 | `1.12.0` | `1.12.0` | `compatible-tested`，2.28.1 列表/目录/详情与 sitemap 复验 |
-| `plugin-bilibili-bangumi` | 追番页与侧栏卡片                                                                                   | `1.4.1`  | `1.4.1`  | `compatible-tested`                                        |
+| `plugin-bilibili-bangumi` | 追番页（含 `>=1.5.1` 门控 `myScore`/`myRemark` 展示）与侧栏卡片                                    | `1.5.1`  | `1.4.1`  | `compatible-tested`                                        |
 | `plugin-douban`           | 展馆/目录、筛选与历史恢复（扁平 DTO）                                                       | `1.2.7`  | `1.2.7`  | `compatible-tested`                                        |
 | `equipment`               | 官方分组/分页与双面 3D 卡片（无装备评论）                                                          | `1.1.1`  | -        | `confirmed`                                                |
 | `steam`                   | 游戏库、热力图、空封面与 `delisted` 状态                                                           | `1.0.0`  | -        | `inferred`                                                 |
@@ -102,9 +104,9 @@
 | `plugin-katex`               | `2.3.1 → 3.0.0`                             | 公式配置和资源注入方式变化，旧文章仍需按插件说明迁移                                                                    | 真实公式页、正文/文档切页渲染通过；扫描 56 篇文章和 3 个单页，无需重写 |
 | `restricted-reading`         | `1.9.3 → 1.9.4`                             | 受限内容宿主、answer/mp/pay 弹窗和暗色切换                                                                              | 真实 separator 与匿名口令解锁已通过；登录、支付和微信授权仍属独立业务验收 |
 | `seo-tools`                  | `1.10.1 → 1.12.0`                           | 重定向大小写匹配和控制台适配，前台 Head 注入未声明变化                                                                  | Head 契约已登记；微信／QQ 分享属于外部平台业务验收            |
-| `PluginPhotos`               | `2.1.1 → 2.1.2`                             | 修复特定条件下图库页面渲染异常                                                                                          | 已适配                                                        |
+| `PluginPhotos`               | `2.1.2 → 2.2.0`                             | 新增内置默认模板（主题同名模板优先覆写）与 `/photos` 模型 `group` 变量                                                  | 契约/门槛/印章已升至 `2.2.0`，`testedVersion` 维持 `2.1.2`    |
 | `PluginSearchWidget`         | `1.7.1 → 1.8.0`                             | 修复搜索框打开时页面抖动和关闭后的焦点归还                                                                              | 已适配                                                        |
-| `plugin-bilibili-bangumi`    | `1.4.0 → 1.4.1`                             | 追番页面和侧栏卡片入口                                                                                                  | 已适配                                                        |
+| `plugin-bilibili-bangumi`    | `1.4.1 → 1.5.1`                             | `/bangumis` 路由切换至只读本地 SQLite 缓存并自动排除隐藏条目，条目新增可选 `myScore`/`myRemark` 字段                   | 契约/门槛/印章已升至 `1.5.1` 并接入 `myScore`/`myRemark`；`testedVersion` 维持 `1.4.1` |
 | `schedule-calendar`          | `3.5.0 → 3.6.0`                             | 独立页面入口和整页导航；前台路由契约保持不变                                                                            | 契约升至 `3.6.0`，整页导航已适配                              |
 | `PluginContactForm`          | `2.1.2 → 2.1.3`                             | 修复单选选中时仍提示未选择（延续 `2.1.2` 复选框与数量校验修复），公开宿主与样式变量无声明变化 | 主题宿主变量与离页清理已对齐 `2.1.3` 静态契约；本地插件当前禁用（已装 `2.1.2`），单选交互、提交与上传待实站验收 |
 | `dishes`                     | `1.0.3 → 1.0.5`                             | 公开 API、CSRF 重试、域名白名单、数据备份和前端标题能力在 1.0.4 增加，1.0.5 修复 HTML 误当 JSON                         | 主题入口已适配，插件 Logo 路径自身 404                        |

@@ -2690,7 +2690,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
     },
     {
       file: "templates/modules/widgets/gallery.html",
-      plugin: "pluginFinder.available('PluginPhotos', '>=2.1.2')",
+      plugin: "pluginFinder.available('PluginPhotos', '>=2.2.0')",
       finder: "photoFinder.groupBy()",
       legacy: "Focus Moments",
       subtitle: "gallery_subtitle",

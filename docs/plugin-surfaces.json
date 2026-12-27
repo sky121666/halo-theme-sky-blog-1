@@ -22,10 +22,12 @@
     {
       "plugin": "PluginPhotos",
       "surface": "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
-      "interfaces": ["route", "template"],
+      "interfaces": ["route", "template", "finder"],
       "sources": {
         "templates/photos.html": "modules/photos/layout",
-        "templates/photo.html": "photo"
+        "templates/photo.html": "photo",
+        "templates/modules/photos/content.html": "currentGroup",
+        "templates/modules/widgets/gallery.html": "photoFinder.groupBy()"
       },
       "checks": [
         "20261213-source",
@@ -34,9 +36,10 @@
         "20261221-contract-sync",
         "20261221-halo2281-plugin-pages",
         "20261221-latest-only-qa",
-        "20261225-contract-sync"
+        "20261225-contract-sync",
+        "20261228-photos-bangumi-sync"
       ],
-      "checkedDigest": "f968d747e2bd8a584eedf848c40e626b1049071c7d8a9dbe5d3b3fef768cc04b"
+      "checkedDigest": "828c8d01fc3f66aecbe0d3e01e713e5b62dffa092488c6ffafbb1a8990ad9627"
     },
     {
       "plugin": "PluginMoments",
@@ -105,10 +108,17 @@
       "interfaces": ["route", "template"],
       "sources": {
         "templates/bangumis.html": "sidebarRequest",
+        "templates/modules/bangumi/content.html": "supportsPersonalMeta",
         "templates/modules/widgets/bangumi-card.html": "/bangumis"
       },
-      "checks": ["20261213-source", "20261213-bangumis", "20261221-contract-sync", "20261221-latest-only-qa"],
-      "checkedDigest": "eaafa2bdc0fc14ff776cec42257d3bc972a436b5fadb0dab9c1e03c7f6dded1e"
+      "checks": [
+        "20261213-source",
+        "20261213-bangumis",
+        "20261221-contract-sync",
+        "20261221-latest-only-qa",
+        "20261228-photos-bangumi-sync"
+      ],
+      "checkedDigest": "a73de23d7a8544eb83e088502e86b30a92d9b7846e2184e131eda8c2cc79e379"
     },
     {
       "plugin": "steam",
@@ -174,9 +184,10 @@
         "20261221-dryrun-live-qa",
         "20261221-latest-only-qa",
         "20261225-contract-sync",
-        "20261227-contract-sync"
+        "20261227-contract-sync",
+        "20261228-photos-bangumi-sync"
       ],
-      "checkedDigest": "95ec690cdf038501545de4be0e534bc52028aaac8374d4a4b9cb122b620a4c95"
+      "checkedDigest": "bfa1165a7c969bf3f09479f76ad8788f2d75762c5837689b4c5d0de451da301e"
     },
     {
       "plugin": "shiki",
@@ -889,6 +900,14 @@
       "scope": "拆分 src/static/css/article-content.css、src/common/js/plugin-page.js 与 src/static/js/article-content.js 为单插件源码模块（src/common/css/plugins/* 与 src/common/js/plugins/*）以隔离契约 digest",
       "evidence": "将 11 个共址插件（shiki、PluginLightGallery、vote、text-diagram、PluginContactForm、ai-assistant、editor-hyperlink-card、plugin-katex、lottery、restricted-reading、plugin-ncm）的 CSS 规则与 JS 适配器逐一拆至独立单插件文件并迁出 @halo-contract 印章；入口与 Vite 输出产物数量保持 21 JS / 33 CSS / 23 chunks 不变，无行为或运行时变化；同步更新 scripts/verify-core-compatibility.mjs、scripts/verify-ncm-navigation.test.mjs、scripts/plugin-contracts.mjs 与 docs/plugin-surfaces.json 的 sources 及 checkedDigest。",
       "exclusions": "纯结构模块化重构，不改变业务逻辑、插件版本门槛或运行态契约。"
+    },
+    "20261228-photos-bangumi-sync": {
+      "date": "2026-12-28",
+      "kind": "static",
+      "result": "passed",
+      "scope": "PluginPhotos 2.2.0 与 plugin-bilibili-bangumi 1.5.1 契约适配、门控同步及共址模板（PluginCommentWidget）摘要刷新",
+      "evidence": "PluginPhotos 升级契约/印章/门控至 2.2.0（含 gallery.html 与 home-content-settings.js），/photos 优先读取新增 group 模型变量并兼容回退，确认同名模板覆写与 EXIF 判空；plugin-bilibili-bangumi 升级契约/印章/门控至 1.5.1（含 component-settings.html），保留 referrerpolicy=\"no-referrer\" 与 SQLite 缓存路由消费，按 >=1.5.1 门控展示可选 myScore/myRemark；同步刷新 PluginPhotos、plugin-bilibili-bangumi 与共址 templates/modules/photos/detail.html（PluginCommentWidget）的 checkedDigest。",
+      "exclusions": "本条仅记录静态契约、模板、构建与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 PluginPhotos 2.2.0 / plugin-bilibili-bangumi 1.5.1 后的运行态实测（二者 testedVersion 维持 2.1.2 与 1.4.1）。"
     }
   }
 }

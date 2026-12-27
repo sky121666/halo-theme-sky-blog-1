@@ -5,7 +5,7 @@ import { fetchWithTimeout } from "../common/js/http.js";
 // These minimum versions match the homepage widget templates.
 const homePlugins = {
   moments: ["PluginMoments", [1, 16, 1]],
-  photos: ["PluginPhotos", [2, 1, 1]],
+  photos: ["PluginPhotos", [2, 2, 0]],
   links: ["PluginLinks", [2, 2, 1]],
   docs: ["plugin-docsme", [1, 4, 0]],
 };

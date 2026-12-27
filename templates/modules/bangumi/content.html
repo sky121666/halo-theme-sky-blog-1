@@ -1,8 +1,9 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org">
+  <!--/* @halo-contract plugin=plugin-bilibili-bangumi surface=template contract=1.5.1 */-->
   <!--/* ========================================== */-->
   <!--/*        追番页面主体内容                     */-->
-  <!--/* 兼容基线：plugin-bilibili-bangumi 1.4.1；消费 bangumis.items/prevUrl/nextUrl/typeNum/status。 */-->
+  <!--/* 兼容基线：plugin-bilibili-bangumi 1.5.1；消费 bangumis.items/prevUrl/nextUrl/typeNum/status 及可选 myScore/myRemark。 */-->
   <!--/* ========================================== */-->
 
   <div class="bangumi-page relative" th:fragment="bangumi-content">
@@ -95,8 +96,20 @@
         class="bangumi-section bangumi-animate-in bangumi-stagger-2"
       >
         <!--/* 番剧卡片网格 */-->
-        <div th:if="${!bangumis.items.isEmpty()}" class="bangumi-grid">
-          <th:block th:each="bangumi : ${bangumis.items}" th:with="cover=${bangumi.spec.cover ?: ''}, rawBangumiUrl=${bangumi.spec.url != null ? #strings.trim(bangumi.spec.url) : ''}, safeBangumiUrl=${rawBangumiUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawBangumiUrl : null}">
+        <div
+          th:if="${!bangumis.items.isEmpty()}"
+          th:with="supportsPersonalMeta=${pluginFinder != null and pluginFinder.available('plugin-bilibili-bangumi', '>=1.5.1')}"
+          class="bangumi-grid"
+        >
+          <th:block
+            th:each="bangumi : ${bangumis.items}"
+            th:with="cover=${bangumi.spec.cover ?: ''},
+                     rawBangumiUrl=${bangumi.spec.url != null ? #strings.trim(bangumi.spec.url) : ''},
+                     safeBangumiUrl=${rawBangumiUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawBangumiUrl : null},
+                     myScore=${supportsPersonalMeta and bangumi.spec.myScore != null ? #strings.trim(#strings.toString(bangumi.spec.myScore)) : ''},
+                     showMyScore=${!#strings.isEmpty(myScore) and !{'0','0.0'}.contains(myScore)},
+                     myRemark=${supportsPersonalMeta and bangumi.spec.myRemark != null ? #strings.trim(#strings.toString(bangumi.spec.myRemark)) : ''}"
+          >
             <a th:href="${safeBangumiUrl}" th:title="${bangumi.spec.title}" th:target="${safeBangumiUrl != null ? '_blank' : null}" th:rel="${safeBangumiUrl != null ? 'noopener noreferrer' : null}" th:attr="aria-disabled=${safeBangumiUrl == null ? 'true' : null}" data-glow-owner="integration" data-glow-interaction="hover press focus" class="sky-glow-card bangumi-card">
               <!--/* 封面 */-->
               <div class="bangumi-cover">
@@ -116,10 +129,20 @@
                 >
                   <span class="icon-[heroicons--film] h-12 w-12"></span>
                 </div>
+                <span
+                  th:if="${showMyScore}"
+                  class="bangumi-my-score"
+                  th:aria-label="|我的评分 ${myScore}|"
+                >
+                  <span aria-hidden="true" class="icon-[heroicons--star-16-solid] h-3 w-3 text-warning"></span>
+                  <span class="bangumi-my-score-label">我的</span>
+                  <span th:text="${myScore}">9.5</span>
+                </span>
               </div>
               <div class="bangumi-info">
                 <th:block th:replace="~{modules/widgets/bangumi-card :: details(${bangumi})}" />
                 <h3 class="bangumi-name" th:text="${bangumi.spec.title}">番剧名称</h3>
+                <p th:if="${!#strings.isEmpty(myRemark)}" class="bangumi-remark" th:text="${myRemark}">短评</p>
               </div>
             </a>
           </th:block>

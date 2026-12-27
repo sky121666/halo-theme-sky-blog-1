@@ -1,6 +1,6 @@
 <!--/* ========================================== */-->
 <!--/*        图库页面内容                         */-->
-<!--/* 兼容基线：PluginPhotos v2.1.2；使用插件提供的 photos/groups/photoUrl 变量。 */-->
+<!--/* 兼容基线：PluginPhotos v2.2.0；使用插件提供的 photos/groups/group/photoUrl 变量。 */-->
 <!--/* 分页数量在 Console → 插件 → 图库 → 设置     */-->
 <!--/* ========================================== */-->
 <th:block th:fragment="content">
@@ -9,7 +9,7 @@
     cfg=${theme.config.plugins.photos},
     pageTitle=${cfg?.page_title ?: '图库'},
     pageDesc=${#strings.trim(cfg?.page_description)},
-    currentGroup=${param.group != null and !#lists.isEmpty(param.group) ? param.group[0] : ''},
+    currentGroup=${!#strings.isEmpty(group) ? group : (param.group != null and !#lists.isEmpty(param.group) ? param.group[0] : '')},
     showPhotoInfo=${cfg?.show_photo_info != false},
     showDownloadBtn=${cfg?.show_download_btn != false},
     layout=${cfg?.layout},

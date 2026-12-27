@@ -222,6 +222,43 @@ body:has(.sky-wallpaper:not([data-failed])) .bangumi-nav {
   font-variant-numeric: tabular-nums;
 }
 
+.bangumi-my-score {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: rgb(8 10 16 / 68%);
+  backdrop-filter: blur(6px);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.bangumi-my-score-label {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.bangumi-remark {
+  margin: 0.125rem 0 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 78%);
+  overflow-wrap: anywhere;
+}
+
 .bangumi-card:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;

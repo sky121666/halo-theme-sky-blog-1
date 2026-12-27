@@ -12,12 +12,12 @@ export const pluginContracts = [
   {
     plugin: "PluginPhotos",
     aliases: ["PluginPhotos"],
-    contractVersion: "2.1.2",
+    contractVersion: "2.2.0",
     testedVersion: "2.1.2",
     status: "compatible-tested",
     surface: "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
     evidence:
-      "templates/photos.html; templates/photo.html; templates/modules/photos/content.html; src/pages/photos/photos.js",
+      "templates/photos.html; templates/photo.html; templates/modules/photos/content.html; templates/modules/widgets/gallery.html; src/pages/photos/photos.js",
   },
   {
     plugin: "PluginMoments",
@@ -59,11 +59,12 @@ export const pluginContracts = [
   {
     plugin: "plugin-bilibili-bangumi",
     aliases: ["plugin-bilibili-bangumi"],
-    contractVersion: "1.4.1",
+    contractVersion: "1.5.1",
     testedVersion: "1.4.1",
     status: "compatible-tested",
     surface: "追番页面和侧边栏卡片",
-    evidence: "templates/bangumis.html; templates/modules/widgets/bangumi-card.html",
+    evidence:
+      "templates/bangumis.html; templates/modules/bangumi/content.html; templates/modules/widgets/bangumi-card.html; src/pages/bangumi/bangumi.css",
   },
   {
     plugin: "steam",
