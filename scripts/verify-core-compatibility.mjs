@@ -456,7 +456,7 @@ test("认证网关样式兼容 Halo 2.28 未覆写内置片段变量与告警/�
     assert.ok(authCommonCss.includes(token), `auth-common.css 应定义 ${token} 以兼容内置网关片段`);
   }
   assert.match(authCommonCss, /\.auth-form-container\s*\{[\s\S]*--color-text:/);
-  assert.match(authCommonCss, /\.halo-form \.alert-warning\s*\{[\s\S]*var\(--color-warning\)/);
+  assert.match(authCommonCss, /\.halo-form \.alert-warning(?:,\s*\.halo-form #passkey-warn)?\s*\{[\s\S]*var\(--color-warning\)/);
   assert.match(authCommonCss, /\.halo-form a\.cancel-link\s*\{/);
 });
 
@@ -474,19 +474,46 @@ test("首屏带 comment-page 参数时交由主题立即挂载评论组件", () 
   );
 });
 
-test("认证方式入口保留 Passkey 2.0 选择器和 Halo 预览链接", () => {
+test("认证方式入口保留 Passkey 3.0 必保钩子、原生提交按钮与 @layer 优先级对齐", () => {
   const providers = common.slice(common.indexOf('th:fragment="formAuthProviders"'));
   assert.match(providers, /class="auth-provider-grid pill-items"/);
   assert.ok(providers.includes('th:href="@{/login(method=${provider.metadata.name})}"'));
-  assert.match(login, /delegatedPasskey=.*pluginFinder\.available\('auth-passkey', '>=2\.0\.0'\)/);
-  assert.match(login, /class="pill-items auth-passkey-action pt-2" th:if="\$\{delegatedPasskey\}"/);
-  assert.match(login, /class="premium-btn auth-passkey-trigger"/);
-  assert.match(login, /typeof window\.PublicKeyCredential !== "undefined"/);
-  assert.match(login, /id="passkey-warn"|getElementById\("passkey-warn"\)/);
-  assert.match(login, /class="pt-2" th:unless="\$\{delegatedPasskey\}"/);
-  assert.match(authCommonCss, /\.pill-items\.auth-passkey-action\s*\{\s*display:\s*block;/);
-  assert.match(authCommonCss, /\.halo-form \.pill-items\.auth-passkey-action a\.auth-passkey-trigger\s*\{/);
-  assert.match(authCommonCss, /a\.auth-passkey-trigger\[aria-disabled="true"\]\s*\{/);
+  assert.match(login, /passkeyAvailable=\$\{pluginFinder\.available\('auth-passkey', '>=3\.0\.0'\)\}/);
+  assert.match(login, /class="halo-form space-y-5"/);
+  assert.match(login, /id="passkey-error"/);
+  assert.match(login, /id="passkey-warn"/);
+  assert.match(login, /<button type="submit" class="premium-btn">/);
+  assert.doesNotMatch(login, /delegatedPasskey|auth-passkey-trigger/);
+  const submitBlock = authCommonCss.match(/\.halo-form button\[type="submit"\]\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(submitBlock, /display:\s*flex\b/);
+  assert.match(submitBlock, /align-items:\s*center\b/);
+  assert.match(submitBlock, /justify-content:\s*center\b/);
+  assert.match(submitBlock, /gap:\s*0\.5rem\b/);
+  assert.match(authCommonCss, /\.halo-form \.alert-warning,\s*\.halo-form #passkey-warn\s*\{/);
+  assert.doesNotMatch(authCommonCss, /auth-passkey-action|auth-passkey-trigger/);
+});
+
+test("Lottery 1.1.1 零消费已剥离脱敏字段与无验证码恢复接口，保留宿主布局与明暗变量", () => {
+  const scanRoots = ["src", "templates"];
+  const offenders = [];
+  const walk = (dirUrl) => {
+    for (const entry of readdirSync(dirUrl, { withFileTypes: true })) {
+      if (entry.name === "assets" && dirUrl.pathname.endsWith("/templates/")) continue;
+      const next = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dirUrl);
+      if (entry.isDirectory()) walk(next);
+      else if (/\.(?:html|js|ts|mjs|cjs|css)$/.test(entry.name)) {
+        const text = readFileSync(next, "utf8");
+        if (/\bsourceToken\b|\bdrawSource\b|api\.lottery\.xhhao\.com|\/lotteries\/[^'"`\s]+\/recover/.test(text)) {
+          offenders.push(next.pathname);
+        }
+      }
+    }
+  };
+  for (const root of scanRoots) walk(new URL(`../${root}/`, import.meta.url));
+  assert.deepEqual(offenders, [], "主题不应消费 Lottery 1.1.1 已剥离字段或绕过验证码调用 recover");
+  assert.match(articleCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-bg:/);
+  assert.match(articleCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-text:/);
+  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*#article-content lottery-card[\s\S]*--lottery-bg:/);
 });
 
 test("Halo 2.28.1 设置数组使用原生删除按钮和禁用状态", () => {
@@ -518,16 +545,24 @@ test("Vote 1.1.3 配色变量覆盖暗色、显式暗色和跟随系统入口且
   assert.match(articleCss, /\[data-theme="dark"\][\s\S]*lottery-card/);
 });
 
-test("Text Diagram 1.5.2 采用插件注入的 mermaid_selector，仅主题不一致时重绘且不破坏无 data-content 的 SVG", () => {
-  assert.match(articleScript, /readTextDiagramSelector/);
-  assert.match(articleScript, /readTextDiagramSource/);
-  assert.match(articleScript, /pluginMatchedDarkTheme/);
+test("Text Diagram 1.6.0 支持 data-theme 优先暗色判定、无单引号选择器与原子串行化重绘", () => {
+  const baseJs = readFileSync(new URL("../src/common/js/base.js", import.meta.url), "utf8");
+  assert.match(articleScript, /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram\[data-type="mermaid"\]';/);
+  assert.match(baseJs, /const diagram = 'text-diagram\[data-type="mermaid"\]';/);
+  assert.match(articleScript, /export function prepareTextDiagramSources/);
+  assert.match(articleScript, /new WeakMap\(\)/);
+  assert.match(articleScript, /removeAttribute\('data-processed'\)/);
+  assert.match(articleScript, /window\.__skyTextDiagramRenderQueue = currentTask;/);
+  assert.match(articleScript, /if \(initial && findInjectedTextDiagramScript\(articleContent\)\)/);
   assert.match(articleScript, /if \(node\.getAttribute\('data-processed'\) \|\| node\.querySelector\('svg'\)\) return null;/);
-  assert.match(articleScript, /processedDiagram && isDarkTextDiagramTheme\(\) !== pluginMatchedDarkTheme\(articleContent\)/);
-  const helpers = articleScript.match(/ {2}function pluginMatchedDarkTheme\(content\)[\s\S]*?function readTextDiagramSelector\(content\)[\s\S]*?\n {2}\}/)?.[0];
-  assert.ok(helpers);
+
+  const helpers = articleScript.match(
+    /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR[\s\S]*?function readTextDiagramSelector\(content\)[\s\S]*?\n\}/,
+  )?.[0];
+  assert.ok(helpers, "应能提取 Text Diagram 1.6.0 辅助函数");
   assert.equal(helpers.split(String.raw`(['"])((?:\\.|(?!\1).)+)\1`).length - 1, 2);
   assert.equal(helpers.split(String.raw`match[2].replace(/\\(['"])/g, '$1')`).length - 1, 2);
+
   for (const [literal, expected] of [
     [`'html[data-theme="night"]'`, 'html[data-theme="night"]'],
     [`"html[data-theme='dark']"`, "html[data-theme='dark']"],
@@ -546,6 +581,36 @@ test("Text Diagram 1.5.2 采用插件注入的 mermaid_selector，仅主题不�
     assert.equal(pluginMatchedDarkTheme(content), true, literal);
     assert.equal(readTextDiagramSelector(content), expected, literal);
   }
+
+  const v16Cases = [
+    { name: "1.6.0 data-theme=dark 优先为暗色", dataTheme: "dark", matchesDark: false, expected: true },
+    { name: "1.6.0 data-theme=light 覆写暗色选择器", dataTheme: "light", matchesDark: true, expected: false },
+    { name: "1.6.0 其他 data-theme 回退选择器命中", dataTheme: "night", matchesDark: true, expected: true },
+    { name: "1.6.0 其他 data-theme 回退选择器未命中", dataTheme: "cupcake", matchesDark: false, expected: false },
+    { name: "1.6.0 无 data-theme 回退选择器命中", dataTheme: undefined, matchesDark: true, expected: true },
+  ];
+  for (const testCase of v16Cases) {
+    const textContent =
+      "const dataTheme = document.documentElement.dataset.theme; const darkModel = dataTheme === 'dark' || (dataTheme !== 'light' && Boolean(document.querySelector('html[class~=dark]'))); mermaid.run({querySelector: 'text-diagram[data-type=mermaid]'});";
+    const doc = {
+      documentElement: { dataset: testCase.dataTheme ? { theme: testCase.dataTheme } : {} },
+      querySelectorAll: () => [{ textContent }],
+      querySelector: () => testCase.matchesDark,
+    };
+    const { pluginMatchedDarkTheme } = runInNewContext(`${helpers}\n({ pluginMatchedDarkTheme })`, { document: doc });
+    assert.equal(pluginMatchedDarkTheme(doc), testCase.expected, testCase.name);
+  }
+
+  const v152Doc = {
+    documentElement: { dataset: { theme: "light" } },
+    querySelectorAll: () => [{ textContent: "const darkModel = Boolean(document.querySelector('html[class~=dark]')); mermaid.run({querySelector: 'text-diagram[data-type=mermaid]'});" }],
+    querySelector: () => true,
+  };
+  assert.equal(
+    runInNewContext(`${helpers}\npluginMatchedDarkTheme(document)`, { document: v152Doc }),
+    true,
+    "1.5.2 无 dataset.theme 的注入脚本应保持 dark_class_selector 判定",
+  );
   assert.match(articleScript, /mermaid\.run/);
   assert.match(articleScript, /\[data-processed\]/);
   assert.match(articleScript, /rerenderTextDiagramsForTheme\(\)/);

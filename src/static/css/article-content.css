@@ -1,14 +1,14 @@
 /* @halo-contract plugin=vote surface=custom:css-vars contract=1.1.3 */
-/* @halo-contract plugin=text-diagram surface=dom-selector,color-scheme contract=1.5.2 */
+/* @halo-contract plugin=text-diagram surface=dom-selector,color-scheme contract=1.6.0 */
 /* @halo-contract plugin=editor-hyperlink-card surface=color-scheme contract=1.10.0 */
-/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.0.0 */
-/* @halo-contract plugin=lottery surface=custom:card-layout contract=1.1.0 */
-/* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.9 */
+/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.1.0 */
+/* @halo-contract plugin=lottery surface=custom:card-layout contract=1.1.1 */
+/* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.10 */
 /* rich-content.css 由各页面布局通过独立 <link> 加载，避免跨入口重复打包。 */
 
 /* ===================================================
- * 22. Text Diagram 正文容器
- * 主题补渲染读取 html[data-color-scheme] 决定 Mermaid 暗色主题
+ * 22. Text Diagram 正文容器（适配 text-diagram 1.6.0）
+ * 覆盖文章页、独立页与文档正文；动态重绘读取主题暗色标记，防止移动端 SVG 横向溢出。
  * ==================================================*/
 #article-content text-diagram {
   display: block;
@@ -31,7 +31,7 @@
   vertical-align: middle;
 }
 
-/* Lottery 1.0.x renders in the article document and reads these host variables. */
+/* Lottery 1.1.x renders in the article document and reads these host variables. */
 #article-content lottery-card {
   --lottery-bg: var(--color-base-100);
   --lottery-border: color-mix(in srgb, var(--color-base-content) 8%, transparent);
@@ -104,8 +104,8 @@
   }
 }
 
-/* Plugin NCM 1.0.9 article music card variables (light & dark adaptive). */
-#article-content :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+/* Plugin NCM 1.0.10 article music card variables (light & dark adaptive, unified .music-card pre-hydration selector). */
+#article-content :is(.ncm-card[data-music-card], .music-card[data-music-card], .ncm-card[data-ncm-card]) {
   --ncm-card-accent: var(--color-primary);
   --ncm-card-bg: var(--color-base-100);
   --ncm-card-text: var(--color-base-content);
@@ -121,7 +121,7 @@
 
 :is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"])
   #article-content
-  :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+  :is(.ncm-card[data-music-card], .music-card[data-music-card], .ncm-card[data-ncm-card]) {
   --ncm-card-accent: var(--color-primary);
   --ncm-card-bg: var(--color-base-200);
   --ncm-card-text: var(--color-base-content);
@@ -137,7 +137,7 @@
 @media (prefers-color-scheme: dark) {
   :is(.color-scheme-auto, [data-color-scheme="auto"])
     #article-content
-    :is(.ncm-card[data-music-card], .ncm-card[data-ncm-card]) {
+    :is(.ncm-card[data-music-card], .music-card[data-music-card], .ncm-card[data-ncm-card]) {
     --ncm-card-accent: var(--color-primary);
     --ncm-card-bg: var(--color-base-200);
     --ncm-card-text: var(--color-base-content);
@@ -151,7 +151,7 @@
   }
 }
 
-/* KaTeX 3 also saves block formulas as .katex-block with MathML output. */
+/* KaTeX 3.1 saves MathML with inline spacing styles (span.katex-inline / div.katex-block); preserve native MathML and inline styles while preventing horizontal overflow. */
 #article-content .katex-display,
 #article-content .katex-block {
   max-width: 100%;

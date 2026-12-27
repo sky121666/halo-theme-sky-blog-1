@@ -50,11 +50,11 @@ export const pluginContracts = [
   {
     plugin: "plugin-docsme",
     aliases: ["plugin-docsme"],
-    contractVersion: "1.11.0",
+    contractVersion: "1.12.0",
     status: "compatible-tested",
-    surface: "文档中心、目录、正文、DocTree 评论 subject",
+    surface: "文档中心、目录、正文、DocTree 评论 subject 与站点地图来源（/sitemaps/docsme-1.xml）",
     evidence: "templates/docs.html; templates/doc.html; templates/modules/doc-content.html",
-    testedVersion: "1.11.0",
+    testedVersion: "1.12.0",
   },
   {
     plugin: "plugin-bilibili-bangumi",
@@ -134,10 +134,11 @@ export const pluginContracts = [
   {
     plugin: "auth-passkey",
     aliases: ["auth-passkey", "halo-plugin-auth-passkey"],
-    contractVersion: "2.0.0",
+    contractVersion: "3.0.0",
     status: "confirmed",
-    surface: "登录页原页 Passkey 入口、pill-items 和登录上下文；WebAuthn 选项接口已验，真实凭据未配置",
-    evidence: "templates/login.html; templates/gateway_fragments/login.html",
+    surface:
+      "登录页原页 Passkey 链接与直接 ?method=passkey 原生提交入口、.halo-form/.pill-items/#passkey-warn/#passkey-error 钩子、@layer 样式对齐与 OIDC/remember-me 保留；WebAuthn 选项接口历史已验，真实凭据未配置",
+    evidence: "templates/login.html; templates/gateway_fragments/login.html; src/pages/auth/auth-common.css",
   },
   {
     plugin: "online",
@@ -158,9 +159,10 @@ export const pluginContracts = [
   {
     plugin: "text-diagram",
     aliases: ["text-diagram", "plugin-text-diagram"],
-    contractVersion: "1.5.2",
-    status: "confirmed",
-    surface: "文章和文档内 Mermaid/PlantUML 文本绘图及暗色模式",
+    contractVersion: "1.6.0",
+    testedVersion: "1.6.0",
+    status: "compatible-tested",
+    surface: "文章、独立页和文档内 Mermaid 13.x / PlantUML 文本绘图、data-theme 优先暗色判定与动态重绘",
     evidence:
       "templates/modules/theme-script.html; src/static/css/article-content.css; src/static/js/article-content.js",
   },
@@ -191,29 +193,29 @@ export const pluginContracts = [
   {
     plugin: "plugin-katex",
     aliases: ["plugin-katex", "katex"],
-    contractVersion: "3.0.0",
+    contractVersion: "3.1.0",
     testedVersion: "3.0.0",
     status: "compatible-tested",
-    surface: "正文与文档行内/块级数学公式、官方 KaTeX 资源与 PJAX 重执行",
+    surface: "正文与文档行内/块级数学公式（含 3.1.0 预渲染内联间距 style 与 MathML）、官方 KaTeX 资源与 PJAX 重执行",
     evidence:
       "src/static/css/article-content.css; src/common/js/content-math.js; src/pages/doc/math.js; src/common/js/plugin-page.js",
   },
   {
     plugin: "lottery",
     aliases: ["lottery", "plugin-lottery"],
-    contractVersion: "1.1.0",
-    testedVersion: "1.1.0",
+    contractVersion: "1.1.1",
+    testedVersion: "1.1.1",
     status: "compatible-tested",
-    surface: "正文抽奖卡片宿主布局",
+    surface: "正文抽奖卡片宿主布局（1.1.1 无自定义 API/recover 消费）",
     evidence: "src/static/css/article-content.css",
   },
   {
     plugin: "restricted-reading",
     aliases: ["restricted-reading", "plugin-restricted-reading"],
-    contractVersion: "1.9.4",
+    contractVersion: "1.10.0",
     testedVersion: "1.9.4",
     status: "compatible-tested",
-    surface: "文章/单页受限宿主、answer/mp/pay/base/loading/toast 弹层暗色与 Swup 离页清理；匿名口令解锁已验",
+    surface: "文章/单页受限宿主、answer/mp/pay/base/loading/toast 弹层暗色与 Swup 离页清理；匿名口令解锁历史已验",
     evidence:
       "src/static/css/article-content.css; templates/modules/post/article-footer.html; templates/modules/page/content.html; src/common/js/plugin-page.js",
   },
@@ -230,7 +232,7 @@ export const pluginContracts = [
     plugin: "schedule-calendar",
     aliases: ["schedule-calendar", "plugin-schedule-calendar"],
     contractVersion: "3.6.0",
-    testedVersion: "3.5.0",
+    testedVersion: "3.6.0",
     status: "compatible-tested",
     surface: "独立 /schedule-calendar 路由的 PJAX 绕过",
     evidence: "src/common/js/plugin-page.js; scripts/verify-plugin-pages.mjs",
@@ -290,13 +292,13 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "1.0.9",
-    testedVersion: "1.0.9",
+    contractVersion: "1.0.10",
+    testedVersion: "1.0.10",
     status: "compatible-tested",
     surface:
-      "文章音乐卡片（含 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
+      "文章音乐卡片（含 .music-card[data-music-card] 水合前选择器与 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
     evidence:
-      "src/common/js/plugin-page.js; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
+      "src/common/js/plugin-page.js; src/static/css/article-content.css; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
   },
   {
     // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。

@@ -21,7 +21,7 @@
 | 图库 | 「显示图库模块」 | `PluginPhotos >= 2.1.2` |
 | 友链 | 「显示友链模块」 | `PluginLinks >= 2.6.0` |
 | 商店精选 | 「商店精选 · Shop」中的「显示商店精选」 | Halo 商城版 `>= 2.28.1`，懒加载 Bento 橱窗 |
-| 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.11.0`，由项目 Finder 读取 |
+| 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.12.0`，由项目 Finder 读取 |
 | 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.19.0` 且瞬间 Finder 可用 |
 | 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.19.0` |
 
@@ -81,33 +81,33 @@
 | PluginLinks             | 友情链接、RSS 动态、申请入口     | `/links`、`/links?view=friends` | [友情链接](../content/links.md)                      |
 | PluginPhotos            | 图库列表、照片详情、EXIF         | `/photos`、`/photos/{name}`    | [图库页面](../content/photos.md)                     |
 | PluginMoments           | 瞬间、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)                    |
-| plugin-docsme           | 文档中心、目录、正文             | `/docs`、`/docs/**`            | [文档页面](../content/docsme.md)                     |
+| plugin-docsme           | 文档中心、目录、正文             | `/docs`、`/docs/**`            | [文档页面](../content/docsme.md)（`1.12.0` 新增 `/sitemaps/docsme-1.xml`） |
 | plugin-douban           | 豆瓣收藏记录                     | `/douban`                      | [豆瓣页面](../collections/douban.md)                 |
 | plugin-bilibili-bangumi | Bilibili 追番记录                | `/bangumis`                    | [追番页面](../collections/bangumi.md)                |
 | halo-plugin-steam       | Steam 资料、游戏库、热力图       | `/steam`                       | [Steam 页面](../collections/steam.md)                |
 | plugin-equipment        | 装备、工具、好物展示             | `/equipments`                  | [装备页面](../collections/equipment.md)              |
-| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md) |
+| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md)（`1.0.10` 统一 `.music-card[data-music-card]` 水合前选择器） |
 | PluginLightGallery      | 图片灯箱                         | 文章、图库、瞬间、文档正文     | 本页下方说明                                         |
 | PluginCommentWidget     | 评论组件                         | 文章、页面、插件页评论区       | 插件后台配置                                         |
 | PluginSearchWidget      | 搜索组件                         | 导航搜索入口                   | 在「公共组件 → 顶部导航 → 搜索与账号」打开「搜索按钮」，并启用 `PluginSearchWidget >= 1.8.0`。[顶部导航](../../theme/base/nav.md) |
 | plugin-online           | 在线访客统计                     | 侧边栏小工具                   | [在线统计](../../theme/enhancements/online-stats.md) |
 | vote                    | 正文投票块                       | 文章、页面和文档正文           | 1.1.3 主题变量；交互需实站回归                       |
-| text-diagram            | Mermaid/PlantUML 文本绘图        | 文章、页面和文档正文           | 1.5.2 绘图容器与暗色 selector                        |
+| text-diagram            | Mermaid/PlantUML 文本绘图        | 文章、页面和文档正文           | `1.6.0`（Mermaid 13.x）容器、独立页注入与 `data-theme` 优先暗色判定；`mermaid.min.js` 无 `?version=` 强缓存参数 |
 | PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.1.3` 宿主与自动展示契约，Swup 离页时清理弹层 |
 | ai-assistant            | AI 总结小部件                    | 文章顶部                       | 当前版本与验证范围见插件适配状态                     |
 | seo-tools               | canonical、社交标签及结构化数据 | 全站 Head                     | 插件拥有输出；主题仅按明确设置或插件不可用时兜底      |
 | PluginFeed              | RSS 自动发现与订阅              | Head、`/feed.xml`             | RSS 内容由插件提供                                  |
 | shiki                   | 代码高亮、折叠与主题切换        | 文章、文档代码块              | 沿用官方组件与插件配置，支持 Swup 站内切换 |
-| auth-passkey            | 通行密钥登录入口                | `/login`                      | 交由官方认证流程；用户手测与自动验收证据分开记录      |
+| auth-passkey            | 通行密钥登录入口                | `/login`                      | `3.0.0` 双入口与 `#passkey-error`/`#passkey-warn` 钩子；插件启动不等于认证提供者已启用，须在 Halo 控制台身份认证设置独立启用并保留密码登录回退 |
 | editor-hyperlink-card   | 块级及行内超链接卡片            | 正文内容                      | 消费官方宿主，约束布局并保留插件配色                 |
-| plugin-katex            | 行内和块级数学公式              | 文章、单页、文档正文          | 优先使用插件输出的 HTML/MathML，切页时按需补渲染 |
-| lottery                 | 抽奖卡片展示                    | 正文内容                      | 目前只验实际空态，参与与开奖不计作通过               |
-| restricted-reading      | 受限内容提示及官方弹窗接入      | 文章、单页正文                | answer 样本已验，mp 仅隔离回归；不代替服务端解锁      |
+| plugin-katex            | 行内和块级数学公式              | 文章、单页、文档正文          | `3.1.0` 优先保留预渲染 MathML 与内联间距 `style`，切页时按需补渲染 |
+| lottery                 | 抽奖卡片展示                    | 正文内容                      | `1.1.1` 契约无自定义 API/`recover` 消费；目前只验 `1.1.0` 实际空态，参与与开奖不计作通过 |
+| restricted-reading      | 受限内容提示及官方弹窗接入      | 文章、单页正文                | `1.10.0` 延续 7 类 `body > content-restrict-*` 宿主清理与 `.color-scheme-dark` 同步；`1.9.4` answer 样本已验 |
 | dishes                  | 在线点菜独立页面                | `/dishes`                     | 由插件提供完整页面，整页打开 |
 | schedule-calendar       | 日程独立页面                    | `/schedule-calendar`          | 由插件提供完整页面，整页打开 |
 | maintenance             | 独立维护模板                    | `/maintenance`                | 整页打开，维护状态由插件控制 |
 | PluginLive2d            | 全局看板娘                      | 全站悬浮层                    | `2.2.0` 层级、fixed 定位与移动端悬浮控件避让 |
-| PluginSitemap           | 站点地图与爬虫索引              | `/sitemap.xml`、`/robots.txt` | 与主题 SEO Head 入口配合，静态契约 `1.3.0` |
+| PluginSitemap           | 站点地图与爬虫索引              | `/sitemap.xml`、`/robots.txt` | 与主题 SEO Head 入口配合，静态契约 `1.4.0` |
 | plugin-ldap-login       | LDAP 动态登录表单               | `/login`                      | 复用 M5 认证网关外壳与错误提示，静态契约 `1.3.0` |
 | plugin-oauth2           | OAuth2 第三方登录               | `/login`                      | 复用认证网关外壳与失败/绑定回跳提示，静态契约 `1.7.2` |
 | plugin-social-login     | 社交账号登录                    | `/login`                      | 复用认证网关外壳、提供方列表与 `remember-me` 转发，静态契约 `1.7.0` |

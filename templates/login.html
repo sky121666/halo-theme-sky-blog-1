@@ -1,7 +1,7 @@
 <!doctype html>
 <html xmlns:th="https://www.thymeleaf.org"
     th:replace="~{gateway_fragments/layout :: layout(title = |登录 - ${site.title}|, head = null, body = ~{::body})}">
-<!--/* Passkey 2.0 通过原页认证入口登录。 */-->
+<!--/* Passkey 3.0 支持原页链接与直接 ?method=passkey 原生提交入口。 */-->
 <th:block th:fragment="body">
     <!--/* 大标题 */-->
     <h1 class="auth-title">欢迎回来</h1>

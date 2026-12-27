@@ -355,7 +355,9 @@ const deepChecks = [
     name: "Sitemap XML",
     plugin: "PluginSitemap",
     path: envPath("SITEMAP_URL", "/sitemap.xml"),
-    markers: ["<urlset", "<loc"],
+    // plugin-docsme 1.12.0+ 注册独立站点地图源时，/sitemap.xml 会输出 <sitemapindex>。
+    markerGroups: [["<urlset", "<sitemapindex"]],
+    markers: ["<loc"],
     match: "all",
   },
   {

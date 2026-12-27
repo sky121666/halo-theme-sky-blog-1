@@ -1,13 +1,13 @@
-<!--/* @halo-contract plugin=auth-passkey surface=login-template,auth-flow contract=2.0.0 */-->
+<!--/* @halo-contract plugin=auth-passkey surface=login-template,auth-flow contract=3.0.0 */-->
 <!--/* ========================================== */-->
 <!--/*    Gateway Fragments - Login              */-->
 <!--/*    登录表单片段 (Premium Style)            */-->
-<!--/*    Passkey 2.0 通过原页认证入口登录。 */-->
+<!--/*    Passkey 3.0 同时支持原页 .pill-items 链接入口与直接 ?method=passkey 原生提交按钮入口。 */-->
 <!--/* ========================================== */-->
 
 <!--/* 登录表单 */-->
 <div th:fragment="form" class="space-y-5"
-    th:with="delegatedPasskey=${authProvider.metadata.name == 'passkey' and pluginFinder.available('auth-passkey', '>=2.0.0')}">
+    th:with="passkeyAvailable=${pluginFinder.available('auth-passkey', '>=3.0.0')}">
     <!--/* 错误提示 */-->
     <div class="p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3"
         role="alert" th:if="${param.error.size() > 0}" th:with="error = ${param.error[0]}">
@@ -54,6 +54,12 @@
     <form class="halo-form space-y-5" name="login-form" id="login-form"
         th:action="${authProvider.spec.authenticationUrl}" th:method="${authProvider.spec.method}">
 
+        <!--/* auth-passkey 3.0.0 必保 DOM 钩子；独立 ?method=passkey 由插件 login_passkey 片段提供，避免重复 ID。 */-->
+        <th:block th:if="${authProvider.metadata.name != 'passkey' and passkeyAvailable}">
+            <div id="passkey-error" class="alert alert-error" role="alert" style="display: none"></div>
+            <div id="passkey-warn" class="alert alert-warning" role="alert" style="display: none"></div>
+        </th:block>
+
         <!--/* 动态表单内容 (Passkey 或 Standard) */-->
         <!--/* 注意：Passkey 模版会嵌入到这里，它自带了 script 阻止默认提交 */-->
         <div th:replace="~{__${fragmentTemplateName}__::form}"></div>
@@ -68,25 +74,8 @@
         <!--/* Altcha 验证码 */-->
         <div halo:captcha class="w-full"></div>
 
-        <!--/* auth-passkey 2.0.0 通过 pill-items 入口接管认证，普通认证继续使用原提交按钮。 */-->
-        <div class="pill-items auth-passkey-action pt-2" th:if="${delegatedPasskey}">
-            <a class="premium-btn auth-passkey-trigger" th:href="@{/login(method=${authProvider.metadata.name})}">
-                <span class="icon-[heroicons--finger-print] w-5 h-5" aria-hidden="true"></span>
-                <span>使用通行密钥登录</span>
-            </a>
-        </div>
-        <script th:if="${delegatedPasskey}">
-            document.addEventListener("DOMContentLoaded", function () {
-                if (typeof window.PublicKeyCredential !== "undefined") return;
-                const warning = document.getElementById("passkey-warn");
-                if (warning) warning.style.display = "block";
-                document.querySelectorAll(".auth-passkey-trigger").forEach(function (link) {
-                    link.setAttribute("aria-disabled", "true");
-                    link.setAttribute("tabindex", "-1");
-                });
-            });
-        </script>
-        <div class="pt-2" th:unless="${delegatedPasskey}">
+        <!--/* auth-passkey 3.0.0 已修复独立 ?method=passkey 按钮事件绑定，统一使用原生提交按钮。 */-->
+        <div class="pt-2">
             <button type="submit" class="premium-btn">
                 登 录
             </button>

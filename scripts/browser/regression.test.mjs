@@ -73,10 +73,12 @@ browserSuite((check) => {
     await page.locator("#glightbox-body .gclose").click();
   });
 
-  check("KaTeX 公式在首屏和 Swup 切页后都由官方资源渲染", async (page, open) => {
-    const katexScript = `<script src="/plugins/plugin-katex/assets/static/katex.min.js?version=3.0.0"></script>`;
+  check("KaTeX 公式在首屏和 Swup 切页后都由官方资源渲染，并保留 3.1.0 预渲染内联间距与 MathML", async (page, open) => {
+    const katexScript = `<script src="/plugins/plugin-katex/assets/static/katex.min.js?version=3.1.0"></script>`;
     const katexAsset = `window.katex={render(value,node,options){const span=document.createElement('span');span.className='katex';span.dataset.displayMode=String(options.displayMode);span.textContent=value;node.replaceChildren(span)}};`;
+    const prerendered = `<span class="katex-inline" style="margin: 0 0.05em;"><math><mi>x</mi></math></span><div class="katex-block" style="text-align: center; display: block; margin: 1em 0;"><math><mi>y</mi></math></div>`;
     const article = (href) => content(`${katexScript}<article id="article-content">
+      ${prerendered}
       <span math-inline>x^2</span><div math-display>y=mx+b</div>
       <span class="math-inline">a^2+b^2=c^2</span><div class="math-display">e^{i\\pi}+1=0</div>
       <a href="${href}">下一页</a>
@@ -89,12 +91,26 @@ browserSuite((check) => {
         body: katexAsset,
       }),
     });
-    await page.waitForSelector("#article-content .katex");
-    assert.equal(await page.locator("#article-content .katex").count(), 4);
+    const checkPage = async () => {
+      await page.waitForSelector("#article-content .katex");
+      assert.equal(await page.locator("#article-content .katex").count(), 4);
+      assert.deepEqual(await page.locator("#article-content .katex").evaluateAll(nodes => nodes.map(node => node.dataset.displayMode)), ["false", "true", "false", "true"]);
+      const mathml = await page.evaluate(() => ({
+        inlineStyle: document.querySelector("#article-content .katex-inline")?.getAttribute("style"),
+        inlineMath: Boolean(document.querySelector("#article-content .katex-inline math")),
+        blockStyle: document.querySelector("#article-content .katex-block")?.getAttribute("style"),
+        blockMath: Boolean(document.querySelector("#article-content .katex-block math")),
+      }));
+      assert.deepEqual(mathml, {
+        inlineStyle: "margin: 0 0.05em;",
+        inlineMath: true,
+        blockStyle: "text-align: center; display: block; margin: 1em 0;",
+        blockMath: true,
+      });
+    };
+    await checkPage();
     await follow(page, "a");
-    await page.waitForSelector("#article-content .katex");
-    assert.equal(await page.locator("#article-content .katex").count(), 4);
-    assert.deepEqual(await page.locator("#article-content .katex").evaluateAll(nodes => nodes.map(node => node.dataset.displayMode)), ["false", "true", "false", "true"]);
+    await checkPage();
   });
 
   check("新版联系表单与限制阅读全局节点在离页时清理", async (page, open) => {
@@ -162,6 +178,224 @@ browserSuite((check) => {
     await page.locator("#comment-content-halo-run-Post-demo").scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     assert.equal(await page.locator("#comment-content-halo-run-Post-demo comment-widget").count(), 1);
+  });
+
+  check("Text Diagram 1.6.0 文章页防双渲染、无 data-content 快切串行重绘与独立页 Swup 补渲染", async (page, open) => {
+    const mermaidPath = "/plugins/text-diagram/assets/static/mermaid.min.js";
+    const mermaidMock = `
+      (function () {
+        let currentTheme = "default";
+        let active = 0;
+        const stats = (window.__mermaidStats = { maxConcurrent: 0, runs: [] });
+        window.mermaid = {
+          initialize(opts) {
+            currentTheme = opts?.theme || "default";
+          },
+          async run({ querySelector, nodes } = {}) {
+            const targets = Array.from(nodes || document.querySelectorAll(querySelector || "text-diagram[data-type=mermaid]"))
+              .filter((node) => !node.getAttribute("data-processed"));
+            if (!targets.length) return;
+            active += 1;
+            stats.maxConcurrent = Math.max(stats.maxConcurrent, active);
+            const runRecord = { theme: currentTheme, sources: targets.map((n) => (n.textContent || "").trim()) };
+            stats.runs.push(runRecord);
+            try {
+              for (const node of targets) {
+                const source = (node.textContent || "").trim();
+                node.setAttribute("data-processed", "true");
+                await new Promise((resolve) => setTimeout(resolve, 25));
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("data-theme", runRecord.theme);
+                svg.setAttribute("data-source", source);
+                node.replaceChildren(svg);
+              }
+            } finally {
+              active -= 1;
+            }
+          },
+        };
+      })();
+    `;
+    const pluginSnippet = `<script defer src="${mermaidPath}"></script>
+      <script>
+        document.addEventListener("DOMContentLoaded", function () {
+          const dataTheme = document.documentElement.dataset.theme;
+          const darkModel = dataTheme === "dark" || (dataTheme !== "light" && Boolean(document.querySelector("html[class~=dark]")));
+          window.mermaid.initialize({ startOnLoad: false, theme: darkModel ? "dark" : "default" });
+          void window.mermaid.run({ querySelector: "text-diagram[data-type=mermaid]" });
+        });
+      </script>`;
+    const postDoc = content(
+      `<article id="article-content">${pluginSnippet}<text-diagram data-type="mermaid">graph TD; A-->B;</text-diagram><a id="to-page" href="/standalone">独立页</a></article>`,
+      "post",
+    );
+    const pageDoc = content(
+      `<article id="article-content">${pluginSnippet}<text-diagram data-type="mermaid">sequenceDiagram; A->>B: ok;</text-diagram></article>`,
+      "page",
+    );
+    await open({
+      "/": postDoc,
+      "/standalone": pageDoc,
+      [mermaidPath]: (route) =>
+        route.fulfill({ contentType: "text/javascript; charset=utf-8", body: mermaidMock }),
+    });
+    await page.waitForSelector('#article-content text-diagram svg[data-theme="default"][data-source="graph TD; A-->B;"]');
+    await page.waitForTimeout(150);
+    const initialStats = await page.evaluate(() => ({
+      runs: window.__mermaidStats.runs.length,
+      maxConcurrent: window.__mermaidStats.maxConcurrent,
+    }));
+    assert.deepEqual(initialStats, { runs: 1, maxConcurrent: 1 });
+
+    // 无 data-content 节点切换到暗色后应通过 WeakMap 恢复源码并重绘。
+    await page.evaluate(() => {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.setAttribute("data-color-scheme", "dark");
+      document.documentElement.classList.add("dark", "color-scheme-dark");
+    });
+    await page.waitForSelector('#article-content text-diagram svg[data-theme="dark"][data-source="graph TD; A-->B;"]');
+
+    // 连续快速切换 light -> dark -> light 应串行执行且最终落在浅色。
+    await page.evaluate(async () => {
+      const html = document.documentElement;
+      const setMode = (dark) => {
+        html.setAttribute("data-theme", dark ? "dark" : "light");
+        html.setAttribute("data-color-scheme", dark ? "dark" : "light");
+        html.classList.toggle("dark", dark);
+        html.classList.toggle("color-scheme-dark", dark);
+      };
+      setMode(false);
+      await Promise.resolve();
+      setMode(true);
+      await Promise.resolve();
+      setMode(false);
+    });
+    await page.waitForSelector('#article-content text-diagram svg[data-theme="default"][data-source="graph TD; A-->B;"]');
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(() => window.__mermaidStats.maxConcurrent), 1);
+
+    // Swup 软切入独立页后自动补渲染。
+    await follow(page, "#to-page");
+    await page.waitForSelector('#article-content text-diagram svg[data-theme="default"][data-source="sequenceDiagram; A->>B: ok;"]');
+    assert.equal(await page.evaluate(() => window.__mermaidStats.maxConcurrent), 1);
+  });
+
+  check("Text Diagram 1.6.0 冷加载 data-theme=light 覆写冲突时等待插件 SVG 后串行补重绘", async (page, open) => {
+    const mermaidPath = "/plugins/text-diagram/assets/static/mermaid.min.js";
+    const mermaidMock = `
+      (function () {
+        let currentTheme = "default";
+        let active = 0;
+        const stats = (window.__mermaidStats = { maxConcurrent: 0, themes: [] });
+        window.mermaid = {
+          initialize(opts) {
+            currentTheme = opts?.theme || "default";
+          },
+          async run({ querySelector, nodes } = {}) {
+            const targets = Array.from(nodes || document.querySelectorAll(querySelector || "text-diagram[data-type=mermaid]"))
+              .filter((node) => !node.getAttribute("data-processed"));
+            if (!targets.length) return;
+            active += 1;
+            stats.maxConcurrent = Math.max(stats.maxConcurrent, active);
+            const runTheme = currentTheme;
+            stats.themes.push(runTheme);
+            try {
+              for (const node of targets) {
+                const source = (node.textContent || "").trim();
+                node.setAttribute("data-processed", "true");
+                await new Promise((resolve) => setTimeout(resolve, 25));
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("data-theme", runTheme);
+                svg.setAttribute("data-source", source);
+                node.replaceChildren(svg);
+              }
+            } finally {
+              active -= 1;
+            }
+          },
+        };
+      })();
+    `;
+    const html = `<!doctype html><html lang="zh-CN" data-theme="light" data-color-scheme="dark" class="dark color-scheme-dark"><head>
+      <meta charset="utf-8"><title>极性冲突</title>
+      <link rel="stylesheet" href="/assets/css/main.css">
+      <link rel="stylesheet" href="/assets/css/rich-content.css">
+      <script type="module" src="/assets/js/main.js"></script>
+    </head><body>
+      <main id="swup" data-page="post"><article id="article-content">
+        <script defer src="${mermaidPath}"></script>
+        <script>
+          document.addEventListener("DOMContentLoaded", function () {
+            const dataTheme = document.documentElement.dataset.theme;
+            const darkModel = dataTheme === "dark" || (dataTheme !== "light" && Boolean(document.querySelector("html[class~=dark]")));
+            window.mermaid.initialize({ startOnLoad: false, theme: darkModel ? "dark" : "default" });
+            void window.mermaid.run({ querySelector: "text-diagram[data-type=mermaid]" });
+          });
+        </script>
+        <text-diagram data-type="mermaid">flowchart LR; X-->Y;</text-diagram>
+      </article></main>
+      <div id="swup-page-extras"></div>
+    </body></html>`;
+    await open({
+      "/": html,
+      [mermaidPath]: (route) =>
+        route.fulfill({ contentType: "text/javascript; charset=utf-8", body: mermaidMock }),
+    });
+    await page.waitForSelector('#article-content text-diagram svg[data-theme="dark"][data-source="flowchart LR; X-->Y;"]');
+    const stats = await page.evaluate(() => window.__mermaidStats);
+    assert.deepEqual(stats, { maxConcurrent: 1, themes: ["default", "dark"] });
+  });
+
+  check("auth-passkey 3.0.0 未分层按钮样式高于 @layer halo-plugins.auth-passkey 且钩子唯一", async (page, open) => {
+    const html = `<!doctype html><html lang="zh-CN" data-theme="light" data-color-scheme="light"><head>
+      <meta charset="utf-8"><title>登录</title>
+      <link rel="stylesheet" href="/assets/css/main.css">
+      <link rel="stylesheet" href="/assets/css/auth-common.css">
+      <style>
+        @layer halo-plugins.auth-passkey {
+          form:has(#passkey-error) button[type="submit"] {
+            display: block;
+            gap: 0.5rem;
+            border-radius: 0px;
+          }
+        }
+      </style>
+    </head><body>
+      <form class="halo-form space-y-5" name="login-form" id="login-form">
+        <div id="passkey-error" class="alert alert-error" role="alert" style="display: none"></div>
+        <div id="passkey-warn" class="alert" role="alert">您的浏览器不支持通行密钥</div>
+        <button type="submit" class="premium-btn">使用通行密钥登录</button>
+      </form>
+    </body></html>`;
+    await open({ "/": html });
+    const result = await page.evaluate(() => {
+      const btn = document.querySelector('.halo-form button[type="submit"]');
+      const warn = document.getElementById("passkey-warn");
+      const btnStyle = window.getComputedStyle(btn);
+      const warnStyle = window.getComputedStyle(warn);
+      return {
+        errorCount: document.querySelectorAll("#passkey-error").length,
+        warnCount: document.querySelectorAll("#passkey-warn").length,
+        display: btnStyle.display,
+        alignItems: btnStyle.alignItems,
+        justifyContent: btnStyle.justifyContent,
+        gap: btnStyle.gap,
+        borderRadius: btnStyle.borderRadius,
+        hasBgImage: btnStyle.backgroundImage !== "none",
+        warnBorderStyle: warnStyle.borderStyle,
+      };
+    });
+    assert.deepEqual(result, {
+      errorCount: 1,
+      warnCount: 1,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "8px",
+      borderRadius: "16px",
+      hasBgImage: true,
+      warnBorderStyle: "solid",
+    });
   });
 
   check("宽表仅溢出时进 Tab 顺序，离页清理，返回重新挂载", async (page, open) => {

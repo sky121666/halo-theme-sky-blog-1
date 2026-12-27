@@ -1,8 +1,68 @@
-/* @halo-contract plugin=text-diagram surface=script-injection,color-scheme contract=1.5.2 */
+/* @halo-contract plugin=text-diagram surface=script-injection,color-scheme contract=1.6.0 */
 /* @halo-contract plugin=shiki surface=code-dom contract=1.5.2 */
-/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.0.0 */
+/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.1.0 */
 import { skyDebug } from '../../common/js/debug.js';
 import { renderContentMath } from '../../common/js/content-math.js';
+
+const TEXT_DIAGRAM_MERMAID_SRC = '/plugins/text-diagram/assets/static/mermaid.min.js';
+const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram[data-type="mermaid"]';
+const textDiagramSources = new WeakMap();
+
+function findInjectedTextDiagramScript(content) {
+  if (!content) return '';
+  return (
+    Array.from(content.querySelectorAll('script'))
+      .map(function(script) { return script.textContent || ''; })
+      .find(function(source) { return source.includes('mermaid.run') && source.includes('querySelector'); }) || ''
+  );
+}
+
+function pluginMatchedDarkTheme(content) {
+  const injected = findInjectedTextDiagramScript(content);
+  if (!injected) return false;
+  if (injected.includes('dataset.theme')) {
+    const dataTheme = document.documentElement?.dataset?.theme;
+    if (dataTheme === 'dark') return true;
+    if (dataTheme === 'light') return false;
+  }
+  const match = injected.match(/document\.querySelector\s*\(\s*(['"])((?:\\.|(?!\1).)+)\1\s*\)/);
+  if (!match) return false;
+  try {
+    return Boolean(document.querySelector(match[2].replace(/\\(['"])/g, '$1')));
+  } catch {
+    return false;
+  }
+}
+
+function readTextDiagramSelector(content) {
+  const injected = findInjectedTextDiagramScript(content);
+  const match = injected.match(/querySelector\s*:\s*(['"])((?:\\.|(?!\1).)+)\1/);
+  if (!match) return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
+  try {
+    const selector = match[2].replace(/\\(['"])/g, '$1');
+    content.querySelector(selector);
+    return selector;
+  } catch {
+    return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
+  }
+}
+
+/**
+ * 在插件 DOMContentLoaded 渲染前缓存未处理节点的原始 Mermaid 源码，
+ * 以便无 data-content 的节点在明暗切换时仍可安全还原重绘。
+ * @param {Document | Element} [root]
+ */
+export function prepareTextDiagramSources(root = document) {
+  const content = root?.id === 'article-content' ? root : root?.querySelector?.('#article-content');
+  if (!content) return;
+  const selector = readTextDiagramSelector(content);
+  content.querySelectorAll(selector).forEach(function(node) {
+    if (textDiagramSources.has(node)) return;
+    if (node.getAttribute('data-processed') || node.querySelector('svg')) return;
+    const raw = node.dataset.content || node.textContent || '';
+    if (raw.length > 0) textDiagramSources.set(node, raw);
+  });
+}
 
 /**
  * 在 SSR、Swup 采纳前或客户端水合时为富文本非首屏图片补齐原生懒加载与异步解码。
@@ -29,22 +89,39 @@ export function prepareContentLazyImages(root = document) {
   });
 }
 
-export function mountArticleContent({ mathAsset } = {}) {
+/**
+ * @param {{ mathAsset?: string, initial?: boolean }} [options]
+ */
+export function mountArticleContent({ mathAsset, initial = false } = {}) {
   const richContainers = Array.from(document.querySelectorAll('#article-content, .sky-rich-content'));
   const articleContent = document.getElementById('article-content');
   if (!articleContent && richContainers.length === 0) return;
 
-  const TEXT_DIAGRAM_MERMAID_SRC = '/plugins/text-diagram/assets/static/mermaid.min.js';
-  const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram[data-type="mermaid"]';
   let textDiagramMermaidSelector = DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
-  const textDiagramSources = new WeakMap();
   let articleContentGeneration = 0;
   let textDiagramRenderRequest = 0;
   let textDiagramThemeRequest = 0;
+  let disposed = false;
+  let initialDomReadyHandler = null;
+  let pluginWaitObserver = null;
+  let pluginWaitTimer = null;
   let shikiStructureObserver = null;
   let shikiNormalizeQueued = false;
   let tableSizes;
   const scrollableTables = new Set();
+
+  function cancelPluginWait() {
+    if (initialDomReadyHandler) {
+      document.removeEventListener('DOMContentLoaded', initialDomReadyHandler);
+      initialDomReadyHandler = null;
+    }
+    pluginWaitObserver?.disconnect();
+    pluginWaitObserver = null;
+    if (pluginWaitTimer !== null) {
+      window.clearTimeout(pluginWaitTimer);
+      pluginWaitTimer = null;
+    }
+  }
 
   function readTextDiagramSource(node) {
     const cached = textDiagramSources.get(node);
@@ -53,34 +130,6 @@ export function mountArticleContent({ mathAsset } = {}) {
     if (typeof raw === 'string' && raw.length > 0) return raw;
     if (node.getAttribute('data-processed') || node.querySelector('svg')) return null;
     return node.textContent || '';
-  }
-
-  function pluginMatchedDarkTheme(content) {
-    const injected = Array.from(content.querySelectorAll('script'))
-      .map(function(script) { return script.textContent || ''; })
-      .find(function(source) { return source.includes('mermaid.run') && source.includes('querySelector'); });
-    const match = injected?.match(/document\.querySelector\s*\(\s*(['"])((?:\\.|(?!\1).)+)\1\s*\)/);
-    if (!match) return false;
-    try {
-      return Boolean(document.querySelector(match[2].replace(/\\(['"])/g, '$1')));
-    } catch {
-      return false;
-    }
-  }
-
-  function readTextDiagramSelector(content) {
-    const injected = Array.from(content.querySelectorAll('script'))
-      .map(function(script) { return script.textContent || ''; })
-      .find(function(source) { return source.includes('mermaid.run') && source.includes('querySelector'); });
-    const match = injected?.match(/querySelector\s*:\s*(['"])((?:\\.|(?!\1).)+)\1/);
-    if (!match) return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
-    try {
-      const selector = match[2].replace(/\\(['"])/g, '$1');
-      content.querySelector(selector);
-      return selector;
-    } catch {
-      return DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR;
-    }
   }
 
   function releaseTableFocus(wrap) {
@@ -250,7 +299,37 @@ export function mountArticleContent({ mathAsset } = {}) {
     return typeof candidate?.initialize === 'function' && typeof candidate?.run === 'function';
   }
 
-  function loadTextDiagramMermaid() {
+  function resolveTextDiagramMermaidSrc(content) {
+    const candidates = [
+      ...(content ? content.querySelectorAll('script[src]') : []),
+      ...document.querySelectorAll('script[src]'),
+    ];
+    for (const script of candidates) {
+      const src = script.getAttribute('src');
+      if (!src) continue;
+      try {
+        const url = new URL(src, window.location.origin);
+        if (url.origin === window.location.origin && url.pathname === TEXT_DIAGRAM_MERMAID_SRC) {
+          return url.href;
+        }
+      } catch {
+        // 忽略无效 script src，回退至默认插件路径。
+      }
+    }
+    // 上游 text-diagram 1.6.0 的静态资源 URL 仍未附带 ?version= 强缓存刷新参数。
+    return new URL(TEXT_DIAGRAM_MERMAID_SRC, window.location.origin).href;
+  }
+
+  function enqueueTextDiagramTask(task) {
+    const previousTask = window.__skyTextDiagramRenderQueue || Promise.resolve();
+    const currentTask = previousTask.catch(function() {
+      // 前一个页面的绘图失败不应阻止当前页面继续渲染。
+    }).then(task);
+    window.__skyTextDiagramRenderQueue = currentTask;
+    return currentTask;
+  }
+
+  function loadTextDiagramMermaid(content) {
     if (window.__skyTextDiagramMermaidPromise) return window.__skyTextDiagramMermaidPromise;
     if (isCompatibleMermaid(window.__skyTextDiagramMermaidApi)) {
       return Promise.resolve(window.__skyTextDiagramMermaidApi);
@@ -260,9 +339,10 @@ export function mountArticleContent({ mathAsset } = {}) {
       return Promise.resolve(window.__skyTextDiagramMermaidApi);
     }
 
+    const mermaidSrc = resolveTextDiagramMermaidSrc(content);
     window.__skyTextDiagramMermaidPromise = new Promise(function(resolve, reject) {
       const script = document.createElement('script');
-      script.src = new URL(TEXT_DIAGRAM_MERMAID_SRC, window.location.origin).href;
+      script.src = mermaidSrc;
       script.async = true;
       script.dataset.skyTextDiagramMermaid = 'true';
       let settled = false;
@@ -304,12 +384,35 @@ export function mountArticleContent({ mathAsset } = {}) {
 
   function isDarkTextDiagramTheme() {
     const html = document.documentElement;
+    if (html.dataset.colorScheme === 'light') return false;
     if (html.dataset.colorScheme === 'dark' || html.dataset.theme === 'dark' ||
         html.classList.contains('dark') || html.classList.contains('color-scheme-dark')) return true;
     if (html.dataset.colorScheme === 'auto' || html.classList.contains('color-scheme-auto')) {
       return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
     return false;
+  }
+
+  async function executeMermaidRun(mermaid, content, nodes) {
+    const connectedNodes = nodes.filter(function(node) {
+      return node.isConnected && content.contains(node) && !node.getAttribute('data-processed');
+    });
+    if (connectedNodes.length === 0) return;
+
+    connectedNodes.forEach(function(node) {
+      node.dataset.skyMermaidPending = 'true';
+    });
+    try {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDarkTextDiagramTheme() ? 'dark' : 'default',
+      });
+      await mermaid.run({ nodes: connectedNodes });
+    } finally {
+      connectedNodes.forEach(function(node) {
+        delete node.dataset.skyMermaidPending;
+      });
+    }
   }
 
   async function renderTextDiagrams(generation) {
@@ -331,48 +434,24 @@ export function mountArticleContent({ mathAsset } = {}) {
 
     const request = ++textDiagramRenderRequest;
     try {
-      const mermaid = await loadTextDiagramMermaid();
-      const previousTask = window.__skyTextDiagramRenderQueue || Promise.resolve();
-      const currentTask = previousTask.catch(function() {
-        // 前一个页面的绘图失败不应阻止当前页面继续渲染。
-      }).then(async function() {
+      await enqueueTextDiagramTask(async function() {
         if (generation !== articleContentGeneration || request !== textDiagramRenderRequest) return;
-
-        const connectedNodes = nodes.filter(function(node) {
-          return node.isConnected && content.contains(node) && !node.getAttribute('data-processed');
-        });
-        if (connectedNodes.length === 0) return;
-
-        connectedNodes.forEach(function(node) {
-          node.dataset.skyMermaidPending = 'true';
-        });
-        try {
-          mermaid.initialize({
-            startOnLoad: false,
-            theme: isDarkTextDiagramTheme() ? 'dark' : 'default',
-          });
-          await mermaid.run({ nodes: connectedNodes });
-        } finally {
-          connectedNodes.forEach(function(node) {
-            delete node.dataset.skyMermaidPending;
-          });
-        }
+        const mermaid = await loadTextDiagramMermaid(content);
+        if (generation !== articleContentGeneration || request !== textDiagramRenderRequest) return;
+        await executeMermaidRun(mermaid, content, nodes);
       });
-      window.__skyTextDiagramRenderQueue = currentTask;
-      await currentTask;
     } catch (error) {
       skyDebug.warn('article-content', 'Text Diagram 渲染失败', error);
     }
   }
 
   function rerenderTextDiagramsForTheme() {
+    cancelPluginWait();
     const themeRequest = ++textDiagramThemeRequest;
-    const previousTask = window.__skyTextDiagramRenderQueue || Promise.resolve();
+    const generation = ++articleContentGeneration;
 
-    void previousTask.catch(function() {
-      // 即使上一轮渲染失败，也要允许按新主题重试。
-    }).then(function() {
-      if (themeRequest !== textDiagramThemeRequest) return;
+    void enqueueTextDiagramTask(async function() {
+      if (themeRequest !== textDiagramThemeRequest || generation !== articleContentGeneration) return;
 
       const content = document.getElementById('article-content');
       if (!content) return;
@@ -380,10 +459,23 @@ export function mountArticleContent({ mathAsset } = {}) {
       const nodes = Array.from(content.querySelectorAll(textDiagramMermaidSelector));
       if (nodes.length === 0) return;
 
+      const pending = nodes
+        .map(function(node) { return { node, source: readTextDiagramSource(node) }; })
+        .filter(function(entry) { return entry.source !== null; });
+      if (pending.length === 0) return;
+
+      const request = ++textDiagramRenderRequest;
+      // 先确认脚本就绪且请求仍有效，避免加载失败或切页取消时清空已有 SVG。
+      const mermaid = await loadTextDiagramMermaid(content);
+      if (
+        generation !== articleContentGeneration ||
+        request !== textDiagramRenderRequest ||
+        themeRequest !== textDiagramThemeRequest
+      ) return;
+
       const rerenderNodes = [];
-      nodes.forEach(function(node) {
-        const source = readTextDiagramSource(node);
-        if (source === null) return;
+      pending.forEach(function({ node, source }) {
+        if (!node.isConnected || !content.contains(node)) return;
         textDiagramSources.set(node, source);
         node.replaceChildren(document.createTextNode(source));
         node.removeAttribute('data-processed');
@@ -392,27 +484,72 @@ export function mountArticleContent({ mathAsset } = {}) {
       });
       if (rerenderNodes.length === 0) return;
 
-      const generation = ++articleContentGeneration;
-      void renderTextDiagrams(generation);
+      await executeMermaidRun(mermaid, content, rerenderNodes);
+    }).catch(function(error) {
+      skyDebug.warn('article-content', 'Text Diagram 渲染失败', error);
     });
   }
 
-  function observeTextDiagramTheme() {
-    let colorScheme = [
-      document.documentElement.getAttribute('data-color-scheme'),
-      document.documentElement.getAttribute('data-theme'),
-      document.documentElement.className,
+  function runAfterPluginInitialRender(content, generation) {
+    const settleInitialRender = function() {
+      if (disposed || generation !== articleContentGeneration) return;
+      const nodes = Array.from(content.querySelectorAll(textDiagramMermaidSelector));
+      if (nodes.length === 0) return;
+      const processedDiagram = content.querySelector(`${textDiagramMermaidSelector}[data-processed]`);
+      if (isDarkTextDiagramTheme() === pluginMatchedDarkTheme(content)) {
+        if (isCompatibleMermaid(window.mermaid) || processedDiagram) return;
+        void renderTextDiagrams(generation);
+        return;
+      }
+      const allRendered = nodes.every(function(node) { return Boolean(node.querySelector('svg')); });
+      if (allRendered || !isCompatibleMermaid(window.mermaid)) {
+        rerenderTextDiagramsForTheme();
+        return;
+      }
+      // 等待插件首屏渲染产出 SVG 后再串行重绘，避免晚到的渲染覆盖主题配色。
+      const finishWait = function() {
+        cancelPluginWait();
+        if (!disposed && generation === articleContentGeneration) rerenderTextDiagramsForTheme();
+      };
+      pluginWaitObserver = new MutationObserver(function() {
+        if (nodes.every(function(node) { return !node.isConnected || Boolean(node.querySelector('svg')); })) {
+          finishWait();
+        }
+      });
+      pluginWaitObserver.observe(content, { childList: true, subtree: true });
+      pluginWaitTimer = window.setTimeout(finishWait, 1500);
+    };
+
+    if (document.readyState === 'loading') {
+      initialDomReadyHandler = function() {
+        initialDomReadyHandler = null;
+        queueMicrotask(settleInitialRender);
+      };
+      document.addEventListener('DOMContentLoaded', initialDomReadyHandler, { once: true });
+    } else {
+      queueMicrotask(settleInitialRender);
+    }
+  }
+
+  function readTextDiagramThemeKey() {
+    const html = document.documentElement;
+    return [
+      html.getAttribute('data-color-scheme') || '',
+      html.getAttribute('data-theme') || '',
+      html.classList.contains('dark') ? '1' : '0',
+      html.classList.contains('color-scheme-dark') ? '1' : '0',
+      html.classList.contains('color-scheme-auto') ? '1' : '0',
     ].join('|');
+  }
+
+  function observeTextDiagramTheme() {
+    let colorScheme = readTextDiagramThemeKey();
     const observer = new MutationObserver(function(mutations) {
       if (!mutations.some(function(mutation) {
         return ['data-color-scheme', 'data-theme', 'class'].includes(mutation.attributeName);
       })) return;
 
-      const nextColorScheme = [
-        document.documentElement.getAttribute('data-color-scheme'),
-        document.documentElement.getAttribute('data-theme'),
-        document.documentElement.className,
-      ].join('|');
+      const nextColorScheme = readTextDiagramThemeKey();
       if (nextColorScheme === colorScheme) return;
       colorScheme = nextColorScheme;
       rerenderTextDiagramsForTheme();
@@ -429,16 +566,23 @@ export function mountArticleContent({ mathAsset } = {}) {
    */
   function initArticleContent() {
     const generation = ++articleContentGeneration;
-    if (articleContent) textDiagramMermaidSelector = readTextDiagramSelector(articleContent);
+    if (articleContent) {
+      textDiagramMermaidSelector = readTextDiagramSelector(articleContent);
+      prepareTextDiagramSources(articleContent);
+    }
     richContainers.forEach((container) => wrapResponsiveTables(container.querySelectorAll('table')));
     if (!articleContent) return;
     observeShikiStructure();
     setupContentLazyLoad();
-    const processedDiagram = articleContent.querySelector(`${textDiagramMermaidSelector}[data-processed]`);
-    if (processedDiagram && isDarkTextDiagramTheme() !== pluginMatchedDarkTheme(articleContent)) {
-      void rerenderTextDiagramsForTheme();
+    if (initial && findInjectedTextDiagramScript(articleContent)) {
+      runAfterPluginInitialRender(articleContent, generation);
     } else {
-      void renderTextDiagrams(generation);
+      const processedDiagram = articleContent.querySelector(`${textDiagramMermaidSelector}[data-processed]`);
+      if (processedDiagram && isDarkTextDiagramTheme() !== pluginMatchedDarkTheme(articleContent)) {
+        void rerenderTextDiagramsForTheme();
+      } else {
+        void renderTextDiagrams(generation);
+      }
     }
     void renderContentMath({ content: articleContent, source: mathAsset });
   }
@@ -446,6 +590,8 @@ export function mountArticleContent({ mathAsset } = {}) {
   const themeObserver = articleContent ? observeTextDiagramTheme() : null;
   initArticleContent();
   return () => {
+    disposed = true;
+    cancelPluginWait();
     articleContentGeneration += 1;
     textDiagramRenderRequest += 1;
     textDiagramThemeRequest += 1;

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { rememberDocumentPluginScript } from "../src/common/js/plugin-assets.js";
@@ -5,7 +6,7 @@ import { mountPluginPage, preparePluginPage } from "../src/common/js/plugin-page
 
 function prepare(attributes, file = "card.js") {
   const head = {};
-  const attrs = { src: "/plugins/plugin-ncm/assets/static/" + file + "?v=1.0.9-5c6971ef", ...attributes };
+  const attrs = { src: "/plugins/plugin-ncm/assets/static/" + file + "?v=1.0.10-6a3a669e", ...attributes };
   const script = {
     parentElement: head,
     hasAttribute: (name) => Object.hasOwn(attrs, name),
@@ -36,7 +37,7 @@ function sourceScript(source, { src, parent } = {}) {
   };
 }
 
-test("Swup accepts plugin-ncm 1.0.9 assets without reloading and rejects old scripts", (t) => {
+test("Swup accepts plugin-ncm 1.0.10 assets without reloading and rejects old scripts", (t) => {
   t.after(() => {
     delete globalThis.location;
     delete globalThis.window;
@@ -72,6 +73,10 @@ test("Swup accepts plugin-ncm 1.0.9 assets without reloading and rejects old scr
   const player = { "data-ncm-mini-player": "true", "data-resume": "true", "data-brand-title": "Music" };
   assert.equal(prepare(player, "mini-player/player.js").assets.length, 0);
   assert.deepEqual(prepare(player, "mini-player/index.js").assets[0].attributes, player);
+  const articleCss = readFileSync(new URL("../src/static/css/article-content.css", import.meta.url), "utf8");
+  const cardRules = articleCss.match(/:is\(\.ncm-card\[data-music-card\],\s*\.music-card\[data-music-card\],\s*\.ncm-card\[data-ncm-card\]\)/g) || [];
+  assert.equal(cardRules.length, 3, "default/dark/auto music card rules must cover .music-card[data-music-card]");
+  assert.doesNotMatch(articleCss, /\.ncm-pc__/);
 });
 
 test("plugin page preparation retains the official KaTeX and AI RAG resources", (t) => {
@@ -79,12 +84,12 @@ test("plugin page preparation retains the official KaTeX and AI RAG resources", 
   t.after(() => { delete globalThis.location; });
   const head = {};
   const katex = sourceScript("", {
-    src: "/plugins/plugin-katex/assets/static/katex.min.js?version=3.0.0",
+    src: "/plugins/plugin-katex/assets/static/katex.min.js?version=3.1.0",
     parent: head,
   });
   const rag = sourceScript('import "/plugins/ai-assistant/assets/static/rag-ui/rag-ui.js?v=3.1.0";');
   const settings = preparePluginPage(prepareDocument([katex, rag]), false);
-  assert.equal(settings.mathAsset, "https://theme.example/plugins/plugin-katex/assets/static/katex.min.js?version=3.0.0");
+  assert.equal(settings.mathAsset, "https://theme.example/plugins/plugin-katex/assets/static/katex.min.js?version=3.1.0");
   assert.deepEqual(settings.assets.map(({ url, type }) => ({ url, type })), [
     { url: "https://theme.example/plugins/ai-assistant/assets/static/rag-ui/rag-ui.js?v=3.1.0", type: "module" },
   ]);

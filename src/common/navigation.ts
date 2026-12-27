@@ -7,7 +7,11 @@ import SwupScrollPlugin from "@swup/scroll-plugin";
 
 import { skyDebug } from "./js/debug.js";
 import { mountPageEffects } from "./js/base.js";
-import { mountArticleContent, prepareContentLazyImages } from "../static/js/article-content.js";
+import {
+  mountArticleContent,
+  prepareContentLazyImages,
+  prepareTextDiagramSources,
+} from "../static/js/article-content.js";
 import { ignoreDocumentVisit, resolveThemeUrl } from "./js/navigation-policy.js";
 import { prepareWidgets, mountWidgets } from "./js/widgets.js";
 import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "./js/plugin-page.js";
@@ -144,6 +148,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   async function prepare(doc: Document, target: PageTarget, initial: boolean, sourceUrl?: URL) {
     syncCanonical(doc, sourceUrl ?? new URL(doc.URL && doc.URL !== "about:blank" ? doc.URL : window.location.href));
     prepareContentLazyImages(doc);
+    prepareTextDiagramSources(doc);
     const url = resolvePageModuleUrl(assetBase, target);
     const [page, plugins] = await Promise.all([
       url ? loadPage(url) : undefined,
@@ -189,7 +194,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       disposeEffects = mountPageEffects();
       mountWidgets(content, signal);
       mountWidgets(extras, signal);
-      disposeArticle = mountArticleContent({ mathAsset: prepared.plugins.mathAsset });
+      disposeArticle = mountArticleContent({ mathAsset: prepared.plugins.mathAsset, initial });
       disposePage = prepared.page?.mount?.({ content, extras, signal, initial, historyScrollTop });
       disposePlugins = mountPluginPage(content, prepared.plugins, signal, initial);
     } catch (error) {
@@ -204,9 +209,10 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
     await prepareWidgets(document, alpine);
     alpine.start();
     prepareContentLazyImages(document);
+    prepareTextDiagramSources(document);
     mountPageEffects();
     mountWidgets(document, new AbortController().signal);
-    mountArticleContent();
+    mountArticleContent({ initial: true });
     return;
   }
   let prepared: Awaited<ReturnType<typeof prepare>>;
