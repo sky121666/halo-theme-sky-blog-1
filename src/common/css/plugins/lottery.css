@@ -1,0 +1,38 @@
+/* @halo-contract plugin=lottery surface=custom:card-layout contract=1.1.1 */
+
+#article-content lottery-card {
+  display: block;
+  max-width: 100%;
+}
+
+/* Lottery 1.1.x renders in the article document and reads these host variables. */
+#article-content lottery-card {
+  --lottery-bg: var(--color-base-100);
+  --lottery-border: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+  --lottery-text: var(--color-base-content);
+  --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+  --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 50%, transparent);
+  --lottery-primary: var(--color-primary);
+  --lottery-primary-dark: color-mix(in srgb, var(--color-primary) 82%, var(--color-base-content));
+  --lottery-success: var(--color-success);
+}
+
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"]) #article-content lottery-card {
+  --lottery-bg: var(--color-base-100);
+  --lottery-border: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+  --lottery-text: var(--color-base-content);
+  --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 76%, transparent);
+  --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 56%, transparent);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"]) #article-content lottery-card {
+    --lottery-bg: var(--color-base-100);
+    --lottery-border: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+    --lottery-text: var(--color-base-content);
+    --lottery-text-secondary: color-mix(in srgb, var(--color-base-content) 76%, transparent);
+    --lottery-text-muted: color-mix(in srgb, var(--color-base-content) 56%, transparent);
+    color-scheme: dark;
+  }
+}

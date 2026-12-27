@@ -1,0 +1,12 @@
+/* @halo-contract plugin=text-diagram surface=dom-selector,color-scheme contract=1.6.0 */
+
+/* ===================================================
+ * 22. Text Diagram 正文容器（适配 text-diagram 1.6.0）
+ * 覆盖文章页、独立页与文档正文；动态重绘读取主题暗色标记，防止移动端 SVG 横向溢出。
+ * ==================================================*/
+#article-content text-diagram {
+  display: block;
+  max-width: 100%;
+  margin: 1.5em 0;
+  overflow-x: auto;
+}

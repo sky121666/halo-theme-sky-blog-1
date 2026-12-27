@@ -1,0 +1,53 @@
+/* @halo-contract plugin=editor-hyperlink-card surface=color-scheme contract=1.10.0 */
+
+#article-content hyperlink-card {
+  display: block;
+  max-width: 100%;
+}
+
+#article-content hyperlink-inline-card {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+/* Hyperlink-card 1.10.0 uses inherited host variables inside its Shadow DOM. */
+#article-content :is(hyperlink-card, hyperlink-inline-card) {
+  --halo-hyperlink-card-bg-color: var(--color-base-100);
+  --halo-hyperlink-card-inline-bg-color: var(--color-base-200);
+  --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-200));
+  --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-100), var(--color-base-200));
+  --halo-hyperlink-card-title-color: var(--color-base-content);
+  --halo-hyperlink-card-inline-title-color: var(--color-base-content);
+  --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 64%, transparent);
+  --halo-hyperlink-card-link-color: var(--color-primary);
+  --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  --halo-hyperlink-card-border-hover-color: var(--color-primary);
+  --halo-hyperlink-card-skeleton-color: var(--color-base-300);
+}
+
+:is(.dark, .color-scheme-dark, [data-color-scheme="dark"], [data-theme="dark"])
+  #article-content
+  :is(hyperlink-card, hyperlink-inline-card) {
+  --halo-hyperlink-card-bg-color: var(--color-base-200);
+  --halo-hyperlink-card-inline-bg-color: var(--color-base-300);
+  --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-base-300));
+  --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-200), var(--color-base-300));
+  --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+  --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
+  --halo-hyperlink-card-border-hover-color: var(--color-primary);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.color-scheme-auto, [data-color-scheme="auto"]) #article-content :is(hyperlink-card, hyperlink-inline-card) {
+    --halo-hyperlink-card-bg-color: var(--color-base-200);
+    --halo-hyperlink-card-inline-bg-color: var(--color-base-300);
+    --halo-hyperlink-card-inline-hover-bg-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-base-300));
+    --halo-hyperlink-card-bg-gradient: linear-gradient(135deg, var(--color-base-200), var(--color-base-300));
+    --halo-hyperlink-card-description-color: color-mix(in srgb, var(--color-base-content) 70%, transparent);
+    --halo-hyperlink-card-border-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
+    --halo-hyperlink-card-border-hover-color: var(--color-primary);
+    color-scheme: dark;
+  }
+}

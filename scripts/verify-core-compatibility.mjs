@@ -17,7 +17,12 @@ const illustrationScript = readFileSync(new URL("../src/pages/auth/themes/illust
 const authCommonCss = readFileSync(new URL("../src/pages/auth/auth-common.css", import.meta.url), "utf8");
 const settingsArraysScript = readFileSync(new URL("../src/console/settings-arrays.js", import.meta.url), "utf8");
 const pluginPage = readFileSync(new URL("../src/common/js/plugin-page.js", import.meta.url), "utf8");
-const articleCss = readFileSync(new URL("../src/static/css/article-content.css", import.meta.url), "utf8");
+const lotteryCss = readFileSync(new URL("../src/common/css/plugins/lottery.css", import.meta.url), "utf8");
+const voteCss = readFileSync(new URL("../src/common/css/plugins/vote.css", import.meta.url), "utf8");
+const hyperlinkCardCss = readFileSync(new URL("../src/common/css/plugins/hyperlink-card.css", import.meta.url), "utf8");
+const votePageJs = readFileSync(new URL("../src/common/js/plugins/vote-page.js", import.meta.url), "utf8");
+const restrictedReadingJs = readFileSync(new URL("../src/common/js/plugins/restricted-reading.js", import.meta.url), "utf8");
+const textDiagramJs = readFileSync(new URL("../src/common/js/plugins/text-diagram.js", import.meta.url), "utf8");
 const articleScript = readFileSync(new URL("../src/static/js/article-content.js", import.meta.url), "utf8");
 const socialScript = [...common.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
   .map((match) => match[1])
@@ -511,9 +516,9 @@ test("Lottery 1.1.1 零消费已剥离脱敏字段与无验证码恢复接口，
   };
   for (const root of scanRoots) walk(new URL(`../${root}/`, import.meta.url));
   assert.deepEqual(offenders, [], "主题不应消费 Lottery 1.1.1 已剥离字段或绕过验证码调用 recover");
-  assert.match(articleCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-bg:/);
-  assert.match(articleCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-text:/);
-  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*#article-content lottery-card[\s\S]*--lottery-bg:/);
+  assert.match(lotteryCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-bg:/);
+  assert.match(lotteryCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-text:/);
+  assert.match(lotteryCss, /\[data-theme="dark"\][\s\S]*#article-content lottery-card[\s\S]*--lottery-bg:/);
 });
 
 test("Halo 2.28.1 设置数组使用原生删除按钮和禁用状态", () => {
@@ -523,40 +528,43 @@ test("Halo 2.28.1 设置数组使用原生删除按钮和禁用状态", () => {
 });
 
 test("Vote 全局宿主在 Swup 离页时关闭并移除，且仅监听 body 直接子节点", () => {
-  assert.match(pluginPage, /const voteHosts = \["vote-user-modal", "vote-toast-container"\]/);
-  assert.match(pluginPage, /\.map\(\(tag\) => `body > \$\{tag\}`\)/);
-  assert.doesNotMatch(pluginPage, /body :is\(\$\{tag\}\)/);
+  assert.match(votePageJs, /const voteHosts = \["vote-user-modal", "vote-toast-container"\]/);
+  assert.match(votePageJs, /\.map\(\(tag\) => `body > \$\{tag\}`\)/);
+  assert.doesNotMatch(votePageJs, /body :is\(\$\{tag\}\)/);
+  assert.match(votePageJs, /querySelectorAll\(voteHosts\)/);
+  assert.match(votePageJs, /host\.close\?\.\(\)/);
+  assert.match(votePageJs, /host\.remove\(\)/);
   assert.doesNotMatch(pluginPage, /observe\(document\.body,\s*\{\s*childList:\s*true,\s*subtree:\s*true\s*\}\)/);
+  assert.doesNotMatch(restrictedReadingJs, /observe\(document\.body,\s*\{\s*childList:\s*true,\s*subtree:\s*true\s*\}\)/);
   const cleanup = pluginPage.slice(pluginPage.lastIndexOf("return () => {"));
-  assert.match(cleanup, /querySelectorAll\(voteHosts\)/);
-  assert.match(cleanup, /host\.close\?\.\(\)/);
-  assert.match(cleanup, /host\.remove\(\)/);
+  assert.match(cleanup, /cleanupVoteHosts\(\)/);
 });
 
 test("Vote 1.1.3 配色变量覆盖暗色、显式暗色和跟随系统入口且无硬编码色值", () => {
-  assert.match(articleCss, /:is\(\.dark, \.color-scheme-dark, \[data-color-scheme="dark"\]\)/);
-  const autoBlock = articleCss.match(/@media \(prefers-color-scheme: dark\)\s*\{[\s\S]*?:is\(\.color-scheme-auto, \[data-color-scheme="auto"\]\)\s*\{([\s\S]*?)\}/);
+  assert.match(voteCss, /:is\(\.dark, \.color-scheme-dark, \[data-color-scheme="dark"\]\)/);
+  const autoBlock = voteCss.match(/@media \(prefers-color-scheme: dark\)\s*\{[\s\S]*?:is\(\.color-scheme-auto, \[data-color-scheme="auto"\]\)\s*\{([\s\S]*?)\}/);
   assert.ok(autoBlock, "应保留 .color-scheme-auto 暗色媒体查询入口");
   assert.doesNotMatch(autoBlock[1], /#[0-9a-fA-F]{3,8}\b/, "Vote 暗色覆写不得硬编码十六进制色值");
-  assert.match(articleCss, /--vote-text-title-color:/);
-  assert.match(articleCss, /--vote-background-primary-color:/);
-  assert.match(articleCss, /--halo-hyperlink-card-bg-gradient:/);
-  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*hyperlink-card/);
-  assert.match(articleCss, /\[data-theme="dark"\][\s\S]*lottery-card/);
+  assert.match(voteCss, /--vote-text-title-color:/);
+  assert.match(voteCss, /--vote-background-primary-color:/);
+  assert.match(hyperlinkCardCss, /--halo-hyperlink-card-bg-gradient:/);
+  assert.match(hyperlinkCardCss, /\[data-theme="dark"\][\s\S]*hyperlink-card/);
+  assert.match(lotteryCss, /\[data-theme="dark"\][\s\S]*lottery-card/);
 });
 
 test("Text Diagram 1.6.0 支持 data-theme 优先暗色判定、无单引号选择器与原子串行化重绘", () => {
   const baseJs = readFileSync(new URL("../src/common/js/base.js", import.meta.url), "utf8");
-  assert.match(articleScript, /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram\[data-type="mermaid"\]';/);
+  assert.match(textDiagramJs, /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR = 'text-diagram\[data-type="mermaid"\]';/);
   assert.match(baseJs, /const diagram = 'text-diagram\[data-type="mermaid"\]';/);
-  assert.match(articleScript, /export function prepareTextDiagramSources/);
-  assert.match(articleScript, /new WeakMap\(\)/);
-  assert.match(articleScript, /removeAttribute\('data-processed'\)/);
-  assert.match(articleScript, /window\.__skyTextDiagramRenderQueue = currentTask;/);
-  assert.match(articleScript, /if \(initial && findInjectedTextDiagramScript\(articleContent\)\)/);
-  assert.match(articleScript, /if \(node\.getAttribute\('data-processed'\) \|\| node\.querySelector\('svg'\)\) return null;/);
+  assert.match(articleScript, /export\s*\{\s*prepareTextDiagramSources\s*\}/);
+  assert.match(textDiagramJs, /export function prepareTextDiagramSources/);
+  assert.match(textDiagramJs, /new WeakMap\(\)/);
+  assert.match(textDiagramJs, /removeAttribute\('data-processed'\)/);
+  assert.match(textDiagramJs, /window\.__skyTextDiagramRenderQueue = currentTask;/);
+  assert.match(textDiagramJs, /if \(initial && findInjectedTextDiagramScript\(articleContent\)\)/);
+  assert.match(textDiagramJs, /if \(node\.getAttribute\('data-processed'\) \|\| node\.querySelector\('svg'\)\) return null;/);
 
-  const helpers = articleScript.match(
+  const helpers = textDiagramJs.match(
     /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR[\s\S]*?function readTextDiagramSelector\(content\)[\s\S]*?\n\}/,
   )?.[0];
   assert.ok(helpers, "应能提取 Text Diagram 1.6.0 辅助函数");
@@ -611,11 +619,11 @@ test("Text Diagram 1.6.0 支持 data-theme 优先暗色判定、无单引号选�
     true,
     "1.5.2 无 dataset.theme 的注入脚本应保持 dark_class_selector 判定",
   );
-  assert.match(articleScript, /mermaid\.run/);
-  assert.match(articleScript, /\[data-processed\]/);
-  assert.match(articleScript, /rerenderTextDiagramsForTheme\(\)/);
-  assert.match(articleScript, /isDarkTextDiagramTheme/);
-  assert.match(articleScript, /attributeFilter: \['data-color-scheme', 'data-theme', 'class'\]/);
+  assert.match(textDiagramJs, /mermaid\.run/);
+  assert.match(textDiagramJs, /\[data-processed\]/);
+  assert.match(textDiagramJs, /rerenderTextDiagramsForTheme\(\)/);
+  assert.match(textDiagramJs, /isDarkTextDiagramTheme/);
+  assert.match(textDiagramJs, /attributeFilter: \['data-color-scheme', 'data-theme', 'class'\]/);
 });
 
 test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份", () => {

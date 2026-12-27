@@ -119,7 +119,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "文章与文档高亮、simple/mac 变体、原生代码换行、明暗及 PJAX 归一化",
     evidence:
-      "src/common/js/plugin-page.js; src/static/css/article-content.css; docs/system/adaptation/plugin-adaptation.md",
+      "src/common/js/plugins/shiki.js; src/static/css/article-content.css; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "PluginLightGallery",
@@ -129,7 +129,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "文章、图库、瞬间和文档图片灯箱",
     evidence:
-      "src/common/js/plugin-page.js; src/pages/photos/photos.js; templates/modules/photos/content.html; docs/system/adaptation/plugin-adaptation.md",
+      "src/common/js/plugins/light-gallery.js; src/pages/photos/photos.js; templates/modules/photos/content.html; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "auth-passkey",
@@ -154,7 +154,7 @@ export const pluginContracts = [
     contractVersion: "1.1.3",
     status: "confirmed",
     surface: "文章和页面内投票块的主题配色",
-    evidence: "src/static/css/article-content.css",
+    evidence: "src/common/css/plugins/vote.css",
   },
   {
     plugin: "text-diagram",
@@ -164,7 +164,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "文章、独立页和文档内 Mermaid 13.x / PlantUML 文本绘图、data-theme 优先暗色判定与动态重绘",
     evidence:
-      "templates/modules/theme-script.html; src/static/css/article-content.css; src/static/js/article-content.js",
+      "templates/modules/theme-script.html; src/common/css/plugins/text-diagram.css; src/common/js/plugins/text-diagram.js",
   },
   {
     plugin: "PluginContactForm",
@@ -172,7 +172,7 @@ export const pluginContracts = [
     contractVersion: "2.1.3",
     status: "confirmed",
     surface: "form-name 正文宿主、Shadow DOM、embed/loader 按需加载及新版全局浮层离页清理；插件禁用，提交/上传不适用",
-    evidence: "src/common/css/base.css; src/common/js/plugin-page.js; docs/system/adaptation/plugin-adaptation.md",
+    evidence: "src/common/css/base.css; src/common/js/plugins/contact-form.js; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "ai-assistant",
@@ -180,7 +180,7 @@ export const pluginContracts = [
     contractVersion: "3.1.0",
     status: "unconfirmed",
     surface: "文章摘要宿主、RAG UI 官方模块、既有摘要读取、打字效果、颜色变量及 Swup 资源生命周期",
-    evidence: "src/pages/post/post.css; src/common/js/plugin-page.js; docs/system/adaptation/plugin-adaptation.md",
+    evidence: "src/pages/post/post.css; src/common/js/plugins/ai-assistant.js; docs/system/adaptation/plugin-adaptation.md",
   },
   {
     plugin: "editor-hyperlink-card",
@@ -188,7 +188,7 @@ export const pluginContracts = [
     contractVersion: "1.10.0",
     status: "confirmed",
     surface: "正文块级与行内超链接卡片的宿主布局、暗色和 PJAX 资源生命周期",
-    evidence: "src/static/css/article-content.css; src/common/js/plugin-page.js",
+    evidence: "src/common/css/plugins/hyperlink-card.css; src/common/js/plugins/hyperlink-card.js",
   },
   {
     plugin: "plugin-katex",
@@ -198,7 +198,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "正文与文档行内/块级数学公式（含 3.1.0 预渲染内联间距 style 与 MathML）、官方 KaTeX 资源与 PJAX 重执行",
     evidence:
-      "src/static/css/article-content.css; src/common/js/content-math.js; src/pages/doc/math.js; src/common/js/plugin-page.js",
+      "src/common/css/plugins/katex.css; src/common/js/content-math.js; src/pages/doc/math.js; src/common/js/plugin-page.js",
   },
   {
     plugin: "lottery",
@@ -207,7 +207,7 @@ export const pluginContracts = [
     testedVersion: "1.1.1",
     status: "compatible-tested",
     surface: "正文抽奖卡片宿主布局（1.1.1 无自定义 API/recover 消费）",
-    evidence: "src/static/css/article-content.css",
+    evidence: "src/common/css/plugins/lottery.css",
   },
   {
     plugin: "restricted-reading",
@@ -217,7 +217,7 @@ export const pluginContracts = [
     status: "compatible-tested",
     surface: "文章/单页受限宿主、answer/mp/pay/base/loading/toast 弹层暗色与 Swup 离页清理；匿名口令解锁历史已验",
     evidence:
-      "src/static/css/article-content.css; templates/modules/post/article-footer.html; templates/modules/page/content.html; src/common/js/plugin-page.js",
+      "src/static/css/article-content.css; templates/modules/post/article-footer.html; templates/modules/page/content.html; src/common/js/plugins/restricted-reading.js",
   },
   {
     plugin: "dishes",
@@ -298,7 +298,7 @@ export const pluginContracts = [
     surface:
       "文章音乐卡片（含 .music-card[data-music-card] 水合前选择器与 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
     evidence:
-      "src/common/js/plugin-page.js; src/static/css/article-content.css; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
+      "src/common/js/plugins/ncm-page.js; src/common/css/plugins/ncm-card.css; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
   },
   {
     // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。

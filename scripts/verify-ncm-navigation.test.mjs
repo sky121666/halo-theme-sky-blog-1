@@ -73,7 +73,7 @@ test("Swup accepts plugin-ncm 1.0.10 assets without reloading and rejects old sc
   const player = { "data-ncm-mini-player": "true", "data-resume": "true", "data-brand-title": "Music" };
   assert.equal(prepare(player, "mini-player/player.js").assets.length, 0);
   assert.deepEqual(prepare(player, "mini-player/index.js").assets[0].attributes, player);
-  const articleCss = readFileSync(new URL("../src/static/css/article-content.css", import.meta.url), "utf8");
+  const articleCss = readFileSync(new URL("../src/common/css/plugins/ncm-card.css", import.meta.url), "utf8");
   const cardRules = articleCss.match(/:is\(\.ncm-card\[data-music-card\],\s*\.music-card\[data-music-card\],\s*\.ncm-card\[data-ncm-card\]\)/g) || [];
   assert.equal(cardRules.length, 3, "default/dark/auto music card rules must cover .music-card[data-music-card]");
   assert.doesNotMatch(articleCss, /\.ncm-pc__/);

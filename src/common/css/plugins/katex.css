@@ -1,0 +1,9 @@
+/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.1.0 */
+
+/* KaTeX 3.1 saves MathML with inline spacing styles (span.katex-inline / div.katex-block); preserve native MathML and inline styles while preventing horizontal overflow. */
+#article-content .katex-display,
+#article-content .katex-block {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
