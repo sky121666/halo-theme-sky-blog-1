@@ -21,13 +21,13 @@
     <head th:fragment="head" th:remove="tag">
       <th:block
         th:with="pageTitle=${title ?: 'Steam 游戏库'},
-                 documentTitle=${pageTitle + ' - ' + site.title}"
+                 documentTitle=${pageTitle + ' - ' + site.title},
+                 pageDescription=${pageTitle + ' - 最近游玩、游戏时长与 Steam 游戏库展示'}"
       >
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${null}, '/steam', ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, '/steam', ${site.logo}, 'website')}"
         />
       </th:block>
-      <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
       <link rel="stylesheet" th:href="@{/assets/css/steam.css?v={version}(version=${theme.spec.version})}" />
     </head>
     <main th:fragment="main" id="swup" data-page="steam" class="mt-6 flex-1 md:mt-8">

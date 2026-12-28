@@ -1,5 +1,5 @@
 <!--/* 主要内容区域 */-->
-<div class="relative post-stage" th:fragment="post-content"
+<article class="relative post-stage" th:fragment="post-content"
   th:with="contentCfg = ${theme.config.pages.article.content_settings},
                showExcerpt = ${contentCfg?.show_excerpt != false}">
   <!--/* 顶部 Banner */-->
@@ -9,7 +9,7 @@
   <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex gap-8" th:classappend="${sidebarPosition == 'left'} ? 'flex-row-reverse' : ''">
       <!--/* 左侧文章内容区 */-->
-      <article class="article-container flex-1 min-w-0"
+      <div class="article-container flex-1 min-w-0 w-full"
         th:classappend="${not showSidebar ? 'max-w-4xl mx-auto' : 'lg:w-3/4'}">
         <div class="prose prose-lg max-w-none">
           <!--/* 文章摘要 - 打字机效果 */-->
@@ -33,10 +33,10 @@
         <!--/* 文章底部交互栏 (点赞/分享/评论) */-->
         <th:block th:replace="~{modules/post/article-footer :: footer}" />
 
-      </article>
+      </div>
 
       <!--/* 右侧功能区块 - 整体跟随滚动 */-->
       <th:block th:if="${showSidebar}" th:replace="~{modules/widgets/sidebar :: rail(${sidebarWidgets})}" />
     </div>
   </div>
-</div>
+</article>

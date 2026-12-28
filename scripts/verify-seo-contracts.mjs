@@ -40,7 +40,41 @@ const authPages = [
   "templates/password-reset/email/send.html",
 ];
 
-const noindexPages = [gatewayLayout, "templates/error/error.html", "templates/maintenance.html"];
+const noindexPages = [
+  gatewayLayout,
+  "templates/error/error.html",
+  "templates/maintenance.html",
+  "templates/shop/cart.html",
+  "templates/shop/checkout.html",
+  "templates/shop/checkout-success.html",
+  "templates/shop/order.html",
+  "templates/shop/payments.html",
+];
+
+const nonNullDescriptionPages = [
+  ...expectedLayouts.filter((file) => file !== gatewayLayout),
+  "templates/shop/products.html",
+  "templates/shop/product.html",
+];
+
+const noHardcodedSiteLogoOgImageLayouts = [
+  "templates/modules/moments/layout.html",
+  "templates/modules/photos/layout.html",
+  "templates/modules/doc-layout.html",
+  "templates/modules/about/layout.html",
+  "templates/modules/bangumi/layout.html",
+  "templates/modules/douban/layout.html",
+  "templates/modules/links/layout.html",
+  "templates/modules/index/layout.html",
+];
+
+const outOfRangeNoindexPages = [
+  "templates/modules/moments/layout.html",
+  "templates/modules/photos/layout.html",
+  "templates/modules/bangumi/layout.html",
+  "templates/modules/equipments/layout.html",
+  "templates/shop/products.html",
+];
 
 const contentFragmentsWithoutMain = [
   "templates/modules/about/content.html",
@@ -481,6 +515,90 @@ function extractHead(source, file) {
   return { index: start, source: masked.slice(start, endStart + "</head>".length) };
 }
 
+function extractSeoMetaCalls(source) {
+  const masked = maskHtmlComments(source);
+  const calls = [];
+  const pattern = /modules\/seo-head\s*::\s*meta\s*\(/g;
+
+  for (const match of masked.matchAll(pattern)) {
+    const start = match.index + match[0].length;
+    const args = [];
+    let current = "";
+    let depthParen = 0;
+    let depthBrace = 0;
+    let depthBracket = 0;
+    let quote = null;
+    let closed = false;
+
+    for (let i = start; i < masked.length; i += 1) {
+      const ch = masked[i];
+      if (quote) {
+        current += ch;
+        if (ch === "\\" && i + 1 < masked.length) {
+          i += 1;
+          current += masked[i];
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+
+      if (ch === "'" || ch === '"') {
+        quote = ch;
+        current += ch;
+        continue;
+      }
+      if (ch === "(") {
+        depthParen += 1;
+        current += ch;
+        continue;
+      }
+      if (ch === ")") {
+        if (depthParen === 0 && depthBrace === 0 && depthBracket === 0) {
+          args.push(current.trim());
+          closed = true;
+          break;
+        }
+        depthParen = Math.max(0, depthParen - 1);
+        current += ch;
+        continue;
+      }
+      if (ch === "{") {
+        depthBrace += 1;
+        current += ch;
+        continue;
+      }
+      if (ch === "}") {
+        depthBrace = Math.max(0, depthBrace - 1);
+        current += ch;
+        continue;
+      }
+      if (ch === "[") {
+        depthBracket += 1;
+        current += ch;
+        continue;
+      }
+      if (ch === "]") {
+        depthBracket = Math.max(0, depthBracket - 1);
+        current += ch;
+        continue;
+      }
+      if (ch === "," && depthParen === 0 && depthBrace === 0 && depthBracket === 0) {
+        args.push(current.trim());
+        current = "";
+        continue;
+      }
+      current += ch;
+    }
+
+    if (closed) {
+      calls.push({ index: match.index, args });
+    }
+  }
+
+  return calls;
+}
+
 function isLayoutCandidate(file) {
   return file === gatewayLayout || file === docsLayout || /^templates\/modules\/[^/]+\/layout\.html$/.test(file);
 }
@@ -547,6 +665,26 @@ function verifySharedSeoHead(context) {
   );
   if (jsonLdTags.length !== 1) {
     fail(`${seoHeadFile}：JSON-LD 降级脚本应恰好 1 个，实际 ${jsonLdTags.length} 个`);
+  }
+
+  if (!/schemaType\s*=[^\n]*pageType\s*==\s*['"]product['"]\s*\?\s*['"]Product['"]/.test(masked)) {
+    fail(`${seoHeadFile}：缺少 product -> Product 的 Schema 映射`);
+  }
+
+  if (
+    !/coreDescriptionAvailable\s*=[^\n]*docTree\s*!=\s*null\s+and\s+!#strings\.isEmpty\(\s*docTree\?\.spec\?\.description\s*\)/.test(
+      masked,
+    )
+  ) {
+    fail(`${seoHeadFile}：coreDescriptionAvailable 必须对 docTree?.spec?.description 判空`);
+  }
+
+  if (
+    !/dupSuffix\s*=/.test(masked) ||
+    !/resolvedTitle\s*=[^\n]*endsWith\(\s*dupSuffix\s*\)/.test(masked) ||
+    !/<title\b[^>]*th:text\s*=\s*["']\$\{resolvedTitle\}["']/i.test(masked)
+  ) {
+    fail(`${seoHeadFile}：缺少防站点名后缀重复拼接逻辑（resolvedTitle/dupSuffix）`);
   }
 
   if (fallbackMatch) {
@@ -646,9 +784,18 @@ function verifyNoindex(context) {
   for (const file of noindexPages) {
     const source = context.read(file);
     if (source === null) continue;
-    const head = extractHead(source, file);
-    if (!head) continue;
-    const robotsTags = findStartTags(head.source, "meta").filter(
+    const masked = maskHtmlComments(source);
+    let headSource;
+    if (/<head\b/i.test(masked)) {
+      headSource = extractHead(source, file)?.source ?? null;
+    } else {
+      headSource = fragmentSource(source, "head");
+      if (headSource === null) {
+        fail(`${file}：缺少 <head> 或 th:fragment="head"`);
+      }
+    }
+    if (!headSource) continue;
+    const robotsTags = findStartTags(headSource, "meta").filter(
       (entry) => boundAttributeValue(entry.tag, "name")?.toLowerCase() === "robots",
     );
     if (robotsTags.length !== 1) {
@@ -671,6 +818,119 @@ function verifyNoindex(context) {
     if (source === null) continue;
     if (!/gateway_fragments\/layout\s*::\s*layout\s*\(/.test(maskHtmlComments(source))) {
       fail(`${file}：认证页必须继承 gateway layout 的 noindex 契约`);
+    }
+  }
+}
+
+function verifySeoMetaArguments(context) {
+  for (const file of nonNullDescriptionPages) {
+    const source = context.read(file);
+    if (source === null) continue;
+    const calls = extractSeoMetaCalls(source);
+    if (calls.length === 0) {
+      fail(`${file}：缺少 seo-head :: meta(...) 调用`);
+      continue;
+    }
+    for (const call of calls) {
+      if (call.args.length < 5) {
+        fail(`${file}:${lineNumber(source, call.index)}：seo-head :: meta(...) 参数不足 5 个`);
+        continue;
+      }
+      const descriptionArg = call.args[1];
+      if (/^(?:\$\{\s*null\s*\}|null)$/i.test(descriptionArg)) {
+        fail(`${file}:${lineNumber(source, call.index)}：列表/详情页禁止向 seo-head :: meta(...) 传裸 null 描述`);
+      }
+    }
+  }
+
+  for (const file of noHardcodedSiteLogoOgImageLayouts) {
+    const source = context.read(file);
+    if (source === null) continue;
+    const calls = extractSeoMetaCalls(source);
+    for (const call of calls) {
+      if (call.args.length < 4) continue;
+      const imageArg = call.args[3];
+      if (/^\$\{\s*site\.logo\s*\}$/.test(imageArg)) {
+        fail(`${file}:${lineNumber(source, call.index)}：布局禁止向 seo-head :: meta(...) 硬编码 \${site.logo} 作为 og:image`);
+      }
+    }
+  }
+}
+
+function verifyPageSeoGuards(context) {
+  const momentsDetailFile = "templates/modules/moments/detail.html";
+  const momentsDetail = context.read(momentsDetailFile);
+  if (momentsDetail !== null) {
+    const masked = maskHtmlComments(momentsDetail);
+    if (!/moment\?\.spec\?\.releaseTime\s*!=\s*null\s*\?\s*#temporals\.format\(\s*moment\.spec\.releaseTime\b/.test(masked)) {
+      fail(`${momentsDetailFile}：releaseDate 必须先对 moment?.spec?.releaseTime 判空后再调用 #temporals.format`);
+    }
+    const formatCalls = [...masked.matchAll(/#temporals\.format\([^)]*releaseTime[^)]*\)/g)];
+    for (const match of formatCalls) {
+      const windowStart = Math.max(0, match.index - 160);
+      const prefix = masked.slice(windowStart, match.index);
+      if (!/moment\?\.spec\?\.releaseTime\s*!=\s*null/.test(prefix)) {
+        fail(`${momentsDetailFile}:${lineNumber(masked, match.index)}：releaseTime 格式化前缺少非空判断`);
+      }
+    }
+  }
+
+  const photosLayoutFile = "templates/modules/photos/layout.html";
+  const photosLayout = context.read(photosLayoutFile);
+  if (photosLayout !== null) {
+    const masked = maskHtmlComments(photosLayout);
+    const canonicalLines = masked
+      .split(/\r?\n/)
+      .filter((line) => /\b(?:listBaseCanonical|pageCanonical)\s*=/.test(line));
+    if (canonicalLines.length === 0) {
+      fail(`${photosLayoutFile}：缺少 pageCanonical 定义`);
+    } else {
+      for (const line of canonicalLines) {
+        if (/[?&]size=|\b(?:rawSize|collectionSize|sizeParam)\b/i.test(line)) {
+          fail(`${photosLayoutFile}：canonical 禁止拼接 size 参数`);
+        }
+      }
+    }
+  }
+
+  const steamContentFile = "templates/modules/steam/content.html";
+  const steamContent = context.read(steamContentFile);
+  if (steamContent !== null) {
+    const masked = maskHtmlComments(steamContent);
+    const h1Blocks = [...masked.matchAll(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi)];
+    for (const match of h1Blocks) {
+      if (/\bx-cloak\b/i.test(match[0]) || /\bSteam User\b/.test(match[0])) {
+        fail(`${steamContentFile}:${lineNumber(masked, match.index)}：禁止使用 x-cloak 或 Steam User 占位 H1`);
+      }
+    }
+  }
+
+  for (const file of outOfRangeNoindexPages) {
+    const source = context.read(file);
+    if (source === null) continue;
+    const masked = maskHtmlComments(source);
+    if (!/\bisOutOfRange\s*=\s*\$\{[^}]*>\s*(?:effectiveTotalPages|totalPages)\b/.test(masked)) {
+      fail(`${file}：缺少越界分页判定 isOutOfRange`);
+    }
+    const robotsTags = findStartTags(masked, "meta").filter((entry) => {
+      if (boundAttributeValue(entry.tag, "name")?.toLowerCase() !== "robots") return false;
+      const tokens = new Set(
+        (boundAttributeValue(entry.tag, "content") ?? "")
+          .toLowerCase()
+          .split(/[\s,]+/)
+          .filter(Boolean),
+      );
+      return tokens.has("noindex") && tokens.has("follow");
+    });
+    const hasOutOfRangeRobots = robotsTags.some((entry) => {
+      const condition = attributeValue(entry.tag, "th:if") ?? "";
+      if (/\bisOutOfRange\b/.test(condition)) return true;
+      const varMatch = condition.match(/^\$\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}$/);
+      if (!varMatch) return false;
+      return new RegExp(`\\b${varMatch[1]}\\s*=\\s*\\$\\{[^}]*\\bisOutOfRange\\b`).test(masked);
+    });
+    if (!hasOutOfRangeRobots) {
+      fail(`${file}：缺少绑定 isOutOfRange 的 noindex, follow robots meta`);
     }
   }
 }
@@ -829,6 +1089,8 @@ function runContracts(context) {
   verifyLayouts(context, htmlSources);
   verifyTemplateIds(context);
   verifyNoindex(context);
+  verifySeoMetaArguments(context);
+  verifyPageSeoGuards(context);
   verifyPaginationAnchors(htmlSources);
   verifyImageAlternatives(htmlSources);
   verifyMainOwnership(context);

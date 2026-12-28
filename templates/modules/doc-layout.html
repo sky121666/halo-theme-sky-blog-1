@@ -3,10 +3,14 @@
   <!--/* Docsme 文档专用布局 - 取消加载界面提升体验 */-->
 
   <head
-    th:with="pageTitle=${docTree?.spec?.title ?: '文档中心'},
+    th:with="docTitle=${!#strings.isEmpty(docTree?.spec?.title) ? #strings.trim(docTree.spec.title) : ''},
+             projectName=${!#strings.isEmpty(project?.spec?.displayName) ? #strings.trim(project.spec.displayName) : ''},
+             pageTitle=${!#strings.isEmpty(docTitle) ? (!#strings.isEmpty(projectName) and projectName != docTitle ? docTitle + ' - ' + projectName : docTitle) : (!#strings.isEmpty(projectName) ? projectName : '文档中心')},
              documentTitle=${pageTitle + ' - ' + site.title},
-             pageCanonical=${docTree?.status?.permalink ?: '/docs'},
-             pageDescription=${project?.spec?.description}"
+             pageCanonical=${docTree?.status?.permalink ?: (project?.status?.permalink ?: '/docs')},
+             pageDescription=${!#strings.isEmpty(docTree?.spec?.description) ? docTree.spec.description : (!#strings.isEmpty(project?.spec?.description) ? project.spec.description : ('浏览 ' + site.title + ' 的' + pageTitle))},
+             pageImage=${!#strings.isEmpty(project?.spec?.icon) ? project.spec.icon : site.logo},
+             pageType=${(_templateId == 'doc-catalog' or docTree == null) ? 'website' : 'article'}"
   >
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -16,7 +20,7 @@
     <th:block th:replace="~{modules/theme-script :: head}" />
 
     <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${site.logo}, ${docTree != null ? 'article' : 'website'})}"
+      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, ${pageType})}"
     />
 
     <!--/* 字体 */-->

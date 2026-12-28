@@ -4,7 +4,7 @@
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: tradeActions}, skyExtras = null)}"
 >
   <th:block th:fragment="head">
-    <title th:text="|订单 - ${site.title}|"></title>
+    <title th:text="${locked ? '验证下单邮箱 - ' + site.title : (!#strings.isEmpty(order?.orderCode) ? '订单 #' + order.orderCode + ' - ' + site.title : '订单详情 - ' + site.title)}"></title>
     <meta name="robots" content="noindex, nofollow" />
     <th:block th:replace="~{shop/modules/style}" />
     <th:block th:replace="~{shop/modules/script}" />

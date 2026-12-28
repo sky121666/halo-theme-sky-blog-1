@@ -25,15 +25,18 @@
         th:with="pageNumber=${tag != null ? (posts?.page ?: 1) : collectionPageNumber},
                  archiveTotalPages=${tag != null ? (posts?.totalPages ?: 0) : collectionTotalPages},
                  isOutOfRangeArchive=${tag != null and pageNumber > 1 and pageNumber > archiveTotalPages},
-                 isPaged=${pageNumber > 1 and pageNumber <= archiveTotalPages},
+                 isOutOfRangeCollection=${tag == null and requestedPage > 1 and requestedPage > collectionTotalPages},
+                 isOutOfRange=${isOutOfRangeArchive or isOutOfRangeCollection},
+                 isPaged=${!isOutOfRange and pageNumber > 1 and pageNumber <= archiveTotalPages},
                  pageLabel=${tag != null ? tag.spec.displayName + ' 标签' : '文章标签'},
                  documentTitle=${pageLabel + (isPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
                  baseCanonical=${tag != null ? tag.status.permalink : collectionBase},
-                 pageCanonical=${isPaged ? (tag != null ? baseCanonical + (baseCanonical.endsWith('/') ? 'page/' : '/page/') + pageNumber : baseCanonical + '?p=' + pageNumber) : baseCanonical}"
+                 pageCanonical=${isPaged ? (tag != null ? baseCanonical + (baseCanonical.endsWith('/') ? 'page/' : '/page/') + pageNumber : baseCanonical + '?p=' + pageNumber) : baseCanonical},
+                 pageDescription=${tag != null ? ('浏览 ' + site.title + ' 中「' + tag.spec.displayName + '」标签下的文章') : ('按标签浏览 ' + site.title + ' 的全部文章')}"
       >
-        <meta th:if="${isOutOfRangeArchive}" name="robots" content="noindex, follow" />
+        <meta th:if="${isOutOfRange}" name="robots" content="noindex, follow" />
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${null}, ${pageCanonical}, ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${site.logo}, 'website')}"
         />
       </th:block>
       <link rel="stylesheet" th:href="@{/assets/css/categories.css?v={version}(version=${theme.spec.version})}" />

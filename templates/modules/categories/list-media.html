@@ -10,7 +10,7 @@
 <!--/* 片段：media_text(posts) */-->
 <section th:fragment="media_text(posts, settings)" class="space-y-8 [overflow-wrap:anywhere]">
   <!--/* 循环文章列表：使用非卡片、左图右文布局 */-->
-  <article th:each="post : ${posts.items}"
+  <article th:each="post, iterStat : ${posts.items}"
     th:with="isPinned = ${post.spec.pinned == true},
                     isPrivate = ${post.spec.visible != null and post.spec.visible.name() == 'PRIVATE' and currentUser != null and currentUser.metadata.name == post.spec.owner},
                     isLocked = ${post.metadata.annotations != null and post.metadata.annotations['content.halo.run/content-restriction'] != null and post.metadata.annotations['content.halo.run/content-restriction'] != ''}"
@@ -33,7 +33,8 @@
       <!--/* 左侧图片区域：4:3 比例 */-->
       <figure class="relative w-full md:basis-[25%] md:max-w-[25%] shrink-0 overflow-hidden rounded-xl">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="block w-full aspect-4/3">
-          <img th:if="${coverUrl != null}" th:src="${coverUrl}" data-sky-img-fallback="next" th:alt="|${post.spec.title} 的封面|" loading="lazy" decoding="async"
+          <img th:if="${coverUrl != null}" th:src="${coverUrl}" data-sky-img-fallback="next" th:alt="|${post.spec.title} 的封面|"
+            th:attr="loading=${iterStat.first ? 'eager' : 'lazy'},fetchpriority=${iterStat.first ? 'high' : null}" decoding="async"
             sizes="(max-width: 768px) 92vw, 240px"
             class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
           <!--/* 无封面占位：与有图片时尺寸完全一致 */-->
@@ -52,10 +53,10 @@
     <!--/* 右侧文字区域：自适应高度与宽度，支持多段落排版 */-->
     <div class="flex-1 min-w-0 flex flex-col">
       <!--/* 标题：可点击，强调可读性 */-->
-      <h3 class="text-base md:text-lg font-bold leading-6 md:leading-7 tracking-tight">
+      <h2 class="text-base md:text-lg font-bold leading-6 md:leading-7 tracking-tight">
         <a data-glow-trigger th:href="@{${post.status.permalink}}" th:aria-label="|阅读文章：${post.spec.title}|" class="hover:text-primary transition-colors"
           th:text="${post.spec.title}">文章标题</a>
-      </h3>
+      </h2>
 
       <!--/* 摘要：响应式占满宽度，双行省略，移除固定宽度与高度以适配窄屏 */-->
       <p class="mt-2 text-sm text-base-content/70 line-clamp-2 w-full leading-relaxed">
@@ -90,8 +91,9 @@
         <!--/* 行2（右）：元信息胶囊组 */-->
         <div class="flex items-center gap-2">
           <!--/* 时间 */-->
-          <span class="text-xs text-base-content/70 mr-1"
-            th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}">2025-01-01</span>
+          <time class="text-xs text-base-content/70 mr-1"
+            th:datetime="${post.spec.publishTime != null ? post.spec.publishTime.toString() : null}"
+            th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}">2025-01-01</time>
 
           <div
             class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-base-200/50 text-[10px] text-base-content/60 hover:bg-base-200 transition-colors">

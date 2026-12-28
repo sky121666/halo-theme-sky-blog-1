@@ -43,15 +43,14 @@
         </th:block>
       </nav>
 
-      <!--/* 文档标题 */-->
-      <h1 class="doc-title" th:text="${docTree.spec.title}">文档标题</h1>
-
-      <!--/* 文档正文内容 */-->
+      <!--/* 文档正文内容（含标题与作者/更新时间元信息） */-->
       <article class="doc-article">
+        <!--/* 文档标题 */-->
+        <h1 class="doc-title" th:text="${docTree.spec.title}">文档标题</h1>
+
         <div id="article-content" class="prose prose-lg max-w-none">
           <th:block th:replace="~{modules/rich-content :: render(${docInfo.content?.content}, 1)}" />
         </div>
-      </article>
 
       <!--/* 互动卡片 - 作者/分享/翻页 */-->
       <div data-glow-owner="reading" class="sky-glow-card card bg-base-100/80 backdrop-blur-xl shadow-lg border border-base-content/5 rounded-2xl mt-8">
@@ -84,10 +83,9 @@
                     class="text-sm font-medium text-base-content hover:text-primary transition-colors"
                     th:text="${contributor?.displayName ?: docInfo.doc.spec.owner}">作者名</a>
                   <div class="flex items-center gap-2 text-xs text-base-content/50">
-                    <span th:if="${docInfo.doc.spec.updatedAt}"
-                      th:text="${'更新于 ' + #strings.substring(docInfo.doc.spec.updatedAt.toString(), 0, 10)}">
-                      更新于 2025-01-01
-                    </span>
+                    <span th:if="${docInfo.doc.spec.updatedAt}">更新于 <time
+                      th:datetime="${docInfo.doc.spec.updatedAt.toString()}"
+                      th:text="${#strings.substring(docInfo.doc.spec.updatedAt.toString(), 0, 10)}">2025-01-01</time></span>
                   </div>
                 </div>
               </div>
@@ -149,6 +147,7 @@
           </div>
         </div>
       </div>
+      </article>
 
       <!--/* 评论卡片 - 叠加 Halo 全局与项目评论开关 */-->
       <div th:if="${haloCommentEnabled and project?.spec?.enableComment == true}"
@@ -173,10 +172,10 @@
   <!--/* 右侧目录 - 固定定位，与文章页目录样式一致 */-->
   <aside class="doc-toc hidden xl:block" aria-label="本页目录">
     <div id="toc-card" data-glow-owner="reading" class="sky-glow-card doc-toc-card">
-      <h3 class="text-xs font-bold text-base-content/40 uppercase tracking-wider mb-4 flex items-center gap-2">
+      <h2 class="text-xs font-bold text-base-content/40 uppercase tracking-wider mb-4 flex items-center gap-2">
         <span class="icon-[heroicons--list-bullet] w-4 h-4"></span>
         <span>本页目录</span>
-      </h3>
+      </h2>
       <div class="toc-container overflow-y-auto pr-2 scrollbar-thin">
         <nav id="toc-nav" class="space-y-1" role="navigation" aria-label="文档目录">
           <!--/* 目录将由 JavaScript 自动生成 */-->

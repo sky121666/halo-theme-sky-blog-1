@@ -13,9 +13,17 @@
     skyExtras = null
   )}">
     <head th:fragment="head" th:remove="tag">
-      <th:block th:with="documentTitle=${singlePage.spec.title + ' - ' + site.title}">
+      <th:block
+        th:with="profile=${theme.config?.['general']?.['profile']},
+                 rawBio=${profile?.['bio'] != null ? profile['bio'].toString() : ''},
+                 cleanBio=${!#strings.isEmpty(rawBio) ? rawBio.replaceAll('<[^>]*>', ' ').replace('&amp;nbsp;', ' ').replace('&amp;lt;', '<').replace('&amp;gt;', '>').replace('&amp;quot;', '&quot;').replace('&amp;#39;', '''').replace('&amp;amp;', '&amp;').replaceAll('[\s\u00a0\u200b\ufeff]+', ' ').trim() : ''},
+                 aboutTitle=${singlePage?.spec?.title ?: '关于'},
+                 documentTitle=${aboutTitle + ' - ' + site.title},
+                 pageDescription=${!#strings.isEmpty(singlePage?.status?.excerpt) ? singlePage.status.excerpt : (!#strings.isEmpty(cleanBio) ? (cleanBio.length() > 160 ? cleanBio.substring(0, 160) + '…' : cleanBio) : ('了解 ' + (profile?.['nickname'] ?: site.title) + ' 与 ' + site.title))},
+                 pageImage=${!#strings.isEmpty(profile?.['avatar']) ? profile['avatar'] : (!#strings.isEmpty(singlePage?.spec?.cover) ? singlePage.spec.cover : site.logo)}"
+      >
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${singlePage.status.excerpt}, ${singlePage.status.permalink}, ${!#strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : site.logo}, 'profile')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${singlePage?.status?.permalink ?: '/about'}, ${pageImage}, 'profile')}"
         />
       </th:block>
       <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />

@@ -13,6 +13,12 @@
       />
       <div class="page-heading">
         <h1 id="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
+        <time th:if="${singlePage?.spec?.publishTime != null}" class="sr-only"
+          th:datetime="${singlePage.spec.publishTime.toString()}"
+          th:text="${'发布于 ' + #dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></time>
+        <time th:if="${singlePage?.status?.lastModifyTime != null}" class="sr-only"
+          th:datetime="${singlePage.status.lastModifyTime.toString()}"
+          th:text="${'更新于 ' + #dates.format(singlePage.status.lastModifyTime, 'yyyy-MM-dd')}"></time>
       </div>
     </header>
 

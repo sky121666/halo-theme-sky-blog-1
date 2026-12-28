@@ -37,7 +37,7 @@
                     th:attr="data-cover=${jpeg ? 'photo' : null}">
                     <th:block th:replace="~{modules/equipments/card :: material}" />
                     <div class="holo-product">
-                        <img th:if="${cover != ''}" th:src="${cover}" alt="" decoding="async" draggable="false"
+                        <img th:if="${cover != ''}" th:src="${cover}" th:alt="${equipment.spec.displayName}" decoding="async" draggable="false"
                             th:loading="${first ? 'eager' : 'lazy'}"
                             th:attr="fetchpriority=${first ? 'high' : null}">
                         <span th:unless="${cover != ''}" class="holo-placeholder" aria-hidden="true">

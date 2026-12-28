@@ -66,12 +66,13 @@
               th:alt="${photo.spec.displayName}"
               th:attr="data-src=${photo.spec.url},aria-label=${'打开图片：' + (#strings.isEmpty(photo.spec.displayName) ? '未命名图片' : photo.spec.displayName)},
                        width=${imageWidth > 0 and imageHeight > 0 ? imageWidth : null},
-                       height=${imageWidth > 0 and imageHeight > 0 ? imageHeight : null}"
+                       height=${imageWidth > 0 and imageHeight > 0 ? imageHeight : null},
+                       fetchpriority=${stat.first ? 'high' : null}"
               data-photo-lightbox-trigger
               role="button"
               tabindex="0"
               class="h-auto w-full object-cover"
-              loading="lazy"
+              th:loading="${stat.first ? 'eager' : 'lazy'}"
               decoding="async"
             />
 

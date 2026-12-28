@@ -56,9 +56,9 @@
 
             <!--/* 内容区域 */-->
             <div class="doc-catalog-card-content flex-1 min-w-0 pt-0.5">
-              <h3
+              <h2
                 class="doc-catalog-card-title font-semibold text-base-content text-lg leading-snug group-hover:text-primary transition-colors truncate mb-2"
-                th:text="${node.spec.title}">项目名称</h3>
+                th:text="${node.spec.title}">项目名称</h2>
 
               <!--/* 描述: 仅使用 spec.description (安全) */-->
               <p th:if="${node.spec.description != null && !node.spec.description.isEmpty()}"

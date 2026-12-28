@@ -21,15 +21,32 @@
     <head th:fragment="head" th:remove="tag">
       <th:block
         th:with="pageNumber=${bangumis?.page ?: 1},
-                 pageTitle=${theme.config?.['plugins']?.['bangumi']?.['page_title'] ?: '追番列表'},
-                 documentTitle=${pageTitle + (pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
-                 pageCanonical=${pageNumber > 1 ? '/bangumis?page=' + pageNumber : '/bangumis'}"
+                 totalPages=${bangumis?.totalPages ?: 0},
+                 isOutOfRange=${pageNumber > 1 and pageNumber > totalPages},
+                 isValidPaged=${pageNumber > 1 and pageNumber <= totalPages},
+                 rawTypeNum=${param.typeNum != null and !#lists.isEmpty(param.typeNum) ? #strings.trim(param.typeNum[0]) : ''},
+                 rawStatus=${param.status != null and !#lists.isEmpty(param.status) ? #strings.trim(param.status[0]) : ''},
+                 isFiltered=${!#strings.isEmpty(rawTypeNum) or !#strings.isEmpty(rawStatus)},
+                 currentType=${bangumis?.typeNum ?: (rawTypeNum == '2' ? 2 : 1)},
+                 currentStatus=${bangumis?.status ?: (rawStatus == '1' ? 1 : (rawStatus == '2' ? 2 : (rawStatus == '3' ? 3 : 0)))},
+                 typeLabel=${currentType == 2 ? '追剧' : (!#strings.isEmpty(rawTypeNum) and currentType == 1 ? '追番' : '')},
+                 statusLabel=${currentStatus == 1 ? '想看' : (currentStatus == 2 ? '在看' : (currentStatus == 3 ? '已看' : ''))},
+                 filterLabel=${!#strings.isEmpty(typeLabel) and !#strings.isEmpty(statusLabel) ? typeLabel + ' · ' + statusLabel : (!#strings.isEmpty(typeLabel) ? typeLabel : statusLabel)},
+                 baseTitle=${!#strings.isEmpty(theme.config?.['plugins']?.['bangumi']?.['page_title']) ? theme.config.plugins.bangumi.page_title : '追番列表'},
+                 pageTitle=${!#strings.isEmpty(filterLabel) ? filterLabel + ' - ' + baseTitle : baseTitle},
+                 documentTitle=${pageTitle + (isValidPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
+                 pageCanonical=${isValidPaged ? '/bangumis?page=' + pageNumber : '/bangumis'},
+                 pageDescription=${!#strings.isEmpty(theme.config?.['plugins']?.['bangumi']?.['page_description']) ? theme.config.plugins.bangumi.page_description : '记录我的二次元之旅'},
+                 firstBangumi=${bangumis != null and bangumis.items != null and !#lists.isEmpty(bangumis.items) ? bangumis.items.get(0) : null},
+                 rawFirstCover=${firstBangumi?.spec?.cover ?: ''},
+                 firstCover=${!#strings.isEmpty(rawFirstCover) ? (#strings.contains(rawFirstCover, '@') ? #strings.substringBefore(rawFirstCover, '@') : rawFirstCover) : ''},
+                 pageImage=${!#strings.isEmpty(firstCover) ? firstCover : site.logo}"
       >
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config?.['plugins']?.['bangumi']?.['page_description']}, ${pageCanonical}, ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, 'website')}"
         />
+        <meta th:if="${isOutOfRange or isFiltered}" name="robots" content="noindex, follow" />
       </th:block>
-      <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
       <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/bangumi.css?v={version}(version=${theme.spec.version})}" />
     </head>
     <main th:fragment="main" id="swup" data-page="bangumi" class="mt-6 flex-1 md:mt-8">

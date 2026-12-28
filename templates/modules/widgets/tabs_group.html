@@ -316,6 +316,7 @@
                       >
                       <time
                         class="text-base-content/70 text-xs"
+                        th:datetime="${moment.spec.releaseTime != null ? moment.spec.releaseTime.toString() : null}"
                         th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}"
                         >01-01 12:00</time
                       >
@@ -499,6 +500,7 @@
                       </div>
                       <time
                         class="text-base-content/70 text-xs"
+                        th:datetime="${moment.spec.releaseTime != null ? moment.spec.releaseTime.toString() : null}"
                         th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
                         >2024-01-01</time
                       >

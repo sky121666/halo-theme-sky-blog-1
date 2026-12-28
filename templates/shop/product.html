@@ -3,13 +3,18 @@
   th:with="enableShare=${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_share']?.toString() != 'false'},
            trimmedCover=${product.coverImageUrl != null ? #strings.trim(product.coverImageUrl) : ''},
            firstImages=${product.images?.?[#this != null and !#strings.isEmpty(#strings.trim(#this))]},
-           seoImage=${!#strings.isEmpty(trimmedCover) ? trimmedCover : (!#lists.isEmpty(firstImages) ? #strings.trim(firstImages[0]) : site.logo)}">
+           seoImage=${!#strings.isEmpty(trimmedCover) ? trimmedCover : (!#lists.isEmpty(firstImages) ? #strings.trim(firstImages[0]) : site.logo)},
+           rawProductDesc=${product.description != null ? #strings.trim(product.description) : ''},
+           rawProductContent=${product.content ?: ''},
+           cleanedProductContent=${rawProductContent.replaceAll('(?s)<!--.*?-->', '').replaceAll('<[^>]*>', ' ').replaceAll('&[#a-zA-Z0-9]+;', ' ').replaceAll('[\s\u00a0\u3000]+', ' ').trim()},
+           productContentExcerpt=${cleanedProductContent.length() > 160 ? cleanedProductContent.substring(0, 160) : cleanedProductContent},
+           productSeoDesc=${!#strings.isEmpty(rawProductDesc) ? rawProductDesc : (!#strings.isEmpty(productContentExcerpt) ? productContentExcerpt : product.title)}">
   <html
     th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: productActions}, skyExtras = ~{::shopExtras})}"
   >
     <th:block th:fragment="head">
       <th:block
-        th:replace="~{modules/seo-head :: meta(${product.title} + ' - ' + ${site.title}, ${product.description}, ${product.permalink}, ${seoImage}, 'product')}"
+        th:replace="~{modules/seo-head :: meta(${product.title} + ' - ' + ${site.title}, ${productSeoDesc}, ${product.permalink}, ${seoImage}, 'product')}"
       />
       <th:block th:replace="~{shop/modules/style}" />
       <th:block th:replace="~{shop/modules/script}" />

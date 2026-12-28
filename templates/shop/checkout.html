@@ -4,7 +4,7 @@
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: tradeActions}, skyExtras = null)}"
 >
   <th:block th:fragment="head">
-    <title th:text="|结算 - ${site.title}|"></title>
+    <title th:text="|确认订单 - ${site.title}|"></title>
     <meta name="robots" content="noindex, nofollow" />
     <th:block th:replace="~{shop/modules/style}" />
     <th:block th:replace="~{shop/modules/script}" />

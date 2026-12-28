@@ -12,12 +12,18 @@
     enableShare=${cfg?.enable_share != false},
 
 
-    content=${moment.spec.content}
+    content=${moment.spec.content},
+    momentRaw=${content?.raw},
+    momentText=${!#strings.isEmpty(momentRaw) ? momentRaw.replaceAll('<[^>]*>', ' ').replace('&amp;nbsp;', ' ').replace('&amp;lt;', '<').replace('&amp;gt;', '>').replace('&amp;quot;', '&quot;').replace('&amp;#39;', '''').replace('&amp;amp;', '&amp;').replaceAll('[\s\u00a0\u200b\ufeff]+', ' ').trim() : ''},
+    momentAuthor=${moment?.owner?.displayName ?: '访客'},
+    firstTag=${moment?.spec?.tags != null and !#lists.isEmpty(moment.spec.tags) ? #strings.trim(moment.spec.tags[0]) : ''},
+    releaseDate=${moment?.spec?.releaseTime != null ? #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd') : ''},
+    fallbackHeading=${!#strings.isEmpty(firstTag) ? ('#' + firstTag + ' · ' + momentAuthor + ' 发布的瞬间') : (!#strings.isEmpty(releaseDate) ? (momentAuthor + ' 于 ' + releaseDate + ' 发布的瞬间') : (momentAuthor + ' 发布的瞬间'))},
+    momentHeading=${!#strings.isEmpty(momentText) ? (momentText.length() > 32 ? momentText.substring(0, 32) + '…' : momentText) : fallbackHeading}
   ">
 
     <div class="max-w-2xl mx-auto px-4 py-8">
-      <h1 class="sr-only"
-        th:text="${(moment?.owner?.displayName ?: '访客') + ' 于 ' + #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm') + ' 发布的瞬间'}">
+      <h1 class="sr-only" th:text="${momentHeading}">
         瞬间详情
       </h1>
 
@@ -54,8 +60,8 @@
                 th:text="${moment.owner?.displayName ?: '匿名用户'}">用户名</a>
               <span th:unless="${moment.owner?.name != null}"
                 class="font-semibold text-base-content/60 text-sm truncate">作者已注销</span>
-              <div class="text-xs text-base-content/75"
-                th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</div>
+              <time th:if="${moment?.spec?.releaseTime != null}" class="block text-xs text-base-content/75"
+                th:datetime="${moment.spec.releaseTime.toString()}" th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</time>
             </div>
           </div>
 

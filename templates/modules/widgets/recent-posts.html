@@ -35,13 +35,14 @@
         <!--/* 时间节点 */-->
         <div class="relative shrink-0 flex flex-col items-center">
           <!--/* 节点圆点 */-->
-          <div class="w-10 h-10 rounded-xl flex flex-col items-center justify-center z-10 transition-all"
+          <time th:datetime="${post.spec.publishTime != null ? post.spec.publishTime.toString() : null}"
+            class="w-10 h-10 rounded-xl flex flex-col items-center justify-center z-10 transition-all"
             th:classappend="${iterStat.index == 0} ? 'bg-success/10 ring-2 ring-success/30' : 'bg-base-200/80'">
             <span class="text-xs font-bold text-base-content"
               th:text="${#dates.format(post.spec.publishTime,'dd')}">01</span>
             <span class="text-[9px] text-base-content/70 -mt-0.5"
               th:text="${#dates.format(post.spec.publishTime,'MMM')}">Jan</span>
-          </div>
+          </time>
         </div>
 
         <!--/* 文章内容 */-->

@@ -20,16 +20,31 @@
       <th:block
         th:with="isDetail=${_templateId == 'moment'},
                  pageNumber=${momentPage?.page ?: 1},
+                 totalPages=${momentPage?.totalPages ?: 0},
+                 isOutOfRange=${!isDetail and pageNumber > 1 and pageNumber > totalPages},
+                 isNoindex=${!isDetail and (!#strings.isEmpty(momentOwner) or isOutOfRange)},
+                 momentTagClean=${!#strings.isEmpty(momentTag) ? #strings.trim(momentTag) : ''},
                  momentRaw=${moment?.spec?.content?.raw},
-                 momentText=${!#strings.isEmpty(momentRaw) ? momentRaw.replaceAll('<[^>]*>', ' ').trim() : ''},
-                 pageTitle=${isDetail ? ((moment?.owner?.displayName ?: '访客') + (moment?.spec?.releaseTime != null ? ' 于 ' + #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm') : '') + ' 发布的瞬间') : (theme.config?.['plugins']?.['moments']?.['basic_info']?.['page_title'] ?: (title ?: '瞬间'))},
-                 documentTitle=${pageTitle + (!isDetail and pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
+                 momentText=${!#strings.isEmpty(momentRaw) ? momentRaw.replaceAll('<[^>]*>', ' ').replace('&amp;nbsp;', ' ').replace('&amp;lt;', '<').replace('&amp;gt;', '>').replace('&amp;quot;', '&quot;').replace('&amp;#39;', '''').replace('&amp;amp;', '&amp;').replaceAll('[\s\u00a0\u200b\ufeff]+', ' ').trim() : ''},
+                 momentAuthor=${moment?.owner?.displayName ?: '访客'},
+                 firstTag=${moment?.spec?.tags != null and !#lists.isEmpty(moment.spec.tags) ? #strings.trim(moment.spec.tags[0]) : ''},
+                 releaseDate=${moment?.spec?.releaseTime != null ? #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd') : ''},
+                 fallbackDetailTitle=${!#strings.isEmpty(firstTag) ? ('#' + firstTag + ' · ' + momentAuthor + ' 发布的瞬间') : (!#strings.isEmpty(releaseDate) ? (momentAuthor + ' 于 ' + releaseDate + ' 发布的瞬间') : (momentAuthor + ' 发布的瞬间'))},
+                 detailTitle=${!#strings.isEmpty(momentText) ? (momentText.length() > 32 ? momentText.substring(0, 32) + '…' : momentText) : fallbackDetailTitle},
+                 listBaseTitle=${theme.config?.['plugins']?.['moments']?.['basic_info']?.['page_title'] ?: (title ?: '瞬间')},
+                 listTitle=${!#strings.isEmpty(momentTagClean) ? ('#' + momentTagClean + ' - ' + listBaseTitle) : listBaseTitle},
+                 pageTitle=${isDetail ? detailTitle : listTitle},
+                 documentTitle=${pageTitle + (!isDetail and !isOutOfRange and pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
                  baseCanonical=${isDetail and moment?.metadata?.name != null ? '/moments/' + moment.metadata.name : '/moments'},
-                 pageCanonical=${!isDetail and pageNumber > 1 ? baseCanonical + '/page/' + pageNumber : baseCanonical},
-                 pageDescription=${isDetail ? (!#strings.isEmpty(momentText) ? (momentText.length() > 160 ? momentText.substring(0, 160) + '…' : momentText) : null) : theme.config?.['plugins']?.['moments']?.['basic_info']?.['page_description']}"
+                 pageCanonical=${!isDetail and !isNoindex and pageNumber > 1 ? baseCanonical + '/page/' + pageNumber : baseCanonical},
+                 listConfigDesc=${theme.config?.['plugins']?.['moments']?.['basic_info']?.['page_description']},
+                 pageDescription=${isDetail ? (!#strings.isEmpty(momentText) ? (momentText.length() > 160 ? momentText.substring(0, 160) + '…' : momentText) : fallbackDetailTitle) : (!#strings.isEmpty(listConfigDesc) ? listConfigDesc : ('浏览 ' + site.title + ' 的' + (!#strings.isEmpty(momentTagClean) ? '#' + momentTagClean + ' ' : '') + listBaseTitle))},
+                 firstPhoto=${isDetail and moment?.spec?.content?.medium != null ? moment.spec.content.medium.^[#this != null and type?.name() == 'PHOTO' and !#strings.isEmpty(url)] : null},
+                 pageImage=${isDetail ? (firstPhoto != null ? #strings.trim(firstPhoto.url) : (!#strings.isEmpty(moment?.owner?.avatar) ? moment.owner.avatar : site.logo)) : site.logo}"
       >
+        <meta th:if="${isNoindex}" name="robots" content="noindex, follow" />
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${site.logo}, ${isDetail ? 'article' : 'website'})}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, ${isDetail ? 'article' : 'website'})}"
         />
       </th:block>
       <link rel="stylesheet" th:href="@{/assets/css/moments.css?v={version}(version=${theme.spec.version})}" />

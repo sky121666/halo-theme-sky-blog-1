@@ -23,13 +23,15 @@
     <head th:fragment="head" th:remove="tag">
       <th:block
         th:with="pageTitle=${title ?: '豆瓣记录'},
-                 documentTitle=${pageTitle + ' - ' + site.title}"
+                 documentTitle=${pageTitle + ' - ' + site.title},
+                 pageDescription=${!#strings.isEmpty(dbCfg?.['page_description']) ? dbCfg['page_description'] : pageTitle + ' - 观影、阅读与音乐记录'},
+                 dbBanner=${!#strings.isEmpty(dbCfg?.['banner_image']) ? dbCfg['banner_image'] : ''},
+                 pageImage=${!#strings.isEmpty(dbBanner) ? dbBanner : site.logo}"
       >
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${null}, '/douban', ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, '/douban', ${pageImage}, 'website')}"
         />
       </th:block>
-      <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
       <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/douban.css?v={version}(version=${theme.spec.version})}" />
     </head>
     <main th:fragment="main" id="swup" data-page="douban" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="flex-1 -mt-16">

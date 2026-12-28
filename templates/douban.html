@@ -1,5 +1,5 @@
 <!doctype html>
-<html xmlns:th="https://www.thymeleaf.org" th:with="doubanAvailable=${pluginFinder.available('plugin-douban', '>=1.2.7')}">
+<th:block xmlns:th="https://www.thymeleaf.org" th:with="doubanAvailable=${pluginFinder.available('plugin-douban', '>=1.2.7')}">
   <!--/* @halo-contract plugin=plugin-douban surface=route,template contract=1.2.7 */-->
   <!--/* 页面：豆瓣记录（/douban）*/-->
   <!--/* 页面壳消费 title/templateId。 */-->
@@ -7,5 +7,18 @@
   <th:block th:if="${doubanAvailable}">
     <th:block th:replace="~{modules/douban/layout :: html (~{modules/douban/content :: douban-content})}" />
   </th:block>
-  <p th:unless="${doubanAvailable}">请启用豆瓣插件 1.2.7 或更高版本。</p>
-</html>
+  <html th:unless="${doubanAvailable}" th:lang="${#locale.toLanguageTag}">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title th:text="|豆瓣记录未启用 - ${site.title}|">豆瓣记录未启用</title>
+      <meta name="robots" content="noindex, nofollow" />
+    </head>
+    <body>
+      <main>
+        <h1>豆瓣插件未启用</h1>
+        <p>请启用豆瓣插件 1.2.7 或更高版本。</p>
+      </main>
+    </body>
+  </html>
+</th:block>

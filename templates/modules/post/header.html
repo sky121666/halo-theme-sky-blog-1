@@ -83,7 +83,11 @@
             <!--/* 发布时间 */-->
             <div class="flex items-center gap-1.5">
               <span class="icon-[heroicons--calendar-days] w-4 h-4"></span>
-              <span th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}"></span>
+              <time th:datetime="${post.spec.publishTime != null ? post.spec.publishTime.toString() : null}"
+                th:text="${#dates.format(post.spec.publishTime,'yyyy-MM-dd')}"></time>
+              <time th:if="${post.status?.lastModifyTime != null}" class="sr-only"
+                th:datetime="${post.status.lastModifyTime.toString()}"
+                th:text="${'更新于 ' + #dates.format(post.status.lastModifyTime,'yyyy-MM-dd')}"></time>
             </div>
 
             <!--/* 阅读量 */-->

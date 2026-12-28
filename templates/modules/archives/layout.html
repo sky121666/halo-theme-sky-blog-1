@@ -29,9 +29,21 @@
     <head th:fragment="head" th:remove="tag">
       <th:block
         th:with="pageNumber=${byDay ? 1 : (archives?.page ?: 1)},
-                 pageCanonical=${byDay ? archiveRoot + '?date=' + dateInput : (archiveBase != null ? (pageNumber > 1 ? archiveBase + '/page/' + pageNumber : archiveBase) : archiveRoot)},
-                 documentTitle=${archiveLabel + (pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title}"
+                 totalPages=${archives?.totalPages ?: 0},
+                 isOutOfRange=${!byDay and pageNumber > 1 and pageNumber > totalPages},
+                 reuseMonth=${hasYearMonth and archiveYear == dayYear and archiveMonth == dayMonth and archives?.totalPages == 1},
+                 dayTimeline=${byDay ? (!reuseMonth ? postFinder.archives(1, 1000, dayYear, dayMonth) : archives) : null},
+                 dayHasItems=${byDay and dayTimeline?.items != null and !#lists.isEmpty(dayTimeline.items)},
+                 dayPages=${byDay and dayHasItems ? #numbers.sequence(1, dayTimeline.totalPages).![#this == 1 ? #vars.dayTimeline : #vars.postFinder.archives(#this, 1000, #vars.dayYear, #vars.dayMonth)] : {}},
+                 dayGroups=${dayPages.![items[0].months[0].posts.?[(metadata.labels?.['content.halo.run/archive-day'] ?: #dates.format(spec.publishTime, 'dd')) == #vars.dayNumber]]},
+                 dayCount=${#lists.isEmpty(dayGroups) ? 0 : #aggregates.sum(dayGroups.![#lists.size(#this)])},
+                 isEmptyDayFilter=${byDay and dayCount == 0},
+                 isNoindex=${isOutOfRange or isEmptyDayFilter},
+                 baseCanonical=${archiveBase ?: archiveRoot},
+                 pageCanonical=${isNoindex ? (byDay ? archiveRoot : baseCanonical) : (byDay ? archiveRoot + '?date=' + dateInput : (pageNumber > 1 ? baseCanonical + '/page/' + pageNumber : baseCanonical))},
+                 documentTitle=${archiveLabel + (!isOutOfRange and pageNumber > 1 ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title}"
       >
+        <meta th:if="${isNoindex}" name="robots" content="noindex, follow" />
         <th:block
           th:replace="~{modules/seo-head :: meta(${documentTitle}, ${'按时间浏览 ' + site.title + ' 的' + archiveLabel}, ${pageCanonical}, ${site.logo}, 'website')}"
         />

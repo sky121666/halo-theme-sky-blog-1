@@ -165,28 +165,28 @@
                data-reveal="fade-up" data-reveal-delay="200">
             <div class="sf-stat-item" data-stat-value th:attr="data-target=${siteStats?.post ?: 0}">
               <div>
-                <span class="sf-stat-number">0</span>
+                <span class="sf-stat-number" th:text="${siteStats?.post ?: 0}">0</span>
                 <span class="sf-stat-plus">+</span>
               </div>
               <span class="sf-stat-label">Articles Published</span>
                 </div>
             <div class="sf-stat-item" data-stat-value th:attr="data-target=${siteStats?.category ?: 0}">
               <div>
-                <span class="sf-stat-number">0</span>
+                <span class="sf-stat-number" th:text="${siteStats?.category ?: 0}">0</span>
                 <span class="sf-stat-plus">+</span>
               </div>
               <span class="sf-stat-label">Categories</span>
             </div>
             <div class="sf-stat-item" data-stat-value th:attr="data-target=${siteStats?.comment ?: 0}">
               <div>
-                <span class="sf-stat-number">0</span>
+                <span class="sf-stat-number" th:text="${siteStats?.comment ?: 0}">0</span>
                 <span class="sf-stat-plus">+</span>
                 </div>
               <span class="sf-stat-label">Comments</span>
                 </div>
             <div class="sf-stat-item" data-stat-value th:attr="data-target=${siteStats?.visit ?: 0}">
               <div>
-                <span class="sf-stat-number">0</span>
+                <span class="sf-stat-number" th:text="${siteStats?.visit ?: 0}">0</span>
                 <span class="sf-stat-plus"></span>
               </div>
               <span class="sf-stat-label">Page Views</span>
@@ -312,7 +312,7 @@
                 <div class="sf-tool-icon" 
                      th:if="${tech.icon instanceof T(java.lang.String) and #strings.startsWith(#strings.trim(tech.icon), '<svg')}"
                      th:utext="${tech.icon}"></div>
-                <h4 class="sf-tool-name" th:text="${tech.name}">Tool</h4>
+                <h3 class="sf-tool-name" th:text="${tech.name}">Tool</h3>
                 <progress class="progress w-full" 
                           th:value="${percent}" max="100"></progress>
                 <span class="sf-tool-percent" 
@@ -330,7 +330,7 @@
           <div data-glow-owner="personal" class="sky-glow-card sf-location-card" data-reveal="fade-up">
             <div class="sf-location-info">
               <span class="sf-section-tag">我的位置</span>
-              <h3 class="sf-location-name" th:text="${locationName ?: '位置'}">北京</h3>
+              <h2 class="sf-location-name" th:text="${locationName ?: '位置'}">北京</h2>
               <p class="sf-location-desc" 
                  th:if="${locationDesc != null}" 
                  th:text="${locationDesc}"></p>
@@ -360,7 +360,7 @@
           </div>
           <div data-glow-owner="personal" class="sky-glow-card sf-content-card sf-content-visible">
             <div id="article-content" class="sf-prose">
-              <th:block th:replace="~{modules/rich-content :: render(${pageContent}, 0)}" />
+              <th:block th:replace="~{modules/rich-content :: render(${pageContent}, 1)}" />
             </div>
           </div>
         </div>

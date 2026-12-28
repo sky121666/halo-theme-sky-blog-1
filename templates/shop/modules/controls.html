@@ -1,8 +1,10 @@
 <th:block xmlns:th="https://www.thymeleaf.org">
-  <a th:fragment="crumb(url, label)" class="sky-shop-crumb" th:href="${url}" th:attr="aria-label=|返回${label}|">
-    <span class="icon-[heroicons--arrow-left]" aria-hidden="true"></span>
-    <span th:text="${label}"></span>
-  </a>
+  <nav th:fragment="crumb(url, label)" class="inline-flex" aria-label="面包屑">
+    <a class="sky-shop-crumb" th:href="${url}" th:attr="aria-label=|返回${label}|">
+      <span class="icon-[heroicons--arrow-left]" aria-hidden="true"></span>
+      <span th:text="${label}"></span>
+    </a>
+  </nav>
 
   <button th:fragment="copy(value, label)" type="button" class="sky-shop-icon-btn sky-shop-copy"
     data-shop-copy th:attr="data-shop-copy-value=${value},aria-label=${label},title=${label}">

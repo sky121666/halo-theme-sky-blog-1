@@ -33,11 +33,20 @@
     <head th:fragment="head" th:remove="tag">
       <th:block
         th:with="pageTitle=${!#strings.isEmpty(theme.config?.['plugins']?.['links']?.['basic_info']?.['page_title']) ? theme.config.plugins.links.basic_info.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
-                 documentTitle=${pageTitle + ' - ' + site.title}"
+                 documentTitle=${pageTitle + ' - ' + site.title},
+                 pageDescription=${!#strings.isEmpty(theme.config?.['plugins']?.['links']?.['basic_info']?.['page_description']) ? theme.config.plugins.links.basic_info.page_description : pageTitle + ' - 友情链接与站点导航'},
+                 linkCover=${!#strings.isEmpty(linkDisplay?.['cover_image']) ? linkDisplay['cover_image'] : ''},
+                 pageImage=${!#strings.isEmpty(linkCover) ? linkCover : site.logo},
+                 hasSearchQuery=${param.q != null and !#lists.isEmpty(param.q) and !#strings.isEmpty(#strings.trim(param.q[0]))},
+                 currentView=${param.view != null and !#lists.isEmpty(param.view) ? #strings.trim(param.view[0]) : ''},
+                 hasDirectoryStatus=${param.directoryStatus != null and !#lists.isEmpty(param.directoryStatus) and !#strings.isEmpty(#strings.trim(param.directoryStatus[0]))},
+                 hasDirectoryPage=${param.directoryPage != null and !#lists.isEmpty(param.directoryPage) and !#strings.isEmpty(#strings.trim(param.directoryPage[0]))},
+                 shouldNoindex=${hasSearchQuery or currentView == 'apply' or hasDirectoryStatus or hasDirectoryPage}"
       >
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config?.['plugins']?.['links']?.['basic_info']?.['page_description']}, '/links', ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, '/links', ${pageImage}, 'website')}"
         />
+        <meta th:if="${shouldNoindex}" name="robots" content="noindex, follow" />
       </th:block>
       <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
       <link rel="stylesheet" data-swup-page-style

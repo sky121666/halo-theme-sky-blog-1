@@ -18,18 +18,54 @@
     <th:block th:replace="~{modules/widgets/shop-card :: response}" />
   </th:block>
   <th:block th:unless="${isFragmentRequest}"
-    th:with="filterLayout=${#strings.trim(theme.config?.['plugins']?.['shop']?.['display_settings']?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'},
-             shopHeader=${theme.config?.['plugins']?.['shop']?.['basic_info']},
+    th:with="shopCfg=${theme.config?.['plugins']?.['shop']},
+             displaySettings=${shopCfg?.['display_settings']},
+             filterLayout=${#strings.trim(displaySettings?.['catalog_filter_layout']) == 'toolbar' ? 'toolbar' : 'sidebar'},
+             shopHeader=${shopCfg?.['basic_info']},
              rawShopTitle=${shopHeader?.['page_title'] != null ? #strings.trim(#strings.toString(shopHeader['page_title'])) : ''},
              shopSeoTitle=${!#strings.isEmpty(rawShopTitle) ? rawShopTitle : '精选商店'},
              shopRawSubtitle=${shopHeader?.['page_subtitle'] != null ? #strings.trim(#strings.toString(shopHeader['page_subtitle'])) : ''},
              shopSeoSubtitle=${!#strings.isEmpty(shopRawSubtitle) and !shopRawSubtitle.equals('数字主题、插件工具、精选出版物与工作室好物') ? shopRawSubtitle : ''},
-             shopSeoDesc=${!#strings.isEmpty(shopSeoSubtitle) ? shopSeoSubtitle : (site?.subtitle ?: '')}">
+             shopSeoDesc=${!#strings.isEmpty(shopSeoSubtitle) ? shopSeoSubtitle : (site?.subtitle ?: shopSeoTitle)},
+             rawPageSize=${displaySettings?.['page_size'] != null ? #strings.trim(#strings.toString(displaySettings['page_size'])) : ''},
+             parsedPageSize=${rawPageSize.matches('[1-9][0-9]?') ? T(java.lang.Integer).parseInt(rawPageSize) : 10},
+             cfgPageSize=${parsedPageSize >= 4 and parsedPageSize <= 48 ? parsedPageSize : 10},
+             rawExplicitSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
+             parsedExplicitSize=${rawExplicitSize.matches('[1-9][0-9]{0,2}') ? T(java.lang.Integer).parseInt(rawExplicitSize) : null},
+             explicitSize=${parsedExplicitSize != null and parsedExplicitSize >= 1 and parsedExplicitSize <= 100 ? parsedExplicitSize : null},
+             hasExplicitSize=${explicitSize != null},
+             hasRawSize=${!#strings.isEmpty(rawExplicitSize)},
+             keyword=${param.keyword != null and !#lists.isEmpty(param.keyword) ? #strings.trim(param.keyword[0]) : ''},
+             categoryId=${param.categoryId != null and !#lists.isEmpty(param.categoryId) ? #strings.trim(param.categoryId[0]) : ''},
+             requestedSort=${param.sort != null and !#lists.isEmpty(param.sort) ? #strings.trim(param.sort[0]) : ''},
+             minPrice=${param.minPrice != null and !#lists.isEmpty(param.minPrice) ? #strings.trim(param.minPrice[0]) : ''},
+             maxPrice=${param.maxPrice != null and !#lists.isEmpty(param.maxPrice) ? #strings.trim(param.maxPrice[0]) : ''},
+             rawPageParam=${param.page != null and !#lists.isEmpty(param.page) ? #strings.trim(param.page[0]) : ''},
+             reqPage=${rawPageParam.matches('[1-9][0-9]{0,5}') ? T(java.lang.Integer).parseInt(rawPageParam) : 1},
+             minPriceNum=${minPrice.matches('(?:\d{1,10}(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(minPrice) : null},
+             maxPriceNum=${maxPrice.matches('(?:\d{1,10}(?:\.\d{0,2})?|\.\d{1,2})') ? T(java.lang.Double).valueOf(maxPrice) : null},
+             hasUnparseablePrice=${(!#strings.isEmpty(minPrice) and minPriceNum == null) or (!#strings.isEmpty(maxPrice) and maxPriceNum == null)},
+             useCustomSize=${!hasExplicitSize and !hasUnparseablePrice and productPage != null and cfgPageSize != productPage.size and #ctx.getVariable('productFinder') != null},
+             effectivePage=${useCustomSize ? reqPage : (productPage?.page ?: 1)},
+             effectiveTotalPages=${useCustomSize ? (productPage.total > 0 ? ((productPage.total + cfgPageSize - 1) / cfgPageSize) : 0) : (productPage?.totalPages ?: 0)},
+             isOutOfRange=${effectivePage > 1 and effectivePage > effectiveTotalPages},
+             isValidPaged=${effectivePage > 1 and effectivePage <= effectiveTotalPages},
+             matchedTopCat=${!#strings.isEmpty(categoryId) and categoryTree != null ? categoryTree.^[id != null and id.toString() == #vars.categoryId] : null},
+             parentOfChildCat=${matchedTopCat == null and !#strings.isEmpty(categoryId) and categoryTree != null ? categoryTree.^[children != null and !#lists.isEmpty(children.?[id != null and id.toString() == #vars.categoryId])] : null},
+             matchedChildCat=${parentOfChildCat != null ? parentOfChildCat.children.^[id != null and id.toString() == #vars.categoryId] : null},
+             activeCategoryName=${matchedTopCat != null ? matchedTopCat.name : (matchedChildCat != null ? matchedChildCat.name : '')},
+             hasNoindexFilter=${!#strings.isEmpty(keyword) or !#strings.isEmpty(requestedSort) or !#strings.isEmpty(minPrice) or !#strings.isEmpty(maxPrice) or hasRawSize},
+             shouldNoindex=${hasNoindexFilter or isOutOfRange},
+             shopPageTitle=${!#strings.isEmpty(activeCategoryName) ? activeCategoryName + ' - ' + shopSeoTitle : shopSeoTitle},
+             shopDocumentTitle=${shopPageTitle + (isValidPaged ? ' - 第 ' + effectivePage + ' 页' : '') + ' - ' + site.title},
+             shopBaseCanonical=${!#strings.isEmpty(categoryId) and !#strings.isEmpty(activeCategoryName) ? '/shop/products?categoryId=' + categoryId : '/shop/products'},
+             shopCanonical=${shouldNoindex ? '/shop/products' : (isValidPaged ? (shopBaseCanonical + (#strings.contains(shopBaseCanonical, '?') ? '&page=' : '?page=') + effectivePage) : shopBaseCanonical)}">
     <html th:replace="~{layout :: shell(head = ~{::head}, content = ~{::content}, skyPageId = 'shop', skyDockHost = 'shop', skyDockActions = ~{shop/modules/dock :: catalogActions}, skyExtras = null)}">
       <th:block th:fragment="head">
         <th:block
-          th:replace="~{modules/seo-head :: meta(${shopSeoTitle} + ' - ' + ${site.title}, ${shopSeoDesc}, ${productPage.page > 1 ? '/shop/products?page=' + productPage.page : '/shop/products'}, ${site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${shopDocumentTitle}, ${shopSeoDesc}, ${shopCanonical}, ${site.logo}, 'website')}"
         />
+        <meta th:if="${shouldNoindex}" name="robots" content="noindex, follow" />
         <th:block th:replace="~{shop/modules/style}" />
         <th:block th:replace="~{shop/modules/script}" />
         <th:block th:with="shopStyleMode='catalog'"><th:block th:replace="~{shop/modules/custom-styles}" /></th:block>

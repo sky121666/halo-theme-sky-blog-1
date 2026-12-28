@@ -25,15 +25,18 @@
         th:with="pageNumber=${category != null ? (posts?.page ?: 1) : collectionPageNumber},
                  archiveTotalPages=${category != null ? (posts?.totalPages ?: 0) : collectionTotalPages},
                  isOutOfRangeArchive=${category != null and pageNumber > 1 and pageNumber > archiveTotalPages},
-                 isPaged=${pageNumber > 1 and pageNumber <= archiveTotalPages},
+                 isOutOfRangeCollection=${category == null and requestedPage > 1 and requestedPage > collectionTotalPages},
+                 isOutOfRange=${isOutOfRangeArchive or isOutOfRangeCollection},
+                 isPaged=${!isOutOfRange and pageNumber > 1 and pageNumber <= archiveTotalPages},
                  pageLabel=${category != null ? category.spec.displayName + ' 分类' : '文章分类'},
                  documentTitle=${pageLabel + (isPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
                  baseCanonical=${category != null ? category.status.permalink : collectionBase},
-                 pageCanonical=${isPaged ? (category != null ? baseCanonical + (baseCanonical.endsWith('/') ? 'page/' : '/page/') + pageNumber : baseCanonical + '?p=' + pageNumber) : baseCanonical}"
+                 pageCanonical=${isPaged ? (category != null ? baseCanonical + (baseCanonical.endsWith('/') ? 'page/' : '/page/') + pageNumber : baseCanonical + '?p=' + pageNumber) : baseCanonical},
+                 pageDescription=${category != null ? (!#strings.isEmpty(category.spec.description) ? category.spec.description : ('浏览 ' + site.title + ' 中「' + category.spec.displayName + '」分类下的文章')) : ('按分类浏览 ' + site.title + ' 的全部文章')}"
       >
-        <meta th:if="${isOutOfRangeArchive}" name="robots" content="noindex, follow" />
+        <meta th:if="${isOutOfRange}" name="robots" content="noindex, follow" />
         <th:block
-          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${category != null ? category.spec.description : null}, ${pageCanonical}, ${category != null and !#strings.isEmpty(category.spec.cover) ? category.spec.cover : site.logo}, 'website')}"
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${category != null and !#strings.isEmpty(category.spec.cover) ? category.spec.cover : site.logo}, 'website')}"
         />
       </th:block>
       <link rel="stylesheet" th:href="@{/assets/css/categories.css?v={version}(version=${theme.spec.version})}" />

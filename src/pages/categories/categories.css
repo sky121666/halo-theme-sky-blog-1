@@ -142,7 +142,7 @@ body:has(.sky-wallpaper:not([data-failed])) #swup [data-sky-art-filters] {
 }
 
 /* 标题链接悬停效果 */
-#category-posts .card h3 a {
+#category-posts .card :is(h2, h3) a {
   position: relative;
   transition: color 0.2s ease;
   background: linear-gradient(to right, var(--color-primary), var(--color-primary)) no-repeat;
@@ -151,7 +151,7 @@ body:has(.sky-wallpaper:not([data-failed])) #swup [data-sky-art-filters] {
   transition: background-size 0.3s ease, color 0.2s ease;
 }
 
-#category-posts .card h3 a:hover {
+#category-posts .card :is(h2, h3) a:hover {
   color: var(--color-primary);
   background-size: 100% 2px;
 }

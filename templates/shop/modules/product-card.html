@@ -10,6 +10,7 @@
            primaryCover=${!#strings.isEmpty(product.coverImageUrl) ? #strings.trim(product.coverImageUrl) : (!#lists.isEmpty(galleryImgs) ? galleryImgs[0] : '')},
            hasCover=${!#strings.isEmpty(primaryCover)},
            pType=${product.productType?.toString() ?: ''},
+           isLeadCard=${!compact and #ctx.getVariable('productStat') != null and #ctx.getVariable('productStat').first},
            priceRange=${product.minPrice != null and product.maxPrice != null and product.maxPrice > product.minPrice},
            free=${product.minPrice != null and product.minPrice == 0 and !priceRange}"
   th:classappend="${compact ? 'sky-shop-card--compact' : null}"
@@ -23,13 +24,13 @@
     <th:block th:replace="~{shop/modules/cover :: placeholder}" />
     <!--/* 多图商品使用 daisyUI 5 .hover-gallery：首图为静息封面，其余 2..9 张按横向等分列随光标切换。 */-->
     <figure class="hover-gallery sky-shop-hg" th:if="${hasGallery}">
-      <img th:src="${primaryCover}" alt=""
-        loading="lazy" decoding="async" data-shop-cover-image data-shop-transition-cover />
-      <img th:each="gImg : ${galleryImgs}" th:src="${gImg}" alt=""
+      <img th:src="${primaryCover}" th:alt="${product.title}"
+        th:loading="${isLeadCard ? 'eager' : 'lazy'}" th:attr="fetchpriority=${isLeadCard ? 'high' : null}" decoding="async" data-shop-cover-image data-shop-transition-cover />
+      <img th:each="gImg, gStat : ${galleryImgs}" th:src="${gImg}" th:alt="|${product.title} · ${gStat.count}|"
         loading="lazy" decoding="async" />
     </figure>
-    <img th:if="${hasCover and !hasGallery}" th:src="${primaryCover}" alt=""
-      loading="lazy" decoding="async" data-shop-cover-image data-shop-transition-cover />
+    <img th:if="${hasCover and !hasGallery}" th:src="${primaryCover}" th:alt="${product.title}"
+      th:loading="${isLeadCard ? 'eager' : 'lazy'}" th:attr="fetchpriority=${isLeadCard ? 'high' : null}" decoding="async" data-shop-cover-image data-shop-transition-cover />
     <span class="sky-shop-hg-bars" th:if="${hasGallery}" aria-hidden="true">
       <span class="sky-shop-hg-bar" th:each="gImg : ${galleryImgs}"></span>
     </span>

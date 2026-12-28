@@ -35,7 +35,7 @@
         </div>
       </div>
 
-      <div class="photo-detail-layout grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <article class="photo-detail-layout grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <!--/* 左侧：照片舞台 */-->
         <section class="photo-detail-viewer group relative">
           <a
@@ -47,7 +47,15 @@
             <span class="icon-[heroicons--chevron-left] size-5"></span>
           </a>
 
-          <img th:src="${photo.spec.url}" th:alt="${photoTitle}" class="photo-detail-image" loading="eager" />
+          <img
+            th:src="${photo.spec.url}"
+            th:alt="${photoTitle}"
+            th:attr="width=${exif != null and exif.imageWidth != null and exif.imageWidth > 0 and exif.imageHeight != null and exif.imageHeight > 0 ? exif.imageWidth : null},
+                     height=${exif != null and exif.imageWidth != null and exif.imageWidth > 0 and exif.imageHeight != null and exif.imageHeight > 0 ? exif.imageHeight : null}"
+            class="photo-detail-image"
+            loading="eager"
+            fetchpriority="high"
+          />
 
           <a
             th:if="${photoUrl != null and next != null}"
@@ -60,7 +68,7 @@
         </section>
 
         <!--/* 右侧：策展信息面板 */-->
-        <aside class="photo-detail-panel">
+        <section class="photo-detail-panel">
           <section>
             <p class="text-base-content/35 mb-3 text-[11px] font-bold tracking-[0.26em] uppercase">Photo</p>
             <h1
@@ -155,7 +163,7 @@
 
               <div class="photo-detail-meta-item col-span-2" th:if="${exif.dateTimeOriginal != null}">
                 <span>Date</span>
-                <strong th:text="${exif.dateTimeOriginal}">2026-05-12</strong>
+                <strong><time th:datetime="${exif.dateTimeOriginal}" th:text="${exif.dateTimeOriginal}">2026-05-12</time></strong>
               </div>
 
               <div
@@ -187,8 +195,8 @@
               </a>
             </div>
           </section>
-        </aside>
-      </div>
+        </section>
+      </article>
 
       <!--/* 评论卡片 */-->
       <section
@@ -219,7 +227,7 @@
 
   <div th:if="${photo == null}" class="mx-auto max-w-4xl px-4 py-20 text-center">
     <span aria-hidden="true" class="icon-[heroicons--photo] text-base-content/30 mx-auto mb-4 h-16 w-16"></span>
-    <p class="text-base-content/50 text-lg">照片不存在</p>
+    <h1 class="text-base-content/70 text-xl font-semibold">照片不存在或已删除</h1>
     <a th:href="@{/photos}" class="btn btn-neutral btn-sm mt-4">返回图库</a>
   </div>
 </th:block>

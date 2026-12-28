@@ -123,10 +123,11 @@
                       aria-hidden="true"
                       class="icon-[heroicons--clock] h-3 w-3 text-white/80 transition-colors duration-200 md:h-3.5 md:w-3.5"
                     ></span>
-                    <span
+                    <time
                       class="text-xs leading-none text-white/80 transition-colors duration-200"
+                      th:datetime="${moment.spec.releaseTime != null ? moment.spec.releaseTime.toString() : null}"
                       th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}"
-                    ></span>
+                    ></time>
                   </div>
                   <div class="flex items-center space-x-1.5">
                     <!--/* 链接按钮 */-->

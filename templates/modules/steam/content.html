@@ -10,6 +10,10 @@
 
   <div class="max-w-6xl mx-auto px-4 py-8">
 
+    <header class="mb-6">
+      <h1 class="text-base-content text-2xl font-bold tracking-tight md:text-3xl" th:text="${!#strings.isEmpty(title) ? title : 'Steam 游戏库'}">Steam 游戏库</h1>
+    </header>
+
     <!--/* 错误提示 */-->
     <div x-show="error" x-cloak class="alert alert-warning mb-6 rounded-2xl steam-animate-in"
       data-steam-section-error="profile" role="alert" aria-live="polite">
@@ -48,7 +52,7 @@
           </div>
           <div class="steam-profile-info">
             <div class="flex items-center gap-2">
-              <h1 class="steam-profile-name" x-text="profile?.summary?.personaName || profile?.summary?.personaname || 'Steam User'">Steam User</h1>
+              <h2 class="steam-profile-name" x-text="profile?.summary?.personaName || profile?.summary?.personaname || 'Steam User'">Steam User</h2>
               <!--/* Level Badge */-->
               <span class="badge badge-outline gap-1 font-mono"
                 :class="(badges?.playerLevel || profile?.steamLevel || 0) >= 100 ? 'badge-warning' : 'badge-neutral'"

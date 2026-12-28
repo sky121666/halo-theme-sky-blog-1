@@ -32,15 +32,16 @@
   2. 否则 → 使用默认配置主题
 */-->
   <script th:fragment="theme-bootstrap" data-sky-appearance
+    th:with="skyDevMode=${theme.config?.['general']?.['debug_settings']?.['enable_developer_mode'] == true or theme.config?.['general']?.['debug_settings']?.['enable_global_debug'] == true or theme.config?.['general']?.['debug_settings']?.['enable_weather_debug'] == true}"
+    th:inline="text"
     th:attr="data-show-theme-toggle=${theme.config.components.nav.theme_settings.show_theme_toggle},
              data-default-theme=${theme.config.visual.theme_settings.default_theme},
              data-light-theme=${theme.config.visual.theme_settings.light_theme},
              data-dark-theme=${theme.config.visual.theme_settings.dark_theme},
              data-body-font=${theme.config.visual.font_settings.body_font},
-             data-developer-mode=${theme.config.general.debug_settings.enable_developer_mode ?: theme.config.general.debug_settings.enable_global_debug ?: theme.config.general.debug_settings.enable_weather_debug ?: false},
+             data-developer-mode=${skyDevMode},
              data-weather-debug=${theme.config.general.debug_settings.enable_weather_debug ?: false}">
     (function () {
-      // 偏好存储不可用时仍建立生命周期，并保持当前文档内的主题选择。
       let memoryTheme = null;
       let appearance;
       window.SkyThemePreference = {
@@ -56,37 +57,28 @@
           memoryTheme = mode;
           try {
             localStorage.setItem("theme-mode", mode);
-          } catch {
-            // 拒绝存储或容量不足只影响跨刷新记忆，不影响本页切换。
-          }
+          } catch {}
         },
         sync: syncAppearance,
         activateFonts: activateAsyncFonts,
       };
-
-      // 非阻塞外链字体表激活（CSP 友好，无内联 onload 属性，并兼容 Swup 切页动态插入）
       function activateAsyncFonts() {
         document.querySelectorAll('link[data-sky-font][media="print"]').forEach(function (link) {
           if (link.sheet) link.media = "all";
         });
       }
-      document.addEventListener(
-        "load",
-        function (event) {
-          const target = event.target;
-          if (target && target.tagName === "LINK" && target.hasAttribute("data-sky-font") && target.media === "print") {
-            target.media = "all";
-          }
-        },
-        true,
-      );
+      document.addEventListener("load", function (event) {
+        const target = event.target;
+        if (target && target.tagName === "LINK" && target.hasAttribute("data-sky-font") && target.media === "print") {
+          target.media = "all";
+        }
+      }, true);
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", activateAsyncFonts, { once: true });
       } else {
         activateAsyncFonts();
       }
-
-      // 主题统一诊断出口。关闭开发者模式时全部为 no-op；开启时过滤敏感键、原始 DOM 和深层对象。
+      [# th:if="${skyDevMode}"]
       const sensitiveKeyPattern = /(authorization|cookie|password|secret|token|csrf|pat|session|city|location|address|email|phone|content|body|html|payload|file|query|search|hash|rawdata)/i;
       const sanitizeDebugString = function (value) {
         const withoutUrlDetails = String(value).replace(/https?:\/\/[^\s]+/gi, function (candidate) {
@@ -134,30 +126,19 @@
         console[method]("[SkyDebug:" + String(scope || "theme") + "]", ...safeArgs);
       };
       window.SkyDebug = {
-        enabled: function () {
-          return window.SYS_GLOBAL_DEBUG === true;
-        },
-        log: function (scope) {
-          writeDebug("log", scope, Array.prototype.slice.call(arguments, 1));
-        },
-        warn: function (scope) {
-          writeDebug("warn", scope, Array.prototype.slice.call(arguments, 1));
-        },
-        error: function (scope) {
-          writeDebug("error", scope, Array.prototype.slice.call(arguments, 1));
-        },
-        event: function (scope, name, detail) {
-          writeDebug("log", scope, [name, detail || {}]);
-        },
+        enabled: function () { return window.SYS_GLOBAL_DEBUG === true; },
+        log: function (scope) { writeDebug("log", scope, Array.prototype.slice.call(arguments, 1)); },
+        warn: function (scope) { writeDebug("warn", scope, Array.prototype.slice.call(arguments, 1)); },
+        error: function (scope) { writeDebug("error", scope, Array.prototype.slice.call(arguments, 1)); },
+        event: function (scope, name, detail) { writeDebug("log", scope, [name, detail || {}]); },
       };
-
-      // === 解析系统主题偏好 ===
+      [/][# th:unless="${skyDevMode}"]
+      window.SkyDebug = { enabled() { return false; }, log() {}, warn() {}, error() {}, event() {} };
+      [/]
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-
       function resolveMode() {
         return (appearance.showThemeToggle && window.SkyThemePreference.read()) || appearance.defaultTheme;
       }
-
       function applyColors(mode) {
         const dark = mode === "auto" ? prefersDark.matches : mode === "dark_theme";
         const html = document.documentElement;
@@ -166,7 +147,6 @@
         html.classList.toggle("color-scheme-dark", dark);
         html.classList.toggle("dark", dark);
       }
-
       function syncAppearance(config) {
         const current = {
           showThemeToggle: config.showThemeToggle !== "false",
@@ -186,18 +166,15 @@
         window.SYS_WEATHER_DEBUG = appearance.developerMode && appearance.weatherDebug;
         applyColors(resolveMode());
       }
-
       syncAppearance(document.currentScript?.dataset || {});
       function handleSystemThemeChange() {
         if (resolveMode() === "auto") applyColors("auto");
       }
-      // 监听系统主题变化（仅在 auto 模式下响应）
       if (typeof prefersDark.addEventListener === "function") {
         prefersDark.addEventListener("change", handleSystemThemeChange);
       } else if (typeof prefersDark.addListener === "function") {
         prefersDark.addListener(handleSystemThemeChange);
       }
-
     })();
   </script>
 </html>

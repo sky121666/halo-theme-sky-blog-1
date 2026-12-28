@@ -18,17 +18,28 @@
                  pageNumber=${photos?.page ?: 1},
                  totalPages=${photos?.totalPages ?: 0},
                  rawSize=${param.size != null and !#lists.isEmpty(param.size) ? #strings.trim(param.size[0]) : ''},
-                 validSize=${rawSize.matches('^[1-9][0-9]{0,2}$') ? rawSize : null},
+                 hasSizeParam=${!#strings.isEmpty(rawSize)},
+                 currentGroup=${!isDetail ? (!#strings.isEmpty(group) ? #strings.trim(group) : (param.group != null and !#lists.isEmpty(param.group) ? #strings.trim(param.group[0]) : '')) : ''},
+                 activeGroupObj=${!#strings.isEmpty(currentGroup) and groups != null ? groups.^[metadata?.name == #vars.currentGroup] : null},
+                 activeGroupName=${!#strings.isEmpty(activeGroupObj?.spec?.displayName) ? activeGroupObj.spec.displayName : currentGroup},
+                 isOutOfRange=${!isDetail and pageNumber > 1 and pageNumber > totalPages},
                  isValidPaged=${!isDetail and pageNumber > 1 and pageNumber <= totalPages},
-                 pageTitle=${isDetail ? (photo?.spec?.displayName ?: '照片详情') : (theme.config?.['plugins']?.['photos']?.['page_title'] ?: (title ?: '图库'))},
+                 isMissingDetail=${isDetail and photo == null},
+                 shouldNoindex=${isMissingDetail or isOutOfRange or (!isDetail and hasSizeParam)},
+                 baseTitle=${isDetail ? (!#strings.isEmpty(photo?.spec?.displayName) ? photo.spec.displayName : (isMissingDetail ? '照片不存在或已删除' : '照片详情')) : (theme.config?.['plugins']?.['photos']?.['page_title'] ?: (title ?: '图库'))},
+                 pageTitle=${!isDetail and !#strings.isEmpty(activeGroupName) ? activeGroupName + ' - ' + baseTitle : baseTitle},
                  documentTitle=${pageTitle + (isValidPaged ? ' - 第 ' + pageNumber + ' 页' : '') + ' - ' + site.title},
-                 pageCanonical=${isDetail ? photo?.permalink : (isValidPaged ? ('/photos?page=' + pageNumber + (validSize != null ? '&size=' + validSize : '')) : '/photos')},
-                 pageDescription=${isDetail ? photo?.spec?.description : theme.config?.['plugins']?.['photos']?.['page_description']},
-                 pageImage=${isDetail and photo?.spec?.url != null ? photo.spec.url : site.logo}"
+                 listBaseCanonical=${!#strings.isEmpty(currentGroup) ? '/photos?group=' + currentGroup : '/photos'},
+                 pageCanonical=${isDetail ? (photo?.permalink ?: '/photos') : (isValidPaged ? (listBaseCanonical + (!#strings.isEmpty(currentGroup) ? '&page=' : '?page=') + pageNumber) : listBaseCanonical)},
+                 detailDescription=${!#strings.isEmpty(photo?.spec?.description) ? photo.spec.description : (!#strings.isEmpty(photo?.spec?.displayName) ? photo.spec.displayName : (isMissingDetail ? '照片不存在或已删除' : '照片详情'))},
+                 listDescription=${!#strings.isEmpty(theme.config?.['plugins']?.['photos']?.['page_description']) ? theme.config.plugins.photos.page_description : pageTitle},
+                 pageDescription=${isDetail ? detailDescription : listDescription},
+                 pageImage=${isDetail ? (!#strings.isEmpty(photo?.spec?.cover) ? photo.spec.cover : (!#strings.isEmpty(photo?.spec?.url) ? photo.spec.url : site.logo)) : site.logo}"
       >
         <th:block
           th:replace="~{modules/seo-head :: meta(${documentTitle}, ${pageDescription}, ${pageCanonical}, ${pageImage}, ${isDetail ? 'article' : 'website'})}"
         />
+        <meta th:if="${shouldNoindex}" name="robots" content="noindex, follow" />
       </th:block>
       <link rel="stylesheet" th:href="@{/assets/css/photos.css?v={version}(version=${theme.spec.version})}" />
     </head>

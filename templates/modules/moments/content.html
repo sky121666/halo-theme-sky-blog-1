@@ -82,7 +82,7 @@
           <!--/* 瞬间列表 */-->
           <div th:if="${momentPage != null && !momentPage.items.isEmpty()}" class="space-y-4">
 
-            <th:block th:each="moment : ${momentPage.items}" th:with="content=${moment.spec.content}">
+            <th:block th:each="moment, momentStat : ${momentPage.items}" th:with="content=${moment.spec.content}">
 
               <article data-glow-owner="personal" class="sky-glow-card card bg-base-100 shadow-sm rounded-2xl overflow-hidden" x-data="{ showComment: false }">
                 <div class="p-4">
@@ -109,7 +109,8 @@
                       <span th:unless="${moment.owner?.name != null}"
                         class="font-semibold text-base-content/60 text-sm truncate">作者已注销</span>
                       <div class="flex items-center gap-1.5 mt-0.5 text-xs text-base-content/75">
-                        <span th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</span>
+                        <time th:datetime="${moment.spec.releaseTime != null ? moment.spec.releaseTime.toString() : null}"
+                          th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd HH:mm')}">11-27 14:00</time>
                         <span th:if="${moment.spec.visible != null and moment.spec.visible.name() == 'PRIVATE'}"
                           class="text-warning/80" title="私密瞬间">
                           <span class="icon-[heroicons--lock-closed] w-3 h-3"></span>
@@ -126,7 +127,7 @@
                   <div th:if="${not #strings.isEmpty(content.html)}"
                     class="text-sm text-base-content leading-relaxed mb-3 [&_a.tag]:hidden"
                     data-sky-lazy-content>
-                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, 0)}" />
+                    <th:block th:replace="~{modules/rich-content :: render(${content.html}, ${momentStat.first ? 1 : 0})}" />
                   </div>
 
                   <!--/* 媒体区域 */-->

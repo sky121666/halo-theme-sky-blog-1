@@ -17,6 +17,7 @@
     <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '商店')}" />
   </div>
 
+  <article>
   <div class="shop-product-detail sky-shop-detail">
     <header class="sky-shop-product-heading">
       <div class="sky-shop-product-heading__bar flex items-center gap-3">
@@ -45,7 +46,7 @@
             <div class="sky-shop-cf__track">
               <figure class="sky-shop-cf__slide" data-shop-gallery-slide th:each="image, stat : ${images}"
                 th:attr="data-shop-gallery-active=${stat.first ? 'true' : null}">
-                <img th:src="${image}" th:alt="|${product.title} · ${stat.count}|" th:loading="${stat.first or #lists.contains(inContent, image) ? 'eager' : 'lazy'}" decoding="async" />
+                <img th:src="${image}" th:alt="|${product.title} · ${stat.count}|" th:loading="${stat.first or #lists.contains(inContent, image) ? 'eager' : 'lazy'}" th:attr="fetchpriority=${stat.first ? 'high' : null}" decoding="async" />
               </figure>
               <figure class="sky-shop-cf__slide" th:if="${hasAlternateCover}" data-shop-gallery-slide data-shop-gallery-cover hidden>
                 <img th:attr="data-src=${product.coverImageUrl}" th:alt="${product.title}" decoding="async" />
@@ -132,11 +133,32 @@
         th:id="${product.id}"
         th:csrfToken="${_csrf.token}"
       ></shop-buy-box>
+      <!--/* SSR 价格与购买方式摘要：供无 JS 爬虫与 AI 读取，视觉 0 变动 */-->
+      <th:block
+        th:with="pMinPrice=${product?.minPrice},
+                 pMaxPrice=${product?.maxPrice},
+                 pOrigPrice=${product?.minOriginalPrice},
+                 pPriceRange=${pMinPrice != null and pMaxPrice != null and pMaxPrice > pMinPrice},
+                 pFree=${pMinPrice != null and pMinPrice == 0 and !pPriceRange}">
+        <div class="sr-only" th:if="${pType == 'INQUIRY' or pType == 'EXTERNAL' or pMinPrice != null}">
+          <p th:if="${pType == 'INQUIRY'}">购买方式：商家询价</p>
+          <p th:if="${pType == 'EXTERNAL'}">购买方式：外部购买</p>
+          <th:block th:if="${pType != 'INQUIRY' and pType != 'EXTERNAL' and pMinPrice != null}">
+            <p th:if="${pFree}">价格：免费（CNY ¥0.00）</p>
+            <p th:if="${!pFree and pPriceRange}"
+              th:text="|价格：CNY ¥${#numbers.formatDecimal(pMinPrice, 1, 2)} – ¥${#numbers.formatDecimal(pMaxPrice, 1, 2)}|"></p>
+            <p th:if="${!pFree and !pPriceRange}"
+              th:text="|价格：CNY ¥${#numbers.formatDecimal(pMinPrice, 1, 2)}|"></p>
+            <p th:if="${!pPriceRange and pOrigPrice != null and pOrigPrice > pMinPrice}"
+              th:text="|原价：CNY ¥${#numbers.formatDecimal(pOrigPrice, 1, 2)}|"></p>
+          </th:block>
+        </div>
+      </th:block>
       <section class="sky-shop-compact-detail sky-glow-card" data-glow-owner="integration"
         data-glow-interaction="hover" th:if="${compactContent}">
         <h2 class="shop-product-content__heading">商品说明</h2>
         <div class="shop-product-content__description sky-rich-content">
-          <th:block th:replace="~{modules/rich-content :: render(${product.content}, 0)}" />
+          <th:block th:replace="~{modules/rich-content :: render(${product.content}, 1)}" />
         </div>
       </section>
     </div>
@@ -182,7 +204,7 @@
     >
       <h2 class="shop-product-content__heading">商品详情</h2>
       <div class="shop-product-content__description sky-rich-content">
-        <th:block th:replace="~{modules/rich-content :: render(${product.content}, 0)}" />
+        <th:block th:replace="~{modules/rich-content :: render(${product.content}, 1)}" />
       </div>
     </section>
 
@@ -208,6 +230,7 @@
       </div>
     </section>
   </div>
+  </article>
 
   <th:block th:if="${theme.config?.['plugins']?.['shop']?.['display_settings']?.['enable_related_products']?.toString() != 'false'}">
     <th:block th:replace="~{shop/modules/recommendations :: related(${product})}" />

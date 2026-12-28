@@ -42,7 +42,7 @@
       <th:block th:unless="${authenticated}">
         <th:block th:replace="~{shop/modules/controls :: crumb(@{/shop/products}, '商店')}" />
       </th:block>
-      <span class="sky-shop-order__date" th:if="${order.createdAt != null}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+      <time class="sky-shop-order__date" th:if="${order.createdAt != null}" th:datetime="${order.createdAt}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></time>
     </div>
 
     <!--/* 订单头 */-->
@@ -90,28 +90,28 @@
           <span class="sky-shop-order__dot" aria-hidden="true"></span>
           <div>
             <strong>提交订单</strong>
-            <time th:if="${order.createdAt != null}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></time>
+            <time th:if="${order.createdAt != null}" th:datetime="${order.createdAt}" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></time>
           </div>
         </li>
         <li class="is-done" th:if="${order.paidAt != null}">
           <span class="sky-shop-order__dot" aria-hidden="true"></span>
           <div>
             <strong>支付完成</strong>
-            <time th:text="${#temporals.format(order.paidAt, 'yyyy-MM-dd HH:mm')}"></time>
+            <time th:datetime="${order.paidAt}" th:text="${#temporals.format(order.paidAt, 'yyyy-MM-dd HH:mm')}"></time>
           </div>
         </li>
         <li class="is-done" th:if="${order.fulfilledAt != null}">
           <span class="sky-shop-order__dot" aria-hidden="true"></span>
           <div>
             <strong>履约完成</strong>
-            <time th:text="${#temporals.format(order.fulfilledAt, 'yyyy-MM-dd HH:mm')}"></time>
+            <time th:datetime="${order.fulfilledAt}" th:text="${#temporals.format(order.fulfilledAt, 'yyyy-MM-dd HH:mm')}"></time>
           </div>
         </li>
         <li class="is-cancelled" th:if="${orderState == 'CANCELLED'}">
           <span class="sky-shop-order__dot" aria-hidden="true"></span>
           <div>
             <strong>订单已取消</strong>
-            <time th:if="${order.updatedAt != null}" th:text="${#temporals.format(order.updatedAt, 'yyyy-MM-dd HH:mm')}"></time>
+            <time th:if="${order.updatedAt != null}" th:datetime="${order.updatedAt}" th:text="${#temporals.format(order.updatedAt, 'yyyy-MM-dd HH:mm')}"></time>
           </div>
         </li>
       </ol>

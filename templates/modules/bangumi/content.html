@@ -102,7 +102,7 @@
           class="bangumi-grid"
         >
           <th:block
-            th:each="bangumi : ${bangumis.items}"
+            th:each="bangumi, stat : ${bangumis.items}"
             th:with="cover=${bangumi.spec.cover ?: ''},
                      rawBangumiUrl=${bangumi.spec.url != null ? #strings.trim(bangumi.spec.url) : ''},
                      safeBangumiUrl=${rawBangumiUrl.matches('(?i)https?://[^/\s?#\\]+[^\s\\]*') ? rawBangumiUrl : null},
@@ -116,8 +116,9 @@
                 <img
                   th:if="${!cover.isEmpty()}"
                   th:src="${#strings.contains(cover, '@') ? #strings.substringBefore(cover, '@') : cover}"
-                  alt=""
-                  loading="lazy"
+                  th:alt="${bangumi.spec.title}"
+                  th:loading="${stat.first ? 'eager' : 'lazy'}"
+                  th:attr="fetchpriority=${stat.first ? 'high' : null}"
                   decoding="async"
                   data-sky-img-fallback="next"
                   referrerpolicy="no-referrer"
@@ -141,7 +142,7 @@
               </div>
               <div class="bangumi-info">
                 <th:block th:replace="~{modules/widgets/bangumi-card :: details(${bangumi})}" />
-                <h3 class="bangumi-name" th:text="${bangumi.spec.title}">番剧名称</h3>
+                <h2 class="bangumi-name" th:text="${bangumi.spec.title}">番剧名称</h2>
                 <p th:if="${!#strings.isEmpty(myRemark)}" class="bangumi-remark" th:text="${myRemark}">短评</p>
               </div>
             </a>

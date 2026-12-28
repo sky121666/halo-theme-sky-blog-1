@@ -46,7 +46,7 @@
             <div th:id="${'year-' + archive.year}" class="relative" th:attr="data-year=${archive.year}">
               <!--/* 年份标记（粘性，显示当前月份） */-->
               <div class="sticky top-20 z-10 mb-6">
-                <div
+                <h2
                   class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-gradient-to-br from-primary via-primary to-primary/90 text-primary-content shadow-xl shadow-primary/30 backdrop-blur-sm">
                   <span class="icon-[heroicons--calendar] w-5 h-5"></span>
                   <span class="text-xl font-bold" th:text="${archive.year}"></span>
@@ -55,7 +55,7 @@
                     th:attr="data-year=${archive.year}, data-default-month=${archive.months[0].month}"
                     x-text="currentMonth[$el.dataset.year] ? currentMonth[$el.dataset.year] + '月' : $el.dataset.defaultMonth + '月'">
                   </span>
-                </div>
+                </h2>
               </div>
 
               <!--/* 月份列表 */-->
@@ -91,13 +91,13 @@
                         <a data-glow-trigger th:href="@{${post.status.permalink}}" class="absolute inset-0 z-10" th:aria-label="|阅读文章：${post.spec.title}|"></a>
 
                         <!--/* 日期标记 */-->
-                        <div
+                        <time th:datetime="${post.spec.publishTime != null ? post.spec.publishTime.toString() : null}"
                           class="archive-day-badge shrink-0 w-14 h-14 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex flex-col items-center justify-center text-center group-hover:border-primary/40 group-hover:shadow-md group-hover:shadow-primary/20 transition-all">
                           <span class="text-xl font-bold text-primary leading-none"
                             th:text="${#dates.format(post.spec.publishTime, 'dd')}"></span>
                           <span class="text-[10px] text-primary/60 uppercase font-medium mt-0.5"
                             th:text="${#dates.format(post.spec.publishTime, 'EEE')}"></span>
-                        </div>
+                        </time>
 
                         <!--/* 文章信息 */-->
                         <div class="flex-1 min-w-0">
