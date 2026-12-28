@@ -1,88 +1,53 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
-  <!--/* ========================================== */-->
-  <!--/*        Steam 游戏库页面布局                 */-->
-  <!--/* 路由：/steam                               */-->
-  <!--/* 插件：plugin-steam                         */-->
-  <!--/* ========================================== */-->
-
-  <head
-    th:with="pageTitle=${title ?: 'Steam 游戏库'},
-             documentTitle=${pageTitle + ' - ' + site.title}"
-  >
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${null}, '/steam', ${site.logo}, 'website')}"
-    />
-
-    <!--/* Favicon */-->
-    <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
-
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/steam.css?v={version}(version=${theme.spec.version})}" />
-
-  </head>
-
-  <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
-  >
-    <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{::wallpaperContent})}">
-    <th:block th:fragment="wallpaperContent">
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容区域 */-->
-      <main id="swup" data-page="steam" class="mt-6 flex-1 md:mt-8">
-        <th:block th:replace="${content}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <!--/* Alpine 入场动效会建立定位包含块，状态直接挂在固定背景上。 */-->
-      <div
-        th:if="${!enabled}" x-data="{ gameBg: null, backgroundFallback: false }"
-        data-steam-background @sky-steam-game="backgroundFallback = false; gameBg = $event.detail"
-        x-show="gameBg" x-cloak class="steam-game-bg pointer-events-none fixed inset-0 z-0"
+<!--/* Steam 游戏库页面布局（路由：/steam，插件：plugin-steam） */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)">
+  <th:block th:replace="~{layout :: scopedPageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    bgHost = 'page',
+    bgBannerSource = 'default',
+    bgCandidate = '',
+    bgDefaultBanner = '',
+    headPre = null,
+    skyDockHost = null,
+    skyDockActions = null,
+    skyDock = null,
+    skyBeforeLayer = ~{::bgLayer},
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block
+        th:with="pageTitle=${title ?: 'Steam 游戏库'},
+                 documentTitle=${pageTitle + ' - ' + site.title}"
       >
-        <img
-          x-bind:src="gameBg ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/library_hero.jpg' : null"
-          alt=""
-          aria-hidden="true"
-          class="h-full w-full object-cover opacity-20"
-          @error="if (gameBg &amp;&amp; !backgroundFallback) { backgroundFallback = true; $el.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/header.jpg'; } else { gameBg = null; }"
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${null}, '/steam', ${site.logo}, 'website')}"
         />
-        <div class="via-base-100/80 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
-      </div>
-      <th:block th:replace="~{modules/global-background :: layer}" />
-
-      <!--/* 悬浮 Dock 控制栏 */-->
-      <th:block th:replace="~{modules/floating-dock :: dock}" />
+      </th:block>
+      <link rel="icon" type="image/x-icon" th:href="${site.favicon}" />
+      <link rel="stylesheet" th:href="@{/assets/css/steam.css?v={version}(version=${theme.spec.version})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="steam" class="mt-6 flex-1 md:mt-8">
+      <th:block th:replace="${content}" />
+    </main>
+    <!--/* Alpine 入场动效会建立定位包含块，状态直接挂在固定背景上。 */-->
+    <div
+      th:fragment="bgLayer"
+      th:if="${!enabled}" x-data="{ gameBg: null, backgroundFallback: false }"
+      data-steam-background @sky-steam-game="backgroundFallback = false; gameBg = $event.detail"
+      x-show="gameBg" x-cloak class="steam-game-bg pointer-events-none fixed inset-0 z-0"
+    >
+      <img
+        x-bind:src="gameBg ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/library_hero.jpg' : null"
+        alt=""
+        aria-hidden="true"
+        class="h-full w-full object-cover opacity-20"
+        @error="if (gameBg &amp;&amp; !backgroundFallback) { backgroundFallback = true; $el.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + gameBg + '/header.jpg'; } else { gameBg = null; }"
+      />
+      <div class="via-base-100/80 to-base-100 absolute inset-0 bg-gradient-to-b from-transparent"></div>
     </div>
-
-    <!--/* JavaScript */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-    </th:block>
-    </th:block>
-  </body>
-</html>
+  </th:block>
+</th:block>

@@ -1,6 +1,6 @@
 <!doctype html>
 <th:block xmlns:th="https://www.thymeleaf.org"
-  th:fragment="pageShell (head, main, bodyClass, wrapperClass, defaultBgClass, skyDockHost, skyDockActions, skyDock, skyExtras)">
+  th:fragment="scopedPageShell (head, main, bodyClass, wrapperClass, defaultBgClass, bgHost, bgBannerSource, bgCandidate, bgDefaultBanner, headPre, skyDockHost, skyDockActions, skyDock, skyBeforeLayer, skyExtras)">
 <html th:lang="${#locale.toLanguageTag}"
   th:attr="data-site-url=${site.url != null ? site.url.toString() : null}">
   <!--/* Public layout: callers provide only head/main/content (or shell parameters), never post/singlePage. */-->
@@ -9,6 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title th:if="${head == null}" th:text="${site.title}"></title>
     <th:block th:replace="~{modules/theme-script :: head}" />
+    <th:block th:if="${headPre != null}">
+      <th:block th:replace="${headPre}" />
+    </th:block>
     <th:block th:replace="~{modules/font-loader :: fonts}" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
     <th:block th:if="${head != null}">
@@ -22,28 +25,38 @@
              sharedPrimaryMenuName=${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
              sharedPrimaryMenu=${menuFinder.getByName(sharedPrimaryMenuName)}"
     th:class="${(bodyClass ?: 'text-base-content flex min-h-screen flex-col relative') + ' ' + bgClass}">
-    <div th:class="${wrapperClass ?: 'relative z-10 flex min-h-screen flex-1 flex-col'}">
-      <th:block th:replace="~{modules/nav :: navbar}" />
-      <th:block th:replace="${main}" />
-      <!--/* The shared footer owns the single halo:footer injection. */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: scope('page', 'default', '', '', ~{modules/global-background :: layer})}" />
-      <th:block th:if="${skyDock != null}">
-        <th:block th:replace="${skyDock}" />
+    <th:block th:replace="~{modules/global-background :: scope(${bgHost ?: 'page'}, ${bgBannerSource ?: 'default'}, ${bgCandidate ?: ''}, ${bgDefaultBanner ?: ''}, ~{::wallpaperContent})}">
+      <th:block th:fragment="wallpaperContent">
+        <div th:class="${wrapperClass ?: 'relative z-10 flex min-h-screen flex-1 flex-col'}">
+          <th:block th:replace="~{modules/nav :: navbar}" />
+          <th:block th:replace="${main}" />
+          <!--/* The shared footer owns the single halo:footer injection. */-->
+          <th:block th:replace="~{modules/footer :: footer}" />
+        </div>
+        <div id="swup-page-extras">
+          <th:block th:if="${skyBeforeLayer != null}">
+            <th:block th:replace="${skyBeforeLayer}" />
+          </th:block>
+          <th:block th:replace="~{modules/global-background :: layer}" />
+          <th:block th:if="${skyDock != null}">
+            <th:block th:replace="${skyDock}" />
+          </th:block>
+          <th:block th:unless="${skyDock != null}">
+            <th:block th:replace="~{modules/floating-dock :: dockFor(${skyDockHost}, ${skyDockActions})}" />
+          </th:block>
+          <th:block th:if="${skyExtras != null}">
+            <th:block th:replace="${skyExtras}" />
+          </th:block>
+        </div>
+        <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
       </th:block>
-      <th:block th:unless="${skyDock != null}">
-        <th:block th:replace="~{modules/floating-dock :: dockFor(${skyDockHost}, ${skyDockActions})}" />
-      </th:block>
-      <th:block th:if="${skyExtras != null}">
-        <th:block th:replace="${skyExtras}" />
-      </th:block>
-    </div>
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
+    </th:block>
   </body>
 </html>
 </th:block>
+<th:block xmlns:th="https://www.thymeleaf.org"
+  th:fragment="pageShell (head, main, bodyClass, wrapperClass, defaultBgClass, skyDockHost, skyDockActions, skyDock, skyExtras)"
+  th:replace="~{:: scopedPageShell(head = ${head}, main = ${main}, bodyClass = ${bodyClass}, wrapperClass = ${wrapperClass}, defaultBgClass = ${defaultBgClass}, bgHost = 'page', bgBannerSource = 'default', bgCandidate = '', bgDefaultBanner = '', headPre = null, skyDockHost = ${skyDockHost}, skyDockActions = ${skyDockActions}, skyDock = ${skyDock}, skyBeforeLayer = null, skyExtras = ${skyExtras})}" />
 <th:block xmlns:th="https://www.thymeleaf.org"
   th:fragment="shell (head, content, skyPageId, skyDockHost, skyDockActions, skyExtras)"
   th:replace="~{:: pageShell(head = ${head}, main = ~{:: shellMain}, bodyClass = null, wrapperClass = null, defaultBgClass = null, skyDockHost = ${skyDockHost}, skyDockActions = ${skyDockActions}, skyDock = null, skyExtras = ${skyExtras})}">

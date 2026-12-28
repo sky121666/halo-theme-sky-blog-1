@@ -1,7 +1,6 @@
 import globals from "globals";
 import pluginJs from "@eslint/js";
 import tseslint from "typescript-eslint";
-import prettierConfig from "eslint-config-prettier";
 
 const typescriptFiles = ["src/**/*.ts", "vite.config.ts", "ui-plugin/vite.config.ts", "scripts/**/*.{ts,mts,cts}"];
 
@@ -44,5 +43,9 @@ export default [
       "no-useless-escape": ["error", { allowRegexCharacters: ["/"] }],
     },
   },
-  prettierConfig,
+  {
+    rules: {
+      "no-unexpected-multiline": "off",
+    },
+  },
 ];

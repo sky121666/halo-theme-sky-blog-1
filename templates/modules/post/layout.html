@@ -1,73 +1,44 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)">
-  <!--/* 页面头部 */-->
-
-  <head th:with="documentTitle=${post.spec.title + ' - ' + site.title}">
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 - 在渲染前立即应用主题 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${post.status.excerpt}, ${post.status.permalink}, ${!#strings.isEmpty(post.spec.cover) ? post.spec.cover : site.logo}, 'article')}"
-    />
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/post.css?v={version}(version=${theme.spec.version})}" />
-
-
-  </head>
-
-  <body
-    th:with="postBanner=${theme.config?.['pages']?.['article']?.['header_background']},
-             postCover=${postBanner?.['background_type'] == 'cover' ? post.spec.cover : postBanner?.['custom_image']},
-             postFallback=${postBanner?.['enable_fallback'] != false ? postBanner?.['fallback_image'] : ''},
-             bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
-  >
-    <th:block th:replace="~{modules/global-background :: scope('article', 'custom', ${postCover}, ${postFallback}, ~{::wallpaperContent})}">
-    <th:block th:fragment="wallpaperContent">
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容区域 */-->
-      <main id="swup" data-page="post" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="-mt-16 flex-1">
-        <th:block th:replace="~{modules/component-settings :: sidebar('article', ~{modules/post/content})}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: layer}" />
-      <!--/* 悬浮 Dock 控制栏（文章页版本） */-->
-      <th:block th:replace="~{modules/post/floating-dock :: dock}" />
-
+<!--/* 文章详情页面布局 */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)"
+  th:with="postBanner=${theme.config?.['pages']?.['article']?.['header_background']},
+           postCover=${postBanner?.['background_type'] == 'cover' ? post.spec.cover : postBanner?.['custom_image']},
+           postFallback=${postBanner?.['enable_fallback'] != false ? postBanner?.['fallback_image'] : ''}">
+  <th:block th:replace="~{layout :: scopedPageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    bgHost = 'article',
+    bgBannerSource = 'custom',
+    bgCandidate = ${postCover},
+    bgDefaultBanner = ${postFallback},
+    headPre = null,
+    skyDockHost = null,
+    skyDockActions = null,
+    skyDock = ~{modules/post/floating-dock :: dock},
+    skyBeforeLayer = null,
+    skyExtras = ~{::extras}
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block th:with="documentTitle=${post.spec.title + ' - ' + site.title}">
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${post.status.excerpt}, ${post.status.permalink}, ${!#strings.isEmpty(post.spec.cover) ? post.spec.cover : site.logo}, 'article')}"
+        />
+      </th:block>
+      <link rel="stylesheet" th:href="@{/assets/css/rich-content.css?v={version}(version=${theme.spec.version})}" />
+      <link rel="stylesheet" th:href="@{/assets/css/article-content.css?v={version}(version=${theme.spec.version})}" />
+      <link rel="stylesheet" th:href="@{/assets/css/post.css?v={version}(version=${theme.spec.version})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="post" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" class="-mt-16 flex-1">
+      <th:block th:replace="~{modules/component-settings :: sidebar('article', ~{modules/post/content})}" />
+    </main>
+    <th:block th:fragment="extras">
       <!--/* 分享模态框 */-->
       <th:block th:replace="~{modules/post/floating-dock :: shareModal}" />
-
       <!--/* 目录抽屉 */-->
       <th:block th:replace="~{modules/post/floating-dock :: tocDrawer}" />
-    </div>
-
-    <!--/* JavaScript 文件 - 使用 ES Module */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
     </th:block>
-    </th:block>
-  </body>
-</html>
+  </th:block>
+</th:block>

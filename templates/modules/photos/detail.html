@@ -218,7 +218,7 @@
   </th:block>
 
   <div th:if="${photo == null}" class="mx-auto max-w-4xl px-4 py-20 text-center">
-    <span class="icon-[mdi--image-off-outline] text-base-content/30 mx-auto mb-4 h-16 w-16"></span>
+    <span aria-hidden="true" class="icon-[heroicons--photo] text-base-content/30 mx-auto mb-4 h-16 w-16"></span>
     <p class="text-base-content/50 text-lg">照片不存在</p>
     <a th:href="@{/photos}" class="btn btn-neutral btn-sm mt-4">返回图库</a>
   </div>

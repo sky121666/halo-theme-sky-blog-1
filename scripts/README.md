@@ -23,7 +23,7 @@
 | `check-plugin-versions.mjs`        | 对比站点已装插件版本与 `plugin-contracts.mjs`                     | `pnpm verify:plugin-versions`                       |
 | `migrate-theme-settings.mjs`       | 将 2.x 或旧版 ConfigMap 迁移为 3.x 结构                           | `node scripts/migrate-theme-settings.mjs <in.json>` |
 | `generate-theme-previews.js`       | 从本地 `daisyui` 生成 35 套主题 SVG 预览（40×20）                 | `node scripts/generate-theme-previews.js`           |
-| `prune-theme-package.mjs`          | 打包后剔除发布 ZIP 中误打入的开发期 YAML（`.cnb.yml`、`pnpm-*`）  | 由 `pnpm build` 自动调用                            |
+| `package-theme.mjs`                | 按发布白名单与系统 `zip` 生成主题发布包（排除开发文件与 `.DS_Store`） | 由 `pnpm build` 自动调用                            |
 | `resume-halo-appstore-release.mjs` | CD 阶段恢复或确认 Halo 应用市场发布与 README 同步                 | 由 `.github/workflows/cd.yaml` 调用                 |
 
 内部共用模块：`plugin-contracts.mjs`、`plugin-preview.mjs`、`theme-code-identity.mjs`、`version-utils.mjs`、`lib/`。

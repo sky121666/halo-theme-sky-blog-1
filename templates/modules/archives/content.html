@@ -177,7 +177,7 @@
           th:if="${haloCommentEnabled and theme.config.pages.archive.basic_info.enable_comment == true and singlePage != null and singlePage.spec.allowComment != false}"
         >
           <h2 class="text-xl font-bold text-base-content mb-6 flex items-center gap-2">
-            <span class="icon-[mdi--comment-text-outline] w-5 h-5 text-primary"></span>
+            <span aria-hidden="true" class="icon-[heroicons--chat-bubble-left-ellipsis] w-5 h-5 text-primary"></span>
             评论留言
           </h2>
           <div data-glow-owner="discovery" class="sky-glow-card bg-base-100/80 backdrop-blur-xl border border-base-content/[0.06] rounded-2xl">

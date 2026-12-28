@@ -8,66 +8,27 @@ import { combineSignals } from "../../common/js/http.js";
 import { mountApplyAvatar, mountApplyFields } from "./application-fields.js";
 import { createLinksApplyController } from "./apply-view.js";
 import { gatherRouteContext, readFeedSources, readLinkCatalog, readPrefetchedFeed } from "./catalog.js";
-import {
-  CURRENT_USER_API,
-  LINK_AI_STATUS_API,
-  LINK_CORE_API,
-  LINK_DETAIL_API,
-  LINK_FEED_API,
-  LINK_FEED_CONSOLE_API,
-  LINK_FEED_DISCOVERY_API,
-  MANAGED_QUERY_KEYS,
-  PAGE_SIZE,
-  USER_PERMISSIONS_API,
-} from "./constants.js";
+import { CURRENT_USER_API, LINK_AI_STATUS_API, USER_PERMISSIONS_API } from "./constants.js";
 import { createLinksDialogs } from "./dialogs.js";
 import { bindLinksEvents } from "./events.js";
 import { createLinksFeedController } from "./feed-view.js";
 import { isSameLinksResource } from "./history.js";
 import {
   applyLinksStateToUrl,
-  buildCsrfHeaders,
-  buildLinkFeedApiUrl,
-  buildPluginLinkPayload,
   createTaskSignal,
   feedKey,
   historyPath,
   httpError,
   normalizeHttpUrl,
   normalizeLinkCapabilities,
-  normalizeLinkFeedPage,
   normalizeLinksState,
-  normalizeLinksUrl,
   parseLinksState,
   resolveTaskError,
   responseMessage,
   safeJsonResponse,
-  sanitizePlainText,
   stringValue,
 } from "./format.js";
 import { mountLinksDialogMotion, mountLinksViewIndicator } from "./visual-motion.js";
-
-export {
-  CURRENT_USER_API,
-  LINK_CORE_API,
-  LINK_DETAIL_API,
-  LINK_FEED_API,
-  LINK_FEED_CONSOLE_API,
-  LINK_FEED_DISCOVERY_API,
-  MANAGED_QUERY_KEYS,
-  PAGE_SIZE,
-  USER_PERMISSIONS_API,
-  applyLinksStateToUrl,
-  buildCsrfHeaders,
-  buildLinkFeedApiUrl,
-  buildPluginLinkPayload,
-  normalizeHttpUrl,
-  normalizeLinkCapabilities,
-  normalizeLinkFeedPage,
-  normalizeLinksState,
-  normalizeLinksUrl,
-  sanitizePlainText,
-};
 
 export function mountLinksApp({ content, extras, signal: pageSignal }, { mountDirectory, directoryCapabilities }) {
   const root = content.querySelector("[data-links-page]");

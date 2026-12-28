@@ -1,11 +1,11 @@
 import { normalizeDoubanItem } from "../../apps/douban/model.js";
 
 export const MEDIA = {
-  movie: { label: "影视", icon: "icon-[lucide--film]", statuses: ["已看", "在看", "想看"] },
-  book: { label: "图书", icon: "icon-[lucide--book-open]", statuses: ["已读", "在读", "想读"] },
-  music: { label: "音乐", icon: "icon-[lucide--music]", statuses: ["已听", "在听", "想听"] },
-  game: { label: "游戏", icon: "icon-[lucide--gamepad-2]", statuses: ["已玩", "在玩", "想玩"] },
-  drama: { label: "舞台剧", icon: "icon-[tabler--masks-theater]", statuses: ["已看", "在看", "想看"] },
+  movie: { label: "影视", icon: "icon-[heroicons--film]", statuses: ["已看", "在看", "想看"] },
+  book: { label: "图书", icon: "icon-[heroicons--book-open]", statuses: ["已读", "在读", "想读"] },
+  music: { label: "音乐", icon: "icon-[heroicons--musical-note]", statuses: ["已听", "在听", "想听"] },
+  game: { label: "游戏", icon: "icon-[heroicons--puzzle-piece]", statuses: ["已玩", "在玩", "想玩"] },
+  drama: { label: "舞台剧", icon: "icon-[heroicons--ticket]", statuses: ["已看", "在看", "想看"] },
 };
 
 export function createEl(tag, className, text) {

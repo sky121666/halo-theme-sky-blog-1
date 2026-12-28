@@ -11,13 +11,14 @@
     th:classappend="${fullWidth} ? ' col-span-full' : ''"
   >
     <span
-      class="icon-[material-symbols--article-outline] h-8 w-8 shrink-0 rounded-lg bg-primary/10 p-1.5 text-primary transition-transform group-hover:scale-105"
+      aria-hidden="true"
+      class="icon-[heroicons--document-text] h-8 w-8 shrink-0 rounded-lg bg-primary/10 p-1.5 text-primary transition-transform group-hover:scale-105"
     ></span>
     <span class="min-w-0 flex-1">
       <span class="block text-sm font-semibold leading-5">关联内容</span>
       <span class="block truncate text-xs text-base-content/50" th:text="${origin}">POST</span>
     </span>
-    <span class="icon-[material-symbols--arrow-forward-ios-rounded] h-4 w-4 shrink-0 text-base-content/35"></span>
+    <span aria-hidden="true" class="icon-[heroicons--chevron-right] h-4 w-4 shrink-0 text-base-content/35"></span>
   </a>
   <div
     th:unless="${hasUrl}"
@@ -25,7 +26,7 @@
     th:classappend="${fullWidth} ? ' col-span-full' : ''"
     aria-disabled="true"
   >
-    <span class="icon-[material-symbols--article-outline] h-8 w-8 shrink-0 rounded-lg bg-base-100 p-1.5"></span>
+    <span aria-hidden="true" class="icon-[heroicons--document-text] h-8 w-8 shrink-0 rounded-lg bg-base-100 p-1.5"></span>
     <span class="min-w-0 flex-1">
       <span class="block text-sm font-semibold leading-5">关联内容</span>
       <span class="block truncate text-xs" th:text="${origin}">POST</span>

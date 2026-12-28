@@ -37,7 +37,7 @@
             rel="noopener noreferrer"
             class="bg-primary/20 border-primary/30 hover:text-primary hover:bg-primary/30 inline-flex items-center space-x-2 rounded-lg border px-4 py-2 text-white transition-all duration-300"
           >
-            <span class="icon-[material-symbols--download] h-4 w-4"></span>
+            <span aria-hidden="true" class="icon-[heroicons--arrow-down-tray] h-4 w-4"></span>
             <span>下载瞬间插件</span>
           </a>
         </div>
@@ -51,7 +51,8 @@
             <div class="flex items-center space-x-2 md:space-x-3">
               <!--/* 对齐优化：标题图标与文字行高匹配，消除视觉偏差 */-->
               <span
-                class="icon-[material-symbols--chat-rounded] text-primary h-5 w-5 transition-all duration-300 md:h-6 md:w-6"
+                aria-hidden="true"
+                class="icon-[heroicons--chat-bubble-oval-left-ellipsis] text-primary h-5 w-5 transition-all duration-300 md:h-6 md:w-6"
               ></span>
               <h2
                 class="moment-title text-base leading-5 font-medium text-white transition-all duration-200 md:text-lg md:leading-6"
@@ -95,7 +96,7 @@
                   <div th:if="${#strings.isEmpty(content?.html) and not #strings.isEmpty(content?.raw)}" th:text="${content.raw}"></div>
                   <!--/* 只有媒体时显示媒体提示 */-->
                   <span th:unless="${hasText}" class="flex items-center gap-2 text-white/70">
-                    <span class="icon-[material-symbols--image] h-5 w-5"></span>
+                    <span aria-hidden="true" class="icon-[heroicons--photo] h-5 w-5"></span>
                     <span th:text="${#lists.size(content.medium) + ' 个媒体内容'}"></span>
                   </span>
                 </div>
@@ -119,7 +120,8 @@
                   <div class="flex items-center space-x-1.5 md:space-x-2">
                     <!--/* 对齐优化：时间图标与文本使用紧凑行高与居中 */-->
                     <span
-                      class="icon-[material-symbols--schedule] h-3 w-3 text-white/80 transition-colors duration-200 md:h-3.5 md:w-3.5"
+                      aria-hidden="true"
+                      class="icon-[heroicons--clock] h-3 w-3 text-white/80 transition-colors duration-200 md:h-3.5 md:w-3.5"
                     ></span>
                     <span
                       class="text-xs leading-none text-white/80 transition-colors duration-200"
@@ -135,7 +137,8 @@
                       aria-label="查看瞬间详情"
                     >
                       <span
-                        class="icon-[material-symbols--link] group-hover:text-primary h-3 w-3 text-white/80 transition-all duration-200 md:h-3.5 md:w-3.5"
+                        aria-hidden="true"
+                        class="icon-[heroicons--link] group-hover:text-primary h-3 w-3 text-white/80 transition-all duration-200 md:h-3.5 md:w-3.5"
                       ></span>
                     </a>
                   </div>

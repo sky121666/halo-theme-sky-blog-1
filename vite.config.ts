@@ -1,7 +1,5 @@
 import { defineConfig } from "vite";
-import { transformSync } from "esbuild";
-import { glob } from "glob";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
+import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
 import { join } from "path";
 
 const bundledStaticAssets = new Set([
@@ -15,6 +13,36 @@ const assetVersionPlaceholder = "__THEME_ASSET_VERSION__";
 
 function normalizePath(filePath: string): string {
   return filePath.replace(/\\/g, "/");
+}
+
+function minifyCss(css: string): string {
+  // 保留字符串字面量与 /*! ... */ 许可证头，剥离开发注释，同时完全保持声明顺序（满足 -webkit-backdrop-filter 在 backdrop-filter 前）。
+  const strings: string[] = [];
+  const noComments = css.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*![\s\S]*?\*\/|\/\*[\s\S]*?\*\//g, (match) => {
+    if (match.startsWith("/*") && !match.startsWith("/*!")) return "";
+    const token = `\0S${strings.length}\0`;
+    strings.push(match);
+    return token;
+  });
+  const compacted = noComments
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,>~])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+  return compacted.replace(/\0S(\d+)\0/g, (_, idx) => strings[Number(idx)]);
+}
+
+function minifyInlineJs(js: string): string {
+  // 保留字符串与模板字面量，剥离 /* ... */ 与 // 注释并压缩空行，避免破坏 ASI。
+  const stripped = js.replace(
+    /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n\r]*/g,
+    (match) => (match.startsWith("/*") || match.startsWith("//") ? "" : match),
+  );
+  return stripped
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**
@@ -65,11 +93,7 @@ function copyStaticAssets() {
               if (tag.toLowerCase() === "script" && /\bsrc\s*=/i.test(attrs)) return tok;
               const trimmed = body.trim();
               if (!trimmed) return `<${tag}${attrs}></${tag}>`;
-              const min = transformSync(trimmed, {
-                loader: tag.toLowerCase() === "style" ? "css" : "js",
-                minify: true,
-                legalComments: "none",
-              }).code.trim();
+              const min = (tag.toLowerCase() === "style" ? minifyCss(trimmed) : minifyInlineJs(trimmed)).trim();
               return `<${tag}${attrs}>${min}</${tag}>`;
             },
           );
@@ -79,9 +103,7 @@ function copyStaticAssets() {
 
         if (relativePath.endsWith(".css") && !relativePath.endsWith(".min.css")) {
           const css = readFileSync(srcPath, "utf-8");
-          // esbuild minifies comments/whitespace while preserving `-webkit-backdrop-filter` before `backdrop-filter`.
-          const minified = transformSync(css, { loader: "css", minify: true, legalComments: "none" }).code;
-          writeFileSync(destPath, minified, "utf-8");
+          writeFileSync(destPath, minifyCss(css), "utf-8");
           return;
         }
 
@@ -104,7 +126,7 @@ function generateEntries() {
   entries["main"] = "src/common/main.ts";
 
   // 扫描页面JS文件
-  const jsFiles = glob.sync("src/pages/**/*.{js,ts}");
+  const jsFiles = globSync("src/pages/**/*.{js,ts}");
   jsFiles.forEach((file) => {
     const normalized = normalizePath(file);
     const matches = normalized.match(/src\/pages\/([^\/]+)\/\1\.(?:js|ts)$/);
@@ -155,7 +177,6 @@ export default defineConfig({
   base: "./",
   build: {
     outDir: "templates/assets",
-    minify: "esbuild", // esbuild 压缩更快且不会产生变量名冲突
     rolldownOptions: {
       preserveEntrySignatures: "strict",
       input: generateEntries(),

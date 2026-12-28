@@ -1,1 +1,1 @@
-function n(e,r,...t){const o=window.SkyDebug;o?.enabled?.()&&o[e]?.(r,...t)}var a=Object.freeze({enabled(){return window.SkyDebug?.enabled?.()===!0},log(e,...r){n("log",e,...r)},warn(e,...r){n("warn",e,...r)},error(e,...r){n("error",e,...r)},event(e,r,t={}){n("event",e,r,t)}});export{a as t};
+function e(e,t,...n){let r=window.SkyDebug;r?.enabled?.()&&r[e]?.(t,...n)}var t=Object.freeze({enabled(){return window.SkyDebug?.enabled?.()===!0},log(t,...n){e(`log`,t,...n)},warn(t,...n){e(`warn`,t,...n)},error(t,...n){e(`error`,t,...n)},event(t,n,r={}){e(`event`,t,n,r)}});export{t};

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>微信扫码分享</title>
-  <style>*{margin:0;padding:0;box-sizing:border-box}body{margin:0;padding:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif}.container{text-align:center;padding:2rem;background:#fffffff2;backdrop-filter:blur(10px);border-radius:1.5rem;box-shadow:0 20px 60px #0000004d;animation:fadeInUp .5s ease-out;max-width:90vw}@keyframes fadeInUp{0%{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}h1{font-size:1.5rem;font-weight:600;color:#1f2937;margin-bottom:.5rem;display:flex;align-items:center;justify-content:center;gap:.5rem}.wechat-icon{width:2rem;height:2rem;color:#07c160;flex-shrink:0}.subtitle{font-size:.875rem;color:#6b7280;margin-bottom:1.5rem}#qrcode-wrapper{background:#fff;padding:1rem;border-radius:1rem;box-shadow:0 4px 12px #0000001a;display:inline-block;margin-bottom:1rem}#qrcode{display:block}#qrcode img{display:block;margin:0 auto}.tips{font-size:.75rem;color:#9ca3af;margin-top:1rem;line-height:1.5}.tips p{margin:.25rem 0}.loading{display:inline-block;width:200px;height:200px;border:3px solid #f3f4f6;border-top-color:#667eea;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.error{color:#ef4444;padding:2rem;text-align:center}.error h2{font-size:1.2rem;margin-bottom:.5rem;color:#ef4444}.error p{font-size:.875rem;color:#6b7280;margin-bottom:1rem}.error button{margin-top:1rem;padding:.5rem 1rem;background:#667eea;color:#fff;border:none;border-radius:.5rem;cursor:pointer;font-size:.875rem;transition:all .2s}.error button:hover{background:#5568d3;transform:translateY(-1px);box-shadow:0 4px 8px #667eea4d}.error button:active{transform:translateY(0)}</style>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{margin:0;padding:0;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}.container{text-align:center;padding:2rem;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);border-radius:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:fadeInUp 0.5s ease-out;max-width:90vw}@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}h1{font-size:1.5rem;font-weight:600;color:#1f2937;margin-bottom:0.5rem;display:flex;align-items:center;justify-content:center;gap:0.5rem}.wechat-icon{width:2rem;height:2rem;color:#07c160;flex-shrink:0}.subtitle{font-size:0.875rem;color:#6b7280;margin-bottom:1.5rem}#qrcode-wrapper{background:white;padding:1rem;border-radius:1rem;box-shadow:0 4px 12px rgba(0,0,0,0.1);display:inline-block;margin-bottom:1rem}#qrcode{display:block}#qrcode img{display:block;margin:0 auto}.tips{font-size:0.75rem;color:#9ca3af;margin-top:1rem;line-height:1.5}.tips p{margin:0.25rem 0}.loading{display:inline-block;width:200px;height:200px;border:3px solid #f3f4f6;border-top-color:#667eea;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.error{color:#ef4444;padding:2rem;text-align:center}.error h2{font-size:1.2rem;margin-bottom:0.5rem;color:#ef4444}.error p{font-size:0.875rem;color:#6b7280;margin-bottom:1rem}.error button{margin-top:1rem;padding:0.5rem 1rem;background:#667eea;color:white;border:none;border-radius:0.5rem;cursor:pointer;font-size:0.875rem;transition:all 0.2s}.error button:hover{background:#5568d3;transform:translateY(-1px);box-shadow:0 4px 8px rgba(102,126,234,0.3)}.error button:active{transform:translateY(0)}</style>
 </head>
 <body>
   <main class="container">
@@ -31,6 +31,58 @@
 
   <script src="./qrcode.min.js?v=3.0.14"></script>
   
-  <script>(function(){window.addEventListener("DOMContentLoaded",function(){try{const n=new URLSearchParams(window.location.search).get("url"),e=typeof n=="string"?n.trim():"";if(!e||e==="undefined"||e==="null")throw new Error("\u65E0\u6548\u7684\u5206\u4EAB\u94FE\u63A5");let t;try{t=new URL(e)}catch{throw new Error("\u65E0\u6548\u7684\u5206\u4EAB\u94FE\u63A5")}if(t.protocol!=="http:"&&t.protocol!=="https:")throw new Error("\u4EC5\u652F\u6301 http/https \u5206\u4EAB\u94FE\u63A5");const r=t.href;if(typeof QRCode>"u")throw new Error("QRCode \u5E93\u672A\u52A0\u8F7D\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5");const o=document.getElementById("loading"),c=document.getElementById("qrcode");o&&(o.style.display="none"),c&&(c.style.display="block");const l=new QRCode(c,{text:r,width:200,height:200,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(d){const n=document.getElementById("qrcode-wrapper");if(n){const e=document.createElement("div");e.className="error";const t=document.createElement("h2");t.textContent="\u26A0\uFE0F \u751F\u6210\u5931\u8D25";const r=document.createElement("p");r.textContent=String(d?.message||"\u672A\u77E5\u9519\u8BEF");const o=document.createElement("button");o.type="button",o.textContent="\u5173\u95ED\u7A97\u53E3",o.addEventListener("click",()=>window.close()),e.append(t,r,o),n.replaceChildren(e)}}})})();</script>
+  <script>(function () {
+window.addEventListener('DOMContentLoaded', function() {
+try {
+const urlParams = new URLSearchParams(window.location.search);
+const encodedUrl = urlParams.get('url');
+const trimmedUrl = typeof encodedUrl === 'string' ? encodedUrl.trim() : '';
+if (!trimmedUrl || trimmedUrl === 'undefined' || trimmedUrl === 'null') {
+throw new Error('无效的分享链接');
+}
+let parsedShareUrl;
+try {
+parsedShareUrl = new URL(trimmedUrl);
+} catch {
+throw new Error('无效的分享链接');
+}
+if (parsedShareUrl.protocol !== 'http:' && parsedShareUrl.protocol !== 'https:') {
+throw new Error('仅支持 http/https 分享链接');
+}
+const shareUrl = parsedShareUrl.href;
+if (typeof QRCode === 'undefined') {
+throw new Error('QRCode 库未加载，请检查网络连接');
+}
+const loadingEl = document.getElementById('loading');
+const qrcodeEl = document.getElementById('qrcode');
+if (loadingEl) loadingEl.style.display = 'none';
+if (qrcodeEl) qrcodeEl.style.display = 'block';
+const qrcode = new QRCode(qrcodeEl, {
+text: shareUrl,
+width: 200,
+height: 200,
+colorDark: '#000000',
+colorLight: '#ffffff',
+correctLevel: QRCode.CorrectLevel.H
+});
+} catch (error) {
+const wrapper = document.getElementById('qrcode-wrapper');
+if (wrapper) {
+const box = document.createElement('div');
+box.className = 'error';
+const heading = document.createElement('h2');
+heading.textContent = '⚠️ 生成失败';
+const msg = document.createElement('p');
+msg.textContent = String(error?.message || '未知错误');
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.textContent = '关闭窗口';
+btn.addEventListener('click', () => window.close());
+box.append(heading, msg, btn);
+wrapper.replaceChildren(box);
+}
+}
+});
+})();</script>
 </body>
 </html>

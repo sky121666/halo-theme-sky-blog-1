@@ -1,5 +1,6 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html (content)"
+<!--/* 首页页面布局 */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)"
   th:with="indexCover = ${theme.config?.['pages']?.['index']?.['background_settings']},
            indexHeaderEnabled = ${indexCover?.['enable_header'] != false},
            indexMedia = ${#strings.trim(indexCover?.['background_image'])},
@@ -24,126 +25,97 @@
            indexTransitionMode = ${!indexHasScene ? 'none' :
              ((savedTransition == 'wave' or savedTransition == 'none' or savedTransition == 'blur') ? savedTransition :
              (legacyWave == 'true' ? 'wave' : (legacyWave == 'false' ? 'none' : 'blur')))}">
-  <!--/* 页面头部 */-->
-
-  <head
-    th:with="documentTitle=${site.subtitle != null and !#strings.isEmpty(site.subtitle) ? site.title + ' - ' + site.subtitle : site.title}"
-  >
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 - 在渲染前立即应用主题 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-    <!--/* 关键 CSS 内联 */-->
-    <th:block th:replace="~{modules/critical-css :: critical}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${site.seo?.description ?: site.subtitle}, '/', ${site.logo}, 'website')}"
-    />
-    <!--/* 字体 - 按需加载，不阻塞渲染（标题/副标题字体仅在首页头部启用时加载） */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <th:block th:if="${indexHeaderEnabled}">
-      <th:block th:replace="~{modules/font-loader :: index-fonts}" />
-    </th:block>
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version})}" />
-    <!--/* 以下样式仅在启用首页头部时加载 */-->
-    <th:block th:if="${indexHeaderEnabled}">
-      <!--/* 背景特效样式 - 只在选择 CSS 特效时加载 */-->
-      <link
-        th:if="${indexHasScene and indexBackgroundType == 'effect'}"
-        rel="stylesheet"
-        th:href="@{/assets/css/index-effects.css?v={version}(version=${theme.spec.version})}"
-      />
-      <!--/* 天气联动特效样式 - 只在选择天气联动时加载 */-->
-      <link
-        th:if="${indexHasScene and indexBackgroundType == 'weather'}"
-        rel="stylesheet"
-        th:href="@{/assets/css/index-weather-effects.css?v={version}(version=${theme.spec.version})}"
-      />
-      <!--/* 标题/副标题特效样式 - 仅在启用对应非 none 特效时按需加载 */-->
+  <th:block th:replace="~{layout :: scopedPageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    bgHost = 'index',
+    bgBannerSource = 'home',
+    bgCandidate = '',
+    bgDefaultBanner = '',
+    headPre = ~{modules/critical-css :: critical},
+    skyDockHost = 'index',
+    skyDockActions = null,
+    skyDock = null,
+    skyBeforeLayer = null,
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
       <th:block
-        th:with="indexTitleCfg=${theme.config?.['pages']?.['index']?.['title_settings']},
-                 indexTitleStyle=${indexTitleCfg?.['style_effect']},
-                 indexTitleDeco=${indexTitleCfg?.['decoration_effect']},
-                 indexNeedsTitleCss=${indexTitleCfg?.['show_title'] == true and ((!#strings.isEmpty(indexTitleStyle) and indexTitleStyle != 'none') or (!#strings.isEmpty(indexTitleDeco) and indexTitleDeco != 'none'))},
-                 indexSubCfg=${theme.config?.['pages']?.['index']?.['subtitle_settings']},
-                 indexSubEffect=${indexSubCfg?.['subtitle_effect']},
-                 indexNeedsSubCss=${indexSubCfg?.['show_subtitle'] == true and !#strings.isEmpty(indexSubEffect) and indexSubEffect != 'none'}"
+        th:with="documentTitle=${site.subtitle != null and !#strings.isEmpty(site.subtitle) ? site.title + ' - ' + site.subtitle : site.title}"
       >
-        <link
-          th:if="${indexNeedsTitleCss}"
-          rel="stylesheet"
-          th:href="@{/assets/css/index-title-effects.css?v={version}(version=${theme.spec.version})}"
-        />
-        <link
-          th:if="${indexNeedsSubCss}"
-          rel="stylesheet"
-          th:href="@{/assets/css/index-subtitle-effects.css?v={version}(version=${theme.spec.version})}"
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${site.seo?.description ?: site.subtitle}, '/', ${site.logo}, 'website')}"
         />
       </th:block>
-    </th:block>
-
-
-  </head>
-
-  <body
-    th:with="bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
-  >
-
-    <th:block th:replace="~{modules/global-background :: scope('index', 'home', '', '', ~{::wallpaperContent})}">
-    <th:block th:fragment="wallpaperContent">
-    <div class="relative z-10">
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* Swup 替换时，Alpine 以此根节点清理首页组件。 */-->
-      <main
-        id="swup" data-page="index" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}"
-        th:data-index-transition="${indexTransitionMode}"
-        th:with="above = ${#strings.toString(indexTransition?.['blur_above'])},
-                 below = ${#strings.toString(indexTransition?.['blur_below'])},
-                 blurAbove = ${above != null and above.matches('[0-9]|[12][0-9]|3[0-2]') ? above : '12'},
-                 blurBelow = ${below != null and below.matches('[0-9]|[1-9][0-9]|1[0-5][0-9]|160') ? below : '72'}"
-        th:style="${indexTransitionMode == 'blur'} ? |--index-blur-above:${blurAbove}px;--index-blur-below:${blurBelow}px| : null"
-        x-data
-        th:class="${indexHasScene} ? 'flex-1 -mt-16' : 'flex-1'"
-      >
-        <h1
-          th:if="${!indexHeaderEnabled or theme.config?.['pages']?.['index']?.['title_settings']?.['show_title'] != true}"
-          class="sr-only"
-          th:text="${site.title}"
-        ></h1>
-        <!--/* 首页头部区域 - 放入 swup 容器，保证与首页正文共享同一 页面生命周期 */-->
-        <th:block th:if="${indexHeaderEnabled}">
-          <th:block th:replace="~{modules/index/header}" />
+      <!--/* 标题/副标题字体仅在首页头部启用时加载 */-->
+      <th:block th:if="${indexHeaderEnabled}">
+        <th:block th:replace="~{modules/font-loader :: index-fonts}" />
+      </th:block>
+      <link rel="stylesheet" th:href="@{/assets/css/index.css?v={version}(version=${theme.spec.version})}" />
+      <!--/* 以下样式仅在启用首页头部时加载 */-->
+      <th:block th:if="${indexHeaderEnabled}">
+        <!--/* 背景特效样式 - 只在选择 CSS 特效时加载 */-->
+        <link
+          th:if="${indexHasScene and indexBackgroundType == 'effect'}"
+          rel="stylesheet"
+          th:href="@{/assets/css/index-effects.css?v={version}(version=${theme.spec.version})}"
+        />
+        <!--/* 天气联动特效样式 - 只在选择天气联动时加载 */-->
+        <link
+          th:if="${indexHasScene and indexBackgroundType == 'weather'}"
+          rel="stylesheet"
+          th:href="@{/assets/css/index-weather-effects.css?v={version}(version=${theme.spec.version})}"
+        />
+        <!--/* 标题/副标题特效样式 - 仅在启用对应非 none 特效时按需加载 */-->
+        <th:block
+          th:with="indexTitleCfg=${theme.config?.['pages']?.['index']?.['title_settings']},
+                   indexTitleStyle=${indexTitleCfg?.['style_effect']},
+                   indexTitleDeco=${indexTitleCfg?.['decoration_effect']},
+                   indexNeedsTitleCss=${indexTitleCfg?.['show_title'] == true and ((!#strings.isEmpty(indexTitleStyle) and indexTitleStyle != 'none') or (!#strings.isEmpty(indexTitleDeco) and indexTitleDeco != 'none'))},
+                   indexSubCfg=${theme.config?.['pages']?.['index']?.['subtitle_settings']},
+                   indexSubEffect=${indexSubCfg?.['subtitle_effect']},
+                   indexNeedsSubCss=${indexSubCfg?.['show_subtitle'] == true and !#strings.isEmpty(indexSubEffect) and indexSubEffect != 'none'}"
+        >
+          <link
+            th:if="${indexNeedsTitleCss}"
+            rel="stylesheet"
+            th:href="@{/assets/css/index-title-effects.css?v={version}(version=${theme.spec.version})}"
+          />
+          <link
+            th:if="${indexNeedsSubCss}"
+            rel="stylesheet"
+            th:href="@{/assets/css/index-subtitle-effects.css?v={version}(version=${theme.spec.version})}"
+          />
         </th:block>
+      </th:block>
+    </head>
+    <!--/* Swup 替换时，Alpine 以此根节点清理首页组件。 */-->
+    <main
+      th:fragment="main"
+      id="swup" data-page="index" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}"
+      th:data-index-transition="${indexTransitionMode}"
+      th:with="above = ${#strings.toString(indexTransition?.['blur_above'])},
+               below = ${#strings.toString(indexTransition?.['blur_below'])},
+               blurAbove = ${above != null and above.matches('[0-9]|[12][0-9]|3[0-2]') ? above : '12'},
+               blurBelow = ${below != null and below.matches('[0-9]|[1-9][0-9]|1[0-5][0-9]|160') ? below : '72'}"
+      th:style="${indexTransitionMode == 'blur'} ? |--index-blur-above:${blurAbove}px;--index-blur-below:${blurBelow}px| : null"
+      x-data
+      th:class="${indexHasScene} ? 'flex-1 -mt-16' : 'flex-1'"
+    >
+      <h1
+        th:if="${!indexHeaderEnabled or theme.config?.['pages']?.['index']?.['title_settings']?.['show_title'] != true}"
+        class="sr-only"
+        th:text="${site.title}"
+      ></h1>
+      <!--/* 首页头部区域 - 放入 swup 容器，保证与首页正文共享同一页面生命周期 */-->
+      <th:block th:if="${indexHeaderEnabled}">
+        <th:block th:replace="~{modules/index/header}" />
+      </th:block>
 
-        <th:block th:replace="~{modules/component-settings :: sidebar('index', ${content})}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: layer}" />
-      <!--/* 悬浮 Dock 控制栏 */-->
-      <th:block th:replace="~{modules/floating-dock :: dockWithConfig('index', 'basic')}" />
-    </div>
-
-    <!--/* JavaScript 文件 */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-    </th:block>
-    </th:block>
-  </body>
-</html>
+      <th:block th:replace="~{modules/component-settings :: sidebar('index', ${content})}" />
+    </main>
+  </th:block>
+</th:block>

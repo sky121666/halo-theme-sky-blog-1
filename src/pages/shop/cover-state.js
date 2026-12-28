@@ -5,7 +5,6 @@ export {
   isIntrinsicCover,
   mountHomeShowcase,
   mountShopCovers,
-  observeNearViewport,
   readSharedGlobalInfo,
   resolveCoverState,
 } from "../../common/js/shop-shared.js";
@@ -46,7 +45,8 @@ export function computeSingleGalleryFit(naturalWidth, naturalHeight, frameWidth,
   if (!(naturalWidth > 0) || !(naturalHeight > 0) || !(frameWidth > 0) || !(frameHeight > 0)) return null;
   const naturalRatio = naturalWidth / naturalHeight;
   const frameRatio = frameWidth / frameHeight;
-  if (!Number.isFinite(naturalRatio) || !Number.isFinite(frameRatio) || naturalRatio <= 0 || frameRatio <= 0) return null;
+  if (!Number.isFinite(naturalRatio) || !Number.isFinite(frameRatio) || naturalRatio <= 0 || frameRatio <= 0)
+    return null;
   return Math.abs(frameRatio - naturalRatio) / naturalRatio <= SINGLE_COVER_TOLERANCE ? "cover" : "contain";
 }
 

@@ -1,11 +1,10 @@
 import type { Alpine } from "alpinejs";
 import Swup from "swup";
 import SwupHeadPlugin from "@swup/head-plugin";
-import SwupA11yPlugin from "@swup/a11y-plugin";
-import SwupProgressPlugin from "@swup/progress-plugin";
 import SwupScrollPlugin from "@swup/scroll-plugin";
 
 import { skyDebug } from "./js/debug.js";
+import { installSwupA11y, installSwupProgressBar } from "./js/swup-enhancements.js";
 import { mountPageEffects } from "./js/base.js";
 import {
   mountArticleContent,
@@ -259,7 +258,6 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
         persistTags: (element) =>
           element.matches(pageStyleSelector) ||
           element.hasAttribute("data-theme-plugin-resource") ||
-          element.hasAttribute("data-progressbar-styles") ||
           // 站点的点击爱心脚本只注入一次样式，丢失后临时元素会撑高页脚。
           element.matches("style#sky-heart-effect-style") ||
           isNcmPlayerStylesheet(element) ||
@@ -267,13 +265,12 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
             Boolean(element.href) &&
             /\/assets\/css\/gallery-[^/]+\.css$/.test(new URL(element.href, window.location.origin).pathname)),
       }),
-      new SwupA11yPlugin({
-        announcements: { visit: "已进入 {title}", url: "已打开 {url}" },
-      }),
       scroll,
-      new SwupProgressPlugin({ delay: 300, transition: 160 }),
     ],
   });
+
+  installSwupA11y(swup, { focusSelector: containers[0] });
+  installSwupProgressBar(swup, { delay: 300, transition: 160 });
 
   // Fetch current server-rendered markup after template reloads.
   swup.hooks.replace("fetch:request", (_visit, { url, options }) => fetch(url, { ...options, cache: "no-store" }));
@@ -332,23 +329,15 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       // The player opens a dialog over the mounted page and manages its focus.
       visit.scroll.reset = false;
       visit.animation.animate = false;
-      visit.a11y.focus = false;
       await transition?.(visit, args);
       return;
     }
     const incoming = visit.to.document;
     const target = incoming && getPage(incoming);
     if (!incoming || !target) throw new Error("目标响应未提供可替换的主题页面");
-    visit.a11y.focus = { selector: containers[0], wait: !visit.to.hash };
     const targetUrl = new URL(visit.to.url, window.location.href);
     const cover = target.page === "page" ? stagePageCover(target.content, targetUrl, visit.from.url) : undefined;
     if (cover) covers.set(visit, cover);
-    let tabFrom: EventTarget | null = null;
-    const trackTab = (event: KeyboardEvent) => {
-      if (event.isTrusted && event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        tabFrom = event.target;
-      }
-    };
     try {
       const prepared = await Promise.all([prepare(incoming, target, false, targetUrl), cover?.ready]).catch(
         (error: unknown) => {
@@ -357,15 +346,8 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       );
       if (!prepared || !isCurrentVisit(visit)) return;
       pending.set(visit, prepared[0]);
-      if (visit.animation.animate && !visit.to.hash) document.addEventListener("keydown", trackTab, true);
       await transition?.(visit, args);
-      // 用户在转场中已用 Tab 选中控件，避免 visit:end 再把焦点移回正文入口。
-      const active = document.activeElement;
-      if (tabFrom && active !== tabFrom && active?.matches(":focus-visible") && active !== document.body) {
-        visit.a11y.focus = false;
-      }
     } finally {
-      document.removeEventListener("keydown", trackTab, true);
       cover?.cancel();
       covers.delete(visit);
       pending.delete(visit);

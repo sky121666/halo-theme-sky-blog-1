@@ -1,5 +1,6 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="html"
+<!--/* 友情链接页面布局（路由：/links） */-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html"
   th:with="requestedMode=${#strings.trim(theme.config?.['plugins']?.['links']?.['display_settings']?.['layout_mode'])},
     registry=${({
       'land': {'scene': 'land-mountain', 'overview': 'modules/links/layouts/land', 'preview': 8, 'mastheadSearch': true},
@@ -10,75 +11,44 @@
     })},
     directoryMode=${registry.containsKey(requestedMode) ? requestedMode : 'land'},
     directorySpec=${registry.get(directoryMode)},
-    linksAssetVersion=${theme.spec.version}">
-  <!--/* ========================================== */-->
-  <!--/*        友情链接页面布局                     */-->
-  <!--/* 路由：/links                               */-->
-  <!--/* ========================================== */-->
-
-  <head
-    th:with="pageTitle=${!#strings.isEmpty(theme.config?.['plugins']?.['links']?.['basic_info']?.['page_title']) ? theme.config.plugins.links.basic_info.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
-             documentTitle=${pageTitle + ' - ' + site.title}"
-  >
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!--/* 防止主题闪烁 */-->
-    <th:block th:replace="~{modules/theme-script :: head}" />
-
-    <th:block
-      th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config?.['plugins']?.['links']?.['basic_info']?.['page_description']}, '/links', ${site.logo}, 'website')}"
-    />
-    <!--/* 字体 */-->
-    <th:block th:replace="~{modules/font-loader :: fonts}" />
-    <!--/* 主题样式 */-->
-    <link rel="stylesheet" th:href="@{/assets/css/main.css?v={version}(version=${theme.spec.version})}" />
-    <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
-    <link rel="stylesheet" data-swup-page-style
-      th:href="@{/assets/css/links-catalog.css?v={version}(version=${linksAssetVersion})}" />
-    <link rel="stylesheet" data-swup-page-style data-links-layout-style
-      th:href="@{'/assets/css/links-' + ${directoryMode} + '.css'(v=${linksAssetVersion})}" />
-  </head>
-
-  <body
-    th:with="linkDisplay=${theme.config?.['plugins']?.['links']?.['display_settings']},
-             bgConfig = ${theme.config.visual.global_background},
-             sharedPrimaryMenuName = ${theme.config?.['components']?.['nav']?.['menu_settings']?.['primary_menu'] ?: 'primary'},
-             sharedPrimaryMenu = ${menuFinder.getByName(sharedPrimaryMenuName)},
-                 enableCustomBg = ${bgConfig?.enable_custom == true},
-                 bgStyle = ${bgConfig?.['surface'] ?: bgConfig?.['background_style'] ?: 'base-200'},
-                 bgClass = ${enableCustomBg ? (bgStyle == 'grid' or bgStyle == 'base-100' ? 'bg-base-100' : (bgStyle == 'base-300' ? 'bg-base-300' : 'bg-base-200')) : 'bg-base-200'}"
-    th:class="'min-h-screen text-base-content relative ' + ${bgClass}"
-  >
-    <th:block th:replace="~{modules/global-background :: scope('links', ${linkDisplay?.['cover_source']}, ${linkDisplay?.['cover_image']}, @{'/assets/assets/' + ${directorySpec['scene']} + '-' + ${theme.spec.version} + '.webp'(v=${theme.spec.version})}, ~{::wallpaperContent})}">
-    <th:block th:fragment="wallpaperContent">
-    <div class="relative z-10">
-
-      <!--/* 导航栏 */-->
-      <th:block th:replace="~{modules/nav :: navbar}" />
-
-      <!--/* 主要内容区域 */-->
-      <main id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
-        th:data-page-entry-version="${linksAssetVersion}" class="flex-1">
-        <th:block th:replace="~{modules/component-settings :: sidebar('links',
-          ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
-      </main>
-
-      <!--/* 页脚 */-->
-      <th:block th:replace="~{modules/footer :: footer}" />
-    </div>
-
-    <div id="swup-page-extras">
-      <th:block th:replace="~{modules/global-background :: layer}" />
-      <!--/* 悬浮 Dock 控制栏 */-->
-      <th:block th:replace="~{modules/links/content :: dock}" />
-    </div>
-
-    <!--/* JavaScript */-->
-
-    <script type="module" th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"></script>
-    </th:block>
-    </th:block>
-  </body>
-</html>
+    linksAssetVersion=${theme.spec.version},
+    linkDisplay=${theme.config?.['plugins']?.['links']?.['display_settings']}">
+  <th:block th:replace="~{layout :: scopedPageShell(
+    head = ~{::head},
+    main = ~{::main},
+    bodyClass = 'min-h-screen text-base-content relative',
+    wrapperClass = 'relative z-10',
+    defaultBgClass = 'bg-base-200',
+    bgHost = 'links',
+    bgBannerSource = ${linkDisplay?.['cover_source']},
+    bgCandidate = ${linkDisplay?.['cover_image']},
+    bgDefaultBanner = @{'/assets/assets/' + ${directorySpec['scene']} + '-' + ${theme.spec.version} + '.webp'(v=${theme.spec.version})},
+    headPre = null,
+    skyDockHost = null,
+    skyDockActions = null,
+    skyDock = ~{modules/links/content :: dock},
+    skyBeforeLayer = null,
+    skyExtras = null
+  )}">
+    <head th:fragment="head" th:remove="tag">
+      <th:block
+        th:with="pageTitle=${!#strings.isEmpty(theme.config?.['plugins']?.['links']?.['basic_info']?.['page_title']) ? theme.config.plugins.links.basic_info.page_title : (!#strings.isEmpty(linksTitle) ? linksTitle : '友情链接')},
+                 documentTitle=${pageTitle + ' - ' + site.title}"
+      >
+        <th:block
+          th:replace="~{modules/seo-head :: meta(${documentTitle}, ${theme.config?.['plugins']?.['links']?.['basic_info']?.['page_description']}, '/links', ${site.logo}, 'website')}"
+        />
+      </th:block>
+      <link rel="stylesheet" data-swup-page-style th:href="@{/assets/css/links-base.css?v={version}(version=${linksAssetVersion})}" />
+      <link rel="stylesheet" data-swup-page-style
+        th:href="@{/assets/css/links-catalog.css?v={version}(version=${linksAssetVersion})}" />
+      <link rel="stylesheet" data-swup-page-style data-links-layout-style
+        th:href="@{'/assets/css/links-' + ${directoryMode} + '.css'(v=${linksAssetVersion})}" />
+    </head>
+    <main th:fragment="main" id="swup" data-page="links" th:data-sky-banner-image="${bannerPicture != '' ? bannerPicture : null}" data-page-entry="links"
+      th:data-page-entry-version="${linksAssetVersion}" class="flex-1">
+      <th:block th:replace="~{modules/component-settings :: sidebar('links',
+        ~{modules/links/content :: links-content(${directoryMode}, ${directorySpec})})}" />
+    </main>
+  </th:block>
+</th:block>

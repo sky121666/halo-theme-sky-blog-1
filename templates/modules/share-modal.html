@@ -80,7 +80,10 @@
                             class="flex flex-col items-center gap-2 w-14 active:scale-[.98] transition-transform [@media(max-height:22rem)]:gap-1">
                       <div class="w-12 h-12 rounded-xl flex items-center justify-center"
                            :style="'background:' + item.color">
-                        <span class="size-6 text-white" :class="item.icon"></span>
+                        <svg x-show="item.svgPath" class="size-6 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path :d="item.svgPath || ''"></path>
+                        </svg>
+                        <span x-show="!item.svgPath" class="size-6 text-white" :class="item.icon" aria-hidden="true"></span>
                       </div>
                       <span class="text-xs text-base-content/60" x-text="item.name"></span>
                     </button>
