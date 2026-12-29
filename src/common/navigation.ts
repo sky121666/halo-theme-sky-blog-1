@@ -16,6 +16,7 @@ import { prepareWidgets, mountWidgets } from "./js/widgets.js";
 import { isNcmPlayerStylesheet, mountPluginPage, preparePluginPage } from "./js/plugin-page.js";
 import { collectionCanonical } from "./js/collection-canonical.js";
 import { stagePageCover } from "./js/page-cover-transition.js";
+import { extractHaloTracker, installHaloTrackerHistoryGuard, reportHaloTracker } from "./js/halo-tracker.js";
 
 export interface PageContext {
   content: HTMLElement;
@@ -123,6 +124,7 @@ function syncThemeShell(alpine: Alpine, incoming: Document) {
 }
 
 export async function startNavigation(alpine: Alpine, assetBase: string) {
+  installHaloTrackerHistoryGuard();
   syncCanonical(document, new URL(window.location.href));
   const registered = new WeakSet<NonNullable<PageModule["registerAlpine"]>>();
   const modules = new Map<string, Promise<PageModule>>();
@@ -145,7 +147,9 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
   };
 
   async function prepare(doc: Document, target: PageTarget, initial: boolean, sourceUrl?: URL) {
-    syncCanonical(doc, sourceUrl ?? new URL(doc.URL && doc.URL !== "about:blank" ? doc.URL : window.location.href));
+    const resolvedUrl = sourceUrl ?? new URL(doc.URL && doc.URL !== "about:blank" ? doc.URL : window.location.href);
+    syncCanonical(doc, resolvedUrl);
+    const tracker = extractHaloTracker(doc, resolvedUrl, initial);
     prepareContentLazyImages(doc);
     prepareTextDiagramSources(doc);
     const url = resolvePageModuleUrl(assetBase, target);
@@ -154,7 +158,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       preparePluginPage(doc, initial),
       prepareWidgets(doc, alpine),
     ]);
-    return { page, plugins };
+    return { page, plugins, tracker };
   }
 
   function registerPage(page: PageModule | undefined) {
@@ -402,6 +406,11 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
       ? scroll.getCachedScrollPositions(visit.to.url)?.window.top
       : undefined;
     stopMountedPage = mount(target, prepared, false, historyScrollTop);
+    reportHaloTracker(
+      prepared.tracker,
+      new URL(visit.to.url, window.location.href),
+      visit.from.url || document.referrer,
+    );
   });
 
   swup.hooks.on("content:scroll", (visit) => {

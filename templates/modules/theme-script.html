@@ -42,6 +42,44 @@
              data-developer-mode=${skyDevMode},
              data-weather-debug=${theme.config.general.debug_settings.enable_weather_debug ?: false}">
     (function () {
+      const trackerGuardSymbol = Symbol.for("sky.haloTrackerHistoryGuard");
+      if (window.history && !window.history[trackerGuardSymbol]) {
+        const isHaloTrackerScript = function (script) {
+          return Boolean(
+            script &&
+              typeof script.getAttribute === "function" &&
+              /(?:^|\/)halo-tracker\.js(?:[?#]|$)/i.test(script.getAttribute("src") || ""),
+          );
+        };
+        ["pushState", "replaceState"].forEach(function (method) {
+          try {
+            const desc = Object.getOwnPropertyDescriptor(window.history, method);
+            if (desc && desc.configurable === false) return;
+            let current = window.history[method];
+            Object.defineProperty(window.history, method, {
+              configurable: true,
+              enumerable: false,
+              get() {
+                return current;
+              },
+              set(value) {
+                if (isHaloTrackerScript(document.currentScript)) return;
+                current = value;
+              },
+            });
+          } catch {}
+        });
+        try {
+          Object.defineProperty(window.history, trackerGuardSymbol, {
+            value: true,
+            configurable: true,
+            enumerable: false,
+            writable: false,
+          });
+        } catch {
+          window.history[trackerGuardSymbol] = true;
+        }
+      }
       let memoryTheme = null;
       let appearance;
       window.SkyThemePreference = {

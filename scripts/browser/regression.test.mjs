@@ -580,4 +580,120 @@ browserSuite((check) => {
     await page.waitForFunction(() => document.activeElement === document.querySelector("[data-shop-gallery-open]"));
     assert(!(await page.locator("dialog").isVisible()));
   });
+
+  const realHaloTrackerScript = `!function(){"use strict";!function(t){var e=t.screen,r=e.width,n=e.height,a=t.navigator.language,o=t.location,i=t.localStorage,c=t.document,u=t.history,l=o.hostname,s=o.pathname,p=o.search,f=c.currentScript;if(f){var h=function(t,e,r){var n=t[e];return function(){for(var e=[],a=arguments.length;a--;)e[a]=arguments[a];return r.apply(null,e),n.apply(t,e)}},d=function(){return i&&i.getItem("haloTracker.disabled")||T&&function(){var e=t.doNotTrack,r=t.navigator,n=t.external,a="msTrackingProtectionEnabled",o=e||r.doNotTrack||r.msDoNotTrack||n&&a in n&&n[a]();return"1"==o||"yes"===o}()||j&&!w.includes(l)},g="data-",v=f.getAttribute.bind(f),m=v(g+"group")||"",k=v(g+"plural"),y=v(g+"name"),S=v(g+"host-url"),b="false"!==v(g+"auto-track"),T=v(g+"do-not-track"),j=v(g+"domains")||"",w=j.split(",").map((function(t){return t.trim()})),E=(S?S.replace(/\\/$/,""):f.src.split("/").slice(0,-1).join("/"))+"/apis/api.halo.run/v1alpha1/trackers/counter",N=r+"x"+n,O=""+s+p,x=c.referrer,P=function(t,e){return void 0===t&&(t=O),void 0===e&&(e=x),function(t){if(!d())return fetch(E,{method:"POST",body:JSON.stringify(Object.assign({},t)),headers:{"Content-Type":"application/json"}}).then((function(t){return t.text()})).then((function(t){console.debug("Visit count:",t)}))}((r={group:m,plural:k,name:y,hostname:l,screen:N,language:a,url:O},n={url:t,referrer:e},Object.keys(n).forEach((function(t){void 0!==n[t]&&(r[t]=n[t])})),r));var r,n},V=function(t,e,r){if(r){x=O;var n=r.toString();(O="http"===n.substring(0,4)?"/"+n.split("/").splice(3).join("/"):n)!==x&&P()}};if(!t.haloTracker){var A=function(t){return trackEvent(t)};A.trackView=P,t.haloTracker=A}if(b&&!d()){u.pushState=h(u,"pushState",V),u.replaceState=h(u,"replaceState",V);var C=function(){"complete"===c.readyState&&P()};c.addEventListener("readystatechange",C,!0),C()}}}(window)}();`;
+
+  const makeTrackedPage = (body, { pageType = "post", trackerName } = {}) => {
+    const trackerTag = trackerName
+      ? `<script async defer src="/halo-tracker.js" data-group="content.halo.run" data-plural="posts" data-name="${trackerName}"></script>`
+      : "";
+    return `<!doctype html><html lang="zh-CN"><head>
+      <meta charset="utf-8"><title>${trackerName || "首页"}</title>
+      <link rel="stylesheet" href="/assets/css/main.css">
+      <link rel="stylesheet" href="/assets/css/rich-content.css">
+      <script type="module" src="/assets/js/main.js"></script>
+      ${trackerTag}
+    </head><body>
+      <main id="swup" data-page="${pageType}">${body}</main>
+      <div id="swup-page-extras"></div>
+    </body></html>`;
+  };
+
+  const makeTrackerRoutes = (records) => ({
+    "/": makeTrackedPage('<a id="to-a" href="/archives/post-a">文章 A</a>', { pageType: "index" }),
+    "/archives/post-a": makeTrackedPage(
+      '<article id="article-content"><p>文章 A</p><a id="to-b" href="/archives/post-b">文章 B</a><a id="to-home" href="/">首页</a></article>',
+      { pageType: "post", trackerName: "post-a" },
+    ),
+    "/archives/post-b": makeTrackedPage(
+      '<article id="article-content"><p>文章 B</p><a id="to-home" href="/">首页</a></article>',
+      { pageType: "post", trackerName: "post-b" },
+    ),
+    "/halo-tracker.js": (route) =>
+      route.fulfill({ contentType: "text/javascript; charset=utf-8", body: realHaloTrackerScript }),
+    "/apis/api.halo.run/v1alpha1/trackers/counter": (route) => {
+      const request = route.request();
+      records.push({
+        method: request.method(),
+        contentType: request.headers()["content-type"] || "",
+        body: request.postDataJSON(),
+      });
+      return route.fulfill({ status: 200, contentType: "text/plain", body: String(records.length) });
+    },
+  });
+
+  check("Halo Tracker：首页经 Swup 进入文章 A 恰好上报 1 次文章 A 且不残留脚本标签", async (page, open) => {
+    const records = [];
+    await open(makeTrackerRoutes(records), "/");
+    await page.waitForTimeout(150);
+    assert.equal(records.length, 0);
+
+    await follow(page, "#to-a");
+    await page.waitForTimeout(200);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].method, "POST");
+    assert.match(records[0].contentType, /application\/json/i);
+    assert.deepEqual(
+      {
+        group: records[0].body.group,
+        plural: records[0].body.plural,
+        name: records[0].body.name,
+        url: records[0].body.url,
+        referrer: records[0].body.referrer,
+        hostname: records[0].body.hostname,
+      },
+      {
+        group: "content.halo.run",
+        plural: "posts",
+        name: "post-a",
+        url: "/archives/post-a",
+        referrer: "/",
+        hostname: "theme.test",
+      },
+    );
+    assert.equal(await page.locator('head script[src*="halo-tracker.js"]').count(), 0);
+  });
+
+  check("Halo Tracker：首屏直开文章 A 上报 1 次不双报，Swup 进文章 B 仅上报 B 绝不错记 A", async (page, open) => {
+    const records = [];
+    await open(makeTrackerRoutes(records), "/archives/post-a");
+    await page.waitForTimeout(250);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].body.name, "post-a");
+    assert.equal(records[0].body.url, "/archives/post-a");
+
+    await follow(page, "#to-b");
+    await page.waitForTimeout(250);
+    assert.equal(records.length, 2);
+    assert.deepEqual(
+      {
+        group: records[1].body.group,
+        plural: records[1].body.plural,
+        name: records[1].body.name,
+        url: records[1].body.url,
+        referrer: records[1].body.referrer,
+      },
+      {
+        group: "content.halo.run",
+        plural: "posts",
+        name: "post-b",
+        url: "/archives/post-b",
+        referrer: "/archives/post-a",
+      },
+    );
+    assert.equal(await page.locator('head script[src*="halo-tracker.js"]').count(), 0);
+  });
+
+  check("Halo Tracker：首屏直开文章 A 经 Swup 回首页后 0 次上报，绝不向文章 A 错报", async (page, open) => {
+    const records = [];
+    await open(makeTrackerRoutes(records), "/archives/post-a");
+    await page.waitForTimeout(250);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].body.name, "post-a");
+
+    await follow(page, "#to-home");
+    await page.waitForTimeout(250);
+    assert.equal(records.length, 1);
+    assert.equal(await page.locator('head script[src*="halo-tracker.js"]').count(), 0);
+  });
 });

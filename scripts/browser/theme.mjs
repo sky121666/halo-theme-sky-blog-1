@@ -56,13 +56,17 @@ export function browserSuite(register) {
         await page.route("**/*", async (route) => {
           const request = route.request();
           const url = new URL(request.url());
-          if (request.method() === "GET" && url.origin === origin) {
-            const asset = url.pathname.match(/^\/assets\/(js\/(?:chunks\/)?[\w.-]+\.js|css\/[\w.-]+\.css)$/);
-            if (asset) return route.fulfill({ path: join(assets, asset[1]) });
+          if (url.origin === origin) {
+            if (request.method() === "GET") {
+              const asset = url.pathname.match(/^\/assets\/(js\/(?:chunks\/)?[\w.-]+\.js|css\/[\w.-]+\.css)$/);
+              if (asset) return route.fulfill({ path: join(assets, asset[1]) });
+            }
             if (Object.hasOwn(routes, url.pathname)) {
               const handler = routes[url.pathname];
               if (typeof handler === "function") return handler(route);
-              return route.fulfill({ contentType: "text/html; charset=utf-8", body: handler });
+              if (request.method() === "GET") {
+                return route.fulfill({ contentType: "text/html; charset=utf-8", body: handler });
+              }
             }
           }
           failures.push(`意外请求 ${request.method()} ${url.pathname}`);
