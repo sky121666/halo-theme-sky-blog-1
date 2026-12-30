@@ -1,3 +1,4 @@
+/* @halo-contract plugin=plugin-docsme surface=fragment contract=1.13.0 */
 /**
  * 文档页脚本
  * 功能: 目录生成、版本选择器、图片懒加载
@@ -177,22 +178,36 @@ function initDropdowns() {
         button.focus({ preventScroll: true });
       });
     }
-    if (!selector.dataset.docBase) return;
+    const activeLink = selector.querySelector(".doc-version-item.active[href]");
+    const baseCandidates = [
+      selector.dataset.docBase,
+      activeLink?.dataset.docRootHref || activeLink?.getAttribute("href"),
+    ].filter(Boolean);
+    let matchedBasePath = null;
+    for (const candidate of baseCandidates) {
+      try {
+        const candidateUrl = new URL(candidate, currentUrl);
+        const candidatePath = candidateUrl.pathname.replace(/\/+$/, "");
+        if (
+          candidatePath &&
+          candidateUrl.origin === currentUrl.origin &&
+          (currentUrl.pathname === candidatePath || currentUrl.pathname.startsWith(`${candidatePath}/`))
+        ) {
+          matchedBasePath = candidatePath;
+          break;
+        }
+      } catch {
+        // 忽略无法解析的候选基路径。
+      }
+    }
+    if (!matchedBasePath) return;
     selector.querySelectorAll(".doc-version-item[href]").forEach((link) => {
       const rootHref = link.dataset.docRootHref || link.getAttribute("href");
       if (!rootHref) return;
       try {
-        const currentBase = new URL(selector.dataset.docBase, currentUrl);
-        const basePath = currentBase.pathname.replace(/\/+$/, "");
-        if (
-          currentBase.origin !== currentUrl.origin ||
-          (currentUrl.pathname !== basePath && !currentUrl.pathname.startsWith(`${basePath}/`))
-        )
-          return;
-
         // Docsme 提供的是版本/语言根链接；保留正文后缀及 Halo LinkBuilder 的预览参数。
         const targetUrl = new URL(rootHref, currentUrl);
-        const suffix = currentUrl.pathname.slice(basePath.length);
+        const suffix = currentUrl.pathname.slice(matchedBasePath.length);
         if (suffix) targetUrl.pathname = targetUrl.pathname.replace(/\/+$/, "") + suffix;
         link.dataset.docRootHref = rootHref;
         link.href = targetUrl.href;

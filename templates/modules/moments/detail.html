@@ -1,6 +1,6 @@
 <!--/* ========================================== */-->
 <!--/*        瞬间详情页（跳转使用）                 */-->
-<!--/* 兼容基线：PluginMoments v1.19.0；插件变量：moment，评论 subject 为 moment.halo.run/Moment。 */-->
+<!--/* 兼容基线：PluginMoments v1.20.0；插件变量：moment（含可选 emotion/followUps），评论 subject 为 moment.halo.run/Moment。 */-->
 <!--/* ========================================== */-->
 <th:block th:fragment="content">
 
@@ -73,6 +73,9 @@
 
           <!--/* 媒体区域 */-->
           <th:block th:replace="~{modules/moments/media :: gallery(${content.medium}, '瞬间图片', 'moment-media mb-3')}" />
+
+          <!--/* 心情/天气/位置快照与纯文本后续记录 */-->
+          <th:block th:replace="~{modules/moments/extras :: render(${moment})}" />
 
           <!--/* 标签 */-->
           <div th:if="${moment.spec.tags != null && !moment.spec.tags.isEmpty()}" class="mb-3 flex flex-wrap gap-1.5">

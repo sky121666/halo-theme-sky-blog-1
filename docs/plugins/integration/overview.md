@@ -21,9 +21,9 @@
 | 图库 | 「显示图库模块」 | `PluginPhotos >= 2.2.0` |
 | 友链 | 「显示友链模块」 | `PluginLinks >= 2.6.0` |
 | 商店精选 | 「商店精选 · Shop」中的「显示商店精选」 | Halo 商城版 `>= 2.28.1`，懒加载 Bento 橱窗 |
-| 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.12.0`，由项目 Finder 读取 |
-| 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.19.0` 且瞬间 Finder 可用 |
-| 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.19.0` |
+| 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.13.0`，由项目 Finder 读取 |
+| 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.20.0` 且瞬间 Finder 可用 |
+| 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.20.0` |
 
 在「页面 → 首页 → 模块布局」开启「自定义模块布局」，用「显示的模块与顺序」选择并排列模块。**清单与功能开关共同决定展示**。例如，打开「显示图库模块」后，还须把「图库」加入清单。此布局下，图库和友链按清单顺序进入正文列。关闭自定义布局后，两者恢复在主内容区下方各占一行，已保存的清单和顺序会保留。
 
@@ -41,7 +41,7 @@
 | Steam 卡片 | Halo 插件 ID `steam` 可用，版本 `>= 1.0.0` |
 | 在线统计 | Halo 插件 ID `online` 可用，版本 `>= 1.0.5` |
 | 商店卡片 | Halo 商城版 `>= 2.28.1`，屏下懒加载推荐小卡。[商城配置](./shop.md) |
-| 网抑云播放器 | 启用 `plugin-ncm`，并按网抑云指南启用侧栏播放控制。[启用条件](./ncm.md#启用条件) |
+| 网抑云播放器 | `plugin-ncm >= 1.0.12`，并按网抑云指南启用侧栏播放控制。[启用条件](./ncm.md#启用条件) |
 
 插件适配页中，友链、瞬间列表和装备使用「侧边栏」页面类型规则。图库、豆瓣、追番和 Steam 的独立页面没有可添加这些小工具的侧边栏。文档的「文档树」和「正文目录」由 Docsme 模板及悬浮栏控制。
 
@@ -80,20 +80,20 @@
 | Halo 商城版             | 商品目录、详情、购物车、结算、订单与首页橱窗 | `/shop/products`、`/shop/cart` | [商城页面](./shop.md) |
 | PluginLinks             | 友情链接、RSS 动态、申请入口     | `/links`、`/links?view=friends` | [友情链接](../content/links.md)                      |
 | PluginPhotos            | 图库列表、照片详情、EXIF         | `/photos`、`/photos/{name}`    | [图库页面](../content/photos.md)                     |
-| PluginMoments           | 瞬间、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)                    |
-| plugin-docsme           | 文档中心、目录、正文             | `/docs`、`/docs/**`            | [文档页面](../content/docsme.md)（`1.12.0` 新增 `/sitemaps/docsme-1.xml`） |
+| PluginMoments           | 瞬间、心情/天气/后续记录、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)（`1.20.0` 契约，实测 `1.19.0`） |
+| plugin-docsme           | 文档中心、目录、正文             | `/docs`、`/docs/**`            | [文档页面](../content/docsme.md)（`1.13.0` 项目卡片 `data-multilingual-ignore`，实测 `1.12.0`） |
 | plugin-douban           | 豆瓣收藏记录                     | `/douban`                      | [豆瓣页面](../collections/douban.md)                 |
 | plugin-bilibili-bangumi | Bilibili 追番记录                | `/bangumis`                    | [追番页面](../collections/bangumi.md)                |
 | halo-plugin-steam       | Steam 资料、游戏库、热力图       | `/steam`                       | [Steam 页面](../collections/steam.md)                |
 | plugin-equipment        | 装备、工具、好物展示             | `/equipments`                  | [装备页面](../collections/equipment.md)              |
-| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md)（`1.0.10` 统一 `.music-card[data-music-card]` 水合前选择器） |
+| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md)（`1.0.12` 契约，统一 `.music-card[data-music-card]` 与封面签名票据透传，实测 `1.0.10`） |
 | PluginLightGallery      | 图片灯箱                         | 文章、图库、瞬间、文档正文     | 本页下方说明                                         |
 | PluginCommentWidget     | 评论组件                         | 文章、页面、插件页评论区       | 插件后台配置                                         |
 | PluginSearchWidget      | 搜索组件                         | 导航搜索入口                   | 在「公共组件 → 顶部导航 → 搜索与账号」打开「搜索按钮」，并启用 `PluginSearchWidget >= 1.8.0`。[顶部导航](../../theme/base/nav.md) |
 | plugin-online           | 在线访客统计                     | 侧边栏小工具                   | [在线统计](../../theme/enhancements/online-stats.md) |
 | vote                    | 正文投票块                       | 文章、页面和文档正文           | 1.1.3 主题变量；交互需实站回归                       |
 | text-diagram            | Mermaid/PlantUML 文本绘图        | 文章、页面和文档正文           | `1.6.0`（Mermaid 13.x）容器、独立页注入与 `data-theme` 优先暗色判定；`mermaid.min.js` 无 `?version=` 强缓存参数 |
-| PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.1.3` 宿主与自动展示契约，Swup 离页时清理弹层 |
+| PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.2.0` 宿主、未分层双代变量与自动展示契约，Swup 离页时清理全部 10 类弹层宿主（待 `2.2.0` 实站复核） |
 | ai-assistant            | AI 总结小部件                    | 文章顶部                       | 当前版本与验证范围见插件适配状态                     |
 | seo-tools               | canonical、社交标签及结构化数据 | 全站 Head                     | 插件拥有输出；主题仅按明确设置或插件不可用时兜底      |
 | PluginFeed              | RSS 自动发现与订阅              | Head、`/feed.xml`             | RSS 内容由插件提供                                  |

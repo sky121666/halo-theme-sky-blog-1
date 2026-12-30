@@ -4,10 +4,10 @@ import { fetchWithTimeout } from "../common/js/http.js";
 
 // These minimum versions match the homepage widget templates.
 const homePlugins = {
-  moments: ["PluginMoments", [1, 16, 1]],
+  moments: ["PluginMoments", [1, 20, 0]],
   photos: ["PluginPhotos", [2, 2, 0]],
   links: ["PluginLinks", [2, 2, 1]],
-  docs: ["plugin-docsme", [1, 4, 0]],
+  docs: ["plugin-docsme", [1, 13, 0]],
 };
 
 function pluginMessage(plugin, minimumVersion) {

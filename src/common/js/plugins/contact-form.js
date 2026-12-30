@@ -1,14 +1,16 @@
-/* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.1.3 */
+/* @halo-contract plugin=PluginContactForm surface=custom:embed,custom:lifecycle contract=2.2.0 */
 import { loadPluginScript } from "../plugin-assets.js";
 
 const contactAsset = "/plugins/PluginContactForm/assets/static/contact-form-display.iife.js";
+const contactPositions = new Set(["left_bottom", "left_center", "right_bottom", "right_center", "center"]);
 const contactHosts = [
+  "halo-contact-form",
+  "halo-contact-form-single",
   "halo-contact-form-auto-loader",
   "halo-contact-form-auto-display",
   "halo-contact-form-floating",
   "halo-contact-form-popup",
   "halo-contact-form-trigger",
-  "halo-contact-form-single",
   "halo-contact-form-legacy",
   "halo-contact-form-toast",
   "halo-contact-form-toast-container",
@@ -17,7 +19,7 @@ const contactHosts = [
   .join(", ");
 
 export const CONTACT_FORM_RESOURCE_PATTERNS = [
-  /^\/plugins\/PluginContactForm\/assets\/static\/contact-form-display\.iife\.js$/,
+  /^\/plugins\/PluginContactForm\/assets\/static\/contact-form-(?:display|loader)\.iife\.js$/,
   /^\/contact-form\/embed\.js$/,
 ];
 
@@ -51,7 +53,7 @@ function extractJsonArray(source, startIndex) {
 }
 
 export function readContacts(source) {
-  const match = /(?:^|[;\r\n])\s*(?:(?:var|let|const)\s+|window\.)autoContactFrom\s*=\s*/.exec(source);
+  const match = /(?:^|[;\r\n])\s*(?:(?:var|let|const)\s+|(?:window|globalThis)\.)autoContactFrom\s*=\s*/.exec(source);
   if (!match) return [];
   const data = extractJsonArray(source, match.index + match[0].length);
   if (!data) return [];
@@ -72,11 +74,16 @@ export async function showContactForms(contacts, signal) {
     const options = config?.displayFormConfig;
     const mode = options?.displayForm;
     if (mode !== "aside_button" && mode !== "page_popup") continue;
-    if (mode === "page_popup" && popup) continue;
-    if (mode === "page_popup") popup = true;
-    const position = options.displayPosition || "right_center";
-    const offset = positions.get(position) || 0;
-    positions.set(position, offset + 56);
+    let offset = 0;
+    if (mode === "page_popup") {
+      if (popup) continue;
+      popup = true;
+    } else {
+      const rawPosition = options.displayPosition;
+      const position = rawPosition && contactPositions.has(rawPosition) ? rawPosition : "right_center";
+      offset = positions.get(position) || 0;
+      positions.set(position, offset + 56);
+    }
     const element = document.createElement("halo-contact-form-auto-display");
     element.style.setProperty("--halo-contact-form-stack-offset", offset + "px");
     element.config = config;

@@ -47,6 +47,9 @@
       "interfaces": ["route", "template", "rest-api"],
       "sources": {
         "templates/moments.html": "modules/moments/layout",
+        "templates/moment.html": "modules/moments/detail",
+        "templates/modules/moments/extras.html": "moment-emotion",
+        "src/pages/moments/moments.css": ".moment-emotion",
         "src/pages/moments/moment-publish.js": "initMomentPublishModal"
       },
       "checks": [
@@ -56,9 +59,10 @@
         "20261221-contract-sync",
         "20261221-halo2281-plugin-pages",
         "20261221-moments-live",
-        "20261221-latest-only-qa"
+        "20261221-latest-only-qa",
+        "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "b46b8afef90f62b05b14ed48805e3b80be9dfe33ba82281a87cec82b686f886d"
+      "checkedDigest": "f1d53b67d61e151a9a5199e2ef441bd75270e8d4d96c503b676a418d63ec6a8f"
     },
     {
       "plugin": "seo-tools",
@@ -83,10 +87,15 @@
     {
       "plugin": "plugin-docsme",
       "surface": "文档中心、目录、正文、DocTree 评论 subject 与站点地图来源（/sitemaps/docsme-1.xml）",
-      "interfaces": ["route", "template", "fragment"],
+      "interfaces": ["route", "template", "fragment", "finder"],
       "sources": {
         "templates/docs.html": "modules/docs-content",
-        "templates/modules/doc-content.html": "halo:comment"
+        "templates/doc.html": "modules/doc-content",
+        "templates/doc-catalog.html": "modules/doc-catalog-content",
+        "templates/modules/docs-content.html": "data-multilingual-ignore",
+        "templates/modules/doc-content.html": "halo:comment",
+        "templates/modules/widgets/docs.html": "docsmeProjectsFinder.list(",
+        "src/pages/doc/doc.js": "bridgeDocPluginScripts"
       },
       "checks": [
         "20261213-source",
@@ -98,9 +107,10 @@
         "20261221-latest-only-qa",
         "20261225-contract-sync",
         "20261227-contract-sync",
-        "20261227-halo2281-all-live"
+        "20261227-halo2281-all-live",
+        "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "f3d981967d6f2d26510789c9d5b420c25485bbdf9c2e3ddf2b2862d64c6b95f0"
+      "checkedDigest": "ed8e42acc91cc5b36ffeca25a17aee1cff8fb963249d0284bd2ba954fde10670"
     },
     {
       "plugin": "plugin-bilibili-bangumi",
@@ -185,9 +195,10 @@
         "20261221-latest-only-qa",
         "20261225-contract-sync",
         "20261227-contract-sync",
-        "20261228-photos-bangumi-sync"
+        "20261228-photos-bangumi-sync",
+        "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "f4d0da79e0c73e644efac2490f9aa5767603d998ff6284f9c1aa66a111427e01"
+      "checkedDigest": "24f440a79247848b41ce79c01b592db0c143a56f9f04a59c4a8c40cfcebde7fa"
     },
     {
       "plugin": "shiki",
@@ -308,9 +319,10 @@
         "20261221-integration-boundaries",
         "20261223-contact213-static",
         "20261227-contract-sync",
-        "20261227-plugin-module-split"
+        "20261227-plugin-module-split",
+        "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "ba8a55137cf45d1e1f25e90211b42a6f5b2a5914ad09fc382506395125058c7e"
+      "checkedDigest": "ad864585bc9a73f0a66f165b83519bcf392b4fcf607c4eed63af987a95e35d54"
     },
     {
       "plugin": "ai-assistant",
@@ -470,9 +482,10 @@
         "20261223-ncm109-runtime",
         "20261227-contract-sync",
         "20261227-halo2281-all-live",
-        "20261227-plugin-module-split"
+        "20261227-plugin-module-split",
+        "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "1584fa25a22a47fdfe0858dc331059ca23784dd564608c913448cbee64a7c620"
+      "checkedDigest": "288b4ecedae8001be733b4e0ae2d5d1d31a063a24a9879c488c90eab239e24f6"
     },
     {
       "plugin": "PluginLive2d",
@@ -481,8 +494,13 @@
       "sources": {
         "src/common/css/base.css": "Live2D"
       },
-      "checks": ["20261221-contract-sync", "20261221-halo2281-plugin-pages", "20261221-source-boundary"],
-      "checkedDigest": "ba0d88d6b8f2f8c9d1b399f49c79b7984425c80c71d9bd3f6e54f05b4544314c"
+      "checks": [
+        "20261221-contract-sync",
+        "20261221-halo2281-plugin-pages",
+        "20261221-source-boundary",
+        "20261230-plugin-skills-v116-sync"
+      ],
+      "checkedDigest": "51133efc2db784af6f3bc89de9d3d33eed77477e948c608dfd7bd694c58c1981"
     },
     {
       "plugin": "PluginSitemap",
@@ -908,6 +926,14 @@
       "scope": "PluginPhotos 2.2.0 与 plugin-bilibili-bangumi 1.5.1 契约适配、门控同步及共址模板（PluginCommentWidget）摘要刷新",
       "evidence": "PluginPhotos 升级契约/印章/门控至 2.2.0（含 gallery.html 与 home-content-settings.js），/photos 优先读取新增 group 模型变量并兼容回退，确认同名模板覆写与 EXIF 判空；plugin-bilibili-bangumi 升级契约/印章/门控至 1.5.1（含 component-settings.html），保留 referrerpolicy=\"no-referrer\" 与 SQLite 缓存路由消费，按 >=1.5.1 门控展示可选 myScore/myRemark；同步刷新 PluginPhotos、plugin-bilibili-bangumi 与共址 templates/modules/photos/detail.html（PluginCommentWidget）的 checkedDigest。",
       "exclusions": "本条仅记录静态契约、模板、构建与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 PluginPhotos 2.2.0 / plugin-bilibili-bangumi 1.5.1 后的运行态实测（二者 testedVersion 维持 2.1.2 与 1.4.1）。"
+    },
+    "20261230-plugin-skills-v116-sync": {
+      "date": "2026-12-30",
+      "kind": "static",
+      "result": "passed",
+      "scope": "halo-plugin-skills v1.1.6 四项插件（plugin-ncm 1.0.12、PluginMoments 1.20.0、plugin-docsme 1.13.0、PluginContactForm 2.2.0）契约适配、门控同步与共址绑定（PluginCommentWidget、PluginLive2d）摘要刷新",
+      "evidence": "plugin-ncm 升级契约/印章/门控至 1.0.12（含 component-settings.html 与 verify-ncm-navigation.test.mjs），确认零轮询公开只读接口且完整保留代理封面 ?ticket= 参数；PluginMoments 升级契约/印章/门控至 1.20.0（含 index/content.html、home-content-settings.js、verify-plugin-pages.mjs），新增 templates/modules/moments/extras.html 纯文本 th:text 渲染可选 spec.emotion（含 Open-Meteo 来源提示）与 spec.followUps，并在 layout.html/content.html 适配多语言 prevUrl/nextUrl/tag.permalink 与 ?owner= 本地化回退；plugin-docsme 升级契约/印章/门控至 1.13.0（含 home-content-settings.js、settings.yaml 与 SITE-PBT 21），为 docs-content.html 与 widgets/docs.html 项目卡片链接补齐 data-multilingual-ignore 并在 doc.js 加固多语言版本选择器基路径匹配；PluginContactForm 升级契约/印章至 2.2.0，补强双代 CSS 变量与 color-scheme 三态未分层级联优先级（保护 --halo-contact-form-stack-offset 继承）并扩展离页清理至全部 10 类 body > halo-contact-form* 宿主；同步刷新 4 项插件与共址 PluginCommentWidget、PluginLive2d 的 checkedDigest。",
+      "exclusions": "本条仅记录静态契约核对、模板/样式/脚本适配、构建产物校验与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 plugin-ncm 1.0.12、PluginMoments 1.20.0、plugin-docsme 1.13.0（及 plugin-multilingual）、PluginContactForm 2.2.0 后的运行态实测（前 3 项 testedVersion 维持 1.0.10、1.19.0、1.12.0，PluginContactForm 维持 confirmed/禁用）。"
     }
   }
 }

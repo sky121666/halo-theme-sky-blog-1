@@ -1,0 +1,76 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.20.0 */-->
+  <!--/* 瞬间卡片扩展片段：可选心情/天气/位置快照（spec.emotion）与纯文本后续记录（spec.followUps）。所有文本字段严格判空并仅用 th:text 转义，空值零 DOM 输出。 */-->
+  <th:block
+    th:fragment="render(moment)"
+    th:with="emotion=${moment?.spec?.emotion},
+             moodText=${emotion?.mood != null ? #strings.trim(emotion.mood) : ''},
+             weatherText=${emotion?.weather != null ? #strings.trim(emotion.weather) : ''},
+             locationText=${emotion?.location != null ? #strings.trim(emotion.location) : ''},
+             hasMood=${!#strings.isEmpty(moodText)},
+             hasWeather=${!#strings.isEmpty(weatherText)},
+             hasLocation=${!#strings.isEmpty(locationText)},
+             isOpenMeteo=${hasWeather and emotion?.weatherSource == 'open-meteo'},
+             weatherAttribution=${isOpenMeteo ? '天气数据来自 Open-Meteo（https://open-meteo.com/）' : null},
+             hasEmotion=${hasMood or hasWeather or hasLocation},
+             rawFollowUps=${moment?.spec?.followUps},
+             validFollowUps=${rawFollowUps != null ? rawFollowUps.?[#this != null and content != null and !#strings.isEmpty(#strings.trim(content))] : {}}"
+  >
+    <div
+      th:if="${hasEmotion}"
+      class="moment-emotion mb-3"
+      role="group"
+      aria-label="心情与天气"
+    >
+      <span
+        th:if="${hasMood}"
+        class="moment-emotion-chip"
+        th:text="${moodText}"
+      ></span>
+      <span
+        th:if="${hasWeather}"
+        class="moment-emotion-chip"
+        th:attr="data-weather-source=${isOpenMeteo ? 'open-meteo' : null}"
+        th:title="${weatherAttribution}"
+      >
+        <span class="icon-[heroicons--cloud] size-3.5 shrink-0 opacity-70" aria-hidden="true"></span>
+        <span th:text="${weatherText}"></span>
+        <span th:if="${isOpenMeteo}" class="sr-only">（天气数据来自 Open-Meteo）</span>
+      </span>
+      <span
+        th:if="${hasLocation}"
+        class="moment-emotion-chip"
+      >
+        <span class="icon-[heroicons--map-pin] size-3.5 shrink-0 opacity-70" aria-hidden="true"></span>
+        <span th:text="${locationText}"></span>
+      </span>
+    </div>
+
+    <section
+      th:if="${!#lists.isEmpty(validFollowUps)}"
+      class="moment-follow-ups mb-3"
+      aria-label="后续"
+    >
+      <div class="moment-follow-ups-header">
+        <span class="moment-follow-ups-dot" aria-hidden="true"></span>
+        <span>后续</span>
+      </div>
+      <ol class="moment-follow-ups-list">
+        <li
+          th:each="followUp : ${validFollowUps}"
+          th:attr="data-followup-id=${!#strings.isEmpty(followUp.id) ? followUp.id : null}"
+          class="moment-follow-ups-item"
+        >
+          <time
+            th:if="${followUp.createdAt != null}"
+            class="moment-follow-ups-time"
+            th:datetime="${followUp.createdAt.toString()}"
+            th:text="${#temporals.format(followUp.createdAt, 'yyyy-MM-dd HH:mm')}"
+          ></time>
+          <p class="moment-follow-ups-text" th:text="${followUp.content}"></p>
+        </li>
+      </ol>
+    </section>
+  </th:block>
+</html>

@@ -22,11 +22,11 @@ export const pluginContracts = [
   {
     plugin: "PluginMoments",
     aliases: ["PluginMoments"],
-    contractVersion: "1.19.0",
+    contractVersion: "1.20.0",
     status: "compatible-tested",
     surface: "瞬间列表/详情、媒体与作者降级；UC API 创建/公开读取/清理已验，前台发布弹窗交互待验",
     evidence:
-      "templates/moments.html; templates/moment.html; templates/modules/moments; src/pages/moments/moment-publish.js",
+      "templates/moments.html; templates/moment.html; templates/modules/moments/extras.html; templates/modules/moments; src/pages/moments/moments.css; src/pages/moments/moment-publish.js",
     testedVersion: "1.19.0",
   },
   {
@@ -50,10 +50,11 @@ export const pluginContracts = [
   {
     plugin: "plugin-docsme",
     aliases: ["plugin-docsme"],
-    contractVersion: "1.12.0",
+    contractVersion: "1.13.0",
     status: "compatible-tested",
     surface: "文档中心、目录、正文、DocTree 评论 subject 与站点地图来源（/sitemaps/docsme-1.xml）",
-    evidence: "templates/docs.html; templates/doc.html; templates/modules/doc-content.html",
+    evidence:
+      "templates/docs.html; templates/doc.html; templates/doc-catalog.html; templates/modules/docs-content.html; templates/modules/doc-content.html; templates/modules/widgets/docs.html; src/pages/doc/doc.js",
     testedVersion: "1.12.0",
   },
   {
@@ -170,7 +171,7 @@ export const pluginContracts = [
   {
     plugin: "PluginContactForm",
     aliases: ["PluginContactForm", "plugin-contact-form", "contact-form"],
-    contractVersion: "2.1.3",
+    contractVersion: "2.2.0",
     status: "confirmed",
     surface: "form-name 正文宿主、Shadow DOM、embed/loader 按需加载及新版全局浮层离页清理；插件禁用，提交/上传不适用",
     evidence: "src/common/css/base.css; src/common/js/plugins/contact-form.js; docs/system/adaptation/plugin-adaptation.md",
@@ -293,13 +294,13 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "1.0.10",
+    contractVersion: "1.0.12",
     testedVersion: "1.0.10",
     status: "compatible-tested",
     surface:
       "文章音乐卡片（含 .music-card[data-music-card] 水合前选择器与 data-music-page-enabled 降级属性）与全局持久化网易云音乐播放器、顶部/悬浮歌词胶囊与侧栏播放器小工具（与 Swup 切页联动）",
     evidence:
-      "src/common/js/plugins/ncm-page.js; src/common/css/plugins/ncm-card.css; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
+      "src/common/js/plugins/ncm-page.js; src/common/css/plugins/ncm-card.css; templates/modules/ncm-player.html; templates/modules/ncm-capsule.html; templates/modules/widgets/ncm-card.html; templates/modules/component-settings.html; src/common/js/ncm-lyrics-capsule.js; src/common/js/ncm-sidebar-player.js; src/common/js/ncm-theme-player.js; src/static/css/ncm-capsule.css; docs/plugins/integration/ncm.md",
   },
   {
     // 商城版是 Halo 自身能力，不是插件：没有 manifest ID，所以 aliases 为空。

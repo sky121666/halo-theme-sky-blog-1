@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=js-api contract=1.0.10 */
+/* @halo-contract plugin=plugin-ncm surface=js-api contract=1.0.12 */
 // The plugin owns the audio session. Reconnecting a theme control only observes it.
 export function subscribeNcmPlayer(signal, render) {
   let current, unsubscribe;
@@ -13,9 +13,12 @@ export function subscribeNcmPlayer(signal, render) {
     const next = api?.version === 1 ? api : undefined;
     if (current === next) return;
     release();
-    if (!next) { render(null); return; }
+    if (!next) {
+      render(null);
+      return;
+    }
     current = next;
-    const stop = next.subscribe(state => {
+    const stop = next.subscribe((state) => {
       if (!signal.aborted && current === next) render(state, next);
     });
     // subscribe delivers its first snapshot before returning the cleanup function.
@@ -24,7 +27,13 @@ export function subscribeNcmPlayer(signal, render) {
   };
   window.addEventListener("ncm:theme-player-ready", connect, { signal });
   window.addEventListener("pageshow", connect, { signal });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) connect(); }, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (!document.hidden) connect();
+    },
+    { signal },
+  );
   document.addEventListener("swup:page:view", connect, { signal });
   signal.addEventListener("abort", release, { once: true });
   connect();

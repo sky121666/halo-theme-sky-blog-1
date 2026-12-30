@@ -221,10 +221,12 @@ html {
   );
 }
 
-/* @halo-contract plugin=PluginContactForm surface=custom:embed contract=2.1.3 */
+/* @halo-contract plugin=PluginContactForm surface=custom:embed contract=2.2.0 */
 /* ========================================== */
-/* Halo 联系表单旧版表单变量（2.x 仍保留）     */
-/* 全局加载，覆盖正文嵌入、贴边按钮和页面弹窗   */
+/* Halo 联系表单双代变量适配（2.2.0 语义主题色） */
+/* 全局未分层规则，覆盖正文嵌入、触发按钮与浮层弹窗 */
+/* 注意：勿在此覆写 --halo-contact-form-stack-offset，*/
+/* 以免阻断父级 auto-display 内联堆叠偏移向浮层继承。*/
 /* ========================================== */
 html
   body
@@ -240,7 +242,7 @@ html
     halo-contact-form-toast,
     halo-contact-form-toast-container
   ),
-html[data-color-scheme="dark"]
+html:is([data-color-scheme], [data-theme], .dark, .color-scheme-dark, .color-scheme-auto)
   body
   :is(
     halo-contact-form,
@@ -254,7 +256,7 @@ html[data-color-scheme="dark"]
     halo-contact-form-toast,
     halo-contact-form-toast-container
   ) {
-  /* PluginContactForm 2.1.3 modern Shadow DOM variables. */
+  /* PluginContactForm 2.2.0 modern Shadow DOM variables. */
   --cf-primary: var(--color-primary);
   --cf-on-primary: var(--color-primary-content);
   --cf-surface: var(--color-base-100);
@@ -264,6 +266,7 @@ html[data-color-scheme="dark"]
   --cf-error: var(--color-error);
   --cf-focus: var(--color-primary);
   --cf-control-background: var(--color-base-100);
+  --cf-shadow-panel: var(--art-shadow-md);
   --cf-font-family: inherit;
   --cf-font-size: 1rem;
   --cf-font-weight: 400;
@@ -272,7 +275,7 @@ html[data-color-scheme="dark"]
   --cf-radius-button: 0.5rem;
   --cf-radius-panel: 1rem;
 
-  /* Legacy renderer variables retained for forms created by the 2.1 loader. */
+  /* Legacy renderer variables retained for forms created by the 2.x loader. */
   --halo-contact-form-font-family: inherit;
   --halo-contact-form-font-size: 1rem;
   --halo-contact-form-line-height: 1.5;
@@ -313,11 +316,25 @@ html
     halo-contact-form-legacy,
     halo-contact-form-toast,
     halo-contact-form-toast-container
+  ),
+html[data-color-scheme="light"]
+  body
+  :is(
+    halo-contact-form,
+    halo-contact-form-single,
+    halo-contact-form-auto-loader,
+    halo-contact-form-auto-display,
+    halo-contact-form-floating,
+    halo-contact-form-popup,
+    halo-contact-form-trigger,
+    halo-contact-form-legacy,
+    halo-contact-form-toast,
+    halo-contact-form-toast-container
   ) {
   color-scheme: light;
 }
 
-html[data-color-scheme="dark"]
+html:is([data-color-scheme="dark"], .color-scheme-dark, .dark)
   body
   :is(
     halo-contact-form,
@@ -332,6 +349,29 @@ html[data-color-scheme="dark"]
     halo-contact-form-toast-container
   ) {
   color-scheme: dark;
+  --cf-border: color-mix(in srgb, var(--color-base-content) 18%, var(--color-base-300));
+  --halo-contact-form-color-border: color-mix(in srgb, var(--color-base-content) 18%, var(--color-base-300));
+}
+
+@media (prefers-color-scheme: dark) {
+  html:is([data-color-scheme="auto"], .color-scheme-auto):not([data-color-scheme="light"])
+    body
+    :is(
+      halo-contact-form,
+      halo-contact-form-single,
+      halo-contact-form-auto-loader,
+      halo-contact-form-auto-display,
+      halo-contact-form-floating,
+      halo-contact-form-popup,
+      halo-contact-form-trigger,
+      halo-contact-form-legacy,
+      halo-contact-form-toast,
+      halo-contact-form-toast-container
+    ) {
+    color-scheme: dark;
+    --cf-border: color-mix(in srgb, var(--color-base-content) 18%, var(--color-base-300));
+    --halo-contact-form-color-border: color-mix(in srgb, var(--color-base-content) 18%, var(--color-base-300));
+  }
 }
 
 halo-contact-form,

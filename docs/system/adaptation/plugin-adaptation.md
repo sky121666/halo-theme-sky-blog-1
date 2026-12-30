@@ -20,13 +20,14 @@
 | `auth-passkey 3.0.0`        | 契约升至 `3.0.0`，补齐 `#passkey-error`/`#passkey-warn` 钩子、移除 `2.0.0` 绕过并对齐 `@layer halo-plugins.auth-passkey`（`gap: 0.5rem`），补充控制台独立启用提供者说明 | 本机 `3.0.0` 实页双入口与模拟取消点击通过（真凭据未配置） |
 | `lottery 1.1.1`             | 确认零消费 `sourceToken`/`drawSource` 与 `/recover`；保留 `<lottery-card>` 宿主与明暗变量                                                                 | 本机 `1.1.1` 实页空态与明暗变量通过（未触发参与/验证码/开奖） |
 | `text-diagram 1.6.0`        | 同步 `data-theme` 优先判定、`prepareTextDiagramSources` `WeakMap`、防双渲染、先加载后替换 SVG、原子串行队列与显式 `light` 对称判定                      | 本机 `1.6.0`（Mermaid 13.x）实页动态重绘、独立页注入与 RSS 边界通过 |
-| `plugin-docsme 1.12.0`      | 全量 template/finder 契约与门槛升至 `1.12.0`；`verify-plugin-pages.mjs` 适配 `/sitemap.xml` `<sitemapindex>` 输出                                        | 本机 `1.12.0` `/docs`、目录、详情与 `/sitemaps/docsme-1.xml` 通过 |
+| `plugin-docsme 1.13.0`      | 全量 template/finder/fragment 契约与门槛升至 `1.13.0`；项目卡片链接补齐 `data-multilingual-ignore`，`doc.js` 加固多语言版本切换基路径匹配 | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.12.0`（多语言实站待验） |
 | `plugin-katex 3.1.0`        | 契约与印章升至 `3.1.0`，保留预渲染 `span.katex-inline` / `div.katex-block` 内联间距 `style` 与 MathML                                                     | 本机 `3.1.0` 资源与夹具通过；`testedVersion` 维持 `3.0.0` |
 | `restricted-reading 1.10.0` | 契约与印章升至 `1.10.0`，确认 7 类 `body > content-restrict-*` 宿主与 `.color-scheme-dark` 类同步未变                                                     | 本机 `1.10.0` 资源与暗色同步通过；`testedVersion` 维持 `1.9.4` |
-| `plugin-ncm 1.0.10`         | 契约/门槛/印章升至 `1.0.10`，`article-content.css` 统一覆盖 `.music-card[data-music-card]` 水合前选择器                                                   | 本机 `1.0.10` `/music`、卡片变量与 Swup 续播通过 |
+| `plugin-ncm 1.0.12`         | 契约/门槛/印章升至 `1.0.12`，确认零轮询公开只读接口、完整保留代理封面 `?ticket=` 参数并承接 `1.0.12` LRC 时间戳修复                                       | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.0.10` |
+| `PluginMoments 1.20.0`      | 契约/门槛/印章升至 `1.20.0`，新增 `extras.html` 以 `th:text` 渲染可选 `spec.emotion`（含 Open-Meteo 来源提示）与 `spec.followUps`，兼容多语言分页/标签链接 | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.19.0` |
 | `PluginPhotos 2.2.0`        | 契约/门槛/印章升至 `2.2.0`，`/photos` 优先消费新增 `group` 模型变量并兼容回退，确认根模板优先覆写插件 `2.2.0` 内置模板与 EXIF 判空                       | 已实现静态契约与门控对齐；`testedVersion` 维持 `2.1.2` |
 | `plugin-bilibili-bangumi 1.5.1` | 契约/门槛/印章升至 `1.5.1`，保留 `referrerpolicy="no-referrer"` 与 SQLite 缓存路由消费，按 `>=1.5.1` 门控展示可选 `myScore`/`myRemark`               | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.4.1` |
-| `PluginContactForm 2.1.3`   | 离页清理新版 floating、popup、trigger、single、legacy 全局宿主，对齐 `2.1.3` 静态契约                                                                       | 已实现静态适配，插件当前禁用，单选校验与运行态待验 |
+| `PluginContactForm 2.2.0`   | 契约与印章升至 `2.2.0`，补强双代 CSS 变量与 `color-scheme` 未分层优先级（保留 `--halo-contact-form-stack-offset` 继承），离页清理全部 10 类全局宿主     | 已实现静态适配，插件当前禁用，Halo 2.28 语义主题色与运行态待验 |
 | `ai-assistant 3.1.0`        | 仅保留摘要宿主与资源加载静态适配（未实现 RAG 路径离页清理）                                                                                                | 插件当前禁用，未纳入本轮运行态验收 |
 | `PluginCommentWidget 3.6.0` | 桥接 `--halo-cw-mark-bg-color` 高亮背景变量，保留 `comment-page` 分页参数并在带参时立即挂载评论宿主                                                        | 已实现，契约与实测均为 `3.6.0`                |
 | Halo `2.28.1`               | 注册页兼容原生 `agreementPages` 勾选框、安全外链与校验提示（#48）；直接读取 `site.darkLogo`；长图文 SSR + Swup 非首屏图片原生懒加载与灯箱协同（#47） | 已实现，构建与核心兼容测试通过                |
@@ -45,8 +46,8 @@
 | `Halo 商城版`             | 目录、详情、购物车、结算、收银台、订单与首页 Bento / 侧栏小卡                                      | `2.28.1` | -        | `confirmed`，2.28.1 模板/边界已复验，历史 2.27.4 完整建单，游客下单和第三方支付回调待验 |
 | `PluginLinks`             | 五套目录布局、RSS 动态、访客申请、留言与状态                                                       | `2.6.0`  | `2.6.0`  | `compatible-tested`，2.28.1 公开接口复验                   |
 | `PluginPhotos`            | 图库瀑布流、无限滚动、详情（含 `core.halo.run/Photo` 评论区）与 GLightbox                             | `2.2.0`  | `2.1.2`  | `compatible-tested`                                        |
-| `PluginMoments`           | 列表/详情、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验）                                            | `1.19.0` | `1.19.0` | `compatible-tested`                                        |
-| `plugin-docsme`           | 文档中心、目录、正文、`DocTree` 评论主体与站点地图来源（`/sitemaps/docsme-1.xml`）                 | `1.12.0` | `1.12.0` | `compatible-tested`，2.28.1 列表/目录/详情与 sitemap 复验 |
+| `PluginMoments`           | 列表/详情、可选 `emotion`/`followUps`、多语言链接、媒体、作者降级与前台发布（UC API 创建/公开读取/清理已验，前台发布弹窗交互待验） | `1.20.0` | `1.19.0` | `compatible-tested`                                        |
+| `plugin-docsme`           | 文档中心（项目卡片 `data-multilingual-ignore`）、目录、正文、`DocTree` 评论主体与站点地图来源（`/sitemaps/docsme-1.xml`） | `1.13.0` | `1.12.0` | `compatible-tested`，`1.12.0` 列表/目录/详情与 sitemap 复验 |
 | `plugin-bilibili-bangumi` | 追番页（含 `>=1.5.1` 门控 `myScore`/`myRemark` 展示）与侧栏卡片                                    | `1.5.1`  | `1.4.1`  | `compatible-tested`                                        |
 | `plugin-douban`           | 展馆/目录、筛选与历史恢复（扁平 DTO）                                                       | `1.2.7`  | `1.2.7`  | `compatible-tested`                                        |
 | `equipment`               | 官方分组/分页与双面 3D 卡片（无装备评论）                                                          | `1.1.1`  | -        | `confirmed`                                                |
@@ -61,7 +62,7 @@
 | `online`                  | 侧栏在线统计与离页取消                                                                             | `1.0.5`  | -        | `confirmed`                                                |
 | `vote`                    | 正文投票块配色变量                                                                                 | `1.1.3`  | -        | `confirmed`                                                |
 | `text-diagram`            | 文章、独立页与文档 Mermaid 13.x / PlantUML 容器、`data-theme` 优先暗色判定与动态重绘               | `1.6.0`  | `1.6.0`  | `compatible-tested`，2.28.1 实页动态重绘与独立页注入通过   |
-| `PluginContactForm`       | 正文宿主、Shadow DOM、embed/loader 与新版全局浮层离页清理（插件禁用，本地已装 `2.1.2`）        | `2.1.3`  | -        | `confirmed`，插件当前禁用                                  |
+| `PluginContactForm`       | 正文宿主、Shadow DOM 双代变量与 `color-scheme`、embed/loader 及全部 10 类全局浮层离页清理（插件禁用，本地已装 `2.1.2`） | `2.2.0`  | -        | `confirmed`，插件当前禁用                                  |
 | `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块与既有摘要读取（RAG 离页清理未实现）                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
 | `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.10.0` | -        | `confirmed`                                                |
 | `plugin-katex`            | 正文/文档行内与块级公式（含 `3.1.0` 预渲染内联间距 `style` 与 MathML）、官方资源和切页重执行        | `3.1.0`  | `3.0.0`  | `compatible-tested`，`3.1.0` 资源与夹具通过                |
@@ -69,7 +70,7 @@
 | `restricted-reading`      | answer/mp/pay/base/loading/toast 弹层暗色与离页清理（`1.9.4` 匿名口令解锁已验）                    | `1.10.0` | `1.9.4`  | `compatible-tested`，`1.10.0` 资源与暗色同步通过           |
 | `dishes`                  | `/dishes` 独立 SPA（整页导航）                                                                     | `1.0.5`  | `1.0.5`  | `compatible-tested`                                        |
 | `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.6.0`  | `3.6.0`  | `compatible-tested`                                        |
-| `plugin-ncm`              | 音乐卡片（统一 `.music-card[data-music-card]`）、播放器脚本、歌词胶囊、播放队列和 Swup 交接         | `1.0.10` | `1.0.10` | `compatible-tested`                                        |
+| `plugin-ncm`              | 音乐卡片（统一 `.music-card[data-music-card]`）、播放器脚本、歌词胶囊、播放队列和 Swup 交接         | `1.0.12` | `1.0.10` | `compatible-tested`                                        |
 | `maintenance`             | 独立维护页模板                                                                                     | `1.1.0`  | -        | `confirmed`                                                |
 | `PluginLive2d`            | 全局看板娘层级、fixed 定位与移动端悬浮控件避让                                                     | `2.2.0`  | `2.2.0`  | `compatible-tested`                                        |
 | `PluginSitemap`           | `/sitemap.xml`、`/robots.txt` 与 SEO Head 入口                                                     | `1.4.0`  | -        | `confirmed`，静态契约已登记，运行态业务未验                |
@@ -95,7 +96,7 @@
 | ---------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Halo                         | `2.27 → 2.28`                               | 主题设置数组改为拖拽图标、`button` 和删除按钮结构                                                                       | 已适配，编辑、删除和焦点回收通过                              |
 | `PluginLinks`                | `2.5.0 → 2.6.0`                             | Console 迁移 Halo 2.28 组件，样式改用 Cascade Layers 和 Halo 设计令牌，前台目录契约保持不变                             | 主题契约未变，2.28.1 页面、动态和验证码接口已复验             |
-| `PluginMoments`              | `1.18.0 → 1.19.0`                           | 新增发布时间选择器、日期筛选预设和按名称删除瞬间的 MCP 工具，前台数据契约保持不变                                       | 已适配，列表、详情、作者入口和真实发布通过                  |
+| `PluginMoments`              | `1.19.0 → 1.20.0`                           | `requiresHalo >=2.28.0`；新增可选 `spec.emotion`（`mood`/`weather`/`location`/`weatherSource == 'open-meteo'`）、`spec.followUps` 纯文本后续记录、多语言路由/链接投影与可选 `MomentSitemapSource` | 契约/门槛/印章升至 `1.20.0`，`extras.html` 以 `th:text` 安全渲染新字段并兼容多语言 `permalink`/`prevUrl`/`nextUrl`；`testedVersion` 维持 `1.19.0` |
 | `plugin-docsme`              | `1.10.3 → 1.11.0`                           | 控制台与移动端修复，前台接口未声明变化，闭源发行需人工复核                                                              | 2.28.1 目录与深层详情通过，未覆盖授权模式                     |
 | `PluginCommentWidget`        | `3.5.2 → 3.6.0`                             | 新增 `[data-theme="dark"]` 与 `--halo-cw-mark-bg-color`，`3.5.1+` 同步 `comment-page` 查询参数；修复 Halo 2.28 深色样式 | 已适配，契约升至 `3.6.0`，已桥接变量与分页守卫                |
 | `shiki`                      | `1.5.1 → 1.5.2`                             | 升级 Shiki 4.6.0，保留 `shiki-code` 并提供 simple/mac 变体                                                              | 已适配，真实代码文章通过                                      |
@@ -108,7 +109,7 @@
 | `PluginSearchWidget`         | `1.7.1 → 1.8.0`                             | 修复搜索框打开时页面抖动和关闭后的焦点归还                                                                              | 已适配                                                        |
 | `plugin-bilibili-bangumi`    | `1.4.1 → 1.5.1`                             | `/bangumis` 路由切换至只读本地 SQLite 缓存并自动排除隐藏条目，条目新增可选 `myScore`/`myRemark` 字段                   | 契约/门槛/印章已升至 `1.5.1` 并接入 `myScore`/`myRemark`；`testedVersion` 维持 `1.4.1` |
 | `schedule-calendar`          | `3.5.0 → 3.6.0`                             | 独立页面入口和整页导航；前台路由契约保持不变                                                                            | 契约升至 `3.6.0`，整页导航已适配                              |
-| `PluginContactForm`          | `2.1.2 → 2.1.3`                             | 修复单选选中时仍提示未选择（延续 `2.1.2` 复选框与数量校验修复），公开宿主与样式变量无声明变化 | 主题宿主变量与离页清理已对齐 `2.1.3` 静态契约；本地插件当前禁用（已装 `2.1.2`），单选交互、提交与上传待实站验收 |
+| `PluginContactForm`          | `2.1.3 → 2.2.0`                             | `requiresHalo >=2.28.0`（应用市场插件 `>=1.19.0`）；自动投放弹窗、内联触发按钮和公开表单改用 Halo 语义主题色并调整 CSS layer 适配 | 契约与印章升至 `2.2.0`，未分层双代变量与 `color-scheme` 覆盖亮/暗/自动三态并清理全部 10 类 `body > halo-contact-form*` 宿主；本地插件禁用（已装 `2.1.2`），闭源运行态待实站复核 |
 | `dishes`                     | `1.0.3 → 1.0.5`                             | 公开 API、CSRF 重试、域名白名单、数据备份和前端标题能力在 1.0.4 增加，1.0.5 修复 HTML 误当 JSON                         | 主题入口已适配，插件 Logo 路径自身 404                        |
 | `PluginLive2d`               | `2.1.0 → 2.2.0`                             | AI 对话结果支持 Markdown，支持移动端展示并优化右侧工具栏                                                                | 主题层级和移动端 Web Component 已适配，插件提示 JSON 自身 404 |
 | `ai-assistant`               | `3.0.0 → 3.1.0`                             | 主题消费摘要宿主与官方 RAG UI；本地 Halo 2.28.1 启动时缺少 `JsonSchema$Builder`                                         | 主题契约已登记；插件启动阻塞不归因于主题适配                  |
@@ -117,10 +118,10 @@
 | `auth-passkey`               | `2.0.0 → 3.0.0`                             | `requiresHalo >=2.28.0`；修复 `?method=passkey` 提交按钮事件绑定；`login_passkey.html` 内联 `<style>` 迁入 `@layer halo-plugins.auth-passkey`（`form:has(#passkey-error) button[type="submit"]` `gap: 0.5rem`）；新增必保 `#passkey-error`；说明插件启动不等于认证提供者已启用 | 已适配 `3.0.0` 契约与 DOM 钩子，本机 `3.0.0` 双入口与模拟取消点击通过（真凭据未配置） |
 | `lottery`                    | `1.1.0 → 1.1.1`                             | `requiresHalo >=2.28.0`；`GET /lotteries/{name}` 中奖者脱敏为 `PublicWinner`（剥离 `sourceToken`/`drawSource`）；`POST /recover` 强制校验 `verificationCode`；用户中心 `page>=1`/`size<=100`；前台卡片与样式零变更 | 已复核全仓零消费脱敏字段或 `/recover`；本机 `1.1.1` 实页空态与明暗变量通过（未触发参与/开奖） |
 | `text-diagram`               | `1.5.2 → 1.6.0`                             | `requiresHalo >=2.28.0`；Mermaid 升至 `^13.0.0`；新增独立页 `DefaultSinglePageContentHandler`；`JSInjector.java` 改为根元素 `data-theme="dark"\|"light"` 优先判定；`mermaid.min.js` 仍无 `?version=` 强缓存刷新参数 | 已适配并经本机 `1.6.0`（Mermaid 13.x）实页动态重绘、独立页注入与 RSS 边界通过 |
-| `plugin-docsme`              | `1.11.0 → 1.12.0`                           | `requiresHalo >=2.28.0`；新增站点地图来源（`/sitemaps/docsme-1.xml`），`/sitemap.xml` 输出 `<sitemapindex>` | 模板/门槛升至 `1.12.0`，`verify-plugin-pages.mjs` 已兼容 `<sitemapindex>`，本机 `1.12.0` 实页通过 |
+| `plugin-docsme`              | `1.12.0 → 1.13.0`                           | `requiresHalo >=2.28.0`；可选集成 `plugin-multilingual`，要求自定义项目列表卡片链接声明 `data-multilingual-ignore`（闭源发行无源码 diff） | 契约/门槛/印章升至 `1.13.0`，`docs-content.html` 与 `widgets/docs.html` 补齐 `data-multilingual-ignore` 且 `doc.js` 加固多语言基路径匹配；`testedVersion` 维持 `1.12.0` |
 | `plugin-katex`               | `3.0.0 → 3.1.0`                             | `requiresHalo >=2.28.0`；默认编辑器保存的 `span.katex-inline`/`div.katex-block` 附带内联间距 `style`；`inline_selector` 默认尾引号缺陷仍存在（本机已修正） | 契约/印章升至 `3.1.0`、本机资源与夹具通过；`testedVersion` 维持 `3.0.0` |
 | `restricted-reading`         | `1.9.4 → 1.10.0`                            | `requiresHalo >=2.28.0`；Console 迁至 Halo 2.28；7 类 `body > content-restrict-*` 宿主与 `.color-scheme-dark` 类同步机制未变 | 契约/印章升至 `1.10.0`、本机资源与暗色同步通过；`testedVersion` 维持 `1.9.4` |
-| `plugin-ncm`                 | `1.0.9 → 1.0.10`                            | `requiresHalo >=2.28.1`；`card.css` 统一 `:is(.ncm-card, .music-card)[data-music-card]` 消除 CLS 并移除旧 `.ncm-pc__*`；小播放器兼容与 `/music` `darkIcon` | 契约/门槛/印章升至 `1.0.10`，`article-content.css` 已同步 `.music-card[data-music-card]`，本机 `1.0.10` 实页通过 |
+| `plugin-ncm`                 | `1.0.10 → 1.0.12`                           | `requiresHalo >=2.28.1`；`1.0.11` 代理封面补齐同源签名票据并对公开只读 API 按 IP 限流，`1.0.12` 修复 Folia Web Unicode 封面占位与 LRC 时间戳解析 | 契约/门槛/印章升至 `1.0.12`，确认零轮询公开只读接口且不截断封面 `?ticket=` 参数；`testedVersion` 维持 `1.0.10` |
 | `plugin-ldap-login`          | `1.3.0 → 1.3.0`                             | 认证网关外壳和动态登录表单未见前台契约变化                                                                              | 主题外壳已适配；本地无 LDAP source，真实登录不适用            |
 | `plugin-oauth2`              | `1.7.1 → 1.7.2`                             | OAuth2 入口与回跳提示保持认证网关外壳                                                                                   | 主题外壳已适配；本地未配置 client secret，真实回调不适用     |
 | `plugin-social-login`        | `1.7.0 → 1.7.0`                             | 社交提供方列表与 remember-me 参数转发未见主题契约变化                                                                   | 主题外壳已适配；本地未配置提供方凭据，真实登录不适用            |
@@ -146,13 +147,13 @@
 | 插件版本                                                                                                       | 上游新增或修复                                                                                   | 主题处理                                                              |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | [`PluginLinks 2.6.0`](https://github.com/halo-sigs/plugin-links/releases/tag/v2.6.0)                           | Console 迁移 Halo 2.28 组件，最低 Halo 版本提升到 2.28，样式改用 Cascade Layers 和 Halo 设计令牌 | 主题前台契约未变，Halo 2.28 设置数组单独完成适配                      |
-| [`PluginMoments 1.19.0`](https://github.com/halo-sigs/plugin-moments/releases/tag/v1.19.0)                     | 新增发布时间选择器、按名称删除瞬间的 MCP 工具，日期筛选增加预设                                  | 主题消费的列表、作者和媒体结构未变，已复验                            |
+| [`PluginMoments 1.20.0`](https://github.com/halo-sigs/plugin-moments/releases/tag/v1.20.0)                     | 新增可选 `spec.emotion`（心情/天气/位置与 Open-Meteo 来源）、`spec.followUps` 纯文本后续记录、多语言投影与站点地图源 | 主题新增 `extras.html` 纯文本 `th:text` 渲染并兼容本地化分页/标签链接；`1.20.0` 实站待补验 |
 | [`PluginCommentWidget 3.6.0`](https://github.com/halo-dev/plugin-comment-widget/releases/tag/v3.6.0)           | 修复 Halo 2.28 深色模式下评论内容、高亮、回复编辑和表情选择器样式                                | 继续使用官方初始化和 CSS 变量，已复验                                 |
 | [`shiki 1.5.2`](https://github.com/halo-sigs/plugin-shiki/releases/tag/v1.5.2)                                 | 升级 Shiki 到 4.6.0，提供 `shiki-code` 的 simple/mac 变体                                        | 继续使用官方 `<shiki-code>` 入口，已复验                              |
 | [`PluginSearchWidget 1.8.0`](https://github.com/halo-dev/plugin-search-widget/releases/tag/v1.8.0)             | 修复搜索框打开时页面抖动，关闭后焦点回不到触发按钮的问题                                         | 主题保留搜索入口和触发按钮，插件内部交互修复直接生效                  |
 | [`plugin-katex 3.0.0`](https://github.com/halo-sigs/plugin-katex/releases/tag/v3.0.0)                          | 公式配置和资源注入方式变化，旧内容需要按插件说明调整配置                                         | 主题正文/文档切页渲染已适配，旧文章迁移仍由插件配置负责               |
 | [`schedule-calendar 3.5.0`](https://github.com/sunnyhmz7010/halo-plugin-schedule-calendar/releases/tag/v3.5.0) | 公开页面改由 Thymeleaf 模板委托，移除公开页开关，增加站点 favicon 继承                           | 主题独立路由和整页导航已适配                                          |
-| [`PluginContactForm 2.1.3`](https://www.halo.run/store/apps/app-gSebd/releases)                                | 修复单选选中仍提示未选择（延续 `2.1.2` 收件箱提交者 ID 复制、复选框与数量校验修复）                | embed、loader、浮层宿主和离页清理已对齐 `2.1.3` 静态契约；本地已装 `2.1.2` 且禁用，无公开表单配置 |
+| [`PluginContactForm 2.2.0`](https://www.halo.run/store/apps/app-gSebd/releases/app-release-7nalqi0f)            | 自动投放弹窗、内联触发按钮和公开表单改用 Halo 2.28 语义主题色并调整 CSS layer 适配 | 未分层双代变量、`color-scheme` 与 10 类全局宿主离页清理已对齐 `2.2.0` 静态契约；本地已装 `2.1.2` 且禁用，待 `2.2.0` 实站复核 |
 | [`dishes 1.0.5`](https://github.com/Avrinbai/halo-plugin-dishes/releases/tag/v1.0.5)                           | 修复收到 HTML 而非 JSON 的问题                                                                   | `/dishes` SPA 可挂载，Logo 404 属于插件资源问题                       |
 | [`PluginLive2d 2.2.0`](https://github.com/LIlGG/plugin-live2d/releases/tag/v2.2.0)                             | AI 对话结果支持 Markdown，支持移动端展示，优化右侧工具栏                                         | 主题层级和移动端 Web Component 已适配，提示 JSON 404 属于插件资源问题 |
 
@@ -171,7 +172,7 @@
 | `testedVersion` | 仅记录有实际回归证据的版本，历史记录保留原版本 |
 | `status` | 按源码核对和运行证据标记，禁用或未验业务单列 |
 
-升级时先运行 `pnpm run verify:plugin-versions`，核对路由、资源、API、组件和切页行为，再运行 `pnpm run verify:plugins:deep` 并补充浏览器回归。页面门槛与契约一致，如 `PluginLinks>=2.6.0`、`PluginMoments>=1.19.0`。
+升级时先运行 `pnpm run verify:plugin-versions`，核对路由、资源、API、组件和切页行为，再运行 `pnpm run verify:plugins:deep` 并补充浏览器回归。页面门槛与契约一致，如 `PluginLinks>=2.6.0`、`PluginMoments>=1.20.0`。
 
 ## 运行态审计（历史证据）
 
@@ -217,7 +218,7 @@
 
 `lottery` 的共享技能基线、主题契约与本机已装版本均已对齐至 `1.1.1`（`requiresHalo >= 2.28.0`）；上游 `1.1.1` 仅收紧公开详情 `PublicWinner` 脱敏（剥离 `sourceToken`/`drawSource`）、`POST /lotteries/{name}/recover` 强制 `verificationCode` 校验及用户中心 `page>=1`/`size<=100` 边界，前台卡片与样式零变更。主题未消费上述接口或字段，本机 `8090` 已验证 `1.1.1` 资源、`<lottery-card>` 宿主升级和明暗变量（`testedVersion: "1.1.1"`）。真实活动的匿名参与会进入邮箱验证码分支，因此不伪造参与成功。
 
-`PluginContactForm` 的 `SOURCE.md` 与主题静态契约 `contractVersion` 均已对齐至 `2.1.3`（覆盖新版全局浮层宿主与 Shadow DOM 变量）；本地测试站已装 `2.1.2` 且当前禁用、无已发布表单，状态维持 `confirmed`，单选交互、提交与上传不适用/待验。
+`PluginContactForm` 的 `SOURCE.md` 与主题静态契约 `contractVersion` 均已对齐至 `2.2.0`（覆盖双代 Shadow DOM 变量、`color-scheme` 未分层优先级与全部 10 类 `body > halo-contact-form*` 全局宿主清理）；本地测试站已装 `2.1.2` 且当前禁用、无已发布表单，状态维持 `confirmed`，Halo 2.28 语义主题色运行态、提交与上传待实站人工复核。
 
 > `halo:footer`、`halo:captcha` 与 `pluginFinder.available(...)` 为平台扩展点，不单列版本契约。详细源码引用见 [plugin-contracts.mjs](../../../scripts/plugin-contracts.mjs)。
 
@@ -231,8 +232,8 @@
 | 插件 / 能力                    | 关键约束                                                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `PluginLinks`                  | 列表、RSS 和访客申请需 `>= 2.6.0`，申请还需开启 `linkApplicationEnabled`。旧 `plugin-friends` 已退役，改用 `/links?view=friends`。 |
-| `PluginMoments`                | 已删除作者可能为空，模板须降级；作者页调用前检查 `>= 1.19.0`。                                                                          |
-| `plugin-docsme`                | 评论主体为 `doc.halo.run/DocTree/{docTree.name}`。                                                                                      |
+| `PluginMoments`                | 已删除作者可能为空，模板须降级；`followUps[].content` 与 `emotion` 字段必须使用 `th:text` 纯文本转义；作者页调用前检查 `>= 1.20.0`。 |
+| `plugin-docsme`                | 评论主体为 `doc.halo.run/DocTree/{docTree.name}`；项目卡片链接声明 `data-multilingual-ignore` 以兼容可选 `plugin-multilingual`。 |
 | `plugin-douban`                | 封面防盗链需在插件后台配置图片代理。                                                                                                    |
 | `auth-passkey`                 | 须保留 `.halo-form`、`.pill-items`、`#passkey-warn`、`#passkey-error` 四个 DOM 钩子并保留密码登录回退；`3.0.0` 已修复 `?method=passkey` 提交按钮事件绑定，未分层 `.halo-form button[type="submit"]` 与 `@layer halo-plugins.auth-passkey`（`gap: 0.5rem`）对齐；**插件启动不等于认证提供者已启用，安装后须在 Halo 控制台身份认证设置中独立启用通行密钥提供者并保留密码登录回退**；OIDC 回跳参数与 `remember-me` 由官方登录脚本保留。 |
 | `text-diagram`                 | `1.6.0`（`requiresHalo >=2.28.0`，Mermaid `^13.0.0`）新增独立页 `DefaultSinglePageContentHandler`；`JSInjector.java` 优先读取根元素 `data-theme="dark"\|"light"`（`data-theme="light"` 会覆写 `dark_class_selector` 命中）；推荐 `dark_class_selector` 使用不含单引号 `'` 的选择器（如 `html[class~=dark],html[data-color-scheme=dark]`）；`/plugins/text-diagram/assets/static/mermaid.min.js` 仍无 `?version=` 强缓存刷新参数；Swup 软切换与 RSS 正文输出边界需按实际内容核查。 |

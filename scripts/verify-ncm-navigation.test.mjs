@@ -6,7 +6,7 @@ import { mountPluginPage, preparePluginPage } from "../src/common/js/plugin-page
 
 function prepare(attributes, file = "card.js") {
   const head = {};
-  const attrs = { src: "/plugins/plugin-ncm/assets/static/" + file + "?v=1.0.10-6a3a669e", ...attributes };
+  const attrs = { src: "/plugins/plugin-ncm/assets/static/" + file + "?v=1.0.12-a2ba47c4", ...attributes };
   const script = {
     parentElement: head,
     hasAttribute: (name) => Object.hasOwn(attrs, name),
@@ -37,7 +37,7 @@ function sourceScript(source, { src, parent } = {}) {
   };
 }
 
-test("Swup accepts plugin-ncm 1.0.10 assets without reloading and rejects old scripts", (t) => {
+test("Swup accepts plugin-ncm 1.0.12 assets without reloading and rejects old scripts", (t) => {
   t.after(() => {
     delete globalThis.location;
     delete globalThis.window;

@@ -337,11 +337,11 @@ const deepChecks = [
     match: "all",
   },
   {
-    name: "Author PluginMoments 1.19.0 Gate",
+    name: "Author PluginMoments 1.20.0 Gate",
     plugin: "PluginMoments",
     env: "AUTHOR_URL",
     path: envPath("AUTHOR_URL", ""),
-    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.19.0"', "data-plugin-moments-available="],
+    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.20.0"', "data-plugin-moments-available="],
     match: "all",
   },
   {

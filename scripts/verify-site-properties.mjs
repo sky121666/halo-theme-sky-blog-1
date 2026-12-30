@@ -2663,7 +2663,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
   const widgets = [
     {
       file: "templates/modules/widgets/docs.html",
-      plugin: "pluginFinder.available('plugin-docsme', '>=1.12.0')",
+      plugin: "pluginFinder.available('plugin-docsme', '>=1.13.0')",
       finder: "docsmeProjectsFinder.list(",
       legacy: "Documentation",
       subtitle: "docs_subtitle",
