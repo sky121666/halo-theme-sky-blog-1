@@ -1,4 +1,5 @@
 import { combineSignals, createTimeoutSignal } from "../../common/js/http.js";
+import { normalizeHttpUrl, resolveHttpUrl } from "../../common/js/plugins/url-utils.js";
 import { readSubscriptionUrls } from "./application.js";
 import {
   DIRECTORY_STATUSES,
@@ -119,7 +120,7 @@ export function normalizeLinksState(rawState = {}, context = {}) {
     return { state: orderedState(state), notes };
   }
 
-  for (const key of ["group", "link", "directoryView", "directoryPage", "directoryStatus"]) {
+  for (const key of ["group", "link", "q", "directoryView", "directoryPage", "directoryStatus"]) {
     if (!state[key]) continue;
     notes.push(`${key} 不适用于 RSS 视图，已移除`);
     delete state[key];
@@ -179,24 +180,10 @@ export function historyPath(url) {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-export function normalizeHttpUrl(value) {
-  try {
-    const url = new URL(stringValue(value));
-    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
-  } catch {
-    return "";
-  }
-}
+export { normalizeHttpUrl };
 
 export function resolveMetadataUrl(value, baseUrl) {
-  const address = stringValue(value);
-  if (!address) return "";
-  try {
-    const url = new URL(address, baseUrl);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
-  } catch {
-    return "";
-  }
+  return resolveHttpUrl(value, baseUrl);
 }
 
 function decodeEntities(value) {

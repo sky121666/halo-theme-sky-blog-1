@@ -359,8 +359,8 @@
 }
 
 .shop-entry :is(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 2px solid var(--shop-color-primary);
+  outline-offset: 3px;
 }
 
 /* 光学排版价格与徽标 */
@@ -453,11 +453,6 @@
 
 .shop-entry [hidden] {
   display: none;
-}
-
-.shop-entry :is(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid var(--shop-color-primary);
-  outline-offset: 3px;
 }
 
 .sky-shop-crumb {

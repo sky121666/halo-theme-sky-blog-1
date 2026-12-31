@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.20.0 */
+/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.20.1 */
 import { mountEmojiSelector } from "../../static/emoji/emoji-selector.js";
 import { createModalFocus } from "../../common/js/modal-focus.js";
 import { skyDebug } from "../../common/js/debug.js";
@@ -14,10 +14,6 @@ const MEDIA_ACCEPTS = {
   video: "video/mp4,video/webm,video/ogg,video/quicktime",
   audio: "audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/aac,audio/m4a",
 };
-
-function getElement(id) {
-  return document.getElementById(id);
-}
 
 function escapeHtml(text) {
   const div = document.createElement("div");
@@ -76,7 +72,7 @@ function sanitizeTag(tag) {
 }
 
 export function initMomentPublishModal() {
-  const modal = getElement("moment-publish-modal");
+  const modal = document.getElementById("moment-publish-modal");
   if (!modal || modal.dataset.initialized === "true") {
     return;
   }
@@ -85,13 +81,13 @@ export function initMomentPublishModal() {
 
   const controller = new AbortController();
   const { signal } = controller;
-  const refreshStatus = getElement("moments-refresh-status");
-  const refreshRetry = getElement("moments-refresh-retry");
-  const publishStatus = getElement("moments-publish-status");
-  const modalFeedback = getElement("moment-publish-feedback");
-  const permissionStatus = getElement("moment-permission-status");
-  const permissionMessage = getElement("moment-permission-message");
-  const permissionRetry = getElement("moment-permission-retry");
+  const refreshStatus = document.getElementById("moments-refresh-status");
+  const refreshRetry = document.getElementById("moments-refresh-retry");
+  const publishStatus = document.getElementById("moments-publish-status");
+  const modalFeedback = document.getElementById("moment-publish-feedback");
+  const permissionStatus = document.getElementById("moment-permission-status");
+  const permissionMessage = document.getElementById("moment-permission-message");
+  const permissionRetry = document.getElementById("moment-permission-retry");
   let selectedTags = [];
   let uploadedMedia = [];
   let refreshTimer = null;
@@ -108,7 +104,7 @@ export function initMomentPublishModal() {
     panel: modal,
     signal,
     onClose: closeMomentModal,
-    initialFocus: () => getElement("moment-content"),
+    initialFocus: () => document.getElementById("moment-content"),
   });
 
   function setFeedback(element, message, state) {
@@ -202,8 +198,8 @@ export function initMomentPublishModal() {
   }
 
   function updateMediaPreview() {
-    const container = getElement("moment-media-preview");
-    const list = getElement("moment-media-list");
+    const container = document.getElementById("moment-media-preview");
+    const list = document.getElementById("moment-media-list");
 
     if (!container || !list) {
       return;
@@ -317,8 +313,8 @@ export function initMomentPublishModal() {
   }
 
   function updateTagsDisplay() {
-    const container = getElement("moment-tags-display");
-    const list = getElement("moment-tags-list");
+    const container = document.getElementById("moment-tags-display");
+    const list = document.getElementById("moment-tags-list");
 
     if (!container || !list) {
       return;
@@ -554,7 +550,7 @@ export function initMomentPublishModal() {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, "text/html");
       const nextList = doc.getElementById("moments-list");
-      const currentList = getElement("moments-list");
+      const currentList = document.getElementById("moments-list");
 
       if (nextList && currentList) {
         window.Alpine?.destroyTree?.(currentList);
@@ -613,8 +609,8 @@ export function initMomentPublishModal() {
   }
 
   function selectMedia(category) {
-    if (!canPublish || isPublishing || getElement("moment-publish-btn")?.disabled) return;
-    const input = getElement("moment-file-input");
+    if (!canPublish || isPublishing || document.getElementById("moment-publish-btn")?.disabled) return;
+    const input = document.getElementById("moment-file-input");
     if (!input) {
       return;
     }
@@ -636,7 +632,7 @@ export function initMomentPublishModal() {
       return;
     }
 
-    const publishBtn = getElement("moment-publish-btn");
+    const publishBtn = document.getElementById("moment-publish-btn");
     if (!canPublish || isPublishing || publishBtn?.disabled) {
       event.target.value = "";
       return;
@@ -711,7 +707,7 @@ export function initMomentPublishModal() {
   };
 
   window.updateCharCount = function updateCharCount(textarea) {
-    const counter = getElement("moment-char-count");
+    const counter = document.getElementById("moment-char-count");
     if (!counter) {
       return;
     }
@@ -722,8 +718,8 @@ export function initMomentPublishModal() {
   };
 
   window.toggleTagInput = function toggleTagInput() {
-    const row = getElement("moment-tags-input-row");
-    const input = getElement("moment-tags");
+    const row = document.getElementById("moment-tags-input-row");
+    const input = document.getElementById("moment-tags");
     if (!row) {
       return;
     }
@@ -737,7 +733,7 @@ export function initMomentPublishModal() {
   };
 
   window.addMomentTag = function addMomentTag() {
-    const input = getElement("moment-tags");
+    const input = document.getElementById("moment-tags");
     if (!input) {
       return true;
     }
@@ -776,14 +772,14 @@ export function initMomentPublishModal() {
     updateTagsDisplay();
   };
 
-  const form = getElement("moment-publish-form");
-  const contentInput = getElement("moment-content");
+  const form = document.getElementById("moment-publish-form");
+  const contentInput = document.getElementById("moment-content");
 
   function snapshotDraft() {
     return JSON.stringify({
       content: contentInput?.value || "",
       tags: selectedTags,
-      tagInput: getElement("moment-tags")?.value || "",
+      tagInput: document.getElementById("moment-tags")?.value || "",
       media: uploadedMedia,
     });
   }
@@ -807,7 +803,7 @@ export function initMomentPublishModal() {
         return;
       }
 
-      const publishBtn = getElement("moment-publish-btn");
+      const publishBtn = document.getElementById("moment-publish-btn");
       if (publishBtn?.disabled) return;
       const content = contentInput.value.trim();
 
@@ -853,11 +849,11 @@ export function initMomentPublishModal() {
           uploadedMedia = [];
           updateTagsDisplay();
           updateMediaPreview();
-          const charCountEl = getElement("moment-char-count");
+          const charCountEl = document.getElementById("moment-char-count");
           if (charCountEl) charCountEl.textContent = "0/1000";
-          const tagsEl = getElement("moment-tags");
+          const tagsEl = document.getElementById("moment-tags");
           if (tagsEl) tagsEl.value = "";
-          const tagsRowEl = getElement("moment-tags-input-row");
+          const tagsRowEl = document.getElementById("moment-tags-input-row");
           if (tagsRowEl) tagsRowEl.style.display = "none";
           closeMomentModal();
         } else if (modal.style.display !== "none") {

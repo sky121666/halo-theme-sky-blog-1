@@ -13,9 +13,6 @@
 /* ========================================== */
 .steam-page {
   --steam-card-bg: color-mix(in oklch, var(--color-base-100) 85%, transparent);
-  --steam-card-border: color-mix(in oklch, var(--color-base-content) 6%, transparent);
-  --steam-card-border-hover: color-mix(in oklch, var(--color-base-content) 12%, transparent);
-  --steam-glow: color-mix(in oklch, var(--color-primary) 15%, transparent);
 }
 
 /* ========================================== */
@@ -80,9 +77,6 @@
 /* 亮色主题下增强对比度 */
 [data-color-scheme="light"] .steam-page {
   --steam-card-bg: color-mix(in oklch, var(--color-base-200) 95%, transparent);
-  --steam-card-border: color-mix(in oklch, var(--color-base-content) 12%, transparent);
-  --steam-card-border-hover: color-mix(in oklch, var(--color-base-content) 20%, transparent);
-  --steam-glow: color-mix(in oklch, var(--color-primary) 25%, transparent);
 }
 
 /* 亮色主题下增强动态游戏背景可见度 */
@@ -242,12 +236,6 @@
   transition: all 0.3s ease;
 }
 
-.heatmap-legend {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px dashed color-mix(in srgb, var(--color-base-content) 5%, transparent);
-}
-
 /* ========================================== */
 /*     最近游玩 - 大封面卡片布局              */
 /* ========================================== */
@@ -394,10 +382,6 @@
   background-color: color-mix(in oklch, var(--color-base-content) 15%, var(--color-base-100));
   transition: all 0.2s ease;
   cursor: pointer;
-}
-
-.steam-heatmap-cell.invisible {
-  visibility: hidden;
 }
 
 /* Hover 效果 */
@@ -693,12 +677,6 @@
   text-align: right;
 }
 
-/* 移除旧的分隔点和图标 */
-.steam-game-card-lastplayed::before,
-.steam-game-card-lastplayed::after {
-  display: none;
-}
-
 /* 成就进度行 - 同行显示 */
 .steam-game-card-achievement-row {
   display: flex;
@@ -907,11 +885,6 @@
 /* ========================================== */
 
 @media (max-width: 640px) {
-
-  .steam-avatar {
-    width: 5rem;
-    height: 5rem;
-  }
 
   /* 侧边栏卡片在手机端横向排列 */
   .steam-sidebar {

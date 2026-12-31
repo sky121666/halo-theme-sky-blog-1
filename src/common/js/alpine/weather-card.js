@@ -55,18 +55,8 @@ export function degToDir(deg) {
   return WIND_DIRS[((Math.round(num / 22.5) % 16) + 16) % 16];
 }
 
-let legacyCachesCleared = false;
-
-function clearLegacyWeatherCaches() {
-  if (legacyCachesCleared) return;
-  legacyCachesCleared = true;
-  for (let i = 1; i <= 12; i++) {
-    removeCacheKey(i === 1 ? "sky_weather_cache" : `sky_weather_cache_v${i}`);
-  }
-}
-
 /**
- * 欢迎天气卡片（多源支持）
+ * 欢迎天气卡片
  * 模板使用：templates/modules/widgets/welcome-card.html
  */
 export function welcomeWeatherCard() {
@@ -87,16 +77,8 @@ export function welcomeWeatherCard() {
     weatherIcon: "",
     weatherIconSvg: "",
     weatherBg: "",
-    config: {},
-    _lastDispatchedBg: null,
 
     init() {
-      // 天气源已固化为自有后端的无感 Open-Meteo，不再需要复杂的来源和 Key 管理
-      this.config = {
-        enabled: this.$el.dataset.weatherProvider !== "none",
-      };
-      if (!this.config.enabled) return;
-
       this.updateGreeting();
       this.updateDate();
       const card = this.$el;
@@ -204,7 +186,6 @@ export function welcomeWeatherCard() {
 
     async loadWeather() {
       if (lifecycle.signal.aborted) return;
-      clearLegacyWeatherCaches();
       const cached = this.getCache();
       if (cached) {
         if (window.SYS_WEATHER_DEBUG) skyDebug.log("weather", "命中缓存");
@@ -261,15 +242,15 @@ export function welcomeWeatherCard() {
         const bad = city.includes("美国") || city.includes("CloudFlare") || city.includes("节点") || city === "未知";
 
         if (city && !bad) {
-          return { city, adcode: "", source: "pconline" };
+          return { city, source: "pconline" };
         }
 
         if (window.SYS_WEATHER_DEBUG) skyDebug.warn("weather", "IP 定位返回异常城市，已降级启用默认地区");
-        return { city: fallbackRegion, adcode: "", source: "fallback_region" };
+        return { city: fallbackRegion, source: "fallback_region" };
       } catch (error) {
         if (lifecycle.signal.aborted) throw error;
         if (window.SYS_WEATHER_DEBUG) skyDebug.warn("weather", "pconline 请求失败或被拦截，已降级启用默认地区", error);
-        return { city: fallbackRegion, adcode: "", source: "fallback_region" };
+        return { city: fallbackRegion, source: "fallback_region" };
       }
     },
 
@@ -308,9 +289,6 @@ export function welcomeWeatherCard() {
             temperature: wd.weather.temp,
           });
         }
-        await this.loadSvgIcon(wd.weatherIcon);
-        if (lifecycle.signal.aborted) return;
-        wd.weatherIconSvg = this.weatherIconSvg;
         this.applyWeatherData(wd);
         this.setCache(wd);
       } catch (error) {
@@ -382,7 +360,6 @@ export function welcomeWeatherCard() {
       if (lifecycle.signal.aborted) return;
       writeTtlCache(WEATHER_CACHE_KEY, data, WEATHER_CACHE_DURATION, { timestamp: true, spread: true });
       if (data.weatherBg) {
-        this._lastDispatchedBg = data.weatherBg;
         window.dispatchEvent(
           new CustomEvent("sky-weather-updated", {
             detail: {
@@ -410,10 +387,6 @@ export function welcomeWeatherCard() {
       return Object.hasOwn(INLINE_WEATHER_ICONS, iconName)
         ? INLINE_WEATHER_ICONS[iconName]
         : INLINE_WEATHER_ICONS["not-available"];
-    },
-
-    async loadSvgIcon(url) {
-      this.weatherIconSvg = this.getInlineWeatherIcon(url);
     },
   };
 }

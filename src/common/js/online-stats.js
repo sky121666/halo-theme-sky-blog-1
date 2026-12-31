@@ -1,5 +1,6 @@
 /* @halo-contract plugin=online surface=rest-api contract=1.0.5 */
 import { fetchWithTimeout } from "./http.js";
+import { normalizeHttpUrl, sameOriginUrl } from "./plugins/url-utils.js";
 
 const API = "/apis/online-user.zyx2012.cn/v1alpha1/stats";
 const refreshInterval = 30_000;
@@ -69,16 +70,10 @@ function validateHotPages(value) {
 function safeHref(value) {
   if (typeof value !== "string") return "";
   const href = value.trim();
-  try {
-    if (href.startsWith("/") && !href.startsWith("//")) {
-      const url = new URL(href, location.origin);
-      return url.origin === location.origin ? url.href : "";
-    }
-    const url = new URL(href);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
+  if (href.startsWith("/") && !href.startsWith("//")) {
+    return sameOriginUrl(href)?.href || "";
   }
+  return normalizeHttpUrl(href);
 }
 
 function snapshot(entry) {

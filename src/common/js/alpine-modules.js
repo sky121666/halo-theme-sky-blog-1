@@ -1,13 +1,12 @@
 /**
- * Sky Theme Components - Alpine.js 组件模块入口
- * 各子域已拆分至 ./alpine/ 目录，此处保持对外命名导出与 initializeAll() 契约不变。
+ * Sky Theme Components - Alpine.js 组件注册入口
  */
 
 import { createFloatingDock } from "./floating-dock.js";
 import { createDesktopMenu, createHeaderController, createNavbarController } from "./alpine/navigation-controllers.js";
 import { createShareModal } from "./alpine/share-modal.js";
 import { createThemeToggle } from "./alpine/theme-toggle.js";
-import { degToDir, welcomeWeatherCard } from "./alpine/weather-card.js";
+import { welcomeWeatherCard } from "./alpine/weather-card.js";
 
 function initializeAll() {
   Alpine.data("floatingDock", createFloatingDock);
@@ -19,14 +18,4 @@ function initializeAll() {
   Alpine.data("welcomeWeatherCard", welcomeWeatherCard);
 }
 
-export {
-  initializeAll,
-  createFloatingDock,
-  createShareModal,
-  createHeaderController,
-  createNavbarController,
-  createDesktopMenu,
-  createThemeToggle,
-  welcomeWeatherCard,
-  degToDir,
-};
+export { initializeAll };

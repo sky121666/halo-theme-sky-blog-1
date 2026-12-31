@@ -3,7 +3,7 @@
 <th:block xmlns:th="https://www.thymeleaf.org" th:fragment="html (content)"
   th:with="momentOwner=${param.owner != null and !#lists.isEmpty(param.owner) ? #strings.trim(param.owner[0]) : ''},
            momentTag=${param.tag != null and !#lists.isEmpty(param.tag) ? param.tag[0] : null},
-           byOwner=${moments != null and !#strings.isEmpty(momentOwner) and pluginFinder.available('PluginMoments', '>=1.20.0')},
+           byOwner=${moments != null and !#strings.isEmpty(momentOwner) and pluginFinder.available('PluginMoments', '>=1.20.1')},
            momentPage=${byOwner ? momentFinder.list({page: moments.page, size: moments.size, owner: momentOwner, tagName: momentTag}) : moments},
            rawLocalizedUrl=${!#strings.isEmpty(moments?.prevUrl) ? moments.prevUrl : (!#strings.isEmpty(moments?.nextUrl) ? moments.nextUrl : (tags != null and !#lists.isEmpty(tags) and !#strings.isEmpty(tags[0]?.permalink) ? tags[0].permalink : '/moments'))},
            localizedPath=${rawLocalizedUrl.contains('?') ? rawLocalizedUrl.substring(0, rawLocalizedUrl.indexOf('?')) : rawLocalizedUrl},

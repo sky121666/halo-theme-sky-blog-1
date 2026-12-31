@@ -138,14 +138,6 @@ export function mountArticleContent({ mathAsset, initial = false } = {}) {
     });
   }
 
-  /**
-   * 图片懒加载设置
-   * 与 SSR 片段保持一致：保留首屏图片，后续图片补齐 loading="lazy" 与 decoding="async"
-   */
-  function setupContentLazyLoad() {
-    prepareContentLazyImages(document);
-  }
-
   function observeShikiStructure() {
     shikiStructureObserver?.disconnect();
     shikiStructureObserver = null;
@@ -187,7 +179,7 @@ export function mountArticleContent({ mathAsset, initial = false } = {}) {
   if (textDiagram) {
     textDiagramMermaidSelector = textDiagram.selector;
     observeShikiStructure();
-    setupContentLazyLoad();
+    prepareContentLazyImages(document);
     void renderContentMath({ content: articleContent, source: mathAsset });
   }
 

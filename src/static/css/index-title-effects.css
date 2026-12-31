@@ -203,7 +203,7 @@
  * 颜色：可自定义（使用 --title-color 变量控制渐变色）
  * 文字透明，渐变背景流动
  */
-.gradient-flow {
+#main-title.gradient-flow {
   --title-flow-color: var(--index-title-accent, var(--title-color, var(--color-primary)));
   --title-flow-highlight: color-mix(in srgb, var(--title-flow-color) 70%, var(--index-hero-ink, white) 30%);
   background: linear-gradient(
@@ -239,7 +239,7 @@
 }
 
 /* 使用伪元素叠加光晕层，通过opacity控制呼吸效果 */
-.stroke-glow::before {
+.stroke-glow:not(.effect-particles):not(.effect-starlight)::before {
   content: '';
   position: absolute;
   inset: -30px;
@@ -317,7 +317,7 @@
  * ==================================================*/
 
 @media (prefers-reduced-motion: reduce) {
-  .gradient-flow,
+  #main-title.gradient-flow,
   .stroke-glow,
   .stroke-glow::before,
   .text-glow,

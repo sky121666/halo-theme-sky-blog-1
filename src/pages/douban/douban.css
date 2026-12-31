@@ -229,6 +229,7 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 }
 .douban-media-nav {
   flex: 1;
+  justify-content: space-between;
 }
 .douban-toolbar .btn {
   min-height: 32px;
@@ -536,17 +537,17 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
   position: relative;
   font-size: clamp(13px, 1.08vw, 16px);
   line-height: 1.85;
-  margin-top: 40px;
-  padding: 9px 0 0 9px;
+  margin-top: 20px;
+  padding: 20px 0 0 9px;
   -webkit-line-clamp: 5;
 }
-.douban-work-lead .douban-remark:before {
+.douban-work-lead .douban-remark::before {
   content: "“";
   position: absolute;
   font: 600 48px Georgia;
   line-height: 1;
-  left: -9px;
-  top: -15px;
+  left: 0;
+  top: -2px;
   color: var(--douban-accent);
   opacity: 0.6;
 }
@@ -1219,9 +1220,6 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
     display: none;
   }
 }
-.douban-media-nav {
-  justify-content: space-between;
-}
 @media (min-width: 971px) {
   .douban-media-nav {
     max-width: 56%;
@@ -1609,18 +1607,6 @@ body:has(.sky-wallpaper[data-failed]) .douban-page[data-douban-background="wallp
 .douban-title-line h1,
 .douban-work h2 {
   text-wrap: pretty;
-}
-
-.douban-work-lead .douban-remark {
-  display: -webkit-box;
-  overflow: hidden;
-  padding-top: 20px;
-  margin-top: 20px;
-}
-
-.douban-work-lead .douban-remark::before {
-  top: -2px;
-  left: 0;
 }
 
 .douban-work:not(.douban-work-mini) .douban-meta {

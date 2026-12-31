@@ -68,13 +68,12 @@ function pageStylePaths(doc: Document) {
 
 function resolvePageModuleUrl(assetBase: string, { content, page }: PageTarget) {
   const entry = content.dataset.pageEntry ?? page;
-  if (entry !== page && !(page === "equipment" && entry === "equipment-tech")) {
+  if (entry !== page) {
     skyDebug.warn("navigation", "页面资源入口声明无效", page);
     return undefined;
   }
 
   const url = new URL(assetBase);
-  // 旧装备页的显式入口也加载同一套收藏卡。
   url.pathname = url.pathname.replace(/[^/]+$/, `${page}.js`);
   const version = page === "links" || page === "equipment" ? content.dataset.pageEntryVersion : undefined;
   if (version !== undefined) {
@@ -91,9 +90,7 @@ function syncCanonical(doc: Document, source: URL) {
   const target = getPage(doc);
   if (!target) return;
   const existing = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel~="canonical"]'));
-  const themeOwned = existing.filter(
-    (link) => link.hasAttribute("data-theme-seo-canonical") || link.hasAttribute("data-theme-canonical"),
-  );
+  const themeOwned = existing.filter((link) => link.hasAttribute("data-theme-seo-canonical"));
   // 尊重 seo-tools 等插件的 canonical 所有权：仅当当前文档由主题自身输出 canonical 时才更新。
   if (themeOwned.length === 0 || existing.length !== themeOwned.length) return;
   const publicOrigin = doc.documentElement.dataset.siteUrl || document.documentElement.dataset.siteUrl;

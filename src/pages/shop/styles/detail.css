@@ -53,18 +53,22 @@
   min-width: 0;
 }
 
-/* 全出血画廊主框 */
-.sky-shop-gallery-card {
+/* 详情页共享玻璃卡片表面 */
+.shop-entry :is(.sky-shop-gallery-card, shop-buy-box, .shop-product-content, .sky-shop-compact-detail) {
   --sky-card-elevation: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
-  overflow: hidden;
   border: 1px solid var(--sky-shop-hair);
   border-radius: var(--sky-shop-r-outer);
   background: var(--sky-shop-surface);
   backdrop-filter: blur(20px);
 }
 
-.sky-shop-gallery-card:not(.sky-glow-card) {
+.shop-entry :is(.sky-shop-gallery-card, shop-buy-box, .shop-product-content, .sky-shop-compact-detail):not(.sky-glow-card) {
   box-shadow: var(--sky-card-elevation);
+}
+
+/* 全出血画廊主框 */
+.sky-shop-gallery-card {
+  overflow: hidden;
 }
 
 .sky-shop-cf {
@@ -550,17 +554,8 @@
 }
 
 .shop-entry shop-buy-box {
-  --sky-card-elevation: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
   display: block;
   padding: 24px;
-  border: 1px solid var(--sky-shop-hair);
-  border-radius: var(--sky-shop-r-outer);
-  background: var(--sky-shop-surface);
-  backdrop-filter: blur(20px);
-}
-
-.shop-entry shop-buy-box:not(.sky-glow-card) {
-  box-shadow: var(--sky-card-elevation);
 }
 
 .shop-entry .buy-box {
@@ -714,18 +709,9 @@
 
 /* 详情页签与正文 */
 .shop-product-content {
-  --sky-card-elevation: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
   inline-size: 100%;
   margin-block-start: 28px;
   padding: clamp(18px, 2.2vw, 28px);
-  border: 1px solid var(--sky-shop-hair);
-  border-radius: var(--sky-shop-r-outer);
-  background: var(--sky-shop-surface);
-  backdrop-filter: blur(20px);
-}
-
-.shop-product-content:not(.sky-glow-card) {
-  box-shadow: var(--sky-card-elevation);
 }
 
 .sky-shop-tabs {
@@ -923,13 +909,8 @@
 }
 
 .sky-shop-compact-detail {
-  --sky-card-elevation: var(--shop-shadow-sm), inset 0 1px 0 var(--shop-top-highlight);
   margin-block-start: 0;
   padding: 18px 24px;
-  border: 1px solid var(--sky-shop-hair);
-  border-radius: var(--sky-shop-r-outer);
-  background: var(--sky-shop-surface);
-  backdrop-filter: blur(20px);
 }
 
 .sky-shop-compact-detail .shop-product-content__heading {
@@ -1245,14 +1226,6 @@ shop-buy-box .shop-subscription__error {
 
 .sky-shop-cf:not([data-gallery-ready]) .sky-shop-cf__slide:not(:first-child) {
   visibility: hidden;
-}
-
-.sky-shop-lightbox__stage {
-  overflow: visible;
-}
-
-.sky-shop-lightbox__stage img {
-  border-radius: var(--sky-shop-r-outer);
 }
 
 @media (prefers-reduced-motion: no-preference) {

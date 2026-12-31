@@ -2,11 +2,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import ts from "typescript";
-
-const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(scriptDir, "..");
+import { readThemeMeta, ROOT as rootDir, walkFiles as walk } from "./lib/test-helpers.mjs";
 
 const logicalEntries = [
   "main",
@@ -48,6 +45,7 @@ const logicalChunks = [
   "tab-indicator",
   "toc-utils",
   "ttl-cache",
+  "url-utils",
   "widget-components",
   "bangumi-sidebar",
   "ncm-sidebar-player",
@@ -101,22 +99,6 @@ function read(relativePath) {
   return fs.readFileSync(absolutePath(relativePath), "utf8");
 }
 
-function walk(relativeDir) {
-  const baseDir = absolutePath(relativeDir);
-  if (!fs.existsSync(baseDir)) return [];
-
-  const files = [];
-  for (const entry of fs.readdirSync(baseDir, { withFileTypes: true })) {
-    const relativePath = path.posix.join(relativeDir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...walk(relativePath));
-    } else if (entry.isFile()) {
-      files.push(relativePath);
-    }
-  }
-  return files.sort();
-}
-
 function recordMissing(relativePath, label) {
   if (!exists(relativePath)) {
     failures.push(`${label}不存在：${relativePath}`);
@@ -142,12 +124,7 @@ function loadVersions() {
   }
 
   try {
-    const match = read("theme.yaml").match(/^\s{2}version:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m);
-    if (match) {
-      themeVersion = match[1];
-    } else {
-      failures.push("theme.yaml 的 spec.version 不存在或格式无效");
-    }
+    themeVersion = readThemeMeta().version;
   } catch (error) {
     failures.push(`无法读取 theme.yaml 版本：${error.message}`);
   }

@@ -12,7 +12,7 @@ export const pluginContracts = [
   {
     plugin: "PluginPhotos",
     aliases: ["PluginPhotos"],
-    contractVersion: "2.2.0",
+    contractVersion: "2.2.1",
     testedVersion: "2.1.2",
     status: "compatible-tested",
     surface: "图库列表、无限滚动、照片详情和 LightGallery 生命周期",
@@ -22,7 +22,7 @@ export const pluginContracts = [
   {
     plugin: "PluginMoments",
     aliases: ["PluginMoments"],
-    contractVersion: "1.20.0",
+    contractVersion: "1.20.1",
     status: "compatible-tested",
     surface: "瞬间列表/详情、媒体与作者降级；UC API 创建/公开读取/清理已验，前台发布弹窗交互待验",
     evidence:
@@ -259,7 +259,7 @@ export const pluginContracts = [
   {
     plugin: "PluginSitemap",
     aliases: ["PluginSitemap", "plugin-sitemap"],
-    contractVersion: "1.4.0",
+    contractVersion: "1.5.0",
     status: "confirmed",
     surface: "sitemap.xml、robots.txt 与主题 SEO Head 的站点地图入口",
     evidence: "templates/modules/seo-head.html; settings.yaml; scripts/verify-plugin-pages.mjs",

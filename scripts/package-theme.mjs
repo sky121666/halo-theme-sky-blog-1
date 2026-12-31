@@ -3,9 +3,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+import { readThemeMeta, ROOT as rootDir, walkFiles } from "./lib/test-helpers.mjs";
 
 const RELEASE_DIRS = ["templates", "ui-plugin/dist", "i18n"];
 const RELEASE_ROOT_FILES = [
@@ -20,38 +18,7 @@ const RELEASE_ROOT_FILES = [
   "screenshot.webp",
 ];
 
-function parseThemeIdentity() {
-  const source = fs.readFileSync(path.join(rootDir, "theme.yaml"), "utf8");
-  const metadataStart = source.search(/^metadata:\s*$/m);
-  const specStart = source.search(/^spec:\s*$/m);
-  if (metadataStart === -1 || specStart === -1 || metadataStart > specStart) {
-    throw new Error("theme.yaml 缺少 metadata/spec");
-  }
-  const name = source.slice(metadataStart, specStart).match(/^\s{2}name:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
-  const version = source.slice(specStart).match(/^\s{2}version:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
-  if (!name || !version) {
-    throw new Error("theme.yaml 缺少有效的 metadata.name 或 spec.version");
-  }
-  return { name, version };
-}
-
-function walkFiles(relativeDir) {
-  const absDir = path.join(rootDir, relativeDir);
-  if (!fs.existsSync(absDir)) return [];
-  const results = [];
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    if (entry.name === ".DS_Store") continue;
-    const relPath = path.posix.join(relativeDir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...walkFiles(relPath));
-    } else if (entry.isFile() && !entry.name.endsWith(".map")) {
-      results.push(relPath);
-    }
-  }
-  return results;
-}
-
-const { name, version } = parseThemeIdentity();
+const { name, version } = readThemeMeta();
 const distDir = path.join(rootDir, "dist");
 fs.mkdirSync(distDir, { recursive: true });
 
@@ -60,7 +27,12 @@ fs.rmSync(zipPath, { force: true });
 
 const files = [
   ...RELEASE_ROOT_FILES.filter((file) => fs.existsSync(path.join(rootDir, file))),
-  ...RELEASE_DIRS.flatMap(walkFiles),
+  ...RELEASE_DIRS.flatMap((dir) =>
+    walkFiles(dir, {
+      skipDir: (_rel, entryName) => entryName === ".DS_Store",
+      filter: (_rel, entryName) => entryName !== ".DS_Store" && !entryName.endsWith(".map"),
+    }),
+  ),
 ].sort();
 
 execFileSync("zip", ["-9", "-q", "-@", zipPath], {

@@ -54,9 +54,9 @@
  * 推荐字体：Monoton
  * 颜色：固定（使用主题三色）
  */
-.gradient-flow {
+#subtitle.gradient-flow {
   background: linear-gradient(
-    45deg, 
+    45deg,
     var(--color-primary),
     var(--color-secondary),
     var(--color-accent),
@@ -69,7 +69,6 @@
   background-clip: text;
   color: transparent;
   animation: rainbow-flow 4s ease-in-out infinite;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 @keyframes rainbow-flow {
@@ -85,7 +84,7 @@
  * 文字白色，柔和光晕，静态效果
  */
 .subtle-glow {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--index-hero-ink, rgba(255, 255, 255, 0.95));
   text-shadow:
     0 0 20px var(--subtitle-color, var(--color-primary)),
     0 0 35px color-mix(in srgb, var(--subtitle-color, var(--color-primary)) 60%, transparent),
@@ -121,7 +120,7 @@
 @media (prefers-reduced-motion: reduce) {
   .typewriter,
   .typewriter::after,
-  .gradient-flow,
+  #subtitle.gradient-flow,
   .fade-pulse {
     animation: none !important;
   }

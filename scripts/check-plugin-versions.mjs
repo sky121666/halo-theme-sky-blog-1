@@ -2,7 +2,7 @@
 
 import { pluginContracts as contracts } from "./plugin-contracts.mjs";
 import { compareVersions } from "./version-utils.mjs";
-import { loadEnvFile } from "./lib/test-helpers.mjs";
+import { fetchWithTimeout, loadEnvFile } from "./lib/test-helpers.mjs";
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
@@ -142,32 +142,28 @@ async function fetchPluginEndpoint() {
 }
 
 async function fetchJson(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
+  const response = await fetchWithTimeout(
+    url,
+    {
       redirect: "manual",
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
       },
-    });
-    const text = await response.text();
-    if (response.status >= 300 && response.status < 400) {
-      throw new Error(`redirected with status ${response.status}`);
-    }
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    try {
-      return JSON.parse(text);
-    } catch {
-      throw new Error("response is not JSON");
-    }
-  } finally {
-    clearTimeout(timeout);
+    },
+    timeoutMs,
+  );
+  const text = await response.text();
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error(`redirected with status ${response.status}`);
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("response is not JSON");
   }
 }
 

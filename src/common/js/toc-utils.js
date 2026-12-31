@@ -42,12 +42,10 @@ export function buildDynamicTocTree(headingElements, minLevel) {
       children: [],
     };
 
-    // 清理栈，移除比当前级别高或相等的节点
     while (stack.length > 0 && stack[stack.length - 1].relativeLevel >= relativeLevel) {
       stack.pop();
     }
 
-    // 添加到父节点或根节点
     if (stack.length === 0) {
       tocTree.push(tocItem);
     } else {
@@ -67,10 +65,7 @@ export function buildDynamicTocTree(headingElements, minLevel) {
  * @returns {HTMLElement} 生成的ol元素
  */
 export function createDynamicTocHTML(tocTree, options = {}) {
-  const {
-    addTooltip = false,  // 是否添加 tooltip
-    onClick = null       // 点击回调函数
-  } = options;
+  const { addTooltip = false, onClick = null } = options;
 
   const ol = document.createElement('ol');
   ol.className = 'toc-list';
@@ -79,26 +74,21 @@ export function createDynamicTocHTML(tocTree, options = {}) {
     const li = document.createElement('li');
     li.className = 'toc-item-wrapper';
 
-    // 设置动态缩进级别
     li.style.setProperty('--toc-indent-multiplier', item.relativeLevel.toString());
 
-    // 创建目录链接
     const linkElement = document.createElement('a');
     linkElement.href = `#${encodeURIComponent(item.id)}`;
     linkElement.textContent = item.text;
     linkElement.className = addTooltip ? 'toc-link tooltip tooltip-right' : 'toc-link';
 
-    // 设置数据属性
     linkElement.setAttribute('data-relative-level', item.relativeLevel.toString());
     linkElement.setAttribute('data-absolute-level', item.absoluteLevel.toString());
     linkElement.setAttribute('data-heading-id', item.id);
 
-    // 添加 tooltip
     if (addTooltip) {
       linkElement.setAttribute('data-tip', item.text);
     }
 
-    // 添加点击事件
     if (onClick) {
       linkElement.setAttribute('data-no-swup', '');
       linkElement.addEventListener('click', (event) => {
@@ -110,7 +100,6 @@ export function createDynamicTocHTML(tocTree, options = {}) {
 
     li.appendChild(linkElement);
 
-    // 递归创建子节点
     if (item.children.length > 0) {
       const childrenOl = createDynamicTocHTML(item.children, options);
       li.appendChild(childrenOl);
@@ -213,17 +202,9 @@ export function smoothScrollToHeading(headingElement, offset = 80, { updateHash 
  */
 export function analyzeHeadingHierarchy(headingElements) {
   const headingArray = Array.from(headingElements);
-
-  // 获取所有标题的级别
   const levels = headingArray.map(heading => parseInt(heading.tagName.charAt(1)));
-
-  // 找到最小级别（最高级标题）
   const minLevel = Math.min(...levels);
-
-  // 计算最大显示层级（最多显示3级）
   const maxDisplayLevel = minLevel + 2;
-
-  // 过滤标题：只保留前3个相对层级
   const filteredHeadings = headingArray.filter(heading => {
     const level = parseInt(heading.tagName.charAt(1));
     return level <= maxDisplayLevel;

@@ -19,7 +19,7 @@ export function mountDetail({ content, signal }) {
   }
   if (content.querySelector("[data-shop-copy]")) mountCopy(content, signal);
   if (product) {
-    syncShareVisibility(product);
+    syncShareVisibility();
   }
 }
 
@@ -42,12 +42,10 @@ function restoreCatalogLink(root) {
 }
 
 /** 根据主题后台 share_hosts/share_suites 开关同步详情页分享按钮可见性 */
-function syncShareVisibility(root) {
+function syncShareVisibility() {
   requestAnimationFrame(() => {
     const hasModal = Boolean(document.querySelector('[x-data="shareModal"]'));
     if (hasModal) return;
-    const inlineBtn = root.querySelector("[data-shop-share]");
-    if (inlineBtn) inlineBtn.hidden = true;
     for (const dockShare of document.querySelectorAll('[data-sky-dock] [data-dock-label="分享商品"]')) {
       const container = dockShare.parentElement;
       if (container && container.parentElement?.hasAttribute("data-sky-dock")) {

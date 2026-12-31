@@ -15,7 +15,6 @@ import { restoreTriggerFocus } from "../modal-focus.js";
 export function createShareModal() {
   // Alpine 为各事件创建不同作用域代理；所有权不能依赖 this 的对象身份。
   const scrollLockOwner = Symbol("share-modal");
-  let exposedComponent;
   return {
     // 页面信息
     permalink: "",
@@ -116,8 +115,8 @@ export function createShareModal() {
 
     // 初始化
     init() {
-      const shareUrl = this.$el.dataset.shareUrl || this.$el.dataset.postUrl || "";
-      const shareTitle = this.$el.dataset.shareTitle || this.$el.dataset.postTitle || "";
+      const shareUrl = this.$el.dataset.shareUrl || "";
+      const shareTitle = this.$el.dataset.shareTitle || "";
       const shareItemIdsStr = this.$el.dataset.shareItemIds || "";
       this.shareItemIdsConfigured = this.$el.dataset.shareItemIdsConfigured === "true";
       this.qrcodePageUrl = this.$el.dataset.qrcodePageUrl || "/assets/qrcode/qrcode-share.html";
@@ -147,16 +146,11 @@ export function createShareModal() {
       } else {
         this.permalink = window.location.href;
       }
-
-      // 暴露到全局，供原生 onclick 调用（解决 teleport 后的作用域问题）
-      exposedComponent = this;
-      window.__shareModal = exposedComponent;
     },
 
     destroy() {
       this._destroyed = true;
       this.closeModal(false);
-      if (window.__shareModal === exposedComponent) delete window.__shareModal;
     },
 
     // 计算属性：过滤出启用的分享平台

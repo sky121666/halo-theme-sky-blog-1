@@ -4,8 +4,8 @@ import { fetchWithTimeout } from "../common/js/http.js";
 
 // These minimum versions match the homepage widget templates.
 const homePlugins = {
-  moments: ["PluginMoments", [1, 20, 0]],
-  photos: ["PluginPhotos", [2, 2, 0]],
+  moments: ["PluginMoments", [1, 20, 1]],
+  photos: ["PluginPhotos", [2, 2, 1]],
   links: ["PluginLinks", [2, 2, 1]],
   docs: ["plugin-docsme", [1, 13, 0]],
 };
@@ -23,7 +23,12 @@ function pluginMessage(plugin, minimumVersion) {
 }
 
 function pluginCheckFailure() {
-  return { photos: "插件状态检查失败", links: "插件状态检查失败", docs: "插件状态检查失败" };
+  return {
+    moments: "插件状态检查失败",
+    photos: "插件状态检查失败",
+    links: "插件状态检查失败",
+    docs: "插件状态检查失败",
+  };
 }
 
 async function fetchJson(url, signal) {

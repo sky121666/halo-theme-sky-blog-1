@@ -18,12 +18,12 @@
 
 | 首页功能 | 主题展示设置 | 模板读取数据的条件 |
 | --- | --- | --- |
-| 图库 | 「显示图库模块」 | `PluginPhotos >= 2.2.0` |
+| 图库 | 「显示图库模块」 | `PluginPhotos >= 2.2.1` |
 | 友链 | 「显示友链模块」 | `PluginLinks >= 2.6.0` |
 | 商店精选 | 「商店精选 · Shop」中的「显示商店精选」 | Halo 商城版 `>= 2.28.1`，懒加载 Bento 橱窗 |
 | 文档中心 | 「文档中心 · Docsme」中的「显示模块」 | `plugin-docsme >= 1.13.0`，由项目 Finder 读取 |
-| 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.20.0` 且瞬间 Finder 可用 |
-| 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.20.0` |
+| 瞬间栏目 | 「文章与瞬间」中的「显示瞬间」 | `PluginMoments >= 1.20.1` 且瞬间 Finder 可用 |
+| 横幅瞬间 | 横幅内的「显示横幅瞬间」 | 有首页横幅且 `PluginMoments >= 1.20.1` |
 
 在「页面 → 首页 → 模块布局」开启「自定义模块布局」，用「显示的模块与顺序」选择并排列模块。**清单与功能开关共同决定展示**。例如，打开「显示图库模块」后，还须把「图库」加入清单。此布局下，图库和友链按清单顺序进入正文列。关闭自定义布局后，两者恢复在主内容区下方各占一行，已保存的清单和顺序会保留。
 
@@ -80,7 +80,7 @@
 | Halo 商城版             | 商品目录、详情、购物车、结算、订单与首页橱窗 | `/shop/products`、`/shop/cart` | [商城页面](./shop.md) |
 | PluginLinks             | 友情链接、RSS 动态、申请入口     | `/links`、`/links?view=friends` | [友情链接](../content/links.md)                      |
 | PluginPhotos            | 图库列表、照片详情、EXIF         | `/photos`、`/photos/{name}`    | [图库页面](../content/photos.md)                     |
-| PluginMoments           | 瞬间、心情/天气/后续记录、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)（`1.20.0` 契约，实测 `1.19.0`） |
+| PluginMoments           | 瞬间、心情/天气/后续记录、媒体、点赞、评论、前端发布 | `/moments`、`/moments/{name}`  | [瞬间页面](../content/moments.md)（`1.20.1` 契约，实测 `1.19.0`） |
 | plugin-docsme           | 文档中心、目录、正文             | `/docs`、`/docs/**`            | [文档页面](../content/docsme.md)（`1.13.0` 项目卡片 `data-multilingual-ignore`，实测 `1.12.0`） |
 | plugin-douban           | 豆瓣收藏记录                     | `/douban`                      | [豆瓣页面](../collections/douban.md)                 |
 | plugin-bilibili-bangumi | Bilibili 追番记录                | `/bangumis`                    | [追番页面](../collections/bangumi.md)                |
@@ -107,7 +107,7 @@
 | schedule-calendar       | 日程独立页面                    | `/schedule-calendar`          | 由插件提供完整页面，整页打开 |
 | maintenance             | 独立维护模板                    | `/maintenance`                | 整页打开，维护状态由插件控制 |
 | PluginLive2d            | 全局看板娘                      | 全站悬浮层                    | `2.2.0` 层级、fixed 定位与移动端悬浮控件避让 |
-| PluginSitemap           | 站点地图与爬虫索引              | `/sitemap.xml`、`/robots.txt` | 与主题 SEO Head 入口配合，静态契约 `1.4.0` |
+| PluginSitemap           | 站点地图与爬虫索引              | `/sitemap.xml`、`/robots.txt` | 与主题 SEO Head 入口配合，静态契约 `1.5.0` |
 | plugin-ldap-login       | LDAP 动态登录表单               | `/login`                      | 复用 M5 认证网关外壳与错误提示，静态契约 `1.3.0` |
 | plugin-oauth2           | OAuth2 第三方登录               | `/login`                      | 复用认证网关外壳与失败/绑定回跳提示，静态契约 `1.7.2` |
 | plugin-social-login     | 社交账号登录                    | `/login`                      | 复用认证网关外壳、提供方列表与 `remember-me` 转发，静态契约 `1.7.0` |

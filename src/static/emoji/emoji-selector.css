@@ -80,7 +80,7 @@
 
 .emoji-item:active,
 .emoji-item.clicked {
-  background: var(--color-primary) / 0.1;
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
   transform: scale(0.95);
 }
 

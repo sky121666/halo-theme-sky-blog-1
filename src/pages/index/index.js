@@ -166,7 +166,6 @@ function mountTitleEffects() {
   if (!titleElement) return;
 
   const decorationEffect = titleElement.dataset.decorationEffect || "none";
-  const styleEffect = titleElement.dataset.styleEffect || "none";
   const originalText = titleElement.dataset.originalText || titleElement.textContent.trim();
 
   if (decorationEffect !== "none") {
@@ -181,13 +180,6 @@ function mountTitleEffects() {
     }
     titleElement.classList.add(decorationEffect);
     if (decorationEffect === "effect-neon-edge") {
-      titleElement.setAttribute("data-text", originalText);
-    }
-  }
-
-  if (styleEffect !== "none") {
-    titleElement.classList.add(styleEffect);
-    if (styleEffect === "effect-marker-pop" || styleEffect === "effect-diagonal-split") {
       titleElement.setAttribute("data-text", originalText);
     }
   }

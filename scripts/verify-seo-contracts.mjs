@@ -3,10 +3,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(scriptDir, "..");
+import { readThemeMeta, ROOT as rootDir, walkFiles } from "./lib/test-helpers.mjs";
 
 const seoHeadFile = "templates/modules/seo-head.html";
 const gatewayLayout = "templates/gateway_fragments/layout.html";
@@ -218,24 +215,8 @@ function normalizePath(file) {
   return file.replaceAll(path.sep, "/").replace(/^\.\//, "");
 }
 
-function walkDirectory(relativeDirectory) {
-  const absoluteDirectory = path.join(rootDir, relativeDirectory);
-  if (!fs.existsSync(absoluteDirectory)) return [];
-
-  const files = [];
-  for (const entry of fs.readdirSync(absoluteDirectory, { withFileTypes: true })) {
-    const relativePath = path.posix.join(relativeDirectory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...walkDirectory(relativePath));
-    } else if (entry.isFile()) {
-      files.push(relativePath);
-    }
-  }
-  return files.sort();
-}
-
 function createSourceReader() {
-  const files = walkDirectory("templates");
+  const files = walkFiles("templates");
   return {
     files,
     has(file) {
@@ -248,24 +229,8 @@ function createSourceReader() {
   };
 }
 
-function parseThemeIdentity() {
-  const source = fs.readFileSync(path.join(rootDir, "theme.yaml"), "utf8");
-  const metadataStart = source.search(/^metadata:\s*$/m);
-  const specStart = source.search(/^spec:\s*$/m);
-  if (metadataStart === -1 || specStart === -1 || metadataStart > specStart) {
-    throw new Error("theme.yaml 缺少 metadata/spec");
-  }
-
-  const metadata = source.slice(metadataStart, specStart);
-  const spec = source.slice(specStart);
-  const name = metadata.match(/^\s{2}name:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
-  const version = spec.match(/^\s{2}version:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
-  if (!name || !version) throw new Error("theme.yaml 缺少有效的 metadata.name/spec.version");
-  return { name, version };
-}
-
 function defaultArchivePath() {
-  const { name, version } = parseThemeIdentity();
+  const { name, version } = readThemeMeta();
   return path.join(rootDir, "dist", `${name}-${version}.zip`);
 }
 
@@ -414,9 +379,9 @@ function verifyThemePackage(context, { matchWorktree = false } = {}) {
     const parityFiles = new Set([
       ...requiredFiles,
       ...fs.readdirSync(rootDir).filter((file) => releaseRootFile.test(file)),
-      ...walkDirectory("templates"),
-      ...walkDirectory(uiDirectory),
-      ...walkDirectory("i18n"),
+      ...walkFiles("templates"),
+      ...walkFiles(uiDirectory),
+      ...walkFiles("i18n"),
     ]);
     for (const file of context.files) {
       if (!parityFiles.has(file)) {

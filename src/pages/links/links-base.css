@@ -27,9 +27,6 @@
   --links-field-radius: clamp(3px, var(--radius-field, 8px), 12px);
   --links-box-radius: clamp(5px, var(--radius-box, 14px), 20px);
   --links-paper: var(--color-base-100);
-  --links-index-rail: clamp(145px, 15cqw, 182px);
-  --links-index-gap: clamp(18px, 3.4cqw, 40px);
-  --surface: var(--color-base-100);
   --surface-raised: color-mix(
     in srgb,
     var(--color-base-100) 94%,
@@ -42,22 +39,11 @@
   --v9-ease: var(--ease-settle);
   --v9-soft: var(--wash);
   --v9-accent: color-mix(in srgb, var(--color-primary) 13%, transparent);
-  --v9-rule: var(--line);
-  --v9-muted: var(--muted);
-  --v9-r: 16px;
-  --fx-ink: var(--color-primary);
-  --fx-ease: var(--ease-settle);
-  --fx-light: 18%;
-  --fx-edge: 40%;
   --links-group-mark-size: 16px;
   --links-group-name-gap: 8px;
-  --fx-shadow: 0 14px 34px -24px
-    color-mix(in srgb, var(--color-primary) 65%, transparent);
 }
 
 :where(html[data-color-scheme="light"] [data-links-page]) {
-  --fx-light: 11%;
-  --fx-edge: 32%;
   --links-paper: color-mix(in oklab, var(--color-base-100) 88%, white);
   --links-paper-light: color-mix(in oklab, var(--links-paper) 81%, transparent);
   --links-reflected-color: color-mix(in oklab, var(--color-primary) 9%, transparent);
@@ -134,7 +120,7 @@
   color: var(--muted);
   font-size: 13px;
 }
-:where([data-links-page]) :is(.logo, .link-identity-mark) {
+:where([data-links-page]) .logo {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -142,15 +128,6 @@
 }
 :where([data-links-page]) .logo img {
   position: absolute;
-}
-:where([data-links-page]) .v9-outline {
-  border: 1px solid var(--line);
-  background: var(--v9-soft);
-  color: var(--color-base-content);
-  box-shadow: none;
-}
-:where([data-links-page]) .v9-outline:hover {
-  background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
 }
 :where([data-links-page]) :is(.links-detail-dialog, .links-reader, .links-apply-dialog)::backdrop {
   background: color-mix(in srgb, var(--color-base-300) 66%, transparent);
@@ -173,18 +150,10 @@
   animation: none;
   transition: none;
 }
-@container (max-width:490px) {
-  :where([data-links-page]) .links-detail-panel {
-    padding: 20px;
-  }
-}
 @supports (corner-shape: superellipse(1.25)) {
   :where([data-links-page]) .links-detail-panel,
 :where([data-links-page]) .logo {
     corner-shape: superellipse(1.25);
-  }
-  :where([data-links-page]) .logo.round {
-    corner-shape: round;
   }
 }
 :where([data-links-page]) .logo {
@@ -216,19 +185,6 @@
   height: 100% !important;
   object-fit: contain;
   border-radius: 8px;
-}
-:where([data-links-page]) .logo .icon {
-  width: 16px;
-  height: 16px;
-}
-:where([data-links-page]) .detail-identity .logo {
-  border: 0 !important;
-  border-radius: 12px;
-}
-@supports (corner-shape: superellipse(1.25)) {
-  :where([data-links-page]) .links-detail-panel {
-    corner-shape: superellipse(1.25);
-  }
 }
 :where([data-links-page]) .links-detail-panel {
   background: var(--surface-raised);

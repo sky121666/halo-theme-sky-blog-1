@@ -11,7 +11,6 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// DaisyUI 主题目录
 const DAISYUI_THEME_DIR = path.join(__dirname, '../node_modules/daisyui/theme');
 
 // SVG 尺寸配置 (40x20 紧凑型)
@@ -179,7 +178,6 @@ function generateSVG(themeName, colors) {
 function main() {
   const outputDir = path.join(__dirname, '../src/static/previews');
 
-  // 创建输出目录
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
@@ -188,7 +186,6 @@ function main() {
   console.log(`📦 DaisyUI 主题目录: ${DAISYUI_THEME_DIR}`);
   console.log(`📁 输出目录: ${outputDir}\n`);
 
-  // 获取所有主题
   const themeNames = getThemeNames();
   console.log(`🔍 发现 ${themeNames.length} 个主题\n`);
 
@@ -197,14 +194,9 @@ function main() {
 
   themeNames.forEach((themeName) => {
     try {
-      // 读取 CSS 文件
       const cssPath = path.join(DAISYUI_THEME_DIR, `${themeName}.css`);
       const cssContent = fs.readFileSync(cssPath, 'utf-8');
-
-      // 提取颜色
       const colors = extractColorsFromCSS(cssContent);
-
-      // 生成 SVG
       const svg = generateSVG(themeName, colors);
       const svgPath = path.join(outputDir, `${themeName}.svg`);
       fs.writeFileSync(svgPath, svg);
@@ -228,7 +220,6 @@ function main() {
   console.log(`   浅色主题: ${LIGHT_THEMES.length} 个`);
   console.log(`   深色主题: ${DARK_THEMES.length} 个\n`);
 
-  // 显示尺寸信息
   console.log('📐 SVG 规格:');
   console.log(`   尺寸: ${SVG_CONFIG.width}×${SVG_CONFIG.height} px`);
   console.log(`   色块: ${SVG_CONFIG.badgeWidth}×${SVG_CONFIG.badgeHeight} px`);

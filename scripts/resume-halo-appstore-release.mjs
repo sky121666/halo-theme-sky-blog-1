@@ -3,6 +3,7 @@ import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { readThemeMeta } from "./lib/test-helpers.mjs";
 
 const developerApi = "https://www.halo.run/apis/uc.api.developer.store.halo.run/v1alpha1";
 const retryDelays = [0, 1000, 4000, 12000];
@@ -285,13 +286,8 @@ async function run() {
     throw new Error("仅支持已发布的 GitHub Release 及其对应的 Halo 应用");
 
   const yaml = execFileSync("unzip", ["-p", path.resolve(filename), "theme.yaml"], { encoding: "utf8" });
-  const name = yaml.match(/^ {2}name:\s*["']?([^\s"'#]+)["']?\s*$/m)?.[1];
-  const version = yaml.match(/^ {2}version:\s*["']?([^\s"'#]+)["']?\s*$/m)?.[1];
-  const requires = yaml.match(/^ {2}requires:\s*["']?([^"'\r\n#]+)["']?\s*$/m)?.[1]?.trim();
-  const appId = yaml.match(/^ {4}["']store\.halo\.run\/app-id["']:\s*["']?([\w-]+)["']?\s*$/m)?.[1];
+  const { name, version, requires, appId } = readThemeMeta(yaml);
   if (
-    !name ||
-    !version ||
     !requires ||
     appId !== HALO_APP_ID ||
     `v${version}` !== RELEASE_TAG ||

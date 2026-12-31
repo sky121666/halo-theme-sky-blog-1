@@ -426,18 +426,6 @@
   color: var(--color-base-content);
 }
 
-/* 文档内容 */
-#doc-content {
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--color-base-content);
-}
-
-#doc-content> :first-child {
-  margin-top: 0;
-}
-
-
 /* ==================== 右侧目录 ==================== */
 
 .doc-toc {
@@ -687,31 +675,9 @@
 
 /* ==================== 性能优化 ==================== */
 
-/* 内容可见性优化 - 延迟渲染屏幕外内容 */
-#doc-content {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 500px;
-}
-
 /* GPU 加速提示 */
 .doc-version-dropdown {
   will-change: transform, opacity;
-}
-
-/* 图片懒加载占位 */
-#doc-content img {
-  content-visibility: auto;
-  background: var(--color-base-200);
-}
-
-#doc-content img[loading="lazy"] {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-#doc-content img[loading="lazy"].loaded,
-#doc-content img:not([loading="lazy"]) {
-  opacity: 1;
 }
 
 
@@ -935,12 +901,12 @@
   :is(#doc-sidebar-drawer, #doc-toc-drawer) *,
   :is(#doc-sidebar-drawer, #doc-toc-drawer) *::before,
   :is(#doc-sidebar-drawer, #doc-toc-drawer) *::after,
-  :is(.doc-layout, #doc-content),
-  :is(.doc-layout, #doc-content)::before,
-  :is(.doc-layout, #doc-content)::after,
-  :is(.doc-layout, #doc-content) *,
-  :is(.doc-layout, #doc-content) *::before,
-  :is(.doc-layout, #doc-content) *::after {
+  .doc-layout,
+  .doc-layout::before,
+  .doc-layout::after,
+  .doc-layout *,
+  .doc-layout *::before,
+  .doc-layout *::after {
     animation: none !important;
     transition: none !important;
   }

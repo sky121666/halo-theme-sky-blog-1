@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+export { fetchWithTimeout } from "../../src/common/js/http.js";
 
 export const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
@@ -46,6 +48,25 @@ export function walk(relDir, predicate) {
   return out.sort();
 }
 
+export function walkFiles(relDir, { filter, skipDir } = {}) {
+  const base = join(ROOT, relDir);
+  if (!existsSync(base)) return [];
+  const results = [];
+  const visit = (dir, relPrefix) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const relPath = posix.join(relPrefix, entry.name);
+      if (entry.isDirectory()) {
+        if (skipDir?.(relPath, entry.name)) continue;
+        visit(join(dir, entry.name), relPath);
+      } else if (entry.isFile()) {
+        if (!filter || filter(relPath, entry.name)) results.push(relPath);
+      }
+    }
+  };
+  visit(base, relDir.replaceAll("\\", "/"));
+  return results.sort();
+}
+
 export function rel(absPath) {
   return absPath.slice(ROOT.length + 1);
 }
@@ -54,13 +75,22 @@ export function readText(relPath) {
   return readFileSync(join(ROOT, relPath), "utf8");
 }
 
-export function isSafeWebUrl(url, { rejectParens = false } = {}) {
-  if (!/^(?:https?:\/\/|\/(?!\/))/i.test(url)) return false;
-  const blocked = rejectParens ? `"'<>\\()` : `"'<>\\`;
-  return [...url].every((ch) => {
-    const code = ch.codePointAt(0);
-    return code > 0x20 && code !== 0x7f && !blocked.includes(ch);
-  });
+export function readThemeMeta(yamlSource = readText("theme.yaml")) {
+  const metadataStart = yamlSource.search(/^metadata:\s*$/m);
+  const specStart = yamlSource.search(/^spec:\s*$/m);
+  if (metadataStart === -1 || specStart === -1 || metadataStart > specStart) {
+    throw new Error("theme.yaml 缺少 metadata/spec");
+  }
+  const metadata = yamlSource.slice(metadataStart, specStart);
+  const spec = yamlSource.slice(specStart);
+  const name = metadata.match(/^\s{2}name:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
+  const version = spec.match(/^\s{2}version:\s*["']?([^\s"'#]+)["']?\s*(?:#.*)?$/m)?.[1];
+  const requires = spec.match(/^\s{2}requires:\s*["']?([^"'\r\n#]+)["']?\s*(?:#.*)?$/m)?.[1]?.trim();
+  const appId = metadata.match(/^\s{4}["']?store\.halo\.run\/app-id["']?:\s*["']?([\w-]+)["']?\s*(?:#.*)?$/m)?.[1];
+  if (!name || !version) {
+    throw new Error("theme.yaml 缺少有效的 metadata.name 或 spec.version");
+  }
+  return { name, version, requires, appId };
 }
 
 export function loadEnvFile(file) {

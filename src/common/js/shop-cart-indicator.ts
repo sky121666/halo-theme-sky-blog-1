@@ -24,14 +24,6 @@ export function startShopCartIndicator(): void {
     headers: { Accept: "application/json" },
   } as const;
 
-  // 清理旧版会话缓存。入口和数量都以当前探测为准。
-  try {
-    window.sessionStorage.removeItem("sky-shop-cart-available");
-    window.sessionStorage.removeItem("sky-shop-cart-count");
-  } catch {
-    // 浏览器可能禁止访问 sessionStorage。
-  }
-
   let available = false;
   let previousCount = 0;
   let count = 0;
@@ -67,18 +59,14 @@ export function startShopCartIndicator(): void {
   }
 
   async function probe(): Promise<boolean> {
-    try {
-      const info = (await readSharedGlobalInfo(new URL("/actuator/globalinfo", cartUrl.origin).href, jsonRequest)) as {
-        shopDisabled?: unknown;
-        activations?: Record<string, { state?: string } | undefined>;
-      } | null;
-      if (info) {
-        if (info.shopDisabled === true) return false;
-        if (info.activations && info.activations["product-halo-commercial"]?.state !== "active") return false;
-        if (info.shopDisabled === false) return true;
-      }
-    } catch {
-      // 早期版本或代理环境允许通过商城目录路由确认能力。
+    const info = (await readSharedGlobalInfo(new URL("/actuator/globalinfo", cartUrl.origin).href, jsonRequest)) as {
+      shopDisabled?: unknown;
+      activations?: Record<string, { state?: string } | undefined>;
+    } | null;
+    if (info) {
+      if (info.shopDisabled === true) return false;
+      if (info.activations && info.activations["product-halo-commercial"]?.state !== "active") return false;
+      if (info.shopDisabled === false) return true;
     }
 
     try {

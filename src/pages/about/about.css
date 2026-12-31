@@ -310,16 +310,6 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
   border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent);
 }
 
-.sf-clients-label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: color-mix(in oklch, var(--color-base-content) 60%, transparent);
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
 .sf-tech-marquee {
   overflow: hidden;
 }
@@ -557,6 +547,7 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
 
 /* ============================= 热力图 ============================= */
 .sf-heatmap-wrapper {
+  position: relative;
   overflow-x: auto;
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
@@ -1130,12 +1121,6 @@ body:has(.sky-wallpaper:not([data-failed])) .about-squareform {
   /* 确保在 Squareform 风格下正确显示 */
   margin: 0;
   padding: 0;
-}
-
-.sf-empty {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: color-mix(in oklch, var(--color-base-content) 50%, transparent);
 }
 
 /* ============================= CTA 区域 ============================= */

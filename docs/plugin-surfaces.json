@@ -37,9 +37,10 @@
         "20261221-halo2281-plugin-pages",
         "20261221-latest-only-qa",
         "20261225-contract-sync",
-        "20261228-photos-bangumi-sync"
+        "20261228-photos-bangumi-sync",
+        "20261231-plugin-skills-v117-sync"
       ],
-      "checkedDigest": "e39760acc919a50e78d993f52cba488bdb2f5bd247f495084415a34c08bafd8c"
+      "checkedDigest": "5a224ffc6f1c51fdd5074d32db879ecc5696145ef628023c2edf608d9236e983"
     },
     {
       "plugin": "PluginMoments",
@@ -60,9 +61,10 @@
         "20261221-halo2281-plugin-pages",
         "20261221-moments-live",
         "20261221-latest-only-qa",
-        "20261230-plugin-skills-v116-sync"
+        "20261230-plugin-skills-v116-sync",
+        "20261231-plugin-skills-v117-sync"
       ],
-      "checkedDigest": "f1d53b67d61e151a9a5199e2ef441bd75270e8d4d96c503b676a418d63ec6a8f"
+      "checkedDigest": "f5fbc7998907b9024cf38d951b884f885dca7f293da4f8ec68d4ba0f0491c045"
     },
     {
       "plugin": "seo-tools",
@@ -71,8 +73,13 @@
       "sources": {
         "templates/modules/seo-head.html": "canonical"
       },
-      "checks": ["20261213-source", "20261221-contract-sync", "20261221-halo2281-seo"],
-      "checkedDigest": "b869803822005c3f84fb7cab5fb1873e4ac06126405637658574b162cd284339"
+      "checks": [
+        "20261213-source",
+        "20261221-contract-sync",
+        "20261221-halo2281-seo",
+        "20261231-plugin-skills-v117-sync"
+      ],
+      "checkedDigest": "076a7d5bcfc17e090f435e97dad733f128b715b7cdf5bf0f9e681e60548b7ed2"
     },
     {
       "plugin": "PluginFeed",
@@ -81,8 +88,8 @@
       "sources": {
         "templates/modules/seo-head.html": "feed.xml"
       },
-      "checks": ["20261213-source", "20261213-rss", "20261221-contract-sync"],
-      "checkedDigest": "2537479de8ca3a88ffb24822e478146e09bd3828e4942483baec6695e23e1dac"
+      "checks": ["20261213-source", "20261213-rss", "20261221-contract-sync", "20261231-plugin-skills-v117-sync"],
+      "checkedDigest": "019f7f5a7204ffd007e91adfcaafe11b651f53314929652f4a06aee827ec44c3"
     },
     {
       "plugin": "plugin-docsme",
@@ -110,7 +117,7 @@
         "20261227-halo2281-all-live",
         "20261230-plugin-skills-v116-sync"
       ],
-      "checkedDigest": "ed8e42acc91cc5b36ffeca25a17aee1cff8fb963249d0284bd2ba954fde10670"
+      "checkedDigest": "9494f5416c707227a744906a9cda5a85ac31d9755286dda8c9c30bbc2e0b4de4"
     },
     {
       "plugin": "plugin-bilibili-bangumi",
@@ -196,9 +203,10 @@
         "20261225-contract-sync",
         "20261227-contract-sync",
         "20261228-photos-bangumi-sync",
-        "20261230-plugin-skills-v116-sync"
+        "20261230-plugin-skills-v116-sync",
+        "20261231-plugin-skills-v117-sync"
       ],
-      "checkedDigest": "24f440a79247848b41ce79c01b592db0c143a56f9f04a59c4a8c40cfcebde7fa"
+      "checkedDigest": "cf3911a7c7ab5acc5b82dc54569c475e1da94b90ab266419f2b0ecb4d8f9aead"
     },
     {
       "plugin": "shiki",
@@ -264,7 +272,7 @@
         "src/common/js/online-stats.js": "/v1alpha1/stats"
       },
       "checks": ["20261213-source", "20261221-contract-sync"],
-      "checkedDigest": "ff22e806f1b1b2abba7ff3ed65961f45f4fe472f0b327fd2c0b26a91f9a3f767"
+      "checkedDigest": "7be3a65c91a2edcd7c90e8024ab2caa9f1fabb39a5d3153e2bd73e151f71cdd4"
     },
     {
       "plugin": "vote",
@@ -281,7 +289,7 @@
         "20261227-contract-sync",
         "20261227-plugin-module-split"
       ],
-      "checkedDigest": "dcad5e28f2f0ce0ae896a675a458d952d5d1cc2d37fc5a47976bebbb483550a5"
+      "checkedDigest": "5044d8cf12ca9670c97d6a852026514f201a5ae441893bc354db39969b89a66b"
     },
     {
       "plugin": "text-diagram",
@@ -513,9 +521,10 @@
         "20261221-contract-sync",
         "20261221-halo2281-plugin-pages",
         "20261221-source-boundary",
-        "20261225-contract-sync"
+        "20261225-contract-sync",
+        "20261231-plugin-skills-v117-sync"
       ],
-      "checkedDigest": "2b4aa29b861582e32cd48e42d272ffd84601f0ffdc1986fd6e531db6b0d5827f"
+      "checkedDigest": "514c5453411609cff8a06408ffb441468bfb5d25a553fbe9dffdbe595e9ef132"
     },
     {
       "plugin": "plugin-ldap-login",
@@ -934,6 +943,14 @@
       "scope": "halo-plugin-skills v1.1.6 四项插件（plugin-ncm 1.0.12、PluginMoments 1.20.0、plugin-docsme 1.13.0、PluginContactForm 2.2.0）契约适配、门控同步与共址绑定（PluginCommentWidget、PluginLive2d）摘要刷新",
       "evidence": "plugin-ncm 升级契约/印章/门控至 1.0.12（含 component-settings.html 与 verify-ncm-navigation.test.mjs），确认零轮询公开只读接口且完整保留代理封面 ?ticket= 参数；PluginMoments 升级契约/印章/门控至 1.20.0（含 index/content.html、home-content-settings.js、verify-plugin-pages.mjs），新增 templates/modules/moments/extras.html 纯文本 th:text 渲染可选 spec.emotion（含 Open-Meteo 来源提示）与 spec.followUps，并在 layout.html/content.html 适配多语言 prevUrl/nextUrl/tag.permalink 与 ?owner= 本地化回退；plugin-docsme 升级契约/印章/门控至 1.13.0（含 home-content-settings.js、settings.yaml 与 SITE-PBT 21），为 docs-content.html 与 widgets/docs.html 项目卡片链接补齐 data-multilingual-ignore 并在 doc.js 加固多语言版本选择器基路径匹配；PluginContactForm 升级契约/印章至 2.2.0，补强双代 CSS 变量与 color-scheme 三态未分层级联优先级（保护 --halo-contact-form-stack-offset 继承）并扩展离页清理至全部 10 类 body > halo-contact-form* 宿主；同步刷新 4 项插件与共址 PluginCommentWidget、PluginLive2d 的 checkedDigest。",
       "exclusions": "本条仅记录静态契约核对、模板/样式/脚本适配、构建产物校验与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 plugin-ncm 1.0.12、PluginMoments 1.20.0、plugin-docsme 1.13.0（及 plugin-multilingual）、PluginContactForm 2.2.0 后的运行态实测（前 3 项 testedVersion 维持 1.0.10、1.19.0、1.12.0，PluginContactForm 维持 confirmed/禁用）。"
+    },
+    "20261231-plugin-skills-v117-sync": {
+      "date": "2026-12-31",
+      "kind": "static",
+      "result": "passed",
+      "scope": "halo-plugin-skills v1.1.7 三项插件（PluginMoments 1.20.1、PluginPhotos 2.2.1、PluginSitemap 1.5.0）契约同步、门控对齐与共址绑定（seo-tools、PluginFeed、PluginCommentWidget）摘要刷新",
+      "evidence": "核对 v1.1.7 权威契约并同步 scripts/plugin-contracts.mjs、@halo-contract 印章、pluginFinder.available 版本门槛、src/console/home-content-settings.js、scripts/verify-site-properties.mjs、scripts/verify-plugin-pages.mjs 与适配文档：PluginMoments 1.20.1（纯控制台仪表盘发布小组件与行内评论 Vue Query 缓存隔离，前台零变更）；PluginPhotos 2.2.1（纯控制台外链缩略图 @error 回退与 VTag 尺寸调整，前台零变更）；PluginSitemap 1.5.0（新增 Halo 商城版内置 sitemap-products-source /sitemaps/products-{page}.xml 并将 plugin-sdk 保留名扩至 6 个，确认主题未硬编码子 sitemap 路径，/sitemap.xml 与 /robots.txt 零变更）；同步刷新 3 项插件及共址 seo-tools、PluginFeed、PluginCommentWidget 的 checkedDigest。",
+      "exclusions": "本条仅记录静态契约核对、印章/门控同步、构建产物与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 PluginMoments 1.20.1、PluginPhotos 2.2.1、PluginSitemap 1.5.0 后的运行态实测（PluginMoments testedVersion 维持 1.19.0，PluginPhotos testedVersion 维持 2.1.2，PluginSitemap 维持 confirmed）。"
     }
   }
 }

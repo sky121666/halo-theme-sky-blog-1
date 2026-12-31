@@ -6,7 +6,7 @@ import { normalizeDoubanItem } from "../src/apps/douban/model.js";
 import { themeCodeIdentity } from "./theme-code-identity.mjs";
 import { previewPageUrl, renderedThemeIdentity } from "./plugin-preview.mjs";
 import { pluginContracts } from "./plugin-contracts.mjs";
-import { loadEnvFile } from "./lib/test-helpers.mjs";
+import { fetchWithTimeout as sharedFetchWithTimeout, loadEnvFile } from "./lib/test-helpers.mjs";
 
 const startedAt = new Date().toISOString();
 const codeAtStart = themeCodeIdentity();
@@ -337,11 +337,11 @@ const deepChecks = [
     match: "all",
   },
   {
-    name: "Author PluginMoments 1.20.0 Gate",
+    name: "Author PluginMoments 1.20.1 Gate",
     plugin: "PluginMoments",
     env: "AUTHOR_URL",
     path: envPath("AUTHOR_URL", ""),
-    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.20.0"', "data-plugin-moments-available="],
+    markers: ["author_tab", 'data-plugin-moments-contract="PluginMoments>=1.20.1"', "data-plugin-moments-available="],
     match: "all",
   },
   {
@@ -579,37 +579,11 @@ function isStalePageCache(cacheAt, path) {
   return !Number.isFinite(cachedAt) || cachedAt + 1000 < cacheFreshSince;
 }
 
-async function fetchWithTimeout(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, {
-      ...options,
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const fetchWithTimeout = (url, options = {}) => sharedFetchWithTimeout(url, options, timeoutMs);
 
 async function fetchJsonWithTimeout(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-      },
-    });
-    const data = await response.json();
-    return {
-      response,
-      data,
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetchWithTimeout(url, { headers: { Accept: "application/json" } });
+  return { response, data: await response.json() };
 }
 
 function findMarkers(html, markers) {
@@ -956,7 +930,7 @@ for (const check of checks) {
       status: response.status,
       cacheAt,
       marker: markers.foundMarkers.join(", ") || "-",
-      ok: resourceNotApplicable ? null : ok,
+      ok: outcome === "not-applicable" ? null : ok,
       outcome,
       error: ok
         ? resource.error || ""
@@ -964,9 +938,9 @@ for (const check of checks) {
           ? `wrong or absent theme assets: ${themeIdentity.themes.join(", ") || "none"}`
           : stalePageCache
             ? `page cache predates ${cacheFreshSinceArg}: ${cacheAt}`
-            : !resource.ok
+            : !resourceNotApplicable && !resource.ok
               ? resource.error
-              : markers.ok
+              : resourceNotApplicable || markers.ok
                 ? `unexpected status ${response.status}; expected ${expectedStatus}`
                 : check.match === "all"
                   ? markers.error || "required markers not found"
@@ -980,7 +954,7 @@ for (const check of checks) {
       marker: "-",
       ok: false,
       outcome: "failed",
-      error: error?.name === "AbortError" ? `timeout after ${timeoutMs}ms` : error.message,
+      error: error?.name === "AbortError" || error?.name === "TimeoutError" ? `timeout after ${timeoutMs}ms` : error.message,
     });
   }
 }
@@ -1019,7 +993,7 @@ if (deepMode) {
         marker: "-",
         ok: false,
         outcome: "failed",
-        error: error?.name === "AbortError" ? `timeout after ${timeoutMs}ms` : error.message,
+        error: error?.name === "AbortError" || error?.name === "TimeoutError" ? `timeout after ${timeoutMs}ms` : error.message,
       });
     }
   }

@@ -530,44 +530,6 @@ import {
     };
   };
 
-  // ============================= 工具进度条 =============================
-
-  SF.initToolkitProgress = function () {
-    const progressBars = document.querySelectorAll(".sf-tool-progress");
-    if (!progressBars.length || typeof IntersectionObserver !== "function") return;
-    const timers = new Set();
-
-    const progressObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting && !entry.target.classList.contains("animated")) {
-            entry.target.classList.add("animated");
-            const width = entry.target.style.width;
-            entry.target.style.width = "0";
-            const timer = window.setTimeout(function () {
-              timers.delete(timer);
-              entry.target.style.width = width;
-            }, 100);
-            timers.add(timer);
-          }
-        });
-      },
-      { threshold: 0.5 },
-    );
-
-    progressBars.forEach(function (bar) {
-      progressObserver.observe(bar);
-    });
-
-    return function () {
-      progressObserver.disconnect();
-      timers.forEach(function (timer) {
-        window.clearTimeout(timer);
-      });
-      timers.clear();
-    };
-  };
-
   // ============================= 平滑滚动 =============================
 
   SF.initSmoothScroll = function () {
@@ -623,7 +585,6 @@ import {
       SF.initStatCounter(),
       SF.initArticleHeatmap(),
       SF.initGitHub(),
-      SF.initToolkitProgress(),
       SF.initSmoothScroll(),
     ].forEach(function (task) {
       if (typeof task === "function") cleanupTasks.push(task);

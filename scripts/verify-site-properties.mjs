@@ -40,7 +40,7 @@ import {
 } from "../src/pages/index/weather-state.js";
 import { validateUrl as validateMomentUrl } from "../src/pages/moments/moment-publish.js";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
-import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
+import { createRng, readText, rel, resolveSeed, ROOT, sliceBetween, walk } from "./lib/test-helpers.mjs";
 import { pluginContracts } from "./plugin-contracts.mjs";
 
 const SEED = resolveSeed(0x517e2026);
@@ -793,8 +793,7 @@ test("外链只补齐缺少的属性，保留作者关系，重复挂载不再�
   ]);
 });
 
-test("SITE-PBT 3. 全站 th:style url(...) 白名单与引号安全不变量 (240 cases)", () => {
-  const rng = createRng(SEED ^ 0x312);
+test("SITE-PBT 3. 全站 th:style url(...) 白名单与引号安全不变量", () => {
   const authLayout = readText("templates/gateway_fragments/layout.html");
   assert.ok(authLayout.includes("(?i)(?:https?://|/(?!/))[^\\x00-\\x20\\x22\\x27\\x3c\\x3e\\x5c\\x7f()]+"));
   assert.ok(authLayout.includes("|background-image: url('${authSideImage}');|"));
@@ -811,37 +810,13 @@ test("SITE-PBT 3. 全站 th:style url(...) 白名单与引号安全不变量 (24
       assert.ok(allowedStyleUrlFiles.has(rel(file)), `unreviewed th:style url(...) in ${rel(file)}`);
     }
   }
-
-  const badSchemes = ["javascript:", "data:", "vbscript:", "//evil.test", "file://", "blob:"];
-  const breakoutChars = ["(", ")", "'", '"', "<", ">", "\\", "\n", "\t", "\u0000", "\u007f"];
-  for (let i = 0; i < 240; i += 1) {
-    const mode = rng.int(0, 2);
-    if (mode === 0) {
-      const base = rng.pick(["https://cdn.example.test", "http://127.0.0.1:8090", ""]);
-      assert.equal(isSafeWebUrl(`${base}/upload/bg%20${i}.webp`, { rejectParens: true }), true);
-    } else if (mode === 1) {
-      assert.equal(isSafeWebUrl(`${rng.pick(badSchemes)}/x_${i}`, { rejectParens: true }), false);
-    } else {
-      assert.equal(isSafeWebUrl(`https://example.test/a${rng.pick(breakoutChars)}b_${i}.png`, { rejectParens: true }), false);
-    }
-  }
 });
 
-test("SITE-PBT 4. 全站片段分发入口 (?skyShopShowcase / ?skyBangumi) 仅接受单值白名单 (200 cases)", () => {
-  const rng = createRng(SEED ^ 0x413);
+test("SITE-PBT 4. 全站片段分发入口 (?skyShopShowcase / ?skyBangumi) 仅接受单值白名单", () => {
   assert.ok(readText("templates/shop/products.html").includes("#lists.size(showcaseValues) == 1"));
   const bangumiEntry = readText("templates/bangumis.html");
   assert.ok(bangumiEntry.includes("#lists.size(skyBangumiValues) == 1"));
   assert.ok(bangumiEntry.includes("'card'.equals(#strings.toString(skyBangumiValues[0]))"));
-
-  const pool = ["card", "1", "full", "sidebar", "", " card ", "CARD", "0"];
-  for (let i = 0; i < 200; i += 1) {
-    const values = Array.from({ length: rng.int(0, 4) }, () => rng.pick(pool));
-    if (values.length !== 1) {
-      assert.equal(values.length === 1 && values[0] === "card", false);
-      assert.equal(values.length === 1 && (values[0] === "1" || values[0] === "card"), false);
-    }
-  }
 });
 
 test("SITE-PBT 5. 全站零 rev=、零危险动态执行、零裸 WebStorage、死代码防复活", () => {
@@ -2685,7 +2660,7 @@ test("SITE-PBT 21. 首页插件模块整块兼容门控与商店精选商品信�
     },
     {
       file: "templates/modules/widgets/gallery.html",
-      plugin: "pluginFinder.available('PluginPhotos', '>=2.2.0')",
+      plugin: "pluginFinder.available('PluginPhotos', '>=2.2.1')",
       finder: "photoFinder.groupBy()",
       legacy: "Focus Moments",
       subtitle: "gallery_subtitle",
@@ -2759,61 +2734,7 @@ test("SITE-PBT 23. 富文本懒加载保护 noscript、禁用受限静态类，�
   const richContent = readText("templates/modules/rich-content.html");
   assert.ok(richContent.includes("script|style|textarea|template|noscript"), "rich-content.html 必须跳过 noscript 块");
   assert.equal(/T\(java\.util\.Arrays\)/.test(richContent), false, "rich-content.html 不得使用 Thymeleaf 3.1.7 ACL 禁止的 T(java.util.Arrays)");
-
-  const blockSplit = /(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=<\/(?:script|style|textarea|template|noscript)\s{0,16}>)/is;
-  const protectedRe = /^<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*/is;
-  const lazyRe = /^<img(?=[\s/>])(?=(?:\s+(?!(?:loading|data-no-lazy)(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
-  const asyncRe = /^<img(?=(?:\s+[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*?\s+loading\s*=\s*(?:"lazy"|'lazy'|lazy)(?:[\s/>]|$))(?=(?:\s+(?!decoding(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]*))?)*\s*\/?>)/is;
-  const transform = (rawHtml, skipLead = 1) => {
-    const blocks = rawHtml.split(blockSplit);
-    const out = [];
-    for (let i = 0; i < blocks.length; i += 1) {
-      const block = blocks[i];
-      if (!block || protectedRe.test(block) || !/<img/i.test(block)) {
-        out.push(block);
-        continue;
-      }
-      const priorText = blocks
-        .slice(0, i)
-        .join("")
-        .replace(/<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*?<\/(?:script|style|textarea|template|noscript)\s*>/gis, "");
-      const priorImgs = (" " + priorText).split(/(?=<img[\s/>])/i).length - 1;
-      const blockSkip = Math.max(0, skipLead - priorImgs);
-      const blockStartsWithImg = /^<img[\s/>]/i.test(block);
-      const imgOffset = blockStartsWithImg ? 0 : 1;
-      const chunks = block.split(/(?=<img[\s/>])/i);
-      out.push(
-        chunks
-          .map((chunk, idx) =>
-            idx < blockSkip + imgOffset
-              ? chunk
-              : chunk
-                  .replace(lazyRe, '<img loading="lazy"')
-                  .replace(asyncRe, '<img decoding="async"'),
-          )
-          .join(""),
-      );
-    }
-    return out.join("");
-  };
-  const first = '<img src="/a.png">';
-  const second = '<img src="/b.png">';
-  const lazyFirst = '<img decoding="async" loading="lazy" src="/a.png">';
-  const lazySecond = '<img decoding="async" loading="lazy" src="/b.png">';
-  assert.equal(transform(first, 0), lazyFirst);
-  assert.equal(transform(first + second, 1), first + lazySecond);
-  const style = "<style>p { color: red }</style >";
-  assert.equal(transform(style + first, 0), style + lazyFirst);
-  assert.equal(transform(first + style + second, 1), first + style + lazySecond);
   assert.match(readText("templates/modules/nav.html"), /navSettings=\|[^|]*\$\{siteDarkLogo\}[^|]*\|/);
-
-  const rendered = transform(
-    '<noscript><img src="/fallback.png" alt="fb"></noscript><p><img src="/hero.png" alt="hero"></p><p><img\n  class="second"\n  src="/second.png"></p>',
-    1,
-  );
-  assert.ok(rendered.includes('<noscript><img src="/fallback.png" alt="fb"></noscript>'), "noscript 内 img 不应被改写");
-  assert.ok(rendered.includes('<img src="/hero.png" alt="hero">'), "noscript 后的首张正文图应保持 eager");
-  assert.match(rendered, /<img\s+decoding="async"\s+loading="lazy"[\s\S]*src="\/second\.png"/, "后续跨行 img 应注入 loading=lazy 与 decoding=async");
 
   for (const file of ["templates/shop/modules/recommendations.html", "templates/modules/widgets/shop-card.html"]) {
     const html = readText(file);

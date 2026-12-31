@@ -88,7 +88,7 @@ page.onMount(({ content, signal, initial }) => {
     history.replaceState({ ...history.state, skyMomentAnchor: anchor }, '');
   }, { signal });
 
-  const saved = history.state?.skyMomentAnchor ?? history.state?.skyMomentPager;
+  const saved = history.state?.skyMomentAnchor;
   if (initial || !Number.isFinite(saved?.top)) return;
   const link = [...list.querySelectorAll(selector)].find((item) => item.pathname + item.search === saved.path);
   if (!link) return;
@@ -264,7 +264,6 @@ page.onMount(function() {
   const momentMedia = document.querySelector('.moment-media');
   if (momentButtons.length === 0 && !publishModal && !momentMedia) return;
 
-  window.handleMomentUpvote = handleMomentUpvote;
   restoreMomentUpvotes();
   const onListRefresh = () => {
     for (const status of statusTimers.keys()) {
@@ -322,8 +321,5 @@ page.onMount(function() {
     momentUpvoteStates.forEach((state) => state.controller.abort());
     momentUpvoteStates.clear();
     for (const status of statusTimers.keys()) removeMomentStatus(status);
-    if (window.handleMomentUpvote === handleMomentUpvote) {
-      window.handleMomentUpvote = undefined;
-    }
   };
 });

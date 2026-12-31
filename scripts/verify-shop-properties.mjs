@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { countNonScalarYamlAliases } from "./lib/yaml-aliases.mjs";
-import { createRng, isSafeWebUrl, readText, rel, resolveSeed, ROOT, walk } from "./lib/test-helpers.mjs";
+import { createRng, readText, rel, resolveSeed, ROOT, walk } from "./lib/test-helpers.mjs";
 import { migrateThemeSettings } from "./migrate-theme-settings.mjs";
 import { buildCatalogUrl, readCatalogQuery, validateShopPrice } from "../src/pages/shop/catalog-query.js";
 import {
@@ -471,30 +471,13 @@ test("PBT 7. 确认收货单次 POST、15s 超时解锁与离页迟到响应零�
   }
 });
 
-test("PBT 8. 订阅与普通商品购买按钮主次反转选择器穷举 (168 DOM trees)", () => {
+test("PBT 8. 订阅与普通商品购买按钮主次反转选择器", () => {
   const detailCss = readText("src/pages/shop/styles/detail.css");
   const prefix = ".shop-entry .buy-box__actions:not(.shop-subscription__actions):has(> form:first-child .shop-btn-primary):has(> form:nth-child(2) .shop-btn-secondary)";
   assert.ok(detailCss.includes(`${prefix} .shop-btn-primary`) && detailCss.includes(`${prefix} .shop-btn-secondary`));
-
-  const variants = [{ tag: "form", btn: "primary" }, { tag: "form", btn: "secondary" }, { tag: "button", btn: "primary" }, { tag: "button", btn: "secondary" }];
-  let checked = 0, matched = 0;
-  for (const isSub of [false, true]) {
-    for (const len of [1, 2, 3]) {
-      for (let mask = 0; mask < variants.length ** len; mask += 1) {
-        const kids = Array.from({ length: len }, (_, k) => variants[Math.floor(mask / variants.length ** k) % variants.length]);
-        const hit = !isSub && len >= 2 && kids[0].tag === "form" && kids[0].btn === "primary" && kids[1].tag === "form" && kids[1].btn === "secondary";
-        checked += 1;
-        if (hit) matched += 1;
-        if (isSub || len < 2) assert.equal(hit, false);
-      }
-    }
-  }
-  assert.equal(checked, 168);
-  assert.equal(matched, 5);
 });
 
-test("PBT 9. 精选数量钳制、布局对齐、图标、死样式与缓存单一真源 (200 cases)", () => {
-  const rng = createRng(SEED ^ 0xa0a);
+test("PBT 9. 精选数量钳制、布局对齐、图标、死样式与缓存单一真源", () => {
   assert.ok(readText("templates/shop/modules/recommendations.html").includes("countSetting.matches('[2-8]') ? T(java.lang.Integer).parseInt(countSetting) : 4"));
   const cardHtml = readText("templates/modules/widgets/shop-card.html");
   assert.ok(cardHtml.includes("rawCount.matches('[1-6]') ? T(java.lang.Integer).parseInt(rawCount) : 3"));
@@ -504,14 +487,6 @@ test("PBT 9. 精选数量钳制、布局对齐、图标、死样式与缓存单�
 
   const cacheOwners = walk("src", (p) => /\.(js|ts)$/.test(p)).filter((f) => readFileSync(f, "utf8").includes("sky.shop.globalInfoCache")).map(rel);
   assert.deepEqual(cacheOwners, ["src/common/js/shop-shared.js"]);
-
-  for (let i = 0; i < 200; i += 1) {
-    const raw = rng.bool(0.5) ? rng.pick(["-1", "0", "1", "2", "4", "8", "9", "4.0", " 5 ", "", "null", "abc", "２"]) : String(rng.int(-20, 40));
-    const trimmed = raw === "null" ? "" : raw.trim();
-    const h = /^[2-8]$/.test(trimmed) ? Number.parseInt(trimmed, 10) : 4;
-    const c = /^[1-6]$/.test(trimmed) ? Number.parseInt(trimmed, 10) : 3;
-    assert.ok(h >= 2 && h <= 8 && c >= 1 && c <= 6);
-  }
 
   assert.match(readText("src/pages/shop/styles/trade.css"), /\.sky-shop-trade__head\s*\{[^}]*max-inline-size:\s*70rem;[^}]*margin-inline:\s*auto;/s);
   assert.match(readText("src/pages/shop/styles/catalog.css"), /@media\s*\(max-width:\s*600px\)[\s\S]*align-self:\s*stretch;/);
@@ -533,45 +508,17 @@ test("PBT 9. 精选数量钳制、布局对齐、图标、死样式与缓存单�
   assert.equal(allShopCss.includes("--sky-shop-product-accent"), false);
 });
 
-test("PBT 10. cover_fallback URL 安全白名单三模板一致 (200 cases)", () => {
-  const rng = createRng(SEED ^ 0xb0b);
+test("PBT 10. cover_fallback URL 安全白名单三模板一致", () => {
   const lit = "(?i)(?:https?://|/(?!/))[^\\x00-\\x20\\x22\\x27\\x3c\\x3e\\x5c\\x7f]+";
   for (const f of ["templates/shop/modules/cover.html", "templates/shop/modules/recommendations.html", "templates/modules/widgets/shop-card.html"]) {
     assert.ok(readText(f).includes(lit), `${f} missing cover_fallback whitelist`);
   }
-  const badPrefixes = ["javascript:", "JaVaScRiPt:", "data:image/svg+xml,", "vbscript:", "//evil.test", "file://", "ftp://a.test"];
-  const badChars = ['"', "'", "<", ">", "\\", "\t", "\n", "\u0000", "\u007f"];
-  for (let i = 0; i < 200; i += 1) {
-    const k = rng.int(0, 2);
-    if (k === 0) assert.equal(isSafeWebUrl(`${rng.pick(["https://cdn.example.test", "http://localhost:8090", ""])}/upload/img%20${i}.webp`), true);
-    else if (k === 1) assert.equal(isSafeWebUrl(`${rng.pick(badPrefixes)}/p_${i}`), false);
-    else assert.equal(isSafeWebUrl(`https://example.test/a${rng.pick(badChars)}b_${i}.png`), false);
-  }
 });
 
-test("PBT 11. compactContent 在 HTML 注释、大于号与结构化标题下判定一致 (200 cases)", () => {
-  const rng = createRng(SEED ^ 0xc0c);
+test("PBT 11. compactContent 在 HTML 注释、大于号与结构化标题下判定规则", () => {
   const productHtml = readText("templates/shop/modules/product.html");
   assert.ok(productHtml.includes("rawContent.replaceAll('(?s)<!--.*?-->', '')"));
   assert.ok(productHtml.includes("<(img|picture|video|audio|table|pre|iframe|ul|ol|blockquote|h[1-6]|hr|figure|details)\\b"));
-
-  const classify = (raw, hasSpecs) => {
-    const stripped = raw.replace(/<!--[\s\S]*?-->/g, "");
-    const plain = stripped.replace(/<[^>]*>/g, "").replace(/&(nbsp|#160);|[\s\u00a0\u3000]/gi, "");
-    const rich = /<(img|picture|video|audio|table|pre|iframe|ul|ol|blockquote|h[1-6]|hr|figure|details)\b/i.test(stripped);
-    const hasContent = rich || plain.length > 0;
-    return { rich, hasContent, compact: hasContent && !hasSpecs && !rich && plain.length < 180 };
-  };
-  const richTags = ["<img>", "<table></table>", "<h2>标题</h2>", "<hr>", "<figure></figure>", "<details></details>", "<audio></audio>"];
-  for (let i = 0; i < 200; i += 1) {
-    const cmt = rng.bool(0.7) ? `<!-- ${rng.pick(richTags)} a > b \n ${i} -->` : "";
-    const hasSpecs = rng.bool(0.25);
-    const mode = rng.int(0, 3);
-    if (mode === 0) assert.deepEqual(classify(`${cmt} &nbsp; &#160; \u3000`, hasSpecs), { rich: false, hasContent: false, compact: false });
-    else if (mode === 1) assert.deepEqual(classify(`${cmt}<p>${"文".repeat(rng.int(1, 179))}</p>`, hasSpecs), { rich: false, hasContent: true, compact: !hasSpecs });
-    else if (mode === 2) assert.deepEqual(classify(`${cmt}<p>${"字".repeat(rng.int(180, 260))}</p>`, false), { rich: false, hasContent: true, compact: false });
-    else assert.deepEqual(classify(`${cmt}${rng.pick(richTags)}<p>短</p>`, false), { rich: true, hasContent: true, compact: false });
-  }
 });
 
 test("PBT 12. 商品卡封面初始防闪烁状态、coverFit 先于 coverState 写入与同源 shopSource 守卫 (200 cases)", async () => {

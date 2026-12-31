@@ -1,5 +1,5 @@
-<!--/* @halo-contract plugin=PluginPhotos surface=finder,template contract=2.2.0 */-->
-<!--/* 兼容基线：PluginPhotos v2.2.0；只有启用且兼容时调用 photoFinder.groupBy()。 */-->
+<!--/* @halo-contract plugin=PluginPhotos surface=finder,template contract=2.2.1 */-->
+<!--/* 兼容基线：PluginPhotos v2.2.1；只有启用且兼容时调用 photoFinder.groupBy()。 */-->
 <th:block th:fragment="gallery(context)">
   <th:block
     th:with="gallerySettings = ${theme.config.pages.index.gallery_settings},
@@ -7,7 +7,7 @@
              showSubtitle = ${!#strings.isEmpty(rawSubtitle) and rawSubtitle != 'Focus Moments'}"
   >
     <section
-      th:if="${gallerySettings != null and gallerySettings.enable_gallery == true and pluginFinder.available('PluginPhotos', '>=2.2.0')}"
+      th:if="${gallerySettings != null and gallerySettings.enable_gallery == true and pluginFinder.available('PluginPhotos', '>=2.2.1')}"
       th:classappend="${context == 'wide'} ? 'mt-10 lg:mt-16'"
       data-glow-owner="home" data-glow-component="home-gallery" class="sky-glow-card card bg-base-100/80 border-base-content/5 mb-8 rounded-[1.5rem] border p-6 shadow-lg backdrop-blur-xl sm:p-8 lg:mb-0"
     >

@@ -11,9 +11,6 @@ const navbarThreshold = 20;
 export function createHeaderController() {
   return {
     scrollOffset: 0,
-    scrolled: false,
-    showMoments: true,
-    showPublishModal: false,
     isTablet: false,
     _scrollHandler: null,
     _scrollFrame: null,
@@ -61,7 +58,6 @@ export function createHeaderController() {
     updateScrollOffset() {
       const y = window.scrollY;
       this.scrollOffset = Math.min(titleFadeEnd, this.isTablet ? y * 0.7 : y);
-      this.scrolled = y > 50;
     },
   };
 }

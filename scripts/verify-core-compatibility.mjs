@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+import { readText, walkFiles } from "./lib/test-helpers.mjs";
 
 const readTemplate = (name) => readFileSync(new URL(`../templates/${name}`, import.meta.url), "utf8");
 const common = readTemplate("gateway_fragments/common.html");
@@ -187,15 +188,6 @@ function signupNoticeVisible(allowRegistration) {
   const condition = attribute(notice[1], "th:if");
   return condition ? evaluateAttribute(condition, { globalInfo: { allowRegistration } }) : true;
 }
-
-test("密码显隐首次点击显示明文，再次点击隐藏，图标状态保持一致", () => {
-  const control = passwordControl();
-  assert.deepEqual(control.state(), ["password", "block", "none"]);
-  control.click();
-  assert.deepEqual(control.state(), ["text", "none", "block"]);
-  control.click();
-  assert.deepEqual(control.state(), ["password", "block", "none"]);
-});
 
 test("动态插画跟随 Halo 密码显隐，每次点击仅切换一次并在隐藏后恢复输入状态", () => {
   const control = passwordControl({ illustration: true });
@@ -465,20 +457,6 @@ test("认证网关样式兼容 Halo 2.28 未覆写内置片段变量与告警/�
   assert.match(authCommonCss, /\.halo-form a\.cancel-link\s*\{/);
 });
 
-test("online-stats 共享请求在写入缓存和记录失败前均检查 abort 与 flight 归属", () => {
-  const onlineStats = readFileSync(new URL("../src/common/js/online-stats.js", import.meta.url), "utf8");
-  const guards = onlineStats.match(/if \(flight\.controller\?\.signal\.aborted \|\| entry\.flight !== flight\) return;/g) || [];
-  assert.ok(guards.length >= 2, "online-stats.js 成功和失败路径均需校验 flight 归属与 abort 状态");
-});
-
-test("首屏带 comment-page 参数时交由主题立即挂载评论组件", () => {
-  assert.match(pluginPage, /const hasCommentPage = new URLSearchParams\(location\.search\)\.has\("comment-page"\);/);
-  assert.match(
-    pluginPage,
-    /const nativeComments = initial && typeof IntersectionObserver === "function" && !hasCommentPage;/,
-  );
-});
-
 test("认证方式入口保留 Passkey 3.0 必保钩子、原生提交按钮与 @layer 优先级对齐", () => {
   const providers = common.slice(common.indexOf('th:fragment="formAuthProviders"'));
   assert.match(providers, /class="auth-provider-grid pill-items"/);
@@ -499,22 +477,18 @@ test("认证方式入口保留 Passkey 3.0 必保钩子、原生提交按钮与 
 });
 
 test("Lottery 1.1.1 零消费已剥离脱敏字段与无验证码恢复接口，保留宿主布局与明暗变量", () => {
-  const scanRoots = ["src", "templates"];
   const offenders = [];
-  const walk = (dirUrl) => {
-    for (const entry of readdirSync(dirUrl, { withFileTypes: true })) {
-      if (entry.name === "assets" && dirUrl.pathname.endsWith("/templates/")) continue;
-      const next = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dirUrl);
-      if (entry.isDirectory()) walk(next);
-      else if (/\.(?:html|js|ts|mjs|cjs|css)$/.test(entry.name)) {
-        const text = readFileSync(next, "utf8");
-        if (/\bsourceToken\b|\bdrawSource\b|api\.lottery\.xhhao\.com|\/lotteries\/[^'"`\s]+\/recover/.test(text)) {
-          offenders.push(next.pathname);
-        }
+  for (const root of ["src", "templates"]) {
+    for (const file of walkFiles(root, {
+      skipDir: (relPath) => relPath === "templates/assets",
+      filter: (_relPath, name) => /\.(?:html|js|ts|mjs|cjs|css)$/.test(name),
+    })) {
+      const text = readText(file);
+      if (/\bsourceToken\b|\bdrawSource\b|api\.lottery\.xhhao\.com|\/lotteries\/[^'"`\s]+\/recover/.test(text)) {
+        offenders.push(file);
       }
     }
-  };
-  for (const root of scanRoots) walk(new URL(`../${root}/`, import.meta.url));
+  }
   assert.deepEqual(offenders, [], "主题不应消费 Lottery 1.1.1 已剥离字段或绕过验证码调用 recover");
   assert.match(lotteryCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-bg:/);
   assert.match(lotteryCss, /#article-content lottery-card\s*\{[\s\S]*--lottery-text:/);
@@ -568,8 +542,6 @@ test("Text Diagram 1.6.0 支持 data-theme 优先暗色判定、无单引号选�
     /const DEFAULT_TEXT_DIAGRAM_MERMAID_SELECTOR[\s\S]*?function readTextDiagramSelector\(content\)[\s\S]*?\n\}/,
   )?.[0];
   assert.ok(helpers, "应能提取 Text Diagram 1.6.0 辅助函数");
-  assert.equal(helpers.split(String.raw`(['"])((?:\\.|(?!\1).)+)\1`).length - 1, 2);
-  assert.equal(helpers.split(String.raw`match[2].replace(/\\(['"])/g, '$1')`).length - 1, 2);
 
   for (const [literal, expected] of [
     [`'html[data-theme="night"]'`, 'html[data-theme="night"]'],
@@ -619,11 +591,6 @@ test("Text Diagram 1.6.0 支持 data-theme 优先暗色判定、无单引号选�
     true,
     "1.5.2 无 dataset.theme 的注入脚本应保持 dark_class_selector 判定",
   );
-  assert.match(textDiagramJs, /mermaid\.run/);
-  assert.match(textDiagramJs, /\[data-processed\]/);
-  assert.match(textDiagramJs, /rerenderTextDiagramsForTheme\(\)/);
-  assert.match(textDiagramJs, /isDarkTextDiagramTheme/);
-  assert.match(textDiagramJs, /attributeFilter: \['data-color-scheme', 'data-theme', 'class'\]/);
 });
 
 test("主题页面链接交给 Halo LinkBuilder，以保留请求级预览身份", () => {

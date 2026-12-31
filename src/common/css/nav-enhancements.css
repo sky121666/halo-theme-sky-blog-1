@@ -1,16 +1,5 @@
 /* ==================== 导航栏增强样式 ==================== */
 
-/**
- * 导航栏核心样式配置
- * 功能：提供透明背景、渐变遮罩和平滑过渡效果
- * 特性：响应式设计、主题适配、性能优化
- * 
- * 性能优化说明：
- * 1. 使用具体属性替代 transition: all
- * 2. hover 效果仅在支持 hover 的设备上生效
- * 3. 动画分层：父容器滑入 + 子元素淡入（避免 transform 叠加）
- */
-
 /* 导航菜单图标样式 */
 .nav-icon-svg {
   display: inline-flex;
@@ -133,12 +122,6 @@
 
 }
 
-/**
- * 导航菜单交互效果（仅桌面端）
- * 功能：菜单项悬停动画、下划线指示器、位移效果
- */
-
-/* 导航菜单项基础样式 */
 .nav-menu-item {
   position: relative;
   overflow: hidden;
@@ -200,15 +183,6 @@
   transform: translateY(0) scale(0.98);
 }
 
-
-/**
- * 移动端菜单系统
- * 功能：抽屉式菜单、触摸优化、动画效果
- * 
- * 动画优化：
- * - 父容器（drawer-slide-in）：滑入动画
- * - 子元素（drawer-menu-item）：仅淡入，不做位移（避免 transform 叠加）
- */
 
 /* 抽屉打开时：主内容区模糊效果（全屏生效，不受 backdrop-filter 层叠限制） */
 .drawer-content {
@@ -336,13 +310,6 @@ body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-ow
   }
 }
 
-/**
- * 导航栏渐变遮罩
- * 功能：顶部渐变过渡效果
- * 优化：简化为 5 点渐变，移除无用的 transition
- */
-
-/* 导航栏渐变遮罩 - 简化渐变点 */
 .navbar::after {
   content: "";
   position: absolute;
@@ -361,27 +328,6 @@ body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-ow
 }
 
 
-/**
- * 菜单状态指示器
- * 功能：当前活动菜单项的视觉标识
- */
-
-/* 活动菜单项样式 */
-.nav-menu-item.active {
-  color: var(--color-primary);
-}
-
-.nav-menu-item.active::before {
-  width: 40%;
-  background: var(--color-primary);
-}
-
-/**
- * 响应式设计优化
- * 功能：移动端专用样式、触摸交互、性能优化
- */
-
-/* 移动端触摸反馈 + 布局优化 */
 @media (max-width: 1023px) {
   .drawer-button:active {
     background-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
@@ -403,9 +349,6 @@ body:has(#mobile-menu-drawer:checked) :is([data-sky-dock], [data-ncm-floating-ow
   }
 }
 
-/**
- * 下拉子菜单交互效果（仅桌面端）
- */
 @media (hover: hover) {
   .dropdown-content a {
     transition: background-color 0.15s ease, transform 0.15s ease;

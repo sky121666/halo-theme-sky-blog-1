@@ -3,15 +3,9 @@
  * 仅在文章页面加载的JavaScript功能
  */
 
-// 导入文章页面特定样式（已包含 article-content.css）
 import './post.css';
 import { fetchWithTimeout } from '../../common/js/http.js';
 import { mountContentDrawer } from '../../common/js/modal-focus.js';
-
-// 导入公共文章内容脚本
-
-
-// 导入 TOC 公共工具函数
 import {
   ensureHeadingIds,
   buildDynamicTocTree, 
@@ -233,6 +227,43 @@ export const { mount, registerAlpine } = page;
         pageManager._tocDrawer = undefined;
     }
 
+    function bindTimedClipboardAction(button, { signal, getText, preventDefault, resetOnError, onBeforeCopy, onSuccess, onError, onReset, onAbort }) {
+        let operation = 0;
+        let resetTimer = null;
+        const isActive = (generation) => !signal?.aborted && button.isConnected && generation === operation;
+
+        button.addEventListener('click', async (event) => {
+            if (preventDefault) event.preventDefault();
+            const generation = ++operation;
+            clearTimeout(resetTimer);
+            resetTimer = null;
+            onBeforeCopy?.();
+            let copied = false;
+            try {
+                await navigator.clipboard.writeText(getText());
+                copied = true;
+            } catch {
+                // 拒绝剪贴板权限或写入失败时保留按钮供重试。
+            }
+            if (!isActive(generation)) return;
+            if (copied) onSuccess();
+            else onError();
+            if (copied || resetOnError) {
+                resetTimer = setTimeout(() => {
+                    if (!isActive(generation)) return;
+                    onReset();
+                    resetTimer = null;
+                }, 2000);
+            }
+        }, { signal });
+
+        signal?.addEventListener('abort', () => {
+            ++operation;
+            clearTimeout(resetTimer);
+            onAbort?.();
+        }, { once: true });
+    }
+
     /**
      * 文章页面管理器
      */
@@ -241,7 +272,6 @@ export const { mount, registerAlpine } = page;
          * 初始化所有功能
          */
         init() {
-            // 中止旧页监听器，创建新信号
             _pageAbort?.abort();
             _pageAbort = new AbortController();
             this._signal = _pageAbort.signal;
@@ -366,10 +396,8 @@ export const { mount, registerAlpine } = page;
                 const id = heading.getAttribute('id');
                 if (!id) return;
 
-                // 创建锚点链接包装器
                 heading.style.position = 'relative';
 
-                // 创建锚点图标
                 const anchor = document.createElement('button');
                 anchor.type = 'button';
                 anchor.className = 'heading-anchor sky-quiet-action';
@@ -381,49 +409,33 @@ export const { mount, registerAlpine } = page;
                 feedback.setAttribute('role', 'status');
                 feedback.setAttribute('aria-live', 'polite');
                 feedback.hidden = true;
-                let operation = 0;
-                let resetTimer = null;
-                const active = (generation) => !signal?.aborted && anchor.isConnected && generation === operation;
-                // 点击复制链接
-                anchor.addEventListener('click', async (e) => {
-                    e.preventDefault();
-                    const generation = ++operation;
-                    clearTimeout(resetTimer);
-                    resetTimer = null;
-                    feedback.hidden = true;
-                    feedback.textContent = '';
-                    feedback.remove();
-                    const url = window.location.origin + window.location.pathname + `#${encodeURIComponent(id)}`;
-
-                    try {
-                        await navigator.clipboard.writeText(url);
-                        if (!active(generation)) return;
-                        anchor.innerHTML = '<span class="icon-[heroicons--check] w-4 h-4"></span>';
-                        anchor.setAttribute('aria-label', '已复制链接');
-                        anchor.setAttribute('title', '已复制链接');
-                        resetTimer = setTimeout(() => {
-                            if (!active(generation)) return;
-                            anchor.innerHTML = '<span class="icon-[heroicons--link] w-4 h-4"></span>';
-                            anchor.setAttribute('aria-label', '复制链接');
-                            anchor.title = '复制链接';
-                            resetTimer = null;
-                        }, 2000);
-                    } catch {
-                        if (!active(generation)) return;
-                        anchor.innerHTML = '<span class="icon-[heroicons--exclamation-triangle] w-4 h-4"></span>';
-                        anchor.setAttribute('aria-label', '复制失败，点击重试');
-                        anchor.setAttribute('title', '复制失败，点击重试');
+                const setAnchorState = (icon, label) => {
+                    anchor.innerHTML = `<span class="icon-[heroicons--${icon}] w-4 h-4"></span>`;
+                    anchor.setAttribute('aria-label', label);
+                    anchor.title = label;
+                };
+                bindTimedClipboardAction(anchor, {
+                    signal,
+                    preventDefault: true,
+                    getText: () => window.location.origin + window.location.pathname + `#${encodeURIComponent(id)}`,
+                    onBeforeCopy: () => {
+                        feedback.hidden = true;
+                        feedback.textContent = '';
+                        feedback.remove();
+                    },
+                    onSuccess: () => setAnchorState('check', '已复制链接'),
+                    onError: () => {
+                        setAnchorState('exclamation-triangle', '复制失败，点击重试');
                         feedback.textContent = '复制失败，请重试。';
                         feedback.hidden = false;
                         heading.after(feedback);
-                    }
-                }, { signal });
-                signal?.addEventListener('abort', () => {
-                    ++operation;
-                    clearTimeout(resetTimer);
-                    anchor.remove();
-                    feedback.remove();
-                }, { once: true });
+                    },
+                    onReset: () => setAnchorState('link', '复制链接'),
+                    onAbort: () => {
+                        anchor.remove();
+                        feedback.remove();
+                    },
+                });
 
                 heading.appendChild(anchor);
             });
@@ -464,17 +476,14 @@ export const { mount, registerAlpine } = page;
                 return;
             }
 
-            // 有目录，显示卡片
             if (tocCard) tocCard.style.display = 'block';
 
-            // 构建动态目录树结构
             const tocTree = buildDynamicTocTree(hierarchyInfo.filteredHeadings, hierarchyInfo.minLevel);
             const tocList = createDynamicTocHTML(tocTree, {
                 addTooltip: true,
                 onClick: (element, event) => smoothScrollToHeading(element, 80, { focus: event.detail === 0 })
             });
 
-            // 清空现有内容并生成HTML结构
             tocNavigation.innerHTML = '';
             tocNavigation.appendChild(tocList);
 
@@ -503,35 +512,21 @@ export const { mount, registerAlpine } = page;
                 preElement.style.position = 'relative';
                 preElement.appendChild(copyButton);
 
-                let resetTimer = null;
-                let operation = 0;
-                const signal = this._signal;
                 const feedback = (text, label, success = false) => {
                     copyButton.textContent = text;
                     copyButton.setAttribute('aria-label', label);
                     copyButton.classList.toggle('bg-success', success);
                     copyButton.classList.toggle('text-success-content', success);
                 };
-                signal.addEventListener('abort', () => {
-                    clearTimeout(resetTimer);
-                    copyButton.remove();
-                }, { once: true });
-
-                copyButton.addEventListener('click', async () => {
-                    const generation = ++operation;
-                    clearTimeout(resetTimer);
-                    let copied = false;
-                    try {
-                        await navigator.clipboard.writeText(codeElement.textContent);
-                        copied = true;
-                    } catch {
-                        // 拒绝剪贴板权限时仍保留原按钮供重试。
-                    }
-                    if (signal.aborted || generation !== operation || !copyButton.isConnected) return;
-                    if (copied) feedback('已复制', '已复制代码', true);
-                    else feedback('复制失败', '复制失败，点击重试');
-                    resetTimer = setTimeout(() => feedback('复制', '复制代码'), 2000);
-                }, { signal });
+                bindTimedClipboardAction(copyButton, {
+                    signal: this._signal,
+                    getText: () => codeElement.textContent,
+                    resetOnError: true,
+                    onSuccess: () => feedback('已复制', '已复制代码', true),
+                    onError: () => feedback('复制失败', '复制失败，点击重试'),
+                    onReset: () => feedback('复制', '复制代码'),
+                    onAbort: () => copyButton.remove(),
+                });
             });
         },
 
@@ -555,16 +550,13 @@ export const { mount, registerAlpine } = page;
             let text = '';
             while (walker.nextNode()) text += walker.currentNode.data;
 
-            // 统计中文字符数
             const chineseChars = text.match(/[\u4e00-\u9fa5]/g) || [];
             const chineseCount = chineseChars.length;
 
-            // 统计英文单词数
             const englishText = text.replace(/[\u4e00-\u9fa5]/g, ' ');
             const englishWords = englishText.match(/[a-zA-Z]+/g) || [];
             const englishCount = englishWords.length;
 
-            // 总字数（中文字符 + 英文单词）
             const totalWords = chineseCount + englishCount;
 
             // 计算阅读时间（中文 300 字/分钟，英文 200 词/分钟）
@@ -572,7 +564,6 @@ export const { mount, registerAlpine } = page;
                 (chineseCount / 300) + (englishCount / 200)
             );
 
-            // 更新显示
             wordCountEl.textContent = totalWords.toLocaleString();
             readingTimeEl.textContent = Math.max(1, readingTimeMinutes);
         }

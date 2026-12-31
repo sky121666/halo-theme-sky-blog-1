@@ -26,7 +26,8 @@ function minifyCss(css: string): string {
   });
   const compacted = noComments
     .replace(/\s+/g, " ")
-    .replace(/\s*([{}:;,>~])\s*/g, "$1")
+    .replace(/\s*([{};,>~])\s*/g, "$1")
+    .replace(/:\s+/g, ":")
     .replace(/;}/g, "}")
     .trim();
   return compacted.replace(/\0S(\d+)\0/g, (_, idx) => strings[Number(idx)]);

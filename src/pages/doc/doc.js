@@ -118,11 +118,6 @@ function initTOC() {
   const minLevel = Math.min(...levels);
   const headings = Array.from(allHeadings).filter((h) => +h.tagName[1] <= minLevel + 2);
 
-  if (!headings.length) {
-    if (tocCard) tocCard.style.display = "none";
-    return;
-  }
-
   // 构建树形目录结构
   const tocTree = buildDynamicTocTree(headings, minLevel);
   const tocList = createDynamicTocHTML(tocTree, {
@@ -239,15 +234,7 @@ function initSidebarFooterCollision() {
   if (!footer || (!sidebar && !toc)) return;
 
   // 获取导航栏高度，默认为 64
-  let navHeight = 64;
-  if (docLayout) {
-    const val = getComputedStyle(docLayout).getPropertyValue("--doc-nav-height");
-    if (val) navHeight = parseInt(val);
-  } else {
-    // 尝试从 root 获取或直接使用默认
-    const val = getComputedStyle(document.documentElement).getPropertyValue("--doc-nav-height");
-    if (val) navHeight = parseInt(val);
-  }
+  const navHeight = parseInt(getComputedStyle(docLayout).getPropertyValue("--doc-nav-height")) || 64;
 
   const offset = navHeight + 16; // nav + 1rem
   // 与 doc.css 的抽屉断点一致，窄屏不为隐藏的侧栏安排滚动帧。

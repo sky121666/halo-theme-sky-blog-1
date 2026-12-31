@@ -72,11 +72,14 @@ const OVERCAST_DESC_RE = /(?:^|\s)(?:阴|阴天|多云转阴|overcast)(?:$|\s)/i
 const SYNODIC_MONTH_DAYS = 29.53058867;
 const REF_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
 
-export const DEFAULT_PHYSICS_DATA = Object.freeze({
-  temp: 20,
-  humidity: 50,
-  wind: "0 km/h",
-});
+/**
+ * 将可选数值字段解析为有限数字，空值返回 `NaN`。
+ * @param {unknown} value
+ * @returns {number}
+ */
+function parseOptionalNumber(value) {
+  return value != null && String(value).trim() !== "" ? Number(value) : Number.NaN;
+}
 
 /**
  * 32 位 FNV-1a 确定性无符号哈希。
@@ -341,10 +344,7 @@ export function defaultWeatherType(now = new Date(), solar = { sunrise: 6, sunse
 export function resolveWidgetWeatherType(rawBg, rawData = null, now = new Date(), solar = { sunrise: 6, sunset: 18 }) {
   const normalized = isValidWeatherType(rawBg) ? normalizeWeatherBg(rawBg) : defaultWeatherType(now, solar);
   if (normalized === "cloudy") {
-    const code =
-      rawData?.weather_code != null && String(rawData.weather_code).trim() !== ""
-        ? Number(rawData.weather_code)
-        : Number.NaN;
+    const code = parseOptionalNumber(rawData?.weather_code);
     const desc = typeof rawData?.description === "string" ? rawData.description.trim() : "";
     if (code === 3 || (desc && OVERCAST_DESC_RE.test(desc))) return "overcast";
   }
@@ -370,7 +370,7 @@ export function resolveWeatherDebugParams(search, debugEnabled) {
     const rawWorld = params.get("weather_world");
     const rawStyle = params.get("weather_style");
     const rawHour = params.get("weather_hour");
-    const parsedHour = rawHour !== null && rawHour.trim() !== "" ? Number(rawHour) : Number.NaN;
+    const parsedHour = parseOptionalNumber(rawHour);
     return {
       type: isValidWeatherType(rawType) ? normalizeWeatherBg(rawType) : null,
       world: rawWorld && WORLD_MODE_SET.has(rawWorld.trim().toLowerCase()) ? resolveWeatherWorldMode(rawWorld) : null,
@@ -494,11 +494,10 @@ export function resolveEffectiveHour({ source, type, now, solar, debugHour = nul
  * }}
  */
 export function parseAtmosphereTarget(type, rawData) {
-  const numTemp = rawData?.temp != null && String(rawData.temp).trim() !== "" ? Number(rawData.temp) : Number.NaN;
+  const numTemp = parseOptionalNumber(rawData?.temp);
   const temp = Number.isFinite(numTemp) ? numTemp : null;
 
-  const numHum =
-    rawData?.humidity != null && String(rawData.humidity).trim() !== "" ? Number(rawData.humidity) : Number.NaN;
+  const numHum = parseOptionalNumber(rawData?.humidity);
   const humidity = Number.isFinite(numHum) ? Math.max(0, Math.min(100, numHum)) : 52;
 
   let windSpeedKmh = 6;
@@ -510,10 +509,7 @@ export function parseAtmosphereTarget(type, rawData) {
   }
   windSpeedKmh = Math.max(0, Math.min(65, windSpeedKmh));
 
-  const windDirDeg =
-    rawData?.wind_direction != null && String(rawData.wind_direction).trim() !== ""
-      ? Number(rawData.wind_direction)
-      : Number.NaN;
+  const windDirDeg = parseOptionalNumber(rawData?.wind_direction);
   /** @type {-1 | 1} */
   let windDirX = 1;
   if (Number.isFinite(windDirDeg) && windSpeedKmh > 0.5) {
@@ -524,10 +520,7 @@ export function parseAtmosphereTarget(type, rawData) {
   }
 
   const desc = typeof rawData?.description === "string" ? rawData.description : "";
-  const wmo =
-    rawData?.weather_code != null && String(rawData.weather_code).trim() !== ""
-      ? Number(rawData.weather_code)
-      : Number.NaN;
+  const wmo = parseOptionalNumber(rawData?.weather_code);
   let severity = 0.72;
   if (Number.isFinite(wmo)) {
     if (wmo >= 51 && wmo <= 55) severity = 0.45;
@@ -616,10 +609,7 @@ export function parseAtmosphereTarget(type, rawData) {
       break;
   }
 
-  const rawCover =
-    rawData?.cloud_cover != null && String(rawData.cloud_cover).trim() !== ""
-      ? Number(rawData.cloud_cover)
-      : Number.NaN;
+  const rawCover = parseOptionalNumber(rawData?.cloud_cover);
   if (Number.isFinite(rawCover)) {
     cloudCount = Math.max(1, Math.min(6, Math.round(1 + (Math.max(0, Math.min(100, rawCover)) / 100) * 5)));
   }
