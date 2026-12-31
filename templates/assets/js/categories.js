@@ -1,1 +1,1 @@
-import{n}from"./chunks/page-3.0.17.js";var t=n(),{mount:e,registerAlpine:r}=t;t.useAlpine(function(){let n=()=>({});Alpine.data(`categoriesPage`,n),Alpine.data(`categoryArchive`,n)});export{e as mount,r as registerAlpine};
+import{n}from"./chunks/page-3.0.18.js";var t=n(),{mount:e,registerAlpine:r}=t;t.useAlpine(function(){let n=()=>({});Alpine.data(`categoriesPage`,n),Alpine.data(`categoryArchive`,n)});export{e as mount,r as registerAlpine};
