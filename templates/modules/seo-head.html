@@ -10,7 +10,7 @@
              pageDescription=${!#strings.isEmpty(description) ? description : (!#strings.isEmpty(site.seo?.description) ? site.seo.description : site.subtitle)},
              pageType=${!#strings.isEmpty(type) ? type : 'website'},
              coreDescriptionAvailable=${(_templateId == 'index' and !#strings.isEmpty(site.seo?.description)) or _templateId == 'post' or (_templateId == 'page' and !#strings.isEmpty(singlePage?.status?.excerpt)) or (docTree != null and !#strings.isEmpty(docTree?.spec?.description))},
-             seoPluginAvailable=${pluginFinder.available('seo-tools', '>=1.12.0')},
+             seoPluginAvailable=${pluginFinder.available('seo-tools', '>=1.12.1')},
              themeCanonicalOverride=${theme.config?.['general']?.['seo_settings']?.['theme_canonical'] == true},
              rawCanonical=${canonical != null ? #strings.trim(canonical.toString()) : ''},
              rawImage=${image != null ? #strings.trim(image.toString()) : ''},
@@ -24,7 +24,7 @@
   >
     <title th:text="${resolvedTitle}"></title>
 
-    <!--/* @halo-contract plugin=seo-tools surface=custom:head-ownership contract=1.12.0 */-->
+    <!--/* @halo-contract plugin=seo-tools surface=custom:head-ownership contract=1.12.1 */-->
     <!--/* @halo-contract plugin=PluginFeed surface=route,rss-feed contract=1.5.0 */-->
     <!--/* @halo-contract plugin=PluginSitemap surface=route,plugin-sdk contract=1.5.0 */-->
     <!--/* Halo 会按 meta[name] 去重；标准描述由主题补齐，插件继续独占 canonical/OG/JSON-LD。 */-->
@@ -35,7 +35,7 @@
       th:content="${pageDescription}"
     />
 
-    <!-- plugin-contract: seo-tools; contract-version: 1.12.0; tested-version: 1.12.0; status: compatible-tested; source: docs/system/adaptation/plugin-adaptation.md -->
+    <!-- plugin-contract: seo-tools; contract-version: 1.12.1; tested-version: 1.12.0; status: compatible-tested; source: docs/system/adaptation/plugin-adaptation.md -->
     <!--/* SEO Tools 规范链接关闭后，才可启用主题接管；插件不可用时也由主题兜底。 */-->
     <link
       th:if="${!#strings.isEmpty(absoluteCanonical) and (!seoPluginAvailable or themeCanonicalOverride)}"

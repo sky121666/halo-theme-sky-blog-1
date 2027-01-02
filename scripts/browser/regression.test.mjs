@@ -73,8 +73,8 @@ browserSuite((check) => {
     await page.locator("#glightbox-body .gclose").click();
   });
 
-  check("KaTeX 公式在首屏和 Swup 切页后都由官方资源渲染，并保留 3.1.0 预渲染内联间距与 MathML", async (page, open) => {
-    const katexScript = `<script src="/plugins/plugin-katex/assets/static/katex.min.js?version=3.1.0"></script>`;
+  check("KaTeX 公式在首屏和 Swup 切页后都由官方资源渲染，并保留 3.1.0+ 预渲染内联间距与 MathML", async (page, open) => {
+    const katexScript = `<script src="/plugins/plugin-katex/assets/static/katex.min.js?version=3.1.1"></script>`;
     const katexAsset = `window.katex={render(value,node,options){const span=document.createElement('span');span.className='katex';span.dataset.displayMode=String(options.displayMode);span.textContent=value;node.replaceChildren(span)}};`;
     const prerendered = `<span class="katex-inline" style="margin: 0 0.05em;"><math><mi>x</mi></math></span><div class="katex-block" style="text-align: center; display: block; margin: 1em 0;"><math><mi>y</mi></math></div>`;
     const article = (href) => content(`${katexScript}<article id="article-content">

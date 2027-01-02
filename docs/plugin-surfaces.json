@@ -77,9 +77,10 @@
         "20261213-source",
         "20261221-contract-sync",
         "20261221-halo2281-seo",
-        "20261231-plugin-skills-v117-sync"
+        "20261231-plugin-skills-v117-sync",
+        "20270102-plugin-skills-v118-sync"
       ],
-      "checkedDigest": "076a7d5bcfc17e090f435e97dad733f128b715b7cdf5bf0f9e681e60548b7ed2"
+      "checkedDigest": "c20a050ccd7fdb8b9c3fc2dfa53ffbcd33fa0d6ece7b66ed5a864314ab1e96b0"
     },
     {
       "plugin": "PluginFeed",
@@ -88,8 +89,14 @@
       "sources": {
         "templates/modules/seo-head.html": "feed.xml"
       },
-      "checks": ["20261213-source", "20261213-rss", "20261221-contract-sync", "20261231-plugin-skills-v117-sync"],
-      "checkedDigest": "019f7f5a7204ffd007e91adfcaafe11b651f53314929652f4a06aee827ec44c3"
+      "checks": [
+        "20261213-source",
+        "20261213-rss",
+        "20261221-contract-sync",
+        "20261231-plugin-skills-v117-sync",
+        "20270102-plugin-skills-v118-sync"
+      ],
+      "checkedDigest": "81870ec3c2af007e10cd3a3ddfc27210f55da144e3c74c3440064d26232c77b3"
     },
     {
       "plugin": "plugin-docsme",
@@ -371,7 +378,7 @@
     },
     {
       "plugin": "plugin-katex",
-      "surface": "正文与文档行内/块级数学公式（含 3.1.0 预渲染内联间距 style 与 MathML）、官方 KaTeX 资源与 PJAX 重执行",
+      "surface": "正文与文档行内/块级数学公式（含 3.1.0+ 预渲染内联间距 style 与 MathML，3.1.1 修复 inline_selector 默认尾引号）、官方 KaTeX 资源与 PJAX 重执行",
       "interfaces": ["dom-selector", "script-injection"],
       "sources": {
         "src/common/css/plugins/katex.css": ".katex",
@@ -386,9 +393,10 @@
         "20261221-katex-migration",
         "20261227-contract-sync",
         "20261227-halo2281-all-live",
-        "20261227-plugin-module-split"
+        "20261227-plugin-module-split",
+        "20270102-plugin-skills-v118-sync"
       ],
-      "checkedDigest": "e397f4b2d2038c606029d5ad27a0a3a8ac6a8f51389bd077c8819bb187f66ed3"
+      "checkedDigest": "f35d6518e843bc75ac177ed972f7a2ec9d13ef3d4292ac54578633d6c94a73b6"
     },
     {
       "plugin": "lottery",
@@ -491,9 +499,10 @@
         "20261227-contract-sync",
         "20261227-halo2281-all-live",
         "20261227-plugin-module-split",
-        "20261230-plugin-skills-v116-sync"
+        "20261230-plugin-skills-v116-sync",
+        "20270102-plugin-skills-v118-sync"
       ],
-      "checkedDigest": "288b4ecedae8001be733b4e0ae2d5d1d31a063a24a9879c488c90eab239e24f6"
+      "checkedDigest": "29bbcb449417c3b0b9c72baf8b2026cd40eaa3c77bd9ed8e35b310adb1fd529c"
     },
     {
       "plugin": "PluginLive2d",
@@ -522,9 +531,10 @@
         "20261221-halo2281-plugin-pages",
         "20261221-source-boundary",
         "20261225-contract-sync",
-        "20261231-plugin-skills-v117-sync"
+        "20261231-plugin-skills-v117-sync",
+        "20270102-plugin-skills-v118-sync"
       ],
-      "checkedDigest": "514c5453411609cff8a06408ffb441468bfb5d25a553fbe9dffdbe595e9ef132"
+      "checkedDigest": "777a2804060e4671fdcfb65bc21eae2100e04e59366645904a20c5070c5860e8"
     },
     {
       "plugin": "plugin-ldap-login",
@@ -951,6 +961,14 @@
       "scope": "halo-plugin-skills v1.1.7 三项插件（PluginMoments 1.20.1、PluginPhotos 2.2.1、PluginSitemap 1.5.0）契约同步、门控对齐与共址绑定（seo-tools、PluginFeed、PluginCommentWidget）摘要刷新",
       "evidence": "核对 v1.1.7 权威契约并同步 scripts/plugin-contracts.mjs、@halo-contract 印章、pluginFinder.available 版本门槛、src/console/home-content-settings.js、scripts/verify-site-properties.mjs、scripts/verify-plugin-pages.mjs 与适配文档：PluginMoments 1.20.1（纯控制台仪表盘发布小组件与行内评论 Vue Query 缓存隔离，前台零变更）；PluginPhotos 2.2.1（纯控制台外链缩略图 @error 回退与 VTag 尺寸调整，前台零变更）；PluginSitemap 1.5.0（新增 Halo 商城版内置 sitemap-products-source /sitemaps/products-{page}.xml 并将 plugin-sdk 保留名扩至 6 个，确认主题未硬编码子 sitemap 路径，/sitemap.xml 与 /robots.txt 零变更）；同步刷新 3 项插件及共址 seo-tools、PluginFeed、PluginCommentWidget 的 checkedDigest。",
       "exclusions": "本条仅记录静态契约核对、印章/门控同步、构建产物与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 PluginMoments 1.20.1、PluginPhotos 2.2.1、PluginSitemap 1.5.0 后的运行态实测（PluginMoments testedVersion 维持 1.19.0，PluginPhotos testedVersion 维持 2.1.2，PluginSitemap 维持 confirmed）。"
+    },
+    "20270102-plugin-skills-v118-sync": {
+      "date": "2027-01-02",
+      "kind": "static",
+      "result": "passed",
+      "scope": "halo-plugin-skills 三项插件（seo-tools 1.12.1、plugin-katex 3.1.1、plugin-ncm 1.0.13）契约同步、门控对齐与共址绑定（PluginFeed、PluginSitemap）摘要刷新，及 Halo 2.28.2 静态兼容性核对",
+      "evidence": "核对最新契约并同步 scripts/plugin-contracts.mjs、@halo-contract 印章、pluginFinder.available 版本门槛、单测/浏览器夹具与适配文档：seo-tools 1.12.1（控制台边距对齐与 FreeBSD SQLite 修复，前台 Head 协议未声明变更，同步 seo-head.html 门控与印章至 1.12.1）；plugin-katex 3.1.1（修复 settings.yaml inline_selector 默认值尾引号缺陷 #46，同步 3 处印章与测试夹具至 3.1.1）；plugin-ncm 1.0.13（57 项内部稳定性修复与 161 项死代码清理，前台与接口零变更，同步 4 处印章、3 处模板门控与单测夹具至 1.0.13）；核对 Halo 2.28.2 HaloTrackerProcessor 属性转义对 src/common/js/halo-tracker.ts 零破坏（theme.yaml 维持 >=2.28.1）。同步刷新 3 项插件及共址 seo-head.html（PluginFeed、PluginSitemap）的 checkedDigest。",
+      "exclusions": "本条仅记录静态契约核对、印章/门控同步、构建产物与本地双引擎浏览器夹具回归，不替代真实 Halo 站点安装 Halo 2.28.2 及 seo-tools 1.12.1（闭源前台/微信分享）、plugin-katex 3.1.1、plugin-ncm 1.0.13 后的运行态实测（三项插件 testedVersion 分别维持 1.12.0、3.0.0、1.0.10）。"
     }
   }
 }

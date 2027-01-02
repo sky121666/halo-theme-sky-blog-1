@@ -41,7 +41,7 @@
 | Steam 卡片 | Halo 插件 ID `steam` 可用，版本 `>= 1.0.0` |
 | 在线统计 | Halo 插件 ID `online` 可用，版本 `>= 1.0.5` |
 | 商店卡片 | Halo 商城版 `>= 2.28.1`，屏下懒加载推荐小卡。[商城配置](./shop.md) |
-| 网抑云播放器 | `plugin-ncm >= 1.0.12`，并按网抑云指南启用侧栏播放控制。[启用条件](./ncm.md#启用条件) |
+| 网抑云播放器 | `plugin-ncm >= 1.0.13`，并按网抑云指南启用侧栏播放控制。[启用条件](./ncm.md#启用条件) |
 
 插件适配页中，友链、瞬间列表和装备使用「侧边栏」页面类型规则。图库、豆瓣、追番和 Steam 的独立页面没有可添加这些小工具的侧边栏。文档的「文档树」和「正文目录」由 Docsme 模板及悬浮栏控制。
 
@@ -86,7 +86,7 @@
 | plugin-bilibili-bangumi | Bilibili 追番记录                | `/bangumis`                    | [追番页面](../collections/bangumi.md)                |
 | halo-plugin-steam       | Steam 资料、游戏库、热力图       | `/steam`                       | [Steam 页面](../collections/steam.md)                |
 | plugin-equipment        | 装备、工具、好物展示             | `/equipments`                  | [装备页面](../collections/equipment.md)              |
-| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md)（`1.0.12` 契约，统一 `.music-card[data-music-card]` 与封面签名票据透传，实测 `1.0.10`） |
+| plugin-ncm              | 独立音乐页、悬浮黑胶、歌词胶囊和侧栏控制 | `/music`、`/music?view=lyrics`、`/music/library` | [网抑云音乐与播放器](./ncm.md)（`1.0.13` 契约，统一 `.music-card[data-music-card]` 与封面签名票据透传，实测 `1.0.10`） |
 | PluginLightGallery      | 图片灯箱                         | 文章、图库、瞬间、文档正文     | 本页下方说明                                         |
 | PluginCommentWidget     | 评论组件                         | 文章、页面、插件页评论区       | 插件后台配置                                         |
 | PluginSearchWidget      | 搜索组件                         | 导航搜索入口                   | 在「公共组件 → 顶部导航 → 搜索与账号」打开「搜索按钮」，并启用 `PluginSearchWidget >= 1.8.0`。[顶部导航](../../theme/base/nav.md) |
@@ -95,12 +95,12 @@
 | text-diagram            | Mermaid/PlantUML 文本绘图        | 文章、页面和文档正文           | `1.6.0`（Mermaid 13.x）容器、独立页注入与 `data-theme` 优先暗色判定；`mermaid.min.js` 无 `?version=` 强缓存参数 |
 | PluginContactForm       | 联系表单                         | 正文、单页、贴边按钮和页面弹窗 | 接入 `2.2.0` 宿主、未分层双代变量与自动展示契约，Swup 离页时清理全部 10 类弹层宿主（待 `2.2.0` 实站复核） |
 | ai-assistant            | AI 总结小部件                    | 文章顶部                       | 当前版本与验证范围见插件适配状态                     |
-| seo-tools               | canonical、社交标签及结构化数据 | 全站 Head                     | 插件拥有输出；主题仅按明确设置或插件不可用时兜底      |
+| seo-tools               | canonical、社交标签及结构化数据 | 全站 Head                     | `1.12.1` 插件拥有输出（实测 `1.12.0`）；主题仅按明确设置或插件不可用时兜底 |
 | PluginFeed              | RSS 自动发现与订阅              | Head、`/feed.xml`             | RSS 内容由插件提供                                  |
 | shiki                   | 代码高亮、折叠与主题切换        | 文章、文档代码块              | 沿用官方组件与插件配置，支持 Swup 站内切换 |
 | auth-passkey            | 通行密钥登录入口                | `/login`                      | `3.0.0` 双入口与 `#passkey-error`/`#passkey-warn` 钩子；插件启动不等于认证提供者已启用，须在 Halo 控制台身份认证设置独立启用并保留密码登录回退 |
 | editor-hyperlink-card   | 块级及行内超链接卡片            | 正文内容                      | 消费官方宿主，约束布局并保留插件配色                 |
-| plugin-katex            | 行内和块级数学公式              | 文章、单页、文档正文          | `3.1.0` 优先保留预渲染 MathML 与内联间距 `style`，切页时按需补渲染 |
+| plugin-katex            | 行内和块级数学公式              | 文章、单页、文档正文          | `3.1.1` 优先保留预渲染 MathML 与内联间距 `style`，切页时按需补渲染 |
 | lottery                 | 抽奖卡片展示                    | 正文内容                      | `1.1.1` 契约无自定义 API/`recover` 消费；目前只验 `1.1.0` 实际空态，参与与开奖不计作通过 |
 | restricted-reading      | 受限内容提示及官方弹窗接入      | 文章、单页正文                | `1.10.0` 延续 7 类 `body > content-restrict-*` 宿主清理与 `.color-scheme-dark` 同步；`1.9.4` answer 样本已验 |
 | dishes                  | 在线点菜独立页面                | `/dishes`                     | 由插件提供完整页面，整页打开 |

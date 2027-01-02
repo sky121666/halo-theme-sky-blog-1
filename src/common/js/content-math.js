@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-katex surface=script-injection contract=3.1.0 */
+/* @halo-contract plugin=plugin-katex surface=script-injection contract=3.1.1 */
 import { skyDebug } from "./debug.js";
 
 const ASSET_PATH = "/plugins/plugin-katex/assets/static/katex.min.js";

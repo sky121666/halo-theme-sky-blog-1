@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.12 */
+/* @halo-contract plugin=plugin-ncm surface=script-injection,js-api contract=1.0.13 */
 import { sameOriginUrl } from "./url-utils.js";
 
 const ncmAssets = "/plugins/plugin-ncm/assets/static/";

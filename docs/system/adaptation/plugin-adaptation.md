@@ -21,17 +21,18 @@
 | `lottery 1.1.1`             | 确认零消费 `sourceToken`/`drawSource` 与 `/recover`；保留 `<lottery-card>` 宿主与明暗变量                                                                 | 本机 `1.1.1` 实页空态与明暗变量通过（未触发参与/验证码/开奖） |
 | `text-diagram 1.6.0`        | 同步 `data-theme` 优先判定、`prepareTextDiagramSources` `WeakMap`、防双渲染、先加载后替换 SVG、原子串行队列与显式 `light` 对称判定                      | 本机 `1.6.0`（Mermaid 13.x）实页动态重绘、独立页注入与 RSS 边界通过 |
 | `plugin-docsme 1.13.0`      | 全量 template/finder/fragment 契约与门槛升至 `1.13.0`；项目卡片链接补齐 `data-multilingual-ignore`，`doc.js` 加固多语言版本切换基路径匹配 | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.12.0`（多语言实站待验） |
-| `plugin-katex 3.1.0`        | 契约与印章升至 `3.1.0`，保留预渲染 `span.katex-inline` / `div.katex-block` 内联间距 `style` 与 MathML                                                     | 本机 `3.1.0` 资源与夹具通过；`testedVersion` 维持 `3.0.0` |
+| `plugin-katex 3.1.1`        | 契约与印章升至 `3.1.1`（`3.1.1` 修复 `inline_selector` 默认尾引号缺陷），保留预渲染 `span.katex-inline` / `div.katex-block` 内联间距 `style` 与 MathML | 本机 `3.1.1` 资源与夹具通过；`testedVersion` 维持 `3.0.0` |
 | `restricted-reading 1.10.0` | 契约与印章升至 `1.10.0`，确认 7 类 `body > content-restrict-*` 宿主与 `.color-scheme-dark` 类同步未变                                                     | 本机 `1.10.0` 资源与暗色同步通过；`testedVersion` 维持 `1.9.4` |
-| `plugin-ncm 1.0.12`         | 契约/门槛/印章升至 `1.0.12`，确认零轮询公开只读接口、完整保留代理封面 `?ticket=` 参数并承接 `1.0.12` LRC 时间戳修复                                       | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.0.10` |
+| `plugin-ncm 1.0.13`         | 契约/门槛/印章升至 `1.0.13`（`1.0.13` 为 57 项内部稳定性修复与 161 项死代码清理，前台与接口零变更）；延续零轮询公开只读接口与代理封面 `?ticket=` 保留 | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.0.10` |
 | `PluginMoments 1.20.1`      | 契约/门槛/印章升至 `1.20.1`（`1.20.1` 为纯控制台更新：仪表盘「发布瞬间」小组件与行内评论 Vue Query 缓存隔离，前台零变更）；延续 `1.20.0` `extras.html` `th:text` 渲染 `spec.emotion`/`spec.followUps` 与多语言链接 | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.19.0` |
 | `PluginPhotos 2.2.1`        | 契约/门槛/印章升至 `2.2.1`（`2.2.1` 为纯控制台修复：外链缩略图 `@error` 回退原图与 `VTag` 尺寸调整，前台零变更）；延续 `2.2.0` `group` 模型消费、同名覆写与 EXIF 判空 | 已实现静态契约与门控对齐；`testedVersion` 维持 `2.1.2` |
 | `PluginSitemap 1.5.0`       | 契约与印章升至 `1.5.0`（`1.5.0` 新增 Halo 商城版内置 `sitemap-products-source` / `/sitemaps/products-{page}.xml` 并将 `plugin-sdk` 保留名扩至 6 个，主题 `/sitemap.xml` 与 `/robots.txt` 零变更） | 已实现静态契约对齐，运行态业务未验 |
 | `plugin-bilibili-bangumi 1.5.1` | 契约/门槛/印章升至 `1.5.1`，保留 `referrerpolicy="no-referrer"` 与 SQLite 缓存路由消费，按 `>=1.5.1` 门控展示可选 `myScore`/`myRemark`               | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.4.1` |
 | `PluginContactForm 2.2.0`   | 契约与印章升至 `2.2.0`，补强双代 CSS 变量与 `color-scheme` 未分层优先级（保留 `--halo-contact-form-stack-offset` 继承），离页清理全部 10 类全局宿主     | 已实现静态适配，插件当前禁用，Halo 2.28 语义主题色与运行态待验 |
 | `ai-assistant 3.1.0`        | 仅保留摘要宿主与资源加载静态适配（未实现 RAG 路径离页清理）                                                                                                | 插件当前禁用，未纳入本轮运行态验收 |
+| `seo-tools 1.12.1`          | 契约/门控/印章升至 `1.12.1`（`1.12.1` 为控制台页面边距对齐与 FreeBSD SQLite 修复，前台 Head 协议未声明变更，闭源发行须人工复核）                         | 已实现静态契约与门控对齐；`testedVersion` 维持 `1.12.0` |
 | `PluginCommentWidget 3.6.0` | 桥接 `--halo-cw-mark-bg-color` 高亮背景变量，保留 `comment-page` 分页参数并在带参时立即挂载评论宿主                                                        | 已实现，契约与实测均为 `3.6.0`                |
-| Halo `2.28.1`               | 注册页兼容原生 `agreementPages` 勾选框、安全外链与校验提示（#48）；直接读取 `site.darkLogo`；长图文 SSR + Swup 非首屏图片原生懒加载与灯箱协同（#47） | 已实现，构建与核心兼容测试通过                |
+| Halo `2.28.1` / `2.28.2`    | 最低核心维持 `>=2.28.1`；注册页兼容原生 `agreementPages`（#48），直读 `site.darkLogo`，长图文非首屏懒加载（#47）；静态核对 `2.28.2` `HaloTrackerProcessor` 属性转义与预览权限加固对主题零破坏 | 已实现，构建与核心兼容测试通过（`2.28.2` 待真机复核） |
 | `ai-page-builder 1.3.0`     | `templates/layout.html` 保留 `layout :: html(head, content)` 签名并对 `plugin:ai-page-builder:ai-page-builder` 放开通栏宽度限制                            | 未安装静态预留，不计入 33 项已装主题契约与 47 项站点库存 |
 
 其余版本增量经核对属于前台契约未变化、插件内部修复或后台能力。主题不重复实现插件自身逻辑，也不修改官方插件 JAR。
@@ -53,7 +54,7 @@
 | `plugin-douban`           | 展馆/目录、筛选与历史恢复（扁平 DTO）                                                       | `1.2.7`  | `1.2.7`  | `compatible-tested`                                        |
 | `equipment`               | 官方分组/分页与双面 3D 卡片（无装备评论）                                                          | `1.1.1`  | -        | `confirmed`                                                |
 | `steam`                   | 游戏库、热力图、空封面与 `delisted` 状态                                                           | `1.0.0`  | -        | `inferred`                                                 |
-| `seo-tools`               | Head 单一所有权与 SSR 降级                                                                         | `1.12.0` | `1.12.0` | `compatible-tested`，2.28.1 Head 复验                      |
+| `seo-tools`               | Head 单一所有权与 SSR 降级                                                                         | `1.12.1` | `1.12.0` | `compatible-tested`，`1.12.0` 2.28.1 Head 复验，`1.12.1` 静态对齐 |
 | `PluginFeed`              | RSS 自动发现与 `/feed.xml`                                                                         | `1.5.0`  | `1.5.0`  | `compatible-tested`                                        |
 | `PluginSearchWidget`      | 顶部导航搜索入口                                                                                   | `1.8.0`  | `1.8.0`  | `compatible-tested`                                        |
 | `PluginCommentWidget`     | `halo:comment` 宿主、3.6 配色变量（含 `--halo-cw-mark-bg-color`）、`comment-page` 分页同步与懒挂载 | `3.6.0`  | `3.6.0`  | `compatible-tested`                                        |
@@ -66,12 +67,12 @@
 | `PluginContactForm`       | 正文宿主、Shadow DOM 双代变量与 `color-scheme`、embed/loader 及全部 10 类全局浮层离页清理（插件禁用，本地已装 `2.1.2`） | `2.2.0`  | -        | `confirmed`，插件当前禁用                                  |
 | `ai-assistant`            | 文章摘要宿主、RAG UI 官方模块与既有摘要读取（RAG 离页清理未实现）                                      | `3.1.0`  | -        | `unconfirmed`，Halo 2.28.1 下插件启动缺少 AI Foundation 类 |
 | `editor-hyperlink-card`   | 块级/行内超链接卡片宿主                                                                            | `1.10.0` | -        | `confirmed`                                                |
-| `plugin-katex`            | 正文/文档行内与块级公式（含 `3.1.0` 预渲染内联间距 `style` 与 MathML）、官方资源和切页重执行        | `3.1.0`  | `3.0.0`  | `compatible-tested`，`3.1.0` 资源与夹具通过                |
+| `plugin-katex`            | 正文/文档行内与块级公式（含 `3.1.0+` 预渲染内联间距 `style` 与 MathML）、官方资源和切页重执行        | `3.1.1`  | `3.0.0`  | `compatible-tested`，`3.1.1` 资源与夹具通过                |
 | `lottery`                 | `<lottery-card>` 宿主布局（`1.1.1` 无自定义 API/`recover` 消费）                                   | `1.1.1`  | `1.1.1`  | `compatible-tested`，`1.1.1` 无效活动空态与明暗变量通过    |
 | `restricted-reading`      | answer/mp/pay/base/loading/toast 弹层暗色与离页清理（`1.9.4` 匿名口令解锁已验）                    | `1.10.0` | `1.9.4`  | `compatible-tested`，`1.10.0` 资源与暗色同步通过           |
 | `dishes`                  | `/dishes` 独立 SPA（整页导航）                                                                     | `1.0.5`  | `1.0.5`  | `compatible-tested`                                        |
 | `schedule-calendar`       | `/schedule-calendar` 独立页（整页导航）                                                            | `3.6.0`  | `3.6.0`  | `compatible-tested`                                        |
-| `plugin-ncm`              | 音乐卡片（统一 `.music-card[data-music-card]`）、播放器脚本、歌词胶囊、播放队列和 Swup 交接         | `1.0.12` | `1.0.10` | `compatible-tested`                                        |
+| `plugin-ncm`              | 音乐卡片（统一 `.music-card[data-music-card]`）、播放器脚本、歌词胶囊、播放队列和 Swup 交接         | `1.0.13` | `1.0.10` | `compatible-tested`                                        |
 | `maintenance`             | 独立维护页模板                                                                                     | `1.1.0`  | -        | `confirmed`                                                |
 | `PluginLive2d`            | 全局看板娘层级、fixed 定位与移动端悬浮控件避让                                                     | `2.2.0`  | `2.2.0`  | `compatible-tested`                                        |
 | `PluginSitemap`           | `/sitemap.xml`、`/robots.txt` 与 SEO Head 入口                                                     | `1.5.0`  | -        | `confirmed`，静态契约已登记，运行态业务未验                |
@@ -105,7 +106,7 @@
 | `plugin-douban`              | `1.2.6 → 1.2.7`                             | DTO、类型接口和题材接口                                                                                                 | 已适配，列表和筛选通过                                        |
 | `plugin-katex`               | `2.3.1 → 3.0.0`                             | 公式配置和资源注入方式变化，旧文章仍需按插件说明迁移                                                                    | 真实公式页、正文/文档切页渲染通过；扫描 56 篇文章和 3 个单页，无需重写 |
 | `restricted-reading`         | `1.9.3 → 1.9.4`                             | 受限内容宿主、answer/mp/pay 弹窗和暗色切换                                                                              | 真实 separator 与匿名口令解锁已通过；登录、支付和微信授权仍属独立业务验收 |
-| `seo-tools`                  | `1.10.1 → 1.12.0`                           | 重定向大小写匹配和控制台适配，前台 Head 注入未声明变化                                                                  | Head 契约已登记；微信／QQ 分享属于外部平台业务验收            |
+| `seo-tools`                  | `1.12.0 → 1.12.1`                           | `requiresHalo >=2.28.0`；控制台页面边距对齐 Halo 规范与 FreeBSD SQLite 原生库加载修复；闭源发行未声明前台 Head/重定向/微信分享协议变更                  | 契约/门控/印章升至 `1.12.1`，闭源前台与微信/QQ 分享待真机复核；`testedVersion` 维持 `1.12.0` |
 | `PluginPhotos`               | `2.2.0 → 2.2.1`                             | 纯控制台界面修复：图库网格/列表为外部图片缩略图补充 `@error` 失败回退原图（#95）并将列表 `VTag` 尺寸由 `xs` 调至 `md`（#94）；前台路由、模板、`group` 上下文、`photoFinder` 与公开 REST API 零变化 | 契约/门槛/印章升至 `2.2.1`，前台无需改动；`testedVersion` 维持 `2.1.2`    |
 | `PluginSearchWidget`         | `1.7.1 → 1.8.0`                             | 修复搜索框打开时页面抖动和关闭后的焦点归还                                                                              | 已适配                                                        |
 | `plugin-bilibili-bangumi`    | `1.4.1 → 1.5.1`                             | `/bangumis` 路由切换至只读本地 SQLite 缓存并自动排除隐藏条目，条目新增可选 `myScore`/`myRemark` 字段                   | 契约/门槛/印章已升至 `1.5.1` 并接入 `myScore`/`myRemark`；`testedVersion` 维持 `1.4.1` |
@@ -120,9 +121,9 @@
 | `lottery`                    | `1.1.0 → 1.1.1`                             | `requiresHalo >=2.28.0`；`GET /lotteries/{name}` 中奖者脱敏为 `PublicWinner`（剥离 `sourceToken`/`drawSource`）；`POST /recover` 强制校验 `verificationCode`；用户中心 `page>=1`/`size<=100`；前台卡片与样式零变更 | 已复核全仓零消费脱敏字段或 `/recover`；本机 `1.1.1` 实页空态与明暗变量通过（未触发参与/开奖） |
 | `text-diagram`               | `1.5.2 → 1.6.0`                             | `requiresHalo >=2.28.0`；Mermaid 升至 `^13.0.0`；新增独立页 `DefaultSinglePageContentHandler`；`JSInjector.java` 改为根元素 `data-theme="dark"\|"light"` 优先判定；`mermaid.min.js` 仍无 `?version=` 强缓存刷新参数 | 已适配并经本机 `1.6.0`（Mermaid 13.x）实页动态重绘、独立页注入与 RSS 边界通过 |
 | `plugin-docsme`              | `1.12.0 → 1.13.0`                           | `requiresHalo >=2.28.0`；可选集成 `plugin-multilingual`，要求自定义项目列表卡片链接声明 `data-multilingual-ignore`（闭源发行无源码 diff） | 契约/门槛/印章升至 `1.13.0`，`docs-content.html` 与 `widgets/docs.html` 补齐 `data-multilingual-ignore` 且 `doc.js` 加固多语言基路径匹配；`testedVersion` 维持 `1.12.0` |
-| `plugin-katex`               | `3.0.0 → 3.1.0`                             | `requiresHalo >=2.28.0`；默认编辑器保存的 `span.katex-inline`/`div.katex-block` 附带内联间距 `style`；`inline_selector` 默认尾引号缺陷仍存在（本机已修正） | 契约/印章升至 `3.1.0`、本机资源与夹具通过；`testedVersion` 维持 `3.0.0` |
+| `plugin-katex`               | `3.1.0 → 3.1.1`                             | `requiresHalo >=2.28.0`；修复 `settings.yaml` `inline_selector` 默认值尾引号缺陷（#46）；其余 MathML 预渲染、内联间距 `style` 与资源注入零变更        | 契约/印章/夹具升至 `3.1.1`；从 `<=3.1.0` 升级且保存过设置的站点仍须清理持久化旧值；`testedVersion` 维持 `3.0.0` |
 | `restricted-reading`         | `1.9.4 → 1.10.0`                            | `requiresHalo >=2.28.0`；Console 迁至 Halo 2.28；7 类 `body > content-restrict-*` 宿主与 `.color-scheme-dark` 类同步机制未变 | 契约/印章升至 `1.10.0`、本机资源与暗色同步通过；`testedVersion` 维持 `1.9.4` |
-| `plugin-ncm`                 | `1.0.10 → 1.0.12`                           | `requiresHalo >=2.28.1`；`1.0.11` 代理封面补齐同源签名票据并对公开只读 API 按 IP 限流，`1.0.12` 修复 Folia Web Unicode 封面占位与 LRC 时间戳解析 | 契约/门槛/印章升至 `1.0.12`，确认零轮询公开只读接口且不截断封面 `?ticket=` 参数；`testedVersion` 维持 `1.0.10` |
+| `plugin-ncm`                 | `1.0.12 → 1.0.13`                           | `requiresHalo >=2.28.1`；57 项内部缺陷修复（含 10 项 P1）与 161 项死代码清理；前台路由、`musicFinder`、小播放器、文章卡片与公开 API 零契约变更         | 契约/门槛/印章/单测夹具升至 `1.0.13`，前台无须改造；`testedVersion` 维持 `1.0.10` |
 | `plugin-ldap-login`          | `1.3.0 → 1.3.0`                             | 认证网关外壳和动态登录表单未见前台契约变化                                                                              | 主题外壳已适配；本地无 LDAP source，真实登录不适用            |
 | `plugin-oauth2`              | `1.7.1 → 1.7.2`                             | OAuth2 入口与回跳提示保持认证网关外壳                                                                                   | 主题外壳已适配；本地未配置 client secret，真实回调不适用     |
 | `plugin-social-login`        | `1.7.0 → 1.7.0`                             | 社交提供方列表与 remember-me 参数转发未见主题契约变化                                                                   | 主题外壳已适配；本地未配置提供方凭据，真实登录不适用            |

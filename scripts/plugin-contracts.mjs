@@ -32,7 +32,7 @@ export const pluginContracts = [
   {
     plugin: "seo-tools",
     aliases: ["seo-tools"],
-    contractVersion: "1.12.0",
+    contractVersion: "1.12.1",
     status: "compatible-tested",
     surface: "Head 单一所有权、canonical、社交元数据、结构化数据和主题 SSR 降级",
     evidence: "templates/modules/seo-head.html; scripts/verify-seo-contracts.mjs",
@@ -195,10 +195,10 @@ export const pluginContracts = [
   {
     plugin: "plugin-katex",
     aliases: ["plugin-katex", "katex"],
-    contractVersion: "3.1.0",
+    contractVersion: "3.1.1",
     testedVersion: "3.0.0",
     status: "compatible-tested",
-    surface: "正文与文档行内/块级数学公式（含 3.1.0 预渲染内联间距 style 与 MathML）、官方 KaTeX 资源与 PJAX 重执行",
+    surface: "正文与文档行内/块级数学公式（含 3.1.0+ 预渲染内联间距 style 与 MathML，3.1.1 修复 inline_selector 默认尾引号）、官方 KaTeX 资源与 PJAX 重执行",
     evidence:
       "src/common/css/plugins/katex.css; src/common/js/content-math.js; src/pages/doc/math.js; src/common/js/plugin-page.js",
   },
@@ -294,7 +294,7 @@ export const pluginContracts = [
   {
     plugin: "plugin-ncm",
     aliases: ["plugin-ncm"],
-    contractVersion: "1.0.12",
+    contractVersion: "1.0.13",
     testedVersion: "1.0.10",
     status: "compatible-tested",
     surface:
