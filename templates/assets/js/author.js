@@ -1,1 +1,1 @@
-import{n}from"./chunks/page-3.0.20.js";var t=n(),{mount:e,registerAlpine:r}=t;t.onMount(()=>{});export{e as mount,r as registerAlpine};
+import{n}from"./chunks/page-3.0.21.js";var t=n(),{mount:e,registerAlpine:r}=t;t.onMount(()=>{});export{e as mount,r as registerAlpine};
