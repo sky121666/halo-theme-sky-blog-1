@@ -19,7 +19,8 @@
 /* 插件 */
 @plugin "@iconify/tailwind4";
 @plugin "daisyui" {
-  themes: all;
+  /* 默认仅内联 light / dark 两套基础主题，其余 33 套按站点配置在 <head> 按需加载，避免 38KB 未使用变量阻塞全站首屏。 */
+  themes: light --default, dark --prefersdark;
   /* 仅排除经全仓 class 扫描确认零引用的 DaisyUI 组件，避免因 HTML 属性/JS 标识符误打包。 */
-  exclude: checkbox, countdown, diff, dock, filter, footer, hero, indicator, label, list, radio, range, stack, stat, swap, toggle;
+  exclude: breadcrumbs, calendar, checkbox, countdown, diff, dock, filter, footer, hero, hover3d, indicator, label, list, megamenu, mockup, otp, radialprogress, radio, range, rating, stack, stat, swap, textrotate, timeline, toggle;
 }

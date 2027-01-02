@@ -258,6 +258,7 @@ export async function startNavigation(alpine: Alpine, assetBase: string) {
         awaitAssets: true,
         persistTags: (element) =>
           element.matches(pageStyleSelector) ||
+          element.hasAttribute("data-sky-daisy-theme") ||
           element.hasAttribute("data-theme-plugin-resource") ||
           // 站点的点击爱心脚本只注入一次样式，丢失后临时元素会撑高页脚。
           element.matches("style#sky-heart-effect-style") ||

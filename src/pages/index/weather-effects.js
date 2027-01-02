@@ -502,6 +502,26 @@ export function mountWeatherBackground(providedRoot = null) {
   let isMobile = false;
   let disposed = false;
   let inViewport = true;
+  /** @type {Map<string, { key: string, grad: CanvasGradient }>} */
+  const gradCache = new Map();
+
+  /**
+   * 按槽位复用 CanvasGradient，消除每帧原生渐变对象分配。
+   * @param {string} slot
+   * @param {string} key
+   * @param {() => CanvasGradient} create
+   */
+  function getCachedGradient(slot, key, create) {
+    const hit = gradCache.get(slot);
+    if (hit && hit.key === key) return hit.grad;
+    const grad = create();
+    gradCache.set(slot, { key, grad });
+    return grad;
+  }
+
+  function resetRenderCaches() {
+    gradCache.clear();
+  }
   /** @type {number | null} */
   let rafId = null;
   let lastFrameMs = 0;
@@ -890,10 +910,17 @@ export function mountWeatherBackground(providedRoot = null) {
       }
     }
 
-    // 柔和云底阴影
-    const shad = ctx.createRadialGradient(0, 22 * s, 4 * s, 0, 22 * s, c.span * 0.68);
-    shad.addColorStop(0, rgba(pal.top, isDay ? 0.14 : 0.3));
-    shad.addColorStop(1, rgba(pal.top, 0));
+    // 柔和云底阴影（按云朵色值缓存渐变，避免每帧重复分配）
+    const shadTop = rgba(pal.top, isDay ? 0.14 : 0.3);
+    const shadKey = `${shadTop}|${s.toFixed(3)}|${c.span.toFixed(1)}`;
+    let shad = /** @type {CanvasGradient | undefined} */ (/** @type {Record<string, unknown>} */ (c)._shadG);
+    if (!shad || /** @type {Record<string, unknown>} */ (c)._shadKey !== shadKey) {
+      shad = ctx.createRadialGradient(0, 22 * s, 4 * s, 0, 22 * s, c.span * 0.68);
+      shad.addColorStop(0, shadTop);
+      shad.addColorStop(1, rgba(pal.top, 0));
+      /** @type {Record<string, unknown>} */ (c)._shadG = shad;
+      /** @type {Record<string, unknown>} */ (c)._shadKey = shadKey;
+    }
     ctx.fillStyle = shad;
     ctx.beginPath();
     ctx.ellipse(0, 22 * s, c.span * 0.68, 9 * s, 0, 0, Math.PI * 2);
@@ -909,11 +936,20 @@ export function mountWeatherBackground(providedRoot = null) {
     }
     ctx.fill();
 
-    // 云体立体渐变
-    const bg = ctx.createLinearGradient(0, -30 * s, 0, 18 * s);
-    bg.addColorStop(0, rgba(pal.cloudTop));
-    bg.addColorStop(0.62, rgba(pal.cloudMid));
-    bg.addColorStop(1, rgba(pal.cloudBot));
+    // 云体立体渐变（按色板与缩放缓存）
+    const cTop = rgba(pal.cloudTop);
+    const cMid = rgba(pal.cloudMid);
+    const cBot = rgba(pal.cloudBot);
+    const bgKey = `${cTop}|${cMid}|${cBot}|${s.toFixed(3)}`;
+    let bg = /** @type {CanvasGradient | undefined} */ (/** @type {Record<string, unknown>} */ (c)._bgG);
+    if (!bg || /** @type {Record<string, unknown>} */ (c)._bgKey !== bgKey) {
+      bg = ctx.createLinearGradient(0, -30 * s, 0, 18 * s);
+      bg.addColorStop(0, cTop);
+      bg.addColorStop(0.62, cMid);
+      bg.addColorStop(1, cBot);
+      /** @type {Record<string, unknown>} */ (c)._bgG = bg;
+      /** @type {Record<string, unknown>} */ (c)._bgKey = bgKey;
+    }
     ctx.fillStyle = bg;
     ctx.beginPath();
     for (const p of c.puffs) {
@@ -1041,10 +1077,14 @@ export function mountWeatherBackground(providedRoot = null) {
 
     if (world === "sky") {
       // 纯净天空：底部柔雾云海托底，随后继续叠加统一的 dockVeil 保证原生「瞬间」白字清晰
-      const mistG = ctx.createLinearGradient(0, horizonY - 24, 0, h);
-      mistG.addColorStop(0, rgba(pal.bot, 0));
-      mistG.addColorStop(0.5, rgba(pal.hillFar, 0.26));
-      mistG.addColorStop(1, rgba(pal.hillNear, 0.52));
+      const mistKey = `${horizonY}|${h}|${rgba(pal.bot, 0)}|${rgba(pal.hillFar, 0.26)}|${rgba(pal.hillNear, 0.52)}`;
+      const mistG = getCachedGradient("mist", mistKey, () => {
+        const g = ctx.createLinearGradient(0, horizonY - 24, 0, h);
+        g.addColorStop(0, rgba(pal.bot, 0));
+        g.addColorStop(0.5, rgba(pal.hillFar, 0.26));
+        g.addColorStop(1, rgba(pal.hillNear, 0.52));
+        return g;
+      });
       ctx.fillStyle = mistG;
       ctx.fillRect(0, horizonY - 24, w, h - horizonY + 24);
     } else if (world === "coast") {
@@ -1059,10 +1099,16 @@ export function mountWeatherBackground(providedRoot = null) {
       ctx.fill();
 
       // 海面渐变
-      const seaG = ctx.createLinearGradient(0, horizonY, 0, h);
-      seaG.addColorStop(0, rgba(lerpRgb(pal.sea, pal.bot, 0.18)));
-      seaG.addColorStop(0.45, rgba(pal.sea));
-      seaG.addColorStop(1, rgba(lerpRgb(pal.sea, [12, 26, 48], 0.42)));
+      const seaTop = rgba(lerpRgb(pal.sea, pal.bot, 0.18));
+      const seaMid = rgba(pal.sea);
+      const seaBot = rgba(lerpRgb(pal.sea, [12, 26, 48], 0.42));
+      const seaG = getCachedGradient("sea", `${horizonY}|${h}|${seaTop}|${seaMid}|${seaBot}`, () => {
+        const g = ctx.createLinearGradient(0, horizonY, 0, h);
+        g.addColorStop(0, seaTop);
+        g.addColorStop(0.45, seaMid);
+        g.addColorStop(1, seaBot);
+        return g;
+      });
       ctx.fillStyle = seaG;
       ctx.fillRect(0, horizonY, w, h - horizonY);
 
@@ -1106,9 +1152,14 @@ export function mountWeatherBackground(providedRoot = null) {
       // 单侧礁石海角
       const capeAmp = isMobile ? 54 : 74;
       const capeBase = horizonY + (isMobile ? 28 : 40);
-      const capeG = ctx.createLinearGradient(0, capeBase - capeAmp, 0, h);
-      capeG.addColorStop(0, rgba(pal.hillMid));
-      capeG.addColorStop(1, rgba(pal.hillNear));
+      const capeTop = rgba(pal.hillMid);
+      const capeBot = rgba(pal.hillNear);
+      const capeG = getCachedGradient("cape", `${capeBase}|${capeAmp}|${h}|${capeTop}|${capeBot}`, () => {
+        const g = ctx.createLinearGradient(0, capeBase - capeAmp, 0, h);
+        g.addColorStop(0, capeTop);
+        g.addColorStop(1, capeBot);
+        return g;
+      });
       fillRidge(capeBase, capeAmp, side, 11, capeG, shiftX);
 
       const by = ridgeY(lx - shiftX, capeBase, capeAmp, side, 11) + 4 * ps;
@@ -1123,20 +1174,30 @@ export function mountWeatherBackground(providedRoot = null) {
         const dir = side === "left" ? 1 : -1;
         const pulse = 0.24 + 0.1 * Math.sin(elapsed * 1.9);
         const tilt = Math.sin(elapsed * 0.7) * 14;
-        const beamG = ctx.createLinearGradient(0, -58, dir * 320, -58 + tilt);
-        beamG.addColorStop(0, `rgba(255, 242, 178, ${pulse.toFixed(3)})`);
-        beamG.addColorStop(1, "rgba(255, 242, 178, 0)");
-        ctx.fillStyle = beamG;
+        const beamBase = getCachedGradient("beam", `${dir}`, () => {
+          const g = ctx.createLinearGradient(0, 0, dir * 320, 0);
+          g.addColorStop(0, "rgba(255, 242, 178, 1)");
+          g.addColorStop(1, "rgba(255, 242, 178, 0)");
+          return g;
+        });
+        ctx.save();
+        ctx.translate(0, -58);
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = beamBase;
         ctx.beginPath();
-        ctx.moveTo(0, -58);
-        ctx.lineTo(dir * 320, -108 + tilt);
-        ctx.lineTo(dir * 320, -12 + tilt);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(dir * 320, -50 + tilt);
+        ctx.lineTo(dir * 320, 46 + tilt);
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
 
-        const lampHalo = ctx.createRadialGradient(0, -58, 2, 0, -58, 26);
-        lampHalo.addColorStop(0, "rgba(255, 238, 162, 0.72)");
-        lampHalo.addColorStop(1, "rgba(255, 238, 162, 0)");
+        const lampHalo = getCachedGradient("lampHalo", "static", () => {
+          const g = ctx.createRadialGradient(0, -58, 2, 0, -58, 26);
+          g.addColorStop(0, "rgba(255, 238, 162, 0.72)");
+          g.addColorStop(1, "rgba(255, 238, 162, 0)");
+          return g;
+        });
         ctx.fillStyle = lampHalo;
         ctx.beginPath();
         ctx.arc(0, -58, 26, 0, Math.PI * 2);
@@ -1237,10 +1298,15 @@ export function mountWeatherBackground(providedRoot = null) {
       }
 
       // 柔和谷雾丝带
-      const fogBand = ctx.createLinearGradient(0, horizonY - 12, 0, horizonY + 58);
-      fogBand.addColorStop(0, rgba(pal.bot, 0));
-      fogBand.addColorStop(0.5, rgba(pal.cloudTop, isDay ? 0.24 + live.fog * 0.22 : 0.08 + live.fog * 0.1));
-      fogBand.addColorStop(1, rgba(pal.bot, 0));
+      const fogMid = rgba(pal.cloudTop, isDay ? 0.24 + live.fog * 0.22 : 0.08 + live.fog * 0.1);
+      const fogBot0 = rgba(pal.bot, 0);
+      const fogBand = getCachedGradient("fogBand", `${horizonY}|${fogBot0}|${fogMid}`, () => {
+        const g = ctx.createLinearGradient(0, horizonY - 12, 0, horizonY + 58);
+        g.addColorStop(0, fogBot0);
+        g.addColorStop(0.5, fogMid);
+        g.addColorStop(1, fogBot0);
+        return g;
+      });
       ctx.fillStyle = fogBand;
       ctx.fillRect(0, horizonY - 12, w, 70);
 
@@ -1248,9 +1314,14 @@ export function mountWeatherBackground(providedRoot = null) {
 
       const nearBase = horizonY + (isMobile ? 42 : 56);
       const nearAmp = isMobile ? 54 : 78;
-      const nearG = ctx.createLinearGradient(0, nearBase - nearAmp, 0, h);
-      nearG.addColorStop(0, rgba(pal.hillNear));
-      nearG.addColorStop(1, rgba(lerpRgb(pal.hillNear, [12, 22, 38], 0.35)));
+      const nearTop = rgba(pal.hillNear);
+      const nearBot = rgba(lerpRgb(pal.hillNear, [12, 22, 38], 0.35));
+      const nearG = getCachedGradient("alpineNear", `${nearBase}|${nearAmp}|${h}|${nearTop}|${nearBot}`, () => {
+        const g = ctx.createLinearGradient(0, nearBase - nearAmp, 0, h);
+        g.addColorStop(0, nearTop);
+        g.addColorStop(1, nearBot);
+        return g;
+      });
       fillRidge(nearBase, nearAmp, side, 37, nearG, shiftX);
 
       const by = ridgeY(lx - shiftX, nearBase, nearAmp, side, 37) + 4 * ps;
@@ -1332,9 +1403,12 @@ export function mountWeatherBackground(providedRoot = null) {
       roundRectPath(ctx, -11, -9, 8.5, 11, 4);
       ctx.fill();
       if (lit) {
-        const wg = ctx.createRadialGradient(6, -8, 1, 6, -8, 18);
-        wg.addColorStop(0, "rgba(255, 224, 122, 0.58)");
-        wg.addColorStop(1, "rgba(255, 224, 122, 0)");
+        const wg = getCachedGradient("alpineWin", "static", () => {
+          const g = ctx.createRadialGradient(6, -8, 1, 6, -8, 18);
+          g.addColorStop(0, "rgba(255, 224, 122, 0.58)");
+          g.addColorStop(1, "rgba(255, 224, 122, 0)");
+          return g;
+        });
         ctx.fillStyle = wg;
         ctx.beginPath();
         ctx.arc(6, -8, 18, 0, Math.PI * 2);
@@ -1351,10 +1425,16 @@ export function mountWeatherBackground(providedRoot = null) {
       fillRidge(horizonY + 26, isMobile ? 42 : 58, opp, 7, rgba(pal.hillFar, 0.86), shiftX * 0.4);
       const nearBase = horizonY + (isMobile ? 36 : 48);
       const nearAmp = isMobile ? 48 : 68;
-      const nearG = ctx.createLinearGradient(0, nearBase - nearAmp, 0, h);
-      nearG.addColorStop(0, rgba(pal.hillMid));
-      nearG.addColorStop(0.55, rgba(pal.hillNear));
-      nearG.addColorStop(1, rgba(lerpRgb(pal.hillNear, [14, 28, 40], 0.3)));
+      const mTop = rgba(pal.hillMid);
+      const mMid = rgba(pal.hillNear);
+      const mBot = rgba(lerpRgb(pal.hillNear, [14, 28, 40], 0.3));
+      const nearG = getCachedGradient("meadowNear", `${nearBase}|${nearAmp}|${h}|${mTop}|${mMid}|${mBot}`, () => {
+        const g = ctx.createLinearGradient(0, nearBase - nearAmp, 0, h);
+        g.addColorStop(0, mTop);
+        g.addColorStop(0.55, mMid);
+        g.addColorStop(1, mBot);
+        return g;
+      });
       fillRidge(nearBase, nearAmp, side, 23, nearG, shiftX);
 
       const by = ridgeY(lx - shiftX, nearBase, nearAmp, side, 23) + 4 * ps;
@@ -1437,9 +1517,12 @@ export function mountWeatherBackground(providedRoot = null) {
         ctx.fill();
       }
       if (lit) {
-        const wg = ctx.createRadialGradient(0, -14, 1, 0, -14, 15);
-        wg.addColorStop(0, "rgba(255, 224, 122, 0.56)");
-        wg.addColorStop(1, "rgba(255, 224, 122, 0)");
+        const wg = getCachedGradient("meadowWin", "static", () => {
+          const g = ctx.createRadialGradient(0, -14, 1, 0, -14, 15);
+          g.addColorStop(0, "rgba(255, 224, 122, 0.56)");
+          g.addColorStop(1, "rgba(255, 224, 122, 0)");
+          return g;
+        });
         ctx.fillStyle = wg;
         ctx.beginPath();
         ctx.arc(0, -14, 15, 0, Math.PI * 2);
@@ -1492,9 +1575,14 @@ export function mountWeatherBackground(providedRoot = null) {
       ctx.fill();
 
       // 底部稳重屋面基座
-      const baseG = ctx.createLinearGradient(0, deckY, 0, h);
-      baseG.addColorStop(0, rgba(townDark));
-      baseG.addColorStop(1, rgba(lerpRgb(townDark, [10, 16, 30], 0.48)));
+      const baseTop = rgba(townDark);
+      const baseBot = rgba(lerpRgb(townDark, [10, 16, 30], 0.48));
+      const baseG = getCachedGradient("rooftopBase", `${deckY}|${h}|${baseTop}|${baseBot}`, () => {
+        const g = ctx.createLinearGradient(0, deckY, 0, h);
+        g.addColorStop(0, baseTop);
+        g.addColorStop(1, baseBot);
+        return g;
+      });
       ctx.fillStyle = baseG;
       ctx.fillRect(0, deckY, w, h - deckY);
 
@@ -1573,18 +1661,26 @@ export function mountWeatherBackground(providedRoot = null) {
       ctx.closePath();
       ctx.fill();
 
-      // 阁楼暖窗
+      // 阁楼暖窗（5 扇窗共用同一原点径向渐变，避免每帧 5 次渐变分配）
+      const rooftopWinGlow = lit
+        ? getCachedGradient("rooftopWin", "static", () => {
+            const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 16);
+            g.addColorStop(0, "rgba(255, 222, 122, 0.45)");
+            g.addColorStop(1, "rgba(255, 222, 122, 0)");
+            return g;
+          })
+        : null;
       /** @param {number} wx @param {number} wy @param {number} ww @param {number} wh */
       const drawWin = (wx, wy, ww, wh) => {
         if (!ctx) return;
-        if (lit) {
-          const g = ctx.createRadialGradient(wx + ww / 2, wy + wh / 2, 1, wx + ww / 2, wy + wh / 2, 16);
-          g.addColorStop(0, "rgba(255, 222, 122, 0.45)");
-          g.addColorStop(1, "rgba(255, 222, 122, 0)");
-          ctx.fillStyle = g;
+        if (rooftopWinGlow) {
+          ctx.save();
+          ctx.translate(wx + ww / 2, wy + wh / 2);
+          ctx.fillStyle = rooftopWinGlow;
           ctx.beginPath();
-          ctx.arc(wx + ww / 2, wy + wh / 2, 16, 0, Math.PI * 2);
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
         ctx.fillStyle = lit ? "#ffe07d" : "rgba(215, 232, 248, 0.34)";
         roundRectPath(ctx, wx, wy, ww, wh, 1.5);
@@ -1634,11 +1730,16 @@ export function mountWeatherBackground(providedRoot = null) {
     // 底部极柔和阅读托底渐变（画在背景 canvas 内部，完全不改主题原生 .moment-card 样式！）
     const cardBandTop = isMobile ? h - 296 : h - 308;
     const isBrightBottom = isSnow || world === "sky" || live.fog > 0.35;
-    const dockVeil = ctx.createLinearGradient(0, cardBandTop, 0, h);
-    dockVeil.addColorStop(0, "rgba(12, 26, 44, 0)");
-    dockVeil.addColorStop(0.22, `rgba(12, 26, 44, ${(isBrightBottom ? 0.38 : isDay ? 0.24 : 0.18).toFixed(3)})`);
-    dockVeil.addColorStop(0.88, `rgba(12, 26, 44, ${(isBrightBottom ? 0.44 : isDay ? 0.28 : 0.24).toFixed(3)})`);
-    dockVeil.addColorStop(1, "rgba(10, 20, 36, 0.34)");
+    const a22 = (isBrightBottom ? 0.38 : isDay ? 0.24 : 0.18).toFixed(3);
+    const a88 = (isBrightBottom ? 0.44 : isDay ? 0.28 : 0.24).toFixed(3);
+    const dockVeil = getCachedGradient("dockVeil", `${cardBandTop}|${h}|${a22}|${a88}`, () => {
+      const g = ctx.createLinearGradient(0, cardBandTop, 0, h);
+      g.addColorStop(0, "rgba(12, 26, 44, 0)");
+      g.addColorStop(0.22, `rgba(12, 26, 44, ${a22})`);
+      g.addColorStop(0.88, `rgba(12, 26, 44, ${a88})`);
+      g.addColorStop(1, "rgba(10, 20, 36, 0.34)");
+      return g;
+    });
     ctx.fillStyle = dockVeil;
     ctx.fillRect(0, cardBandTop, w, h - cardBandTop);
   }
@@ -1698,11 +1799,17 @@ export function mountWeatherBackground(providedRoot = null) {
     // 极克制微阻尼视差（最大 ≤ 3px，完全不眩晕）
     const microShift = (smoothNormX - 0.5) * -6;
 
-    // 1. 连续天空渐变
-    const skyG = ctx.createLinearGradient(0, 0, 0, h);
-    skyG.addColorStop(0, rgba(pal.top));
-    skyG.addColorStop(0.52, rgba(pal.mid));
-    skyG.addColorStop(1, rgba(pal.bot));
+    // 1. 连续天空渐变（按尺寸与色板复用 CanvasGradient，直接走主画布 GPU 填充，零离屏纹理上传抖动）
+    const skyTop = rgba(pal.top);
+    const skyMid = rgba(pal.mid);
+    const skyBot = rgba(pal.bot);
+    const skyG = getCachedGradient("sky", `${h}|${skyTop}|${skyMid}|${skyBot}`, () => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, skyTop);
+      g.addColorStop(0.52, skyMid);
+      g.addColorStop(1, skyBot);
+      return g;
+    });
     ctx.fillStyle = skyG;
     ctx.fillRect(0, 0, w, h);
 
@@ -1778,16 +1885,23 @@ export function mountWeatherBackground(providedRoot = null) {
           ctx.restore();
         }
 
-        // 平滑太阳光晕（零硬边环）
+        // 平滑太阳光晕（原点居中缓存，零每帧渐变分配）
         const haloR = sunR * 3.8;
-        const hG = ctx.createRadialGradient(sx, sy, sunR * 0.25, sx, sy, haloR);
-        hG.addColorStop(0, rgba(core, 0.55));
-        hG.addColorStop(0.45, rgba(edge, 0.16));
-        hG.addColorStop(1, rgba(edge, 0));
+        const sunHaloKey = `${sunR.toFixed(1)}|${rgba(core, 0.55)}|${rgba(edge, 0.16)}`;
+        const hG = getCachedGradient("sunHalo", sunHaloKey, () => {
+          const g = ctx.createRadialGradient(0, 0, sunR * 0.25, 0, 0, haloR);
+          g.addColorStop(0, rgba(core, 0.55));
+          g.addColorStop(0.45, rgba(edge, 0.16));
+          g.addColorStop(1, rgba(edge, 0));
+          return g;
+        });
+        ctx.save();
+        ctx.translate(sx, sy);
         ctx.fillStyle = hG;
         ctx.beginPath();
-        ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         // Q 版圆角光芒
         if (isQ && nearHor < 0.72) {
@@ -1803,14 +1917,22 @@ export function mountWeatherBackground(providedRoot = null) {
           ctx.restore();
         }
 
-        const dG = ctx.createRadialGradient(sx - sunR * 0.28, sy - sunR * 0.3, sunR * 0.12, sx, sy, sunR);
-        dG.addColorStop(0, rgba(core));
-        dG.addColorStop(0.62, rgba(lerpRgb([255, 210, 90], [255, 174, 114], nearHor * 0.75)));
-        dG.addColorStop(1, rgba(edge));
+        const discMid = rgba(lerpRgb([255, 210, 90], [255, 174, 114], nearHor * 0.75));
+        const discKey = `${sunR.toFixed(1)}|${rgba(core)}|${discMid}|${rgba(edge)}`;
+        const dG = getCachedGradient("sunDisc", discKey, () => {
+          const g = ctx.createRadialGradient(-sunR * 0.28, -sunR * 0.3, sunR * 0.12, 0, 0, sunR);
+          g.addColorStop(0, rgba(core));
+          g.addColorStop(0.62, discMid);
+          g.addColorStop(1, rgba(edge));
+          return g;
+        });
+        ctx.save();
+        ctx.translate(sx, sy);
         ctx.fillStyle = dG;
         ctx.beginPath();
-        ctx.arc(sx, sy, sunR, 0, Math.PI * 2);
+        ctx.arc(0, 0, sunR, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         // 顶部柔和光泽
         ctx.save();
@@ -1862,13 +1984,19 @@ export function mountWeatherBackground(providedRoot = null) {
         celHit = { x: mx, y: my, r: baseMSize * 0.55, isSun: false };
         ctx.save();
         ctx.globalAlpha = mVis;
-        const mHalo = ctx.createRadialGradient(mx, my, 4, mx, my, mSize * 1.18);
-        mHalo.addColorStop(0, "rgba(255, 240, 180, 0.34)");
-        mHalo.addColorStop(1, "rgba(255, 240, 180, 0)");
+        const mHalo = getCachedGradient("moonHalo", mSize.toFixed(1), () => {
+          const g = ctx.createRadialGradient(0, 0, 4, 0, 0, mSize * 1.18);
+          g.addColorStop(0, "rgba(255, 240, 180, 0.34)");
+          g.addColorStop(1, "rgba(255, 240, 180, 0)");
+          return g;
+        });
+        ctx.save();
+        ctx.translate(mx, my);
         ctx.fillStyle = mHalo;
         ctx.beginPath();
-        ctx.arc(mx, my, mSize * 1.18, 0, Math.PI * 2);
+        ctx.arc(0, 0, mSize * 1.18, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
         ctx.drawImage(moonSprite, mx - mSize / 2, my - mSize / 2, mSize, mSize);
 
         // 两颗轻盈呼吸的四角伴星
@@ -1907,19 +2035,27 @@ export function mountWeatherBackground(providedRoot = null) {
     // 6. 高湿/雾天柔雾面纱
     if (live.fog > 0.04) {
       const fCol = isDay ? [242, 248, 254] : [132, 152, 178];
-      const fG = ctx.createLinearGradient(0, h * 0.18, 0, h * 0.72);
-      fG.addColorStop(0, rgba(/** @type {Rgb} */ (fCol), 0));
-      fG.addColorStop(0.65, rgba(/** @type {Rgb} */ (fCol), live.fog * (isDay ? 0.36 : 0.16)));
-      fG.addColorStop(1, rgba(/** @type {Rgb} */ (fCol), 0));
+      const fogAlpha = (live.fog * (isDay ? 0.36 : 0.16)).toFixed(3);
+      const fG = getCachedGradient("fogVeil", `${h}|${isDay}|${fogAlpha}`, () => {
+        const g = ctx.createLinearGradient(0, h * 0.18, 0, h * 0.72);
+        g.addColorStop(0, rgba(/** @type {Rgb} */ (fCol), 0));
+        g.addColorStop(0.65, rgba(/** @type {Rgb} */ (fCol), Number(fogAlpha)));
+        g.addColorStop(1, rgba(/** @type {Rgb} */ (fCol), 0));
+        return g;
+      });
       ctx.fillStyle = fG;
       ctx.fillRect(0, h * 0.18, w, h * 0.54);
     }
 
-    // 7. 居中标题区极淡无形护眼阴影（保证浅色晴/雪/雾下原生白色副标题清晰）
+    // 7. 居中标题区极淡无形护眼阴影（按尺寸与透明度复用径向渐变，避免每帧分配）
     const titleCy = isMobile ? h * 0.4 : h * 0.5;
-    const veilG = ctx.createRadialGradient(w * 0.5, titleCy, 20, w * 0.5, titleCy, Math.max(w * 0.36, 220));
-    veilG.addColorStop(0, `rgba(18, 42, 70, ${(isDay ? (isSnow || live.fog > 0.35 ? 0.24 : 0.15) : 0.08).toFixed(3)})`);
-    veilG.addColorStop(1, "rgba(18, 42, 70, 0)");
+    const veilAlpha = (isDay ? (isSnow || live.fog > 0.35 ? 0.24 : 0.15) : 0.08).toFixed(3);
+    const veilG = getCachedGradient("titleVeil", `${w}|${titleCy}|${veilAlpha}`, () => {
+      const g = ctx.createRadialGradient(w * 0.5, titleCy, 20, w * 0.5, titleCy, Math.max(w * 0.36, 220));
+      g.addColorStop(0, `rgba(18, 42, 70, ${veilAlpha})`);
+      g.addColorStop(1, "rgba(18, 42, 70, 0)");
+      return g;
+    });
     ctx.fillStyle = veilG;
     ctx.fillRect(0, 0, w, h);
 
@@ -2434,6 +2570,7 @@ export function mountWeatherBackground(providedRoot = null) {
     h = nextH;
     isMobile = w < 768;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    resetRenderCaches();
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2584,6 +2721,7 @@ export function mountWeatherBackground(providedRoot = null) {
       }
     }
     cleanupScroll?.();
+    resetRenderCaches();
     canvas.remove();
   }
 

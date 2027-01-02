@@ -5,6 +5,23 @@
     <th:block th:replace="~{modules/card-glow :: styles}" />
   </th:block>
   <th:block th:fragment="inline-script">
+    <th:block
+      th:with="skyLightTheme=${theme.config?.['visual']?.['theme_settings']?.['light_theme'] ?: 'light'},
+               skyDarkTheme=${theme.config?.['visual']?.['theme_settings']?.['dark_theme'] ?: 'dark'}"
+    >
+      <link
+        th:if="${skyLightTheme != 'light' and skyLightTheme != 'dark'}"
+        rel="stylesheet"
+        data-sky-daisy-theme
+        th:href="@{/assets/css/themes/{name}.css?v={version}(name=${skyLightTheme},version=${theme.spec.version})}"
+      />
+      <link
+        th:if="${skyDarkTheme != 'light' and skyDarkTheme != 'dark' and skyDarkTheme != skyLightTheme}"
+        rel="stylesheet"
+        data-sky-daisy-theme
+        th:href="@{/assets/css/themes/{name}.css?v={version}(name=${skyDarkTheme},version=${theme.spec.version})}"
+      />
+    </th:block>
     <th:block th:replace="~{modules/theme-script :: theme-bootstrap}" />
     <th:block th:replace="~{modules/ncm-player :: styles}" />
     <!--/* @halo-contract plugin=PluginLive2d surface=script-injection,js-api,rest-api contract=2.2.0 */-->

@@ -150,6 +150,13 @@ function verifyEntries(packageVersion) {
   for (const layout of ["minimal", "devtool", "precision"]) {
     recordMissing(`templates/assets/css/online-stats/${layout}.css`, "在线统计样式");
   }
+  const daisyThemeSrcDir = absolutePath("node_modules/daisyui/theme");
+  if (fs.existsSync(daisyThemeSrcDir)) {
+    for (const file of fs.readdirSync(daisyThemeSrcDir)) {
+      if (!file.endsWith(".css") || file === "light.css" || file === "dark.css") continue;
+      recordMissing(`templates/assets/css/themes/${file}`, "按需 DaisyUI 主题样式");
+    }
+  }
 
   const allowedTopLevelJs = new Set(logicalEntries.map((entry) => `${entry}.js`));
   const topLevelJsDir = absolutePath("templates/assets/js");

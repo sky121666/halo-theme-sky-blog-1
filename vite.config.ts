@@ -114,6 +114,18 @@ function copyStaticAssets() {
   }
 
   copyRecursive(srcStaticDir, destAssetsDir);
+
+  // 按需拆分 DaisyUI 33 套非默认主题至 templates/assets/css/themes/<name>.css，避免全量 35 套阻塞 main.css 首屏。
+  const daisyThemeSrcDir = "node_modules/daisyui/theme";
+  const daisyThemeDestDir = join(destAssetsDir, "css/themes");
+  if (existsSync(daisyThemeSrcDir)) {
+    mkdirSync(daisyThemeDestDir, { recursive: true });
+    for (const file of readdirSync(daisyThemeSrcDir)) {
+      if (!file.endsWith(".css") || file === "light.css" || file === "dark.css") continue;
+      const css = readFileSync(join(daisyThemeSrcDir, file), "utf-8");
+      writeFileSync(join(daisyThemeDestDir, file), minifyCss(css), "utf-8");
+    }
+  }
 }
 
 /**
